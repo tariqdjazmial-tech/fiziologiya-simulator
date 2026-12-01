@@ -134,7 +134,12 @@
     htn: { n: L("Хипертония (↑следнатоварване)", "Hypertension (↑afterload)"), set: { R: 1.8, C: 0.8 }, info: L("Периферното съпротивление е ↑ и аортата е по-скована. Камерата изтласква срещу ≈ 160 mmHg: изтласкването спира по-рано по ESPVR, ESV ↑ и ударният обем ↓.", "Peripheral resistance is ↑ and the aorta is stiffer. The ventricle ejects against ≈ 160 mmHg: ejection stops earlier on the ESPVR, ESV ↑ and stroke volume ↓.") },
     symp: { n: L("Симпатикус (↑контрактилитет)", "Sympathetic drive (↑contractility)"), set: { Ees: 4.2, HR: 90 }, info: L("Норадреналин през β1 рецепторите: ESPVR е по-стръмна (Ees 2,8 → 4,2 mmHg/mL) и честотата е 90/min. Камерата се изпразва по-пълно: ESV ↓, EF ↑, дебитът ↑.", "Noradrenaline via β1 receptors: the ESPVR is steeper (Ees 2.8 → 4.2 mmHg/mL) and the rate is 90/min. The ventricle empties more completely: ESV ↓, EF ↑, output ↑.") },
     as: { n: L("Аортна стеноза", "Aortic stenosis"), set: { Rav: 0.3 }, info: L("Аортният отвор е стеснен. За да мине кръвта, налягането в ЛК трябва да е много над аортното: градиент пик-пик ≈ 75 mmHg (тежка АС; ехо критерий: среден градиент ≥ 40 mmHg), LVSP ≈ 180 mmHg. Хронично: концентрична хипертрофия.", "The aortic orifice is narrowed. For blood to pass, LV pressure must be far above aortic pressure: peak-to-peak gradient ≈ 75 mmHg (severe AS; echo criterion: mean gradient ≥ 40 mmHg), LVSP ≈ 180 mmHg. Chronically: concentric hypertrophy.") },
-    mr: { n: L("Митрална регургитация", "Mitral regurgitation"), set: { Rmr: 0.4 }, info: L("Митралната клапа не се затваря плътно. В систолата около половината от кръвта се връща в ЛП: ЛП се раздува (v-вълна), EF изглежда висока, но дебитът напред и аортното налягане (≈ 80/50 mmHg) падат. Няма изоволумични фази. В модела налягането в белодробните вени е фиксирано, затова v-вълната е малка; при остра тежка МР тя е много по-висока и се развива белодробен застой.", "The mitral valve does not close tightly. In systole about half of the blood flows back into the LA: the LA distends (v wave), EF looks high, but forward output and aortic pressure (≈ 80/50 mmHg) fall. There are no isovolumic phases. In the model pulmonary venous pressure is fixed, so the v wave is small; in acute severe MR it is much higher and pulmonary congestion develops.") }
+    mr: { n: L("Митрална регургитация", "Mitral regurgitation"), set: { Rmr: 0.4 }, info: L("Митралната клапа не се затваря плътно. В систолата около половината от кръвта се връща в ЛП: ЛП се раздува (v-вълна), EF изглежда висока, но дебитът напред и аортното налягане (≈ 80/50 mmHg) падат. Няма изоволумични фази. В модела налягането в белодробните вени е фиксирано, затова v-вълната е малка; при остра тежка МР тя е много по-висока и се развива белодробен застой.", "The mitral valve does not close tightly. In systole about half of the blood flows back into the LA: the LA distends (v wave), EF looks high, but forward output and aortic pressure (≈ 80/50 mmHg) fall. There are no isovolumic phases. In the model pulmonary venous pressure is fixed, so the v wave is small; in acute severe MR it is much higher and pulmonary congestion develops.") },
+    ar: { n: L("Аортна регургитация", "Aortic regurgitation"), set: {"Rar": 0.6, "k": 0.016}, snd: 1, info: L("Аортните платна не се затварят в диастолата; кръвта се връща в ЛК. Широко пулсово налягане, голяма разширена ЛК, ранен диастолен декресчендо шум в точката на Erb.", "Aortic leaflets do not coapt in diastole; blood returns to the LV. Wide pulse pressure, large dilated LV, early diastolic decrescendo murmur at Erb's point.") },
+    ms: { n: L("Митрална стеноза", "Mitral stenosis"), set: {"Rmv": 0.08, "Pv": 22}, snd: 1, info: L("Стеснен митрален отвор: високо налягане в ЛП, силен S1, opening snap и нисък диастолен тътен с пресистолно усилване. Слушай с бел на върха.", "Narrowed mitral orifice: high LA pressure, loud S1, opening snap and a low diastolic rumble with presystolic accentuation. Listen with the bell at the apex.") },
+    mvp: { n: L("Пролапс на митралната клапа", "Mitral valve prolapse"), set: {"Vmvp": 90, "Rmvp": 3}, snd: 1, info: L("Средносистолно щракане, последвано от късносистолен шум. Валсалва и изправяне приближават щракането към S1.", "Midsystolic click followed by a late systolic murmur. Valsalva and standing bring the click closer to S1.") },
+    hf3: { n: L("Систолна СН (S3)", "Systolic heart failure (S3)"), set: {"Ees": 1.2, "Pv": 20}, snd: 1, info: L("Слаба, разширена камера с високо налягане на пълнене: ранното пълнене спира рязко и дава S3. S1 е тих.", "Weak, dilated ventricle with high filling pressure: early filling stops abruptly and produces S3. S1 is soft.") },
+    stiff4: { n: L("Скована камера (S4)", "Stiff ventricle (S4)"), set: {"k": 0.035, "Pv": 14}, snd: 1, info: L("Хипертрофирала, скована ЛК: предсърдното съкращение рязко вдига налягането в ЛК и дава S4 точно преди S1.", "Hypertrophied, stiff LV: atrial contraction raises LV pressure sharply and produces S4 just before S1.") }
   };
   const PH = [null,
     L("Изоволумично съкращение", "Isovolumic contraction"), L("Бързо изтласкване", "Rapid ejection"), L("Бавно изтласкване", "Reduced ejection"),
@@ -155,16 +160,21 @@
   };
 
   // ---------- 2D: Wiggers диаграма + PV примка от кръгов буфер ----------
-  const NB = 1400, B = { t: new Float32Array(NB), plv: new Float32Array(NB), pao: new Float32Array(NB), pla: new Float32Array(NB), v: new Float32Array(NB), ph: new Uint8Array(NB), i: 0, n: 0, last: -1 };
+  const NB = 1400, B = { t: new Float32Array(NB), plv: new Float32Array(NB), pao: new Float32Array(NB), pla: new Float32Array(NB), v: new Float32Array(NB), ph: new Uint8Array(NB), ms: new Float32Array(NB), md: new Float32Array(NB), mc: new Float32Array(NB), qa: new Float32Array(NB), i: 0, n: 0, last: -1 };
   let ref = null; // предишна примка (сиво) за сравнение след смяна на пресета
-  function bufReset() { if (B.n > 50) ref = loopPts(); B.i = 0; B.n = 0; B.last = -1; }
-  function bufPush(t, s, d) { const k = B.i; B.t[k] = t; B.plv[k] = d.P_lv; B.pao[k] = s.P_ao; B.pla[k] = d.P_la; B.v[k] = s.V_lv; B.ph[k] = d.phase; B.i = (k + 1) % NB; if (B.n < NB) B.n++; }
+  function bufReset() { if (B.n > 50) ref = loopPts(); B.i = 0; B.n = 0; B.last = -1; MK.i = 0; MK.n = 0; PL.c = null; }
+  function bufPush(t, s, d) { const k = B.i; B.t[k] = t; B.plv[k] = d.P_lv; B.pao[k] = s.P_ao; B.pla[k] = d.P_la; B.v[k] = s.V_lv; B.ph[k] = d.phase;
+    const P = S.full || S.p, m = s.sum || {}; B.qa[k] = d.Q_av > 0 && m.Qav_max > 0 ? Math.sqrt(Math.min(1, d.Q_av / m.Qav_max)) : 0;
+    murm(s, P, d, s.tc); let a = 0, b = 0, c = 0; const si = siteI();
+    for (let j = 0; j < MUR.length; j++) { const v = SND.lv[j] * MUR[j].g[si] * chestK(MUR[j].c) * 0.35; if (MUR[j].cl === "sys") a += v * v; else if (MUR[j].cl === "dia") b += v * v; else c += v * v; }
+    B.ms[k] = Math.sqrt(a); B.md[k] = Math.sqrt(b); B.mc[k] = Math.sqrt(c);
+    B.i = (k + 1) % NB; if (B.n < NB) B.n++; }
   function each(fromT, fn) { for (let j = 0; j < B.n; j++) { const k = (B.i - B.n + j + NB) % NB; if (B.t[k] >= fromT) fn(k); } }
   function loopPts() { const T = 60 / S.p.HR, tn = B.t[(B.i - 1 + NB) % NB], x = [], y = []; each(tn - T, k => { x.push(B.v[k]); y.push(B.plv[k]); }); return { x, y }; }
   const css = (v, d) => { try { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d; } catch (e) { return d; } };
 
   function draw(g, p, R, t, dt, s) {
-    const cw = 640, ch = 340, x0 = 52, x1 = cw - 14, yP0 = 18, yP1 = 210, yV0 = 232, yV1 = 326;
+    const cw = 640, ch = 440, x0 = 52, x1 = cw - 14, yP0 = 18, yP1 = 210, yV0 = 232, yV1 = 326;
     const ink = css("--ink", "#1D1D1F"), mut = css("--muted", "#5E5E63"), line = css("--line", "rgba(29,29,31,.12)");
     g.clearRect(0, 0, cw, ch); g.font = "12px Commissioner, sans-serif"; g.lineWidth = 1;
     if (!B.n) return;
@@ -173,8 +183,8 @@
     const YP = v => yP1 - v / Pmax * (yP1 - yP0), YV = v => yV1 - (v - 20) / 160 * (yV1 - yV0);
     // ленти на фазите (сиви тонове)
     let pk = -1, px = x0;
-    each(t0, k => { const ph = B.ph[k], xx = X(B.t[k]); if (ph !== pk) { if (pk > 0) { g.fillStyle = (pk === 1 || pk === 4) ? "rgba(73,80,87,.13)" : (pk <= 3 ? "rgba(134,142,150,.09)" : "rgba(0,0,0,0)"); g.fillRect(px, yP0, xx - px, yV1 - yP0); } pk = ph; px = xx; } });
-    if (pk > 0) { g.fillStyle = (pk === 1 || pk === 4) ? "rgba(73,80,87,.13)" : (pk <= 3 ? "rgba(134,142,150,.09)" : "rgba(0,0,0,0)"); g.fillRect(px, yP0, x1 - px, yV1 - yP0); }
+    each(t0, k => { const ph = B.ph[k], xx = X(B.t[k]); if (ph !== pk) { if (pk > 0) { g.fillStyle = (pk === 1 || pk === 4) ? "rgba(73,80,87,.13)" : (pk <= 3 ? "rgba(134,142,150,.09)" : "rgba(0,0,0,0)"); g.fillRect(px, yP0, xx - px, 436 - yP0); } pk = ph; px = xx; } });
+    if (pk > 0) { g.fillStyle = (pk === 1 || pk === 4) ? "rgba(73,80,87,.13)" : (pk <= 3 ? "rgba(134,142,150,.09)" : "rgba(0,0,0,0)"); g.fillRect(px, yP0, x1 - px, 436 - yP0); }
     // мрежа и оси
     g.strokeStyle = line; g.fillStyle = mut; g.textAlign = "right"; g.textBaseline = "middle";
     for (let v = 0; v <= Pmax; v += 40) { g.beginPath(); g.moveTo(x0, YP(v)); g.lineTo(x1, YP(v)); g.stroke(); g.fillText(v, x0 - 6, YP(v)); }
@@ -184,7 +194,8 @@
     const curve = (arr, Y, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); let st = 0; each(t0, k => { const xx = X(B.t[k]), yy = Y(arr[k]); if (!st) { g.moveTo(xx, yy); st = 1; } else g.lineTo(xx, yy); }); g.stroke(); };
     curve(B.pao, YP, ZCc.blue, 2.2); curve(B.pla, YP, ZCc.vio, 2); curve(B.plv, YP, ZCc.red, 2.4); curve(B.v, YV, ZCc.teal, 2.2);
     // маркер „сега“
-    g.strokeStyle = ink; g.lineWidth = 1.2; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x1, yP0); g.lineTo(x1, yV1); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = ink; g.lineWidth = 1.2; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x1, yP0); g.lineTo(x1, 436); g.stroke(); g.setLineDash([]);
+    drawPCG(g, X, t0, tn, T, x0, x1, 334, 438);
     // надписи на кривите (вдясно, без застъпване)
     const d = inst(s, S.full || S.p, {}), labs = [[YP(d.P_lv), ZCc.red, L("ЛК", "LV")], [YP(s.P_ao), ZCc.blue, L("аорта", "aorta")], [YP(d.P_la), ZCc.vio, L("ЛП", "LA")]].map(l => (l[0] = Math.min(yP1 - 6, l[0] - 8), l)).sort((a, b) => b[0] - a[0]);
     for (let j = 1; j < labs.length; j++) if (labs[j - 1][0] - labs[j][0] < 14) labs[j][0] = labs[j - 1][0] - 14;
@@ -231,22 +242,351 @@
       expl: L("LVSP ≈180 mmHg при аортно ≈105 mmHg: градиент ≈75 mmHg. Струята през тесния отвор е бърза, а ударният обем леко пада.", "LVSP ≈180 mmHg with aortic ≈105 mmHg: a gradient of ≈75 mmHg. The jet through the narrow orifice is fast and stroke volume falls slightly.") },
     { q: L("Включи „Митрална регургитация“. Какво става с налягането в ЛП и с дебита напред?", "Select “Mitral regurgitation”. What happens to LA pressure and forward output?"),
       opts: [L("P_ЛП ↑ (v-вълна), дебитът напред ↓", "P_LA ↑ (v wave), forward output ↓"), L("P_ЛП ↓, дебитът ↑", "P_LA ↓, output ↑"), L("Без промяна", "No change")], a: 0, set: { pre: "mr" },
-      expl: L("В систолата около половината от SV (RF ≈0,5) се връща в ЛП: върхът на P_ЛП расте (≈9 → ≈12 mmHg), а CO пада (≈5 → ≈3,3 L/min), въпреки че EF изглежда висока (≈0,78).", "In systole about half of SV (RF ≈0.5) flows back into the LA: peak P_LA rises (≈9 → ≈12 mmHg) and CO falls (≈5 → ≈3.3 L/min), although EF looks high (≈0.78).") }
+      expl: L("В систолата около половината от SV (RF ≈0,5) се връща в ЛП: върхът на P_ЛП расте (≈9 → ≈12 mmHg), а CO пада (≈5 → ≈3,3 L/min), въпреки че EF изглежда висока (≈0,78).", "In systole about half of SV (RF ≈0.5) flows back into the LA: peak P_LA rises (≈9 → ≈12 mmHg) and CO falls (≈5 → ≈3.3 L/min), although EF looks high (≈0.78).") },
+    { q: L("Пусни пресета „Аортна стеноза“ и гледай ФКГ при издишване. В какъв ред идват компонентите на S2?", "Run the Aortic stenosis preset and watch the PCG in expiration. In what order do the S2 components come?"),
+      opts: [L("A2, после P2 (нормален ред)", "A2 then P2 (normal order)"), L("P2, после A2 (обърнато разцепване)", "P2 then A2 (reversed splitting)"), L("Единичен тон, без промяна", "A single sound, unchanged")], a: 1, set: {"pre": "as"},
+      expl: L("Изтласкването на ЛК се удължава и A2 закъснява с ≈ 40 ms (dA2 в отчета). При издишване P2 идва преди A2. При вдишване P2 се измества по-късно и двата тона се сливат: парадоксално разцепване.", "LV ejection is prolonged and A2 is delayed by ≈ 40 ms (dA2 in the readout). In expiration P2 comes before A2. On inspiration P2 moves later and the two merge: paradoxical splitting.") },
+    { q: L("Пусни „Митрална стеноза“, после вдигни HR до 110/min. Какво става с интервала A2–OS и с тътена?", "Run Mitral stenosis, then raise HR to 110/min. What happens to the A2–OS interval and the rumble?"),
+      opts: [L("A2–OS се скъсява, тътенът се усилва", "A2–OS shortens, the rumble gets louder"), L("A2–OS се удължава, тътенът изчезва", "A2–OS lengthens, the rumble disappears"), L("Нищо не се променя", "Nothing changes")], a: 0, set: {"pre": "ms", "sl": {"HR": 110}},
+      expl: L("Диастолата се скъсява и налягането в ЛП расте: клапата се отваря по-рано (A2–OS ≈ 85 → 71 ms), а градиентът и потокът растат, затова тътенът е по-силен (G ≈ 1,3 → 1,9). Затова тахикардията (и мъжденето) се понася зле при MS.", "Diastole shortens and LA pressure rises: the valve opens earlier (A2–OS ≈ 85 → 71 ms), and the gradient and flow increase, so the rumble is louder (G ≈ 1.3 → 1.9). This is why tachycardia (and AF) is poorly tolerated in MS.") },
+    { q: L("Пусни „Пролапс на митралната клапа“ и маневрата „Валсалва / изправяне“. Накъде се мести щракането?", "Run Mitral valve prolapse with the Valsalva / standing manoeuvre. Which way does the click move?"),
+      opts: [L("Към S1 (по-рано)", "Toward S1 (earlier)"), L("Към S2 (по-късно)", "Toward S2 (later)"), L("Изчезва", "It disappears")], a: 0, set: {"pre": "mvp", "sl": {"Pv": 5}},
+      expl: L("По-малкото пълнене (EDV ≈ 87 mL) значи, че камерата е под критичния обем още в началото на изтласкването. Щракането идва веднага след S1, а шумът е по-дълъг. При клякане (Pv 14) щракането отива ≈ 89 ms след отварянето на аортната клапа.", "Less filling (EDV ≈ 87 mL) means the ventricle is below the critical volume from the start of ejection. The click comes right after S1 and the murmur is longer. With squatting (Pv 14) the click moves to ≈ 89 ms after aortic valve opening.") },
+    { q: L("Пусни „Систолна СН (S3)“ и слушай на върха с бел. Къде е допълнителният тон?", "Run Systolic heart failure (S3) and listen at the apex with the bell. Where is the extra sound?"),
+      opts: [L("Точно преди S1", "Just before S1"), L("≈ 120 ms след S2, в края на бързото пълнене", "≈ 120 ms after S2, at the end of rapid filling"), L("Между S1 и S2", "Between S1 and S2")], a: 1, set: {"pre": "hf3"},
+      expl: L("S3 съвпада с рязкото спиране на ранния приток (A2–S3 ≈ 120 ms в модела). Тонът е нисък, затова е по-ясен с бела. Пресетът дава и S4 (високо налягане на пълнене); при „Скована камера“ има само S4, точно преди S1.", "S3 coincides with abrupt deceleration of early inflow (A2–S3 ≈ 120 ms in the model). It is low-pitched, so it is clearer with the bell. This preset also gives S4 (high filling pressure); the Stiff ventricle preset has only S4, just before S1.") }
   ];
+
+
+  // ---------- ТОНОВЕ И ШУМОВЕ (design/topics/cardio/spec_sounds.json) ----------
+  // Събитията (M1, AO, AC, MO, щракане) идват от модела в реално време; S3, S4 и P2 — по времената от предишния цикъл (s.sum).
+  // Дясното сърце (T1, P2, десни шумове) е приближение: закъснение спрямо левите събития + дишане.
+  const SITES = [
+    { k: "aortic", n: L("Аортна", "Aortic"), w: L("II междуребрие, десен стернален ръб", "2nd right intercostal space, right sternal border"), x: -0.16, y: 0.2 },
+    { k: "pulmonic", n: L("Пулмонална", "Pulmonic"), w: L("II междуребрие, ляв стернален ръб", "2nd left intercostal space, left sternal border"), x: 0.16, y: 0.2 },
+    { k: "erb", n: L("Erb", "Erb"), w: L("III междуребрие, ляв стернален ръб", "3rd left intercostal space, left sternal border"), x: 0.16, y: 0.36 },
+    { k: "tricuspid", n: L("Трикуспидална", "Tricuspid"), w: L("IV–V междуребрие, долен ляв стернален ръб", "4th–5th left intercostal space, lower left sternal border"), x: 0.12, y: 0.6 },
+    { k: "mitral", n: L("Митрална (връх)", "Mitral (apex)"), w: L("V междуребрие, медиоклавикуларна линия вляво", "5th left intercostal space, midclavicular line"), x: 0.5, y: 0.64 }
+  ];
+  // gain по точки [aortic, pulmonic, erb, tricuspid, mitral] (spec ui.points.gain: 1 най-добро място, 0,6 съседно, 0,3 останалите; ирадиация 0,5)
+  const COL = { ink: "#1D1D1F", right: "#7950f2", gal: "#0c8599", clk: "#e8590c", sys: "#e03131", dia: "#1c7ed6", cont: "#9c36b5" };
+  const TONES = [
+    { k: "M1", lab: "S1", b: [30, 150], c: 60, dur: 60, rel: 1, col: "ink", g: [0.5, 0.5, 0.6, 0.8, 1] },
+    { k: "T1", lab: "", b: [30, 150], c: 70, dur: 50, rel: 0.6, col: "right", right: 1, g: [0.3, 0.3, 0.6, 1, 0.6] },
+    { k: "A2", lab: "A2", b: [50, 250], c: 100, dur: 40, rel: 0.9, col: "ink", g: [1, 0.8, 0.7, 0.5, 0.5] },
+    { k: "P2", lab: "P2", b: [50, 250], c: 110, dur: 35, rel: 0.9, col: "right", right: 1, g: [0.3, 1, 0.6, 0.3, 0.2] },
+    { k: "S3", lab: "S3", b: [20, 70], c: 40, dur: 50, rel: 0.4, col: "gal", g: [0.3, 0.3, 0.3, 0.6, 1] },
+    { k: "S4", lab: "S4", b: [20, 60], c: 35, dur: 50, rel: 0.35, col: "gal", g: [0.3, 0.3, 0.3, 0.6, 1] },
+    { k: "EC", lab: "EC", b: [100, 400], c: 200, dur: 15, rel: 0.6, col: "clk", g: [1, 0.6, 0.6, 0.6, 1] },
+    { k: "ECp", lab: "EC", b: [100, 400], c: 200, dur: 15, rel: 0.6, col: "clk", right: 1, g: [0.3, 1, 0.6, 0.3, 0.3] },
+    { k: "OS", lab: "OS", b: [80, 300], c: 150, dur: 30, rel: 0.7, col: "clk", g: [0.3, 0.3, 0.6, 1, 0.8] },
+    { k: "C", lab: "C", b: [100, 400], c: 220, dur: 15, rel: 0.6, col: "clk", g: [0.3, 0.3, 0.3, 0.6, 1] },
+    { k: "PK", lab: "PK", b: [60, 200], c: 110, dur: 40, rel: 0.7, col: "gal", g: [0.3, 0.3, 0.6, 1, 1] },
+    { k: "TP", lab: "TP", b: [30, 100], c: 60, dur: 40, rel: 0.5, col: "gal", g: [0.3, 0.3, 0.3, 0.6, 1] }
+  ];
+  const TI = {}; TONES.forEach((t, i) => (TI[t.k] = i));
+  // шумове: b = лента (Hz), cl = систолен / диастолен / непрекъснат, g = gain по точки
+  const MUR = [
+    { k: "INN", n: L("Функционален систолен шум", "Innocent systolic murmur"), b: [80, 200], cl: "sys", g: [0.6, 1, 1, 0.6, 0.3] },
+    { k: "AS", n: L("Аортна стеноза", "Aortic stenosis"), b: [100, 400], cl: "sys", g: [1, 0.6, 0.6, 0.3, 0.5] },
+    { k: "MR", n: L("Митрална регургитация", "Mitral regurgitation"), b: [150, 400], cl: "sys", g: [0.2, 0.2, 0.3, 0.4, 1] },
+    { k: "AR", n: L("Аортна регургитация", "Aortic regurgitation"), b: [200, 500], cl: "dia", g: [0.8, 0.6, 1, 0.6, 0.5] },
+    { k: "MS", n: L("Митрална стеноза", "Mitral stenosis"), b: [30, 120], cl: "dia", g: [0.15, 0.15, 0.15, 0.3, 1] },
+    { k: "AF", n: L("Austin Flint", "Austin Flint"), b: [30, 120], cl: "dia", g: [0.15, 0.15, 0.15, 0.3, 1] },
+    { k: "TR", n: L("Трикуспидална регургитация", "Tricuspid regurgitation"), b: [150, 400], cl: "sys", right: 1, g: [0.3, 0.3, 0.6, 1, 0.5] },
+    { k: "TS", n: L("Трикуспидална стеноза", "Tricuspid stenosis"), b: [40, 150], cl: "dia", right: 1, g: [0.3, 0.3, 0.5, 1, 0.4] },
+    { k: "PS", n: L("Пулмонална стеноза", "Pulmonary stenosis"), b: [100, 400], cl: "sys", right: 1, g: [0.6, 1, 0.6, 0.3, 0.3] },
+    { k: "PR", n: L("Пулмонална регургитация", "Pulmonary regurgitation"), b: [150, 450], cl: "dia", right: 1, g: [0.5, 1, 1, 0.5, 0.3] },
+    { k: "VSD", n: L("Камерен септален дефект", "Ventricular septal defect"), b: [150, 500], cl: "sys", g: [0.5, 0.6, 1, 1, 0.6] },
+    { k: "ASD", n: L("Предсърден септален дефект", "Atrial septal defect"), b: [80, 250], cl: "sys", g: [0.3, 1, 0.6, 0.3, 0.3] },
+    { k: "PDA", n: L("Персистиращ дуктус артериозус", "Patent ductus arteriosus"), b: [50, 400], cl: "cont", g: [0.5, 1, 0.6, 0.3, 0.3] },
+    { k: "HOCM", n: L("Хипертрофична обструктивна кардиомиопатия", "Hypertrophic obstructive cardiomyopathy"), b: [100, 350], cl: "sys", g: [0.3, 0.3, 0.6, 1, 1] }
+  ];
+  const MI = {}; MUR.forEach((m, i) => { MI[m.k] = i; m.c = Math.sqrt(m.b[0] * m.b[1]); m.Q = Math.min(2, Math.max(0.8, 1.2 * m.c / (m.b[1] - m.b[0]))); });
+  const CLN = { sys: L("систолен", "systolic"), dia: L("диастолен", "diastolic"), cont: L("непрекъснат", "continuous") };
+  // „Само звук“: пороци извън модела на лявото сърце
+  const XTRA = [
+    ["", L("няма", "none")], ["VSD", L("Камерен септален дефект (VSD)", "Ventricular septal defect (VSD)")], ["ASD", L("Предсърден септален дефект (ASD)", "Atrial septal defect (ASD)")],
+    ["PDA", L("Персистиращ дуктус (PDA)", "Patent ductus arteriosus (PDA)")], ["TR", L("Трикуспидална регургитация", "Tricuspid regurgitation")], ["TS", L("Трикуспидална стеноза", "Tricuspid stenosis")],
+    ["PS", L("Пулмонална стеноза", "Pulmonary stenosis")], ["PR", L("Пулмонална регургитация", "Pulmonary regurgitation")], ["GS", L("Graham Steell (PR + белодробна хипертония)", "Graham Steell (PR + pulmonary hypertension)")],
+    ["HOCM", L("Хипертрофична обструктивна КМП", "Hypertrophic obstructive CMP")], ["PK", L("Перикарден удар", "Pericardial knock")], ["TP", L("Tumor plop (миксом)", "Tumor plop (myxoma)")],
+    ["LBBB", L("Ляв бедрен блок", "Left bundle branch block")], ["RBBB", L("Десен бедрен блок", "Right bundle branch block")], ["PH", L("Белодробна хипертония (силен P2)", "Pulmonary hypertension (loud P2)")],
+    ["YOUNG", L("Млад човек / спортист (S3)", "Young person / athlete (S3)")]
+  ];
+  const SPLIT = { phys: [15, 30, L("физиологично", "physiologic")], wide: [45, 25, L("широко", "wide")], fixed: [50, 5, L("фиксирано", "fixed")], paradox: [15, 30, L("парадоксално", "paradoxical")] };
+  const MAN = {
+    none: { n: L("няма", "none") },
+    insp: { n: L("Вдишване", "Inspiration") },
+    valsalva: { n: L("Валсалва / изправяне", "Valsalva / standing"), f: (o, p) => { o.Pv = Math.max(3, p.Pv - 4.5); o.HR = Math.min(180, p.HR + 15); } },
+    squat: { n: L("Клякане / вдигане на краката", "Squatting / leg raise"), f: (o, p) => { o.Pv = Math.min(25, p.Pv + 4); o.R = p.R * 1.2; } },
+    grip: { n: L("Хандгрип", "Handgrip"), f: (o, p) => { o.R = p.R * 1.45; o.HR = Math.min(180, p.HR + 8); } },
+    amyl: { n: L("Амилнитрит", "Amyl nitrite"), f: (o, p) => { o.R = p.R * 0.65; o.HR = Math.min(180, p.HR + 18); } },
+    llat: { n: L("Ляв страничен декубитус", "Left lateral decubitus") },
+    fwd: { n: L("Наведен напред, издишване", "Leaning forward, expiration") }
+  };
+  // препоръчана точка и слушалка за пресет / звук
+  const REC = { as: ["aortic", "dia"], mr: ["mitral", "dia"], ar: ["erb", "dia"], ms: ["mitral", "bell"], mvp: ["mitral", "dia"], hf3: ["mitral", "bell"], stiff4: ["mitral", "bell"],
+    VSD: ["erb", "dia"], ASD: ["pulmonic", "dia"], PDA: ["pulmonic", "dia"], TR: ["tricuspid", "dia"], TS: ["tricuspid", "bell"], PS: ["pulmonic", "dia"], PR: ["pulmonic", "dia"], GS: ["pulmonic", "dia"],
+    HOCM: ["tricuspid", "dia"], PK: ["mitral", "dia"], TP: ["mitral", "bell"], LBBB: ["pulmonic", "dia"], RBBB: ["pulmonic", "dia"], PH: ["pulmonic", "dia"], YOUNG: ["mitral", "bell"] };
+  const SND = { site: 4, chest: "dia", resp: "auto", man: "none", x: "", vol: 0.7, rt: 0, r: 0, lv: new Float32Array(MUR.length), Gm: new Float32Array(MUR.length) };
+  const siteI = () => SND.site;
+  const chestK = c => (SND.chest === "bell" ? (c <= 150 ? 1 : 150 / c) : (c >= 120 ? 1 : Math.pow(c / 120, 1.2)));
+  const respNow = t => (SND.man === "insp" || SND.resp === "in" ? 1 : SND.resp === "ex" ? 0 : (1 - Math.cos(2 * Math.PI * t / 4)) / 2);
+  const splitMode = () => (SND.x === "ASD" ? "fixed" : SND.x === "PS" || SND.x === "RBBB" ? "wide" : SND.x === "LBBB" ? "paradox" : "phys");
+  const ampG = G => (G >= 1 ? Math.pow(10, 0.3 * (G - 3)) : 0); // +6 dB на степен; G < 1 не се чува
+  // множител на маневрите „само звук“ (ляв декубитус, наведен напред)
+  function manK(key) {
+    if (SND.man === "llat" && SND.site === 4 && (key === "S3" || key === "S4" || key === "MS" || key === "AF")) return 1.5;
+    if (SND.man === "fwd" && (SND.site === 1 || SND.site === 2) && (key === "AR" || key === "PR")) return 1.5;
+    return 1;
+  }
+  // гъвкав клас „отваряне/затваряне на дясното сърце“ — Carvallo: десните ×(1 + 0,4·resp), левите ×(1 − 0,1·resp)
+  const respK = (right, r) => (right ? 1 + 0.4 * r : 1 - 0.1 * r);
+
+  // обвивка на шумовете a(t)·A(G) в момента (без gain по точка); пише SND.lv и SND.Gm
+  function murm(s, P, d, tc) {
+    const m = s.sum || {}, lv = SND.lv, Gm = SND.Gm, r = SND.r, x = SND.x; lv.fill(0); Gm.fill(0);
+    if (!m.EDV) return;
+    const Wej = d.Q_av > 0 ? (d.P_lv - s.P_ao) * d.Q_av : 0, Wmr = d.Q_mv < 0 ? (d.P_lv - d.P_la) * -d.Q_mv : 0, War = d.Q_av < 0 ? (s.P_ao - d.P_lv) * -d.Q_av : 0;
+    const Wms = d.Q_mv > 0 && d.mv_open ? (d.P_la - d.P_lv) * d.Q_mv : 0, sq = (w, pk) => (pk > 0 && w > 0 ? Math.min(1, Math.sqrt(w / pk)) : 0);
+    const set = (k, G, a) => { const i = MI[k]; Gm[i] = G; lv[i] = ampG(G) * a * respK(MUR[i].right, r) * manK(k); };
+    set(P.Rav > 0.02 ? "AS" : "INN", m.G_as, sq(Wej, m.W_ej));
+    set("MR", m.G_mr, sq(Wmr, m.W_mr));
+    set("AR", m.G_ar, sq(War, m.W_ar));
+    if (P.Rmv > 0.02) set("MS", m.G_ms, sq(Wms, m.W_ms));
+    const fAF = clamp((m.RSV_ao - 40) / 30, 0, 1), qmv = d.Q_mv > 0 && d.mv_open && m.Qmv_max > 0 ? Math.min(1, d.Q_mv / m.Qmv_max) : 0;
+    if (fAF > 0) set("AF", 1 + fAF, qmv);
+    if (!x) return;
+    const T = 60 / P.HR, ramp = (t, a, b) => Math.max(0, Math.min(1, (t - a) / 0.02, (b - t) / 0.02));
+    const qav = d.Q_av > 0 && m.Qav_max > 0 ? Math.sqrt(Math.min(1, d.Q_av / m.Qav_max)) : 0;
+    if (x === "TR") set("TR", 2.5, ramp(tc, (m.t_M1 || 0) + 0.025, PL.tP2));
+    else if (x === "TS") set("TS", 1.5, qmv);
+    else if (x === "PS") set("PS", 3, B.n > 10 ? B.qa[(B.i - 10 + NB) % NB] : 0); // форма на изтласкването, 30 ms по-късно
+    else if (x === "PR" || x === "GS") set("PR", x === "GS" ? 2.5 : 2, tc > PL.tP2 ? Math.exp(-(tc - PL.tP2) / 0.15) : 0);
+    else if (x === "VSD") set("VSD", 4 + 20 * Math.log10(Math.sqrt(P.R / 1.1)) / 6, d.P_lv > 25 && (d.phase <= 4) ? clamp((d.P_lv - 25) / Math.max(1, m.LVSP - 25), 0, 1) : 0);
+    else if (x === "ASD") set("ASD", 2, sq(Wej, m.W_ej));
+    else if (x === "PDA") set("PDA", 3, clamp((s.P_ao - (10 + 15 * d.e_lv)) / Math.max(1, m.SBP - 10), 0, 1));
+    else if (x === "HOCM") {
+      const F = clamp(1 + (55 - m.ESV) / 20, 0.3, 2), u = d.av_open && s.ejT > 0 ? (tc - s.tAO) / s.ejT : -1;
+      set("HOCM", 3 + 20 * Math.log10(F) / 6, u >= 0 && u <= 1 ? (u < 0.6 ? u / 0.6 : (1 - u) / 0.4) : 0);
+    }
+    void T;
+  }
+
+  // ---------- събития за тоновете ----------
+  const MKN = 64, MK = { t: new Float64Array(MKN), k: new Uint8Array(MKN), a: new Float32Array(MKN), i: 0, n: 0 };
+  const PL = { c: null, fM1: 0, fAO: 0, fAC: 0, fMO: 0, fCl: 0, tS3: -1, tS4: -1, tP2: 9, fS3: 0, fS4: 0, fP2: 0, I3: 0, I4: 0, a2p2: 0 };
+  // ключ, време в моделните секунди (tsim), относителна сила
+  function fire(key, tt, I) {
+    if (!(I > 0)) return;
+    const i = TI[key], t = TONES[i], a = I * t.rel * respK(t.right, SND.r) * manK(key);
+    const k = MK.i; MK.t[k] = tt; MK.k[k] = i; MK.a[k] = a; MK.i = (k + 1) % MKN; if (MK.n < MKN) MK.n++;
+    AU.hit(i, tt, a * t.g[siteI()]);
+  }
+  function events(s, P, tsim) {
+    const c = s.c, m = s.sum || {}, tc = s.tc, x = SND.x, r = SND.r;
+    if (PL.c !== c) { // нов цикъл: планирай S3, S4 и P2 по предишния цикъл
+      PL.c = c; PL.fM1 = PL.fAO = PL.fAC = PL.fMO = PL.fCl = PL.fS3 = PL.fS4 = PL.fP2 = 0;
+      const T = 60 / P.HR, sp = SPLIT[splitMode()], ex = x === "LBBB" ? 0.05 : 0;
+      let tP2 = tACref(T) + (sp[0] + sp[1] * r) / 1000;
+      if (m.t_AC > 0) { const a2 = m.t_AC - 0.005 * r + ex; tP2 = clamp(tP2, a2 - 0.1, a2 + 0.1); PL.a2p2 = (tP2 - a2) * 1000; }
+      PL.tP2 = tP2; PL.tS3 = m.t_S3; PL.tS4 = m.t_S4;
+      PL.I3 = m.I_S3 || 0; if (x === "YOUNG" && P.Rmv <= 0.02 && m.ph6) PL.I3 = Math.max(PL.I3, 0.4);
+      PL.I4 = m.I_S4 || 0;
+    }
+    if (!PL.fM1 && c.tM1 >= 0) { PL.fM1 = 1; fire("M1", tsim, m.I_S1 || 1); fire("T1", tsim + (x === "RBBB" ? 0.055 : 0.025), 1); }
+    if (!PL.fAO && c.tAO >= 0) {
+      PL.fAO = 1;
+      if (P.Rav > 0.02 && P.Rav <= 0.2) fire("EC", tsim + 0.02, 1);
+      if (x === "PS") fire("ECp", tsim + 0.01 - 0.015 * r, 1 - 0.7 * r);
+    }
+    if (!PL.fAC && c.tAC >= 0) {
+      PL.fAC = 1; const ex = x === "LBBB" ? 0.05 : 0;
+      fire("A2", tsim - 0.005 * r + ex, m.I_A2 || 1);
+      if (x === "PK") fire("PK", tsim + 0.1, 1);
+      if (x === "TP") fire("TP", tsim + 0.11, 1);
+    }
+    if (!PL.fMO && c.tMO >= 0) { PL.fMO = 1; if (P.Rmv > 0.02) fire("OS", tsim, m.I_OS || 0.5); }
+    if (!PL.fCl && c.tCl >= 0) { PL.fCl = 1; if (P.Vmvp > 0) fire("C", tsim, 1); }
+    if (!PL.fP2 && tc >= PL.tP2) { PL.fP2 = 1; fire("P2", tsim, 0.5 * (x === "PH" || x === "GS" ? 2 : x === "PS" ? 0.4 : 1)); }
+    if (!PL.fS3 && PL.tS3 > 0 && tc >= PL.tS3) { PL.fS3 = 1; fire("S3", tsim, PL.I3); }
+    if (!PL.fS4 && PL.tS4 > 0 && tc >= PL.tS4) { PL.fS4 = 1; fire("S4", tsim, PL.I4); }
+  }
+
+  // ---------- Web Audio (създава се само при докосване на „Слушай“) ----------
+  const LAT = 0.06;
+  const AU = {
+    ctx: null, on: 0, w0: 0, t0: 0, last: -1,
+    start() {
+      const AC = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext); if (!AC) return false;
+      const ctx = new AC(); this.ctx = ctx; const sr = ctx.sampleRate;
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+      const an = ctx.createAnalyser(); an.fftSize = 2048; this.an = an; this.buf = new Float32Array(an.fftSize);
+      const master = ctx.createGain(); master.gain.value = 0.5 * SND.vol; this.master = master;
+      const f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(); this.f1 = f1; this.f2 = f2;
+      f1.connect(f2); f2.connect(master); master.connect(comp); comp.connect(an); an.connect(ctx.destination);
+      this.chest();
+      // тонове: предварително генерирани буфери (2–3 затихващи синусоиди + кратък шумов щрак), gain за всеки вид
+      this.tb = TONES.map(t => {
+        const n = Math.ceil(sr * t.dur * 3 / 1000), b = ctx.createBuffer(1, n, sr), y = b.getChannelData(0), tau = t.dur / 3000;
+        const fr = [t.c, Math.min(t.b[1], t.c * 1.6), Math.min(t.b[1], t.c * 2.3)], am = [1, 0.6, 0.35]; let pk = 0, lp = 0;
+        for (let j = 0; j < n; j++) {
+          const tt = j / sr, env = Math.min(1, tt / 0.003) * Math.exp(-tt / tau); let v = 0;
+          for (let q = 0; q < 3; q++) v += am[q] * Math.sin(2 * Math.PI * fr[q] * tt + q);
+          lp += 0.35 * ((Math.random() * 2 - 1) - lp); v += 0.5 * lp * Math.exp(-tt / (tau / 2));
+          y[j] = v * env; if (Math.abs(y[j]) > pk) pk = Math.abs(y[j]);
+        }
+        for (let j = 0; j < n; j++) y[j] /= pk || 1;
+        return b;
+      });
+      this.tg = TONES.map(() => { const g = ctx.createGain(); g.gain.value = 0; g.connect(f1); return g; });
+      // шумове: два бели шума (loop) → bandpass → gain
+      const nb = () => { const b = ctx.createBuffer(1, sr * 2, sr), y = b.getChannelData(0); for (let j = 0; j < y.length; j++) y[j] = Math.random() * 2 - 1; const src = ctx.createBufferSource(); src.buffer = b; src.loop = true; return src; };
+      this.ns = [nb(), nb()];
+      this.mg = MUR.map((m, i) => {
+        const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = m.c; bp.Q.value = m.Q;
+        const g = ctx.createGain(); g.gain.value = 0; this.ns[i % 2].connect(bp);
+        if (m.k === "PDA") { // машинен шум: AM 10 Hz
+          const am = ctx.createGain(); am.gain.value = 0.65; const lfo = ctx.createOscillator(); lfo.frequency.value = 10; const lg = ctx.createGain(); lg.gain.value = 0.35;
+          lfo.connect(lg); lg.connect(am.gain); bp.connect(am); am.connect(g); lfo.start(); this.lfo = lfo;
+        } else bp.connect(g);
+        g.connect(f1); return g;
+      });
+      this.ns.forEach(s => s.start());
+      try { ctx.resume(); } catch (e) { /* */ }
+      this.on = 1; this.last = -1; return true;
+    },
+    stop() {
+      this.on = 0; const ctx = this.ctx; this.ctx = null; if (!ctx) return;
+      try { this.ns.forEach(s => s.stop()); if (this.lfo) this.lfo.stop(); } catch (e) { /* */ }
+      try { ctx.close(); } catch (e) { /* */ }
+    },
+    chest() {
+      if (!this.ctx) return; const f1 = this.f1, f2 = this.f2;
+      if (SND.chest === "bell") { f1.type = "lowpass"; f1.frequency.value = 200; f1.Q.value = 0.7; f2.type = "lowshelf"; f2.frequency.value = 100; f2.gain.value = 3; }
+      else { f1.type = "highpass"; f1.frequency.value = 120; f1.Q.value = 0.5; f2.type = "lowshelf"; f2.frequency.value = 100; f2.gain.value = 0; }
+    },
+    wall(tt, sp) { const w = this.w0 + (tt - this.t0) / sp + LAT, m = this.ctx.currentTime + 0.005; return w < m ? m : w; },
+    hit(i, tt, a) {
+      if (!this.on || !this.ctx || this.ctx.state !== "running" || !(a > 0)) return;
+      const when = this.wall(tt, SPD.v), src = this.ctx.createBufferSource(), g = this.tg[i];
+      src.buffer = this.tb[i]; src.playbackRate.value = 0.95 + 0.1 * Math.random();
+      g.gain.setValueAtTime(Math.min(1.5, a * 0.8), when); src.connect(g); src.start(when);
+      src.onended = () => { try { src.disconnect(); } catch (e) { /* */ } };
+    },
+    frame(tsim, moving) { // веднъж на кадър: котва за времето и обвивки на шумовете
+      if (!this.on || !this.ctx) return;
+      const now = this.ctx.currentTime; this.w0 = now; this.t0 = tsim;
+      const si = siteI();
+      for (let i = 0; i < MUR.length; i++) this.mg[i].gain.setTargetAtTime(moving ? Math.min(1.5, 0.35 * SND.lv[i] * MUR[i].g[si]) : 0, now + LAT, 0.01);
+    },
+    rms() { if (!this.an) return 0; this.an.getFloatTimeDomainData(this.buf); let q = 0; for (let j = 0; j < this.buf.length; j++) q += this.buf[j] * this.buf[j]; return Math.sqrt(q / this.buf.length); }
+  };
+  const SPD = { v: 0.5 };
+
+  // ---------- ФКГ под Wiggers (същата времева ос) ----------
+  const hsh = k => { const x = Math.sin(k * 12.9898) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
+  function drawPCG(g, X, t0, tn, T, x0, x1, y0, y1) {
+    const yc = (y0 + y1) / 2 + 6, H = (y1 - y0) / 2 - 8, si = siteI();
+    g.strokeStyle = css("--line", "rgba(29,29,31,.12)"); g.lineWidth = 1; g.beginPath(); g.moveTo(x0, yc); g.lineTo(x1, yc); g.stroke();
+    // шумове: засенчена обвивка + „шум“ вътре
+    for (const [arr, col] of [[B.ms, COL.sys], [B.md, COL.dia], [B.mc, COL.cont]]) {
+      let any = 0; each(t0, k => { if (arr[k] > 0.004) any = 1; }); if (!any) continue;
+      g.fillStyle = col + "33"; g.beginPath(); let st = 0;
+      each(t0, k => { const xx = X(B.t[k]), a = Math.min(1, arr[k]) * H; if (!st) { g.moveTo(xx, yc - a); st = 1; } else g.lineTo(xx, yc - a); });
+      for (let j = B.n - 1; j >= 0; j--) { const k = (B.i - B.n + j + NB) % NB; if (B.t[k] < t0) break; g.lineTo(X(B.t[k]), yc + Math.min(1, arr[k]) * H); }
+      g.closePath(); g.fill();
+      g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); st = 0;
+      each(t0, k => { const xx = X(B.t[k]), a = Math.min(1, arr[k]) * H * hsh(k + Math.floor(B.t[k] * 333)); if (!st) { g.moveTo(xx, yc - a); st = 1; } else g.lineTo(xx, yc - a); });
+      g.stroke();
+    }
+    // тонове: затихващи трептения
+    const labs = [];
+    for (let j = 0; j < MK.n; j++) {
+      const k = (MK.i - MK.n + j + MKN) % MKN, tm = MK.t[k]; if (tm < t0 || tm > tn) continue;
+      const t = TONES[MK.k[k]], A = Math.min(1, MK.a[k] * t.g[si] * chestK(t.c)) * H, tau = t.dur / 3000, fv = Math.min(t.c, 120), xs = X(tm), xe = Math.min(x1, X(tm + tau * 4));
+      g.strokeStyle = COL[t.col]; g.lineWidth = 1.4; g.beginPath(); g.moveTo(xs, yc);
+      for (let xx = xs; xx <= xe; xx += 0.6) { const dtt = (xx - xs) / (x1 - x0) * T; g.lineTo(xx, yc - A * Math.min(1, dtt / 0.003) * Math.exp(-dtt / tau) * Math.sin(2 * Math.PI * fv * dtt)); }
+      g.stroke();
+      if (t.lab && A > 1) labs.push([xs, t.lab, COL[t.col]]);
+    }
+    labs.sort((a, b) => a[0] - b[0]);
+    g.font = "600 11px Commissioner, sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+    let lx = -99;
+    for (let j = 0; j < labs.length; j++) {
+      let [xx, tx, col] = labs[j];
+      if ((tx === "A2" || tx === "P2") && labs[j + 1] && (labs[j + 1][1] === "P2" || labs[j + 1][1] === "A2") && labs[j + 1][0] - xx < 18) { tx = "S2"; col = COL.ink; j++; }
+      if (xx - lx < 18) continue; lx = xx; g.fillStyle = col; g.fillText(tx, Math.max(x0 + 8, Math.min(x1 - 8, xx)), y0 + 10);
+    }
+    g.save(); g.translate(13, yc); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = css("--muted", "#5E5E63"); g.font = "12px Commissioner, sans-serif"; g.fillText(T_(L("ФКГ", "PCG")), 0, 0); g.restore();
+    // фаза на дишането
+    g.textAlign = "right"; g.font = "11px Commissioner, sans-serif"; g.fillStyle = COL.right;
+    g.fillText(T_(SND.r > 0.5 ? L("вдишване", "inspiration") : L("издишване", "expiration")), x1 - 6, y1 - 3);
+  }
+
+  // най-силният шум в момента: [описание, степен]
+  function topMur() {
+    let bi = -1, bg = 0; for (let i = 0; i < MUR.length; i++) { const G = SND.Gm[i] + 20 * Math.log10(Math.max(1e-6, MUR[i].g[SND.site] * manK(MUR[i].k))) / 6; if (SND.Gm[i] >= 1 && G > bg) { bg = G; bi = i; } }
+    if (bi < 0 || bg < 1) return null; return [MUR[bi], Math.max(1, Math.min(6, Math.round(bg)))];
+  }
+  const SNDK = ["ar", "ms", "mvp", "hf3", "stiff4"];
+  const tg = (id, items, cur) => `<div class="toggle" id="${id}">${items.map(([v, n]) => `<button data-v="${v}" style="min-height:44px"${v === cur ? ' class="on"' : ""}>${n}</button>`).join("")}</div>`;
+  const lab = t => `<div style="font-size:14px;color:var(--muted);margin-top:6px">${t}</div>`;
+  function chestSVG() {
+    const pts = SITES.map((p, i) => `<g data-i="${i}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="0.16" fill="transparent"/><circle class="cdPt" cx="${p.x}" cy="${p.y}" r="0.055" fill="var(--muted)" stroke="var(--panel)" stroke-width="0.015"/></g>`).join("");
+    return `<svg id="cdChest" viewBox="-1.15 -0.12 2.3 1.12" style="width:100%;max-width:300px;height:auto;display:block;margin:4px auto 0;touch-action:manipulation" role="img" aria-label="${L("Точки за аускултация", "Auscultation sites")}">
+      <path d="M-0.95 1 C-1.02 0.6 -1 0.25 -0.82 0.05 L-0.35 -0.06 Q0 0.02 0.35 -0.06 L0.82 0.05 C1 0.25 1.02 0.6 0.95 1 Z" fill="var(--chip)" stroke="var(--line)" stroke-width="0.012"/>
+      <path d="M-0.08 0.04 L0.08 0.04 L0.07 0.78 L0 0.86 L-0.07 0.78 Z" fill="var(--panel)" stroke="var(--line)" stroke-width="0.01"/>
+      <path d="M-0.08 0.04 Q-0.45 -0.02 -0.8 0.06 M0.08 0.04 Q0.45 -0.02 0.8 0.06" fill="none" stroke="var(--muted)" stroke-width="0.02" opacity=".5"/>
+      <path d="M-0.18 0.3 C-0.2 0.55 0.05 0.72 0.52 0.68 C0.45 0.45 0.25 0.3 0.05 0.24 Z" fill="${COL.sys}" opacity=".12"/>${pts}</svg>`;
+  }
+  function auscHTML() {
+    const opt = a => a.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
+    return `<div class="card" id="cdAus" style="padding:12px;margin-top:12px">
+      <h3 style="margin:0 0 6px">${L("Аускултация: тонове и шумове", "Auscultation: heart sounds and murmurs")}</h3>
+      <div class="btns" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="b primary" id="cdL" style="min-height:44px;min-width:110px">${L("Слушай", "Listen")}</button>
+        ${tg("cdSp", [["0.5", L("Бавно ×0,5", "Slow ×0.5")], ["1", L("Реално време ×1", "Real time ×1")]], "0.5")}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start">
+        <div>${chestSVG()}<div id="cdSiteW" style="text-align:center;font-size:14px;color:var(--muted);min-height:2.6em"></div>
+          ${tg("cdSite", SITES.map((p, i) => [String(i), p.n]), String(SND.site))}</div>
+        <div>${lab(L("Слушалка", "Chestpiece"))}${tg("cdCh", [["bell", L("Бел (ниски)", "Bell (low)")], ["dia", L("Диафрагма (високи)", "Diaphragm (high)")]], SND.chest)}
+          ${lab(L("Дишане", "Breathing"))}${tg("cdRs", [["auto", L("Авто", "Auto")], ["in", L("Вдишване", "Inspiration")], ["ex", L("Издишване", "Expiration")]], SND.resp)}
+          ${lab(L("Маневра", "Manoeuvre"))}<select id="cdMan" style="width:100%;min-height:44px">${opt(Object.entries(MAN).map(([k, v]) => [k, v.n]))}</select>
+          ${lab(L("Само звук (извън модела)", "Sound only (outside the model)"))}<select id="cdX" style="width:100%;min-height:44px">${opt(XTRA)}</select>
+          ${lab(L("Сила на звука", "Volume"))}<input type="range" id="cdVol" min="0" max="1" step="0.05" value="${SND.vol}" style="width:100%;min-height:44px" aria-label="${L("Сила на звука", "Volume")}"></div>
+      </div>
+      <div class="note" id="cdRd" style="min-height:4.5em"></div>
+      <div class="legend"><span><i style="background:${COL.ink}"></i>${T_(L("тонове", "sounds"))}</span><span><i style="background:${COL.right}"></i>${T_(L("десни (T1, P2)", "right (T1, P2)"))}</span><span><i style="background:${COL.gal}"></i>S3, S4</span><span><i style="background:${COL.clk}"></i>${T_(L("щракане, OS", "click, OS"))}</span><span><i style="background:${COL.sys}"></i>${T_(L("систолен шум", "systolic murmur"))}</span><span><i style="background:${COL.dia}"></i>${T_(L("диастолен шум", "diastolic murmur"))}</span><span><i style="background:${COL.cont}"></i>${T_(L("непрекъснат", "continuous"))}</span></div>
+      <div style="font-size:14px;color:var(--muted)">${L("Дясното сърце (T1, P2 и десните шумове) е приближение: в модела няма дясна камера. „Само звук“ не променя хемодинамиката.", "The right heart (T1, P2 and right-sided murmurs) is an approximation: the model has no right ventricle. “Sound only” does not change the haemodynamics.")}</div>
+    </div>`;
+  }
+  function readout() {
+    const m = (S.s && S.s.sum) || {}, P = S.full || S.p, gm = topMur(), sm = splitMode(), r = [];
+    const row = (k, v) => r.push(`<b>${T_(k)}:</b> ${v}`);
+    row(L("Шум", "Murmur"), gm ? `${T_(gm[0].n)} — ${gm[1]}/6, ${T_(CLN[gm[0].cl])}` : T_(L("не се чува", "not heard")));
+    row(L("Разцепване A2–P2", "A2–P2 split"), `${f(PL.a2p2, 0)} ms (${T_(SPLIT[sm][2])})`);
+    if (P.Rmv > 0.02) row(L("Интервал A2–OS", "A2–OS interval"), f(m.A2OS, 0) + " ms");
+    if (P.Vmvp > 0) row(L("Щракане след отваряне на аортната клапа", "Click after aortic valve opening"), f(m.click_ms, 0) + " ms");
+    if (m.I_S3 > 0 || PL.I3 > 0) row("A2–S3", f(m.S3_A2, 0) + " ms");
+    row(L("Дишане", "Breathing"), T_(SND.r > 0.5 ? L("вдишване", "inspiration") : L("издишване", "expiration")));
+    if (SND.man !== "none") row(L("Маневра", "Manoeuvre"), `${T_(MAN[SND.man].n)} (Pv ${f(P.Pv, 1)} mmHg, HR ${f(P.HR, 0)}/min, R ${f(P.R, 2)})`);
+    return r.join(" · ");
+  }
 
   function view(main) {
     B.i = 0; B.n = 0; ref = null; // ново влизане: без примка от предишното посещение
     const DTM = 1e-4; let lastPre = null, tsim = 0, nextRec = 0;
-    const full = (p) => { const pr = PRE[p.pre] || PRE.norm, o = S.full && S.full.__k === p.pre ? S.full : Object.assign(M.params0(), pr.set, { __k: p.pre }); for (const d of SL) o[d.k] = p[d.k]; return (S.full = o); };
+    const full = (p) => { const pr = PRE[p.pre] || PRE.norm, o = S.full && S.full.__k === p.pre ? S.full : Object.assign(M.params0(), pr.set, { __k: p.pre }); for (const d of SL) o[d.k] = p[d.k]; const mv = MAN[SND.man]; if (mv && mv.f) mv.f(o, p); return (S.full = o); };
     const cfg = {
       key: ID, h2: L("Сърдечен цикъл и PV примка", "Cardiac cycle and PV loop"),
       lead: L("Графиките вървят два пъти по-бавно, а етапите в 3D — още по-бавно.", "The graphs run at half speed and the 3D stages even slower."),
-      ch: 340, cw: 640, speed: 0.5, dtmax: DTM,
+      ch: 440, cw: 640, speed: 0.5, dtmax: DTM, after: auscHTML(),
       sl: SL, pre: PRE, exp,
-      init: (p) => { bufReset(); const s = M.init(full(p)); S.s = s; tsim = 0; nextRec = 0; return s; },
+      init: (p) => { bufReset(); const s = M.init(full(p)); S.s = s; tsim = 0; nextRec = 0; onPre(p.pre); return s; },
       step(s, p, dt) {
         if (!(dt > 0)) return; // първият кадър на rLoop понякога дава dt ≤ 0
         const P = full(p); S.p = P; M.step(s, P, dt); tsim += dt;
+        SND.r = respNow(tsim); events(s, P, tsim);
         if (tsim >= nextRec) { nextRec = tsim + 0.003; bufPush(tsim, s, inst(s, P, W)); }
       },
       calc: (p, s) => s,
@@ -257,14 +597,50 @@
           [L("Аорта, mmHg", "Aorta, mmHg"), f(m.SBP, 0) + "/" + f(m.DBP, 0)], ["LVSP / LVEDP", f(m.LVSP, 0) + " / " + f(m.LVEDP, 0)],
           [L("Ударна работа", "Stroke work"), f(m.SW * 1.333e-4, 2) + " J"]];
         if (P.Rav > 0.01) a.push([L("Градиент, mmHg", "Gradient, mmHg"), f(m.AVgrad, 0)]);
-        if (P.Rmr < 1e6) a.push([L("Регургитация", "Regurgitation"), f(m.RF * 100, 0) + " %"], [L("P ЛП макс.", "Peak LA P"), f(m.Pla_max, 0) + " mmHg"]);
+        const gm = topMur(); a.push([L("Шум (Levine)", "Murmur (Levine)"), gm ? gm[1] + "/6 · " + T_(CLN[gm[0].cl]) : T_(L("няма", "none"))]);
+        if (P.Rmr < 1e6 || P.Rar < 1e6 || P.Vmvp > 0) a.push([L("Регургитация", "Regurgitation"), f(m.RF * 100, 0) + " %"], [L("P ЛП макс.", "Peak LA P"), f(m.Pla_max, 0) + " mmHg"]);
         return a;
       },
       note: (p, R, s) => { if (!s) return ""; const P = S.full || S.p, ph = inst(s, P, {}).phase; return P.Rmr < 1e6 && (ph === 1 || ph === 4) ? PHN_MR[ph] : PHN[ph]; },
       legend: `<span><i style="background:${ZCc.red}"></i>${T_(L("налягане в ЛК", "LV pressure"))}</span><span><i style="background:${ZCc.blue}"></i>${T_(L("аорта", "aorta"))}</span><span><i style="background:${ZCc.vio}"></i>${T_(L("ляво предсърдие", "left atrium"))}</span><span><i style="background:${ZCc.teal}"></i>${T_(L("обем ЛК", "LV volume"))}</span><span><i style="background:${ZCc.gray}"></i>ESPVR</span><span><i style="background:${ZCc.grn || "#495057"}"></i>EDPVR</span>`,
-      plots, draw
+      plots, draw: (g, p, R, t, dt, s) => { draw(g, p, R, t, dt, s); AU.frame(tsim, tsim > lastT); lastT = tsim; if (++frc % 10 === 0) { const h = readout(), el = document.getElementById("cdRd"); if (el && el.__h !== h) { el.__h = h; el.innerHTML = h; } } }
     };
+    let lastT = -1, frc = 0, snd = null;
+    // пресетите за тонове и шумове са във втори селектор; в основния остават скрити (за да се вижда избраното)
+    function onPre(k) {
+      if (snd) snd.value = SNDK.includes(k) ? k : "";
+      const rc = REC[k]; if (rc && wired) setSite(SITES.findIndex(x => x.k === rc[0]), rc[1]);
+    }
+    let wired = 0;
     mkSim(main, cfg);
+    const $q = q => main.querySelector(q), zp = $q("#zPre");
+    [...zp.options].forEach(o => { if (SNDK.includes(o.value)) { o.hidden = true; o.disabled = true; } });
+    snd = document.createElement("select"); snd.id = "cdSnd"; snd.style.cssText = "width:auto;max-width:100%";
+    snd.innerHTML = `<option value="">${L("Тонове и шумове…", "Sounds and murmurs…")}</option>` + SNDK.map(k => `<option value="${k}">${PRE[k].n}</option>`).join("");
+    zp.insertAdjacentElement("afterend", snd);
+    snd.onchange = () => { const v = snd.value || "norm"; zp.disabled = false; zp.value = v; zp.onchange(); };
+    const tgl = (id, fn) => { const w = $q("#" + id); w.querySelectorAll("button").forEach(b => (b.onclick = () => { w.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset.v); })); return w; };
+    function setSite(i, ch) {
+      if (i >= 0) SND.site = i; if (ch) { SND.chest = ch; AU.chest(); $q("#cdCh").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === ch)); }
+      $q("#cdSite").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v === SND.site));
+      main.querySelectorAll("#cdChest g[data-i]").forEach(gq => { const on = +gq.dataset.i === SND.site, c = gq.querySelector(".cdPt"); c.setAttribute("fill", on ? "var(--pri)" : "var(--muted)"); c.setAttribute("r", on ? 0.075 : 0.055); });
+      const st = SITES[SND.site]; $q("#cdSiteW").innerHTML = `<b>${T_(st.n)}</b>: ${T_(st.w)}`;
+    }
+    tgl("cdSite", v => setSite(+v)); tgl("cdCh", v => setSite(-1, v)); tgl("cdRs", v => (SND.resp = v));
+    tgl("cdSp", v => { cfg.speed = SPD.v = +v; });
+    main.querySelectorAll("#cdChest g[data-i]").forEach(gq => (gq.onclick = () => setSite(+gq.dataset.i)));
+    const man = $q("#cdMan"), xs = $q("#cdX"), vol = $q("#cdVol"), lb = $q("#cdL");
+    man.value = SND.man; xs.value = SND.x; man.onchange = () => (SND.man = man.value);
+    xs.onchange = () => { SND.x = xs.value; const rc = REC[SND.x]; if (rc) setSite(SITES.findIndex(x => x.k === rc[0]), rc[1]); };
+    vol.oninput = () => { SND.vol = +vol.value; if (AU.master) AU.master.gain.setTargetAtTime(0.5 * SND.vol, AU.ctx ? AU.ctx.currentTime : 0, 0.02); };
+    const setLb = () => { lb.textContent = T_(AU.on ? L("Спри", "Stop") : L("Слушай", "Listen")); };
+    lb.onclick = () => { if (AU.on) AU.stop(); else if (!AU.start()) lb.disabled = true; setLb(); };
+    const vis = () => { if (!AU.ctx) return; try { if (document.hidden) AU.ctx.suspend(); else AU.ctx.resume(); } catch (e) { /* */ } };
+    document.addEventListener("visibilitychange", vis);
+    (window.__cleanups = window.__cleanups || []).push(() => { AU.stop(); document.removeEventListener("visibilitychange", vis); });
+    cfg.speed = SPD.v; $q("#cdSp").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v === SPD.v));
+    wired = 1; onPre(zp.value); setSite(-1, SND.chest);
+    S.snd = { AU, SND, rms: () => AU.rms(), marks: () => MK.n };
     // 3D сцената е над картата с плъзгачите
     const card = main.querySelector(".card"), box = document.createElement("div");
     box.innerHTML = typeof wrap3D === "function" ? wrap3D("w3" + ID, innerWidth <= 700 ? Math.min(460, Math.round(innerHeight * 0.62)) : 460) : `<div id="w3${ID}" style="height:460px"></div>`;
@@ -282,6 +658,7 @@
       { h: L("Цел", "Goal"), html: "<p>" + L("Да проследиш един сърдечен цикъл в лявото сърце по Wiggers диаграмата и PV примката: кога се отварят и затварят клапите, как се сменят фазите и защо ударният обем зависи от преднатоварването, контрактилитета и следнатоварването.", "To follow one cardiac cycle of the left heart on the Wiggers diagram and the PV loop: when the valves open and close, how the phases follow each other, and why stroke volume depends on preload, contractility and afterload.") + "</p>" },
       { h: L("Норма", "Normal values"), html: "<p>" + L("При 72/min цикълът трае 0,83 s; систолата е ≈ 0,3 s, а диастолата ≈ 0,5 s. Крайният диастолен обем (EDV) е 110–120 mL, крайният систолен (ESV) — 40–50 mL, ударният обем ≈ 70 mL, а фракцията на изтласкване ≈ 0,6. Налягането в аортата е 120/80 mmHg, в ЛК — 120/0–8 mmHg, а в ЛП 0–10 mmHg (a-вълна ≈ 7–8 mmHg). Сърдечният дебит е ≈ 5 L/min.", "At 72/min the cycle lasts 0.83 s; systole is ≈ 0.3 s and diastole ≈ 0.5 s. End-diastolic volume (EDV) is 110–120 mL, end-systolic volume (ESV) 40–50 mL, stroke volume ≈ 70 mL and ejection fraction ≈ 0.6. Aortic pressure is 120/80 mmHg, LV 120/0–8 mmHg and LA 0–10 mmHg (a wave ≈ 7–8 mmHg). Cardiac output is ≈ 5 L/min.") + "</p>" },
       { h: L("Механизъм: фазите", "Mechanism: the phases"), html: "<p>" + L("Клапите се движат пасивно по градиента на налягането. <b>Изоволумично съкращение</b>: камерата се съкращава, митралната клапа се затваря (I тон), аортната още е затворена — налягането расте без промяна на обема. <b>Изтласкване</b>: когато P<sub>ЛК</sub> надмине ≈ 80 mmHg, аортната клапа се отваря; ≈ 70% от кръвта излиза в първата трета (бързо), останалото — бавно. <b>Изоволумична релаксация</b>: аортната клапа се затваря (II тон, инцизура), налягането пада при постоянен обем. <b>Пълнене</b>: щом P<sub>ЛК</sub> падне под P<sub>ЛП</sub>, митралната клапа се отваря; бързо пълнене, диастаза и накрая предсърдна систола, която добавя ≈ 20%.", "The valves move passively along the pressure gradient. <b>Isovolumic contraction</b>: the ventricle contracts, the mitral valve closes (first sound) and the aortic valve is still closed — pressure rises without a change in volume. <b>Ejection</b>: when P<sub>LV</sub> exceeds ≈ 80 mmHg the aortic valve opens; ≈ 70% of the blood leaves in the first third (rapid), the rest slowly. <b>Isovolumic relaxation</b>: the aortic valve closes (second sound, incisura) and pressure falls at constant volume. <b>Filling</b>: as soon as P<sub>LV</sub> drops below P<sub>LA</sub> the mitral valve opens; rapid filling, diastasis and finally atrial systole, which adds ≈ 20%.") + "</p>" + "<p>" + L("<b>PV примка</b>: налягането в ЛК спрямо обема описва затворена крива. Ширината ѝ е ударният обем, площта — ударната работа. Горният ляв ъгъл (краят на систолата) лежи на <b>ESPVR</b>, P = E<sub>es</sub>·(V − V<sub>0</sub>); долният ръб следва пасивната <b>EDPVR</b>.", "<b>PV loop</b>: LV pressure plotted against volume forms a closed curve. Its width is the stroke volume and its area the stroke work. The upper-left corner (end of systole) lies on the <b>ESPVR</b>, P = E<sub>es</sub>·(V − V<sub>0</sub>); the lower edge follows the passive <b>EDPVR</b>.") + "</p>" },
+      { h: L("Тонове и шумове", "Heart sounds and murmurs"), html: "<p>" + L("<b>Произход.</b> Клапите се затварят беззвучно; тоновете са вибрации на опънатите платна, хордите, стените и кръвта след рязкото спиране на потока (Guyton гл. 23). <b>S1</b> (M1 + T1, ≈ 0,14 s, нисък) е в началото на изоволумичното съкращение, когато налягането в ЛК рязко опъва затворените AV платна. <b>S2</b> (A2 + P2, ≈ 0,11 s, по-висок) е затварянето на полулунните клапи.", "<b>Origin.</b> Valves close silently; the sounds are vibrations of the taut leaflets, chordae, walls and blood after flow stops abruptly (Guyton ch. 23). <b>S1</b> (M1 + T1, ≈ 0.14 s, low-pitched) occurs at the start of isovolumic contraction, when LV pressure abruptly tenses the closed AV leaflets. <b>S2</b> (A2 + P2, ≈ 0.11 s, higher-pitched) is closure of the semilunar valves.") + "</p>" + "<p>" + L("<b>Разцепване на S2.</b> При вдишване P2 закъснява (повече кръв в ДК) и A2 леко избързва: A2–P2 е под 30 ms при издишване и 40–50 ms при вдишване. Широко е при RBBB и пулмонална стеноза, фиксирано при ASD, парадоксално (P2 преди A2) при LBBB и тежка аортна стеноза.", "<b>S2 splitting.</b> On inspiration P2 is delayed (more blood in the RV) and A2 comes slightly earlier: A2–P2 is under 30 ms in expiration and 40–50 ms on inspiration. It is wide in RBBB and pulmonary stenosis, fixed in ASD, and paradoxical (P2 before A2) in LBBB and severe aortic stenosis.") + "</p>" + "<p>" + L("<b>S3 и S4.</b> S3 е в края на бързото пълнене, ≈ 120–180 ms след A2: ранният приток спира рязко в разширена камера с високо налягане на пълнене (систолна СН; нормален при млади). S4 е точно преди S1: предсърдието се съкращава срещу скована камера (ЛКХ, хипертония). И двата са ниски — слушат се с бел на върха. При митрална стеноза липсват, а при предсърдно мъждене няма S4.", "<b>S3 and S4.</b> S3 occurs at the end of rapid filling, ≈ 120–180 ms after A2: early inflow stops abruptly in a dilated ventricle with high filling pressure (systolic heart failure; normal in the young). S4 comes just before S1: the atrium contracts into a stiff ventricle (LVH, hypertension). Both are low-pitched, heard with the bell at the apex. They are absent in mitral stenosis, and there is no S4 in atrial fibrillation.") + "</p>" + "<p>" + L("<b>Допълнителни тонове.</b> Opening snap (OS) при митрална стеноза: колкото по-къс е A2–OS, толкова по-високо е налягането в ЛП. Изтласкващо щракане (ejection click) при подвижна стенотична клапа. Средносистолно щракане при пролапс на митралната клапа — по-рано при по-малка камера (изправяне, Валсалва).", "<b>Extra sounds.</b> Opening snap (OS) in mitral stenosis: the shorter A2–OS, the higher the LA pressure. Ejection click with a mobile stenotic valve. Midsystolic click in mitral valve prolapse — earlier with a smaller ventricle (standing, Valsalva).") + "</p>" + "<p>" + L("<b>Шумове.</b> Шумът е турбулентна струя. В модела силата му следва хидравличната мощност на струята W = ΔP·Q, а степента по Levine е 1–6 (4 = с тръпка). Систолни: аортна стеноза (кресчендо-декресчендо, аортна точка, към каротидите), митрална регургитация (холосистолен, връх, към аксилата). Диастолни: аортна регургитация (ранен декресчендо, точка на Erb), митрална стеноза (нисък тътен с пресистолно усилване, връх, бел). Непрекъснат „машинен“: персистиращ дуктус.", "<b>Murmurs.</b> A murmur is a turbulent jet. In the model its loudness follows the hydraulic power of the jet W = ΔP·Q, and the Levine grade is 1–6 (4 = with a thrill). Systolic: aortic stenosis (crescendo–decrescendo, aortic area, to the carotids), mitral regurgitation (holosystolic, apex, to the axilla). Diastolic: aortic regurgitation (early decrescendo, Erb's point), mitral stenosis (low rumble with presystolic accentuation, apex, bell). Continuous \"machinery\": patent ductus arteriosus.") + "</p>" + "<p>" + L("<b>Маневри.</b> Валсалва и изправяне намаляват пълненето — почти всички шумове отслабват, а HOCM се усилва и щракането при MVP идва по-рано. Клякането и хандгрипът ги усилват (без HOCM). Десните шумове се усилват при вдишване (знак на Carvallo).", "<b>Manoeuvres.</b> Valsalva and standing reduce filling — almost all murmurs soften, while HOCM gets louder and the MVP click comes earlier. Squatting and handgrip make them louder (except HOCM). Right-sided murmurs increase on inspiration (Carvallo's sign).") + "</p>" },
       { h: L("Регулация", "Regulation"), html: "<p>" + L("<b>Преднатоварване</b> (закон на Франк–Старлинг): по-голямото пълнене разтяга саркомерите и камерата изтласква повече — примката се разширява надясно, ESV почти не се мени. <b>Контрактилитет</b>: симпатикусът (норадреналин през β1) прави ESPVR по-стръмна — ESV ↓, EF ↑. <b>Следнатоварване</b>: по-високото аортно налягане спира изтласкването по-рано по същата ESPVR — ESV ↑, SV ↓. <b>Честота</b>: тахикардията скъсява главно диастолата, затова ударният обем намалява постепенно с честотата. Над ≈ 120–150/min (без симпатикус; в модела ≈ 120/min) пада и сърдечният дебит.", "<b>Preload</b> (Frank–Starling law): greater filling stretches the sarcomeres and the ventricle ejects more — the loop widens to the right while ESV barely changes. <b>Contractility</b>: sympathetic drive (noradrenaline via β1) steepens the ESPVR — ESV ↓, EF ↑. <b>Afterload</b>: a higher aortic pressure stops ejection earlier on the same ESPVR — ESV ↑, SV ↓. <b>Rate</b>: tachycardia mainly shortens diastole, so stroke volume falls gradually with rate. Above ≈ 120–150/min (without sympathetic drive; ≈ 120/min in the model) cardiac output falls too.") + "</p>" },
       { h: L("Клиника", "Clinical relevance"), html: "<p>" + L("<b>Аортна стеноза</b>: стесненият отвор изисква голям градиент между ЛК и аортата; хронично води до концентрична хипертрофия, стенокардия и синкоп при усилие. <b>Митрална регургитация</b>: част от ударния обем се връща в ЛП — v-вълна, разширено ЛП, нормална или висока EF при намален дебит напред. <b>Систолна недостатъчност</b>: ниска Ees, ESV ↑, EF ≤ 0,40 (0,41–0,49 — леко намалена). <b>Скована аорта</b> с възрастта: по-малък комплайънс, по-голямо пулсово налягане (изолирана систолна хипертония).", "<b>Aortic stenosis</b>: the narrowed orifice requires a large LV–aorta gradient; chronically it causes concentric hypertrophy, angina and exertional syncope. <b>Mitral regurgitation</b>: part of the stroke volume flows back into the LA — v wave, dilated LA, normal or high EF with reduced forward output. <b>Systolic failure</b>: low Ees, ESV ↑, EF ≤ 0.40 (0.41–0.49 — mildly reduced). <b>Stiff aorta</b> with age: lower compliance, wider pulse pressure (isolated systolic hypertension).") + "</p>" }
     ],
@@ -310,7 +687,19 @@
     Q("Предсърдното съкращение повишава ефективността на камерното помпане с около (Guyton):", "Atrial contraction increases the effectiveness of ventricular pumping by about (Guyton):", [["5%", "5%"], ["20%", "20%"], ["50%", "50%"], ["80%", "80%"]], 1, "Около 80% от кръвта минава пасивно, а предсърдията добавят ≈20%. Затова предсърдното мъждене често се понася в покой.", "About 80% of the blood passes passively and the atria add ≈20%. That is why atrial fibrillation is often tolerated at rest."),
     Q("При тахикардия се скъсява предимно:", "Tachycardia mainly shortens:", [["Систолата", "Systole"], ["Диастолата", "Diastole"], ["Двете еднакво", "Both equally"], ["Изоволумичното съкращение", "Isovolumic contraction"]], 1, "Скъсената диастола ограничава пълненето: EDV ↓ и SV ↓. Над определена честота пада и сърдечният дебит.", "The shortened diastole limits filling: EDV ↓ and SV ↓. Above a certain rate cardiac output falls too."),
     Q("При тежка аортна стеноза систолното налягане в ЛК е:", "In severe aortic stenosis the systolic LV pressure is:", [["Равно на аортното", "Equal to aortic pressure"], ["Много по-високо от аортното (трансвалвуларен градиент)", "Much higher than aortic (transvalvular gradient)"], ["По-ниско от аортното", "Lower than aortic"], ["Под 80 mmHg", "Below 80 mmHg"]], 1, "Стесненият отвор изисква голям градиент, за да мине същият поток. Хронично това води до концентрична хипертрофия на ЛК.", "The narrowed orifice requires a large gradient for the same flow. Chronically this leads to concentric LV hypertrophy."),
-    Q("При митрална регургитация фракцията на изтласкване често е нормална или висока, защото:", "In mitral regurgitation the ejection fraction is often normal or high because:", [["Контрактилитетът винаги расте", "Contractility always increases"], ["Част от SV отива назад в ЛП с ниско налягане, а напред излиза по-малко", "Part of SV goes back into the low-pressure LA and less goes forward"], ["Аортната клапа е стеснена", "The aortic valve is narrowed"], ["EDV пада до нула", "EDV falls to zero"]], 1, "Камерата се изпразва и към ЛП (ниско следнатоварване), затова ESV ↓ и EF ↑, но ударният обем напред и дебитът падат.", "The ventricle also empties into the LA (low afterload), so ESV ↓ and EF ↑, but forward stroke volume and output fall.")
+    Q("При митрална регургитация фракцията на изтласкване често е нормална или висока, защото:", "In mitral regurgitation the ejection fraction is often normal or high because:", [["Контрактилитетът винаги расте", "Contractility always increases"], ["Част от SV отива назад в ЛП с ниско налягане, а напред излиза по-малко", "Part of SV goes back into the low-pressure LA and less goes forward"], ["Аортната клапа е стеснена", "The aortic valve is narrowed"], ["EDV пада до нула", "EDV falls to zero"]], 1, "Камерата се изпразва и към ЛП (ниско следнатоварване), затова ESV ↓ и EF ↑, но ударният обем напред и дебитът падат.", "The ventricle also empties into the LA (low afterload), so ESV ↓ and EF ↑, but forward stroke volume and output fall."),
+    Q("Кое събитие в модела съвпада с първия тон (M1)?", "Which model event coincides with the first heart sound (M1)?", [["Отварянето на аортната клапа", "Aortic valve opening"], ["Рязкото покачване на налягането в ЛК, което опъва вече затворените митрални платна", "The steep rise in LV pressure that tenses the already closed mitral leaflets"], ["Края на бързото пълнене", "End of rapid filling"], ["Затварянето на аортната клапа", "Aortic valve closure"]], 1, "S1 се дължи на вибрацията на затворените AV платна и хордите при рязкото покачване на налягането в началото на систолата (Guyton гл. 23). Отварянето на аортната клапа в норма е беззвучно.", "S1 comes from vibration of the closed AV leaflets and chordae as pressure rises steeply at the start of systole (Guyton ch. 23). Normal aortic valve opening is silent."),
+    Q("При здрав млад човек разцепването на S2 се разширява при:", "In a healthy young person, splitting of S2 widens during:", [["Издишване", "Expiration"], ["Вдишване", "Inspiration"], ["Валсалва", "Valsalva"], ["Клякане", "Squatting"]], 1, "При вдишване по-голям венозен приток удължава изтласкването на ДК (P2 по-късно), а пълненето на ЛК леко намалява (A2 малко по-рано). При издишване A2–P2 &lt; 30 ms и се чува един тон.", "Inspiration increases venous return to the RV and prolongs RV ejection (P2 later), while LV filling falls slightly (A2 slightly earlier). In expiration A2–P2 is &lt; 30 ms and is heard as a single sound."),
+    Q("Фиксирано разцепване на S2, което не се мени с дишането, е характерно за:", "Fixed splitting of S2 that does not change with breathing is typical of:", [["Десен бедрен блок", "Right bundle branch block"], ["Предсърден септален дефект", "Atrial septal defect"], ["Ляв бедрен блок", "Left bundle branch block"], ["Аортна регургитация", "Aortic regurgitation"]], 1, "При ASD обемът през дясната камера е увеличен през целия дихателен цикъл и двете предсърдия се изравняват, затова разцепването е широко и фиксирано.", "In ASD the RV volume is increased throughout the respiratory cycle and the atria equalise, so the split is wide and fixed."),
+    Q("Защо при тежка аортна стеноза S2 може да е парадоксално разцепено?", "Why can S2 be paradoxically split in severe aortic stenosis?", [["P2 закъснява заради белодробна хипертония", "P2 is delayed by pulmonary hypertension"], ["Изтласкването на ЛК се удължава и A2 идва след P2", "LV ejection is prolonged and A2 follows P2"], ["Аортната клапа се затваря по-рано", "The aortic valve closes earlier"], ["Митралната клапа се отваря по-рано", "The mitral valve opens earlier"]], 1, "Високото съпротивление удължава изтласкването на ЛК. В модела при Rav 0,3 A2 закъснява с ≈ 40 ms, така че при издишване P2 е преди A2, а при вдишване двата тона се сливат.", "The high resistance prolongs LV ejection. In the model at Rav 0.3, A2 is delayed by ≈ 40 ms, so in expiration P2 precedes A2 and on inspiration they merge."),
+    Q("S3 при 65-годишен пациент с EF 0,35 най-вероятно отразява:", "An S3 in a 65-year-old with EF 0.35 most likely reflects:", [["Скована хипертрофирала камера", "A stiff hypertrophied ventricle"], ["Рязко спиране на ранното пълнене в разширена камера с високо налягане на пълнене", "Abrupt deceleration of early filling in a dilated ventricle with high filling pressure"], ["Затваряне на пулмоналната клапа", "Pulmonary valve closure"], ["Пролапс на митралната клапа", "Mitral valve prolapse"]], 1, "S3 е в края на бързото пълнене (≈ 120–180 ms след A2). След ≈ 40 години е белег на систолна СН или обемно претоварване. Скованата камера дава S4.", "S3 occurs at the end of rapid filling (≈ 120–180 ms after A2). After about 40 it signals systolic heart failure or volume overload. A stiff ventricle gives S4."),
+    Q("S4 НЕ може да се чуе при:", "S4 CANNOT be heard in:", [["Хипертонична ЛКХ", "Hypertensive LVH"], ["Аортна стеноза", "Aortic stenosis"], ["Предсърдно мъждене", "Atrial fibrillation"], ["Остра исхемия", "Acute ischaemia"]], 2, "S4 се дължи на предсърдното съкращение срещу скована камера. При предсърдно мъждене няма ефективна предсърдна систола.", "S4 comes from atrial contraction into a stiff ventricle. In atrial fibrillation there is no effective atrial systole."),
+    Q("При митрална стеноза по-късият интервал A2 – opening snap означава:", "In mitral stenosis, a shorter A2–opening snap interval means:", [["По-лека стеноза", "Milder stenosis"], ["По-високо налягане в ЛП и по-тежка стеноза", "Higher LA pressure and more severe stenosis"], ["Калцирана клапа", "A calcified valve"], ["Съпътстваща аортна регургитация", "Coexisting aortic regurgitation"]], 1, "Колкото по-високо е налягането в ЛП, толкова по-рано то надвишава падащото налягане в ЛК и клапата се отваря по-рано. В модела A2–OS пада от ≈ 93 ms (лека) до ≈ 76 ms (тежка) и до ≈ 71 ms при тахикардия.", "The higher the LA pressure, the sooner it exceeds the falling LV pressure and the earlier the valve opens. In the model A2–OS falls from ≈ 93 ms (mild) to ≈ 76 ms (severe) and to ≈ 71 ms with tachycardia."),
+    Q("Кой систолен шум се усилва при Валсалва и изправяне?", "Which systolic murmur gets louder with Valsalva and standing?", [["Аортна стеноза", "Aortic stenosis"], ["Митрална регургитация", "Mitral regurgitation"], ["Хипертрофична обструктивна кардиомиопатия", "Hypertrophic obstructive cardiomyopathy"], ["Камерен септален дефект", "Ventricular septal defect"]], 2, "По-малкото пълнене смалява кухината на ЛК и засилва динамичната обструкция на изходния тракт. Почти всички други шумове отслабват.", "Less filling shrinks the LV cavity and worsens the dynamic outflow obstruction. Almost all other murmurs get softer."),
+    Q("Шум на Austin Flint се различава от истинската митрална стеноза по това, че:", "An Austin Flint murmur differs from true mitral stenosis in that it:", [["Е систолен", "Is systolic"], ["Няма opening snap и отслабва при амилнитрит", "Has no opening snap and softens with amyl nitrite"], ["Се чува само в аортната точка", "Is heard only at the aortic area"], ["Ирадиира към каротидите", "Radiates to the carotids"]], 1, "Austin Flint е функционален тътен при тежка AR: струята стеснява митралния отвор. Амилнитритът намалява следнатоварването и AR, затова шумът отслабва, докато при MS се усилва.", "Austin Flint is a functional rumble in severe AR: the jet narrows the mitral orifice. Amyl nitrite reduces afterload and AR, so the murmur softens, whereas in MS it gets louder."),
+    Q("Шум степен 4/6 по Levine означава:", "A Levine grade 4/6 murmur means:", [["Чува се само след вслушване", "Heard only after tuning in"], ["Силен шум с палпируема тръпка", "A loud murmur with a palpable thrill"], ["Чува се със стетоскоп, вдигнат от гърдите", "Heard with the stethoscope off the chest"], ["Диастолен шум", "A diastolic murmur"]], 1, "От степен 4 нагоре шумът е с тръпка. Степен 5 се чува със стетоскоп, едва допрян до гърдите, а степен 6 — с вдигнат стетоскоп.", "From grade 4 upward the murmur has a thrill. Grade 5 is heard with the stethoscope partly off the chest, grade 6 with it entirely off."),
+    Q("Ниските честоти (S3, S4, тътенът при MS) се слушат най-добре с:", "Low frequencies (S3, S4, the MS rumble) are best heard with:", [["Диафрагмата, силно притисната", "The diaphragm pressed firmly"], ["Бела, леко допрян", "The bell applied lightly"], ["Без стетоскоп", "No stethoscope"], ["Диафрагмата в аортната точка", "The diaphragm at the aortic area"]], 1, "Белът, леко допрян до кожата, предава ниските честоти. Силният натиск опъва кожата като диафрагма и ги потиска.", "The bell, applied lightly to the skin, transmits low frequencies. Firm pressure stretches the skin into a diaphragm and filters them out."),
+    Q("Непрекъснат „машинен“ шум с пик около S2 под лявата ключица е типичен за:", "A continuous \"machinery\" murmur peaking around S2 below the left clavicle is typical of:", [["Аортна стеноза + регургитация", "Combined aortic stenosis and regurgitation"], ["Персистиращ дуктус артериозус", "Patent ductus arteriosus"], ["Камерен септален дефект", "Ventricular septal defect"], ["Митрална регургитация", "Mitral regurgitation"]], 1, "Налягането в аортата е по-високо от белодробното и в систолата, и в диастолата, затова потокът през дуктуса е непрекъснат. Разликата е най-голяма около края на систолата (Guyton гл. 23). AS + AR дава шум „напред-назад“ с пауза около S2.", "Aortic pressure exceeds pulmonary pressure in both systole and diastole, so ductal flow is continuous. The difference is largest around end-systole (Guyton ch. 23). AS + AR gives a to-and-fro murmur with a gap at S2.")
   ];
 
   // ---------- РЕЧНИК ----------
@@ -325,7 +714,19 @@
     G("ESPVR", "ESPVR", "ESPVR|крайно-систолн[а-я]* зависимост", "Крайно-систолна зависимост налягане–обем: P = Ees·(V − V0). Наклонът Ees е индекс на контрактилитета.", "End-systolic pressure–volume relation: P = Ees·(V − V0). The slope Ees is an index of contractility."),
     G("EDPVR", "EDPVR", "EDPVR|крайно-диастолн[а-я]* зависимост", "Пасивна (експоненциална) диастолна зависимост налягане–обем; по-стръмна при скована камера.", "Passive (exponential) diastolic pressure–volume relation; steeper in a stiff ventricle."),
     G("Закон на Франк–Старлинг", "Frank–Starling law", "Франк[ -–]+Старлинг[а-я]*", "Колкото повече се пълни камерата, толкова по-силно се съкращава; сърцето изпомпва толкова, колкото му се връща.", "The more the ventricle fills, the more forcefully it contracts; the heart pumps what returns to it."),
-    G("Windkessel", "Windkessel", "Windkessel|уиндкесел[а-я]*|вятърн[а-я]* котел", "Модел на аортата като еластичен резервоар (C) и периферно съпротивление (R): поема удара в систола и поддържа налягането в диастола.", "Model of the aorta as an elastic reservoir (C) and peripheral resistance (R): absorbs the stroke in systole and maintains pressure in diastole.")
+    G("Windkessel", "Windkessel", "Windkessel|уиндкесел[а-я]*|вятърн[а-я]* котел", "Модел на аортата като еластичен резервоар (C) и периферно съпротивление (R): поема удара в систола и поддържа налягането в диастола.", "Model of the aorta as an elastic reservoir (C) and peripheral resistance (R): absorbs the stroke in systole and maintains pressure in diastole."),
+    G("S3 (трети тон)", "S3 (third heart sound)", "S3|трет(и|ия) тон|камерен галоп", "Нисък тон в края на бързото пълнене, ≈ 120–180 ms след S2. Нормален при млади; след ≈ 40 години е белег на СН или обемно претоварване.", "Low-pitched sound at the end of rapid filling, ≈ 120–180 ms after S2. Normal in the young; after about 40 it signals heart failure or volume overload."),
+    G("S4 (четвърти тон)", "S4 (fourth heart sound)", "S4|четвърт(и|ия) тон|предсърден галоп", "Нисък тон точно преди S1: предсърдното съкращение срещу скована камера. Липсва при предсърдно мъждене.", "Low-pitched sound just before S1: atrial contraction into a stiff ventricle. Absent in atrial fibrillation."),
+    G("Разцепване на S2", "S2 splitting", "разцепван[а-я]* на S2|разцеп[а-я]* S2|A2[–-]P2", "Интервалът между A2 и P2. Физиологично е < 30 ms при издишване и 40–50 ms при вдишване; бива широко, фиксирано (ASD) и парадоксално (LBBB, AS).", "The interval between A2 and P2. Physiologically < 30 ms in expiration and 40–50 ms on inspiration; it can be wide, fixed (ASD) or paradoxical (LBBB, AS)."),
+    G("Отварящ тон (opening snap)", "Opening snap", "отварящ[а-я]* тон|opening snap|\\bOS\\b", "Висок, кратък тон при отварянето на стенотична, но още подвижна митрална клапа. По-късият интервал A2–OS означава по-тежка стеноза.", "Short, high-pitched sound as a stenotic but still mobile mitral valve opens. A shorter A2–OS interval means more severe stenosis."),
+    G("Изтласкващо щракане (ejection click)", "Ejection click", "изтласкващ[а-я]* щракан[а-я]*|ejection click", "Висок звук в ранната систола, при отварянето на стенотична, но подвижна аортна или пулмонална клапа. Пулмоналното отслабва при вдишване.", "High-pitched early systolic sound as a stenotic but mobile aortic or pulmonary valve opens. The pulmonic click softens on inspiration."),
+    G("Средносистолно щракане", "Midsystolic click", "средносистолн[а-я]* щракан[а-я]*|midsystolic click", "Щракане при пролапс на митралната клапа. Идва по-рано, когато камерата е по-малка (изправяне, Валсалва).", "Click of mitral valve prolapse. It comes earlier when the ventricle is smaller (standing, Valsalva)."),
+    G("Скала на Levine", "Levine scale", "Levine|Левайн|степен [1-6I-VI]/6", "Степени 1–6 за сила на шума: 1 — едва доловим; 4 — с тръпка; 6 — чува се с вдигнат стетоскоп.", "Grades 1–6 for murmur loudness: 1 barely audible; 4 with a thrill; 6 heard with the stethoscope off the chest."),
+    G("Шум на Austin Flint", "Austin Flint murmur", "Austin Flint|Остин Флинт", "Среднодиастолен тътен на върха при тежка аортна регургитация. Струята стеснява митралния отвор; няма opening snap.", "Mid-diastolic apical rumble in severe aortic regurgitation. The jet narrows the mitral orifice; there is no opening snap."),
+    G("Шум на Graham Steell", "Graham Steell murmur", "Graham Steell|Греъм Стийл", "Висок ранен диастолен шум на пулмонална регургитация при белодробна хипертония. Усилва се при вдишване.", "High-pitched early diastolic murmur of pulmonary regurgitation due to pulmonary hypertension. Louder on inspiration."),
+    G("Фонокардиограма", "Phonocardiogram", "фонокардиограм[а-я]*|ФКГ|PCG", "Запис на сърдечните тонове и шумове във времето, синхронизиран с налягането или ЕКГ.", "A time recording of heart sounds and murmurs, synchronised with pressure tracings or the ECG."),
+    G("Знак на Carvallo", "Carvallo's sign", "Carvallo|Карвальо", "Усилване на шума на трикуспидалната регургитация при вдишване. Отличава десните шумове от левите.", "Increase of the tricuspid regurgitation murmur on inspiration. It distinguishes right-sided from left-sided murmurs."),
+    G("Машинен шум", "Machinery murmur", "машинен шум|непрекъснат шум|machinery murmur", "Непрекъснат шум през систолата и диастолата с пик около S2, типичен за персистиращ дуктус артериозус.", "Continuous murmur through systole and diastole peaking around S2, typical of patent ductus arteriosus.")
   ];
 
   // текстове от общото ядро на mkSim и 3D етикетите, които може да не са в __EN
