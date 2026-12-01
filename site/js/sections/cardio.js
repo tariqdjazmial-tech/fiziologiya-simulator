@@ -34,7 +34,7 @@
   const fresh = () => ({ Vmax: -1e9, Vmin: 1e9, Pmax: -1e9, Pmin: 1e9, Plvmax: -1e9, Plamax: -1e9, sumP: 0, sumPla: 0, n: 0, qr: 0, qr_ao: 0, qf: 0, sw: 0, Pes: 0,
     // събития и индекси за тоновете и шумовете (spec_sounds.json: events, sounds, levine_mapping)
     mvo0: -1, dPla0: 0, tM1: -1, tAO: -1, tAC: -1, PaoAC: 0, tMO: -1, tS3: -1, dec: 0, tS4: -1, dPA: 0, tCl: -1, ph6: 0,
-    dPdt1: 0, Wej: 0, tWej: -1, Wmr: 0, War: 0, Wms: 0, WmsA: 0, WmsE: 0, gms: 0, nms: 0, Qmax: 0 });
+    dPdt1: 0, Wej: 0, tWej: -1, Wmr: 0, War: 0, Wms: 0, WmsA: 0, WmsE: 0, gms: 0, nms: 0, Qmax: 0, qavm: 0, qmvm: 0 });
   const tACref = T => 0.202 + 0.154 * T; // s, нормално време на A2 при тази честота (права през модела, HR 40–180)
   const grade = (W, Wr) => (W > 0 ? Math.min(6, Math.max(0, 1 + 2.5 * Math.log10(W / Wr))) : 0); // Levine от мощността на струята
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -89,6 +89,7 @@
       else { const w = (s.P_ao - i.P_lv) * -i.Q_av; if (w > c.War) c.War = w; }
       if (i.Q_mv < 0) { const w = (i.P_lv - i.P_la) * -i.Q_mv; if (w > c.Wmr) c.Wmr = w; }
       else if (i.mv_open) { const w = (i.P_la - i.P_lv) * i.Q_mv; if (w > c.Wms) c.Wms = w; if (i.e_la > 0) { if (w > c.WmsA) c.WmsA = w; } else if (w > c.WmsE) c.WmsE = w; c.gms += i.P_la - i.P_lv; c.nms++; }
+      if (i.Q_av > c.qavm) c.qavm = i.Q_av; if (i.Q_mv > c.qmvm) c.qmvm = i.Q_mv;
       s.Plv1 = i.P_lv; s.Qmv1 = i.Q_mv;
       if (i.mv_open && !s.mv0) { s.tMO = s.tc; s.ej = 0; } s.mv0 = i.mv_open;
       if (i.av_open && !s.av0) s.tAO = s.tc;
@@ -106,7 +107,7 @@
           I_S3: gal ? clamp((c.dec - 15000) / 6000, 0, 1.5) : 0, I_S4: gal ? clamp((c.dPA - 90) / 100, 0, 1.5) : 0, I_OS: ms ? clamp(c.sumPla / c.n / 20, 0.3, 1.5) : 0,
           W_ej: c.Wej, W_mr: c.Wmr, W_ar: c.War, W_ms: ms ? c.Wms : 0,
           G_as: grade(c.Wej, 2000), G_mr: grade(c.Wmr, 2000), G_ar: grade(c.War, 2000), G_ms: ms ? grade(c.Wms, 4000) : 0,
-          as_peak_frac: c.tAC > c.tAO && c.tWej >= 0 ? (c.tWej - c.tAO) / (c.tAC - c.tAO) : 0, ms_AE: c.WmsE > 0 ? c.WmsA / c.WmsE : 0, ph6: c.ph6 };
+          as_peak_frac: c.tAC > c.tAO && c.tWej >= 0 ? (c.tWej - c.tAO) / (c.tAC - c.tAO) : 0, ms_AE: c.WmsE > 0 ? c.WmsA / c.WmsE : 0, ph6: c.ph6, Qav_max: c.qavm, Qmv_max: c.qmvm };
         s.sum = { EDV: c.Vmax, ESV: c.Vmin, SV, SVf: c.qf, RSV: c.qr, RF: (c.qr + c.qr_ao) / SV, EF: SV / c.Vmax, CO: c.qf * p.HR / 1000,
           SBP: c.Pmax, DBP: c.Pmin, PP: c.Pmax - c.Pmin, MAP: c.sumP / c.n, LVSP: c.Plvmax, LVEDP: i.P_lv,
           AVgrad: c.Plvmax - c.Pmax, Pla_max: c.Plamax, Pla_mean: c.sumPla / c.n, SW: c.sw, Ea: (c.Pes || c.Plvmax) / SV, Pes: c.Pes };
