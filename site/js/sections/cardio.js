@@ -415,36 +415,51 @@
 
   // ---------- Web Audio (създава се само при докосване на „Слушай“) ----------
   const LAT = 0.06;
+  // Записи: CirCor DigiScope Phonocardiogram Dataset (PhysioNet), ODC-BY 1.0 — вж. site/snd/credits.json.
+  // s1/s2: по 6 удара в слотове от 0,3 s; tex_*: безшевни текстури с период 2 s (файлът е 2 периода + 0,3 s).
+  const SMP = { s1: "snd/cardio_s1.mp3", s2: "snd/cardio_s2.mp3", harsh: "snd/cardio_tex_harsh.mp3", blow: "snd/cardio_tex_blow.mp3", dia: "snd/cardio_tex_dia.mp3", body: "snd/cardio_tex_body.mp3" };
+  const SLOT = 0.3, TPER = 2;
+  let RAW = null; // Promise с ArrayBuffer-ите (тегли се веднъж)
+  const fetchRaw = () => RAW || (RAW = Promise.all(Object.entries(SMP).map(([k, u]) => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.arrayBuffer(); }).then(b => [k, b]))).catch(e => { RAW = null; throw e; }));
+  const decode = (ctx, ab) => new Promise((res, rej) => { const p = ctx.decodeAudioData(ab.slice(0), res, rej); if (p && p.then) p.then(res, rej); });
+  // кой запис и как се пуска: тон → [буфер, playbackRate, филтър (тип, Hz), продължителност s]
+  const TMAP = { M1: ["s1", 1], T1: ["s1", 1.05], A2: ["s2", 1], P2: ["s2", 1.06], S3: ["s1", 0.62, "lowpass", 80, 0.2], S4: ["s1", 0.66, "lowpass", 70, 0.18],
+    EC: ["s2", 1.3, "highpass", 140, 0.07], ECp: ["s2", 1.3, "highpass", 140, 0.07], OS: ["s2", 1.2, "highpass", 130, 0.09], C: ["s2", 1.35, "highpass", 150, 0.06],
+    PK: ["s2", 0.85, "lowpass", 220, 0.14], TP: ["s1", 0.7, "lowpass", 100, 0.16] };
+  // шум → [текстура, playbackRate, филтър, Hz, Q]
+  const MMAP = { INN: ["blow", 0.8, "bandpass", 150, 0.5], AS: ["harsh", 1, "bandpass", 220, 0.5], MR: ["blow", 1, "highpass", 140, 0.6], AR: ["dia", 1.1, "highpass", 180, 0.6],
+    MS: ["harsh", 0.5, "lowpass", 140, 0.7], AF: ["harsh", 0.55, "lowpass", 140, 0.7], TR: ["blow", 0.95, "highpass", 130, 0.6], TS: ["harsh", 0.6, "lowpass", 170, 0.7],
+    PS: ["harsh", 1.05, "bandpass", 220, 0.5], PR: ["dia", 1, "highpass", 150, 0.6], VSD: ["harsh", 1.15, "highpass", 150, 0.6], ASD: ["blow", 0.8, "bandpass", 160, 0.5],
+    PDA: ["harsh", 0.9, "bandpass", 180, 0.4], HOCM: ["harsh", 1, "bandpass", 200, 0.5] };
   const AU = {
-    ctx: null, on: 0, w0: 0, t0: 0, last: -1,
+    ctx: null, on: 0, w0: 0, t0: 0, last: -1, smp: null, err: null,
     start() {
       const AC = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext); if (!AC) return false;
-      const ctx = new AC(); this.ctx = ctx; const sr = ctx.sampleRate;
+      const ctx = new AC(); this.ctx = ctx; const sr = ctx.sampleRate; this.smp = null; this.err = null;
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
       const an = ctx.createAnalyser(); an.fftSize = 2048; this.an = an; this.buf = new Float32Array(an.fftSize);
       const master = ctx.createGain(); master.gain.value = 0.5 * SND.vol; this.master = master;
       const f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(); this.f1 = f1; this.f2 = f2;
       f1.connect(f2); f2.connect(master); master.connect(comp); comp.connect(an); an.connect(ctx.destination);
       this.chest();
-      // тонове: предварително генерирани буфери (2–3 затихващи синусоиди + кратък шумов щрак), gain за всеки вид
+      // резерва (ако записите не се заредят): кратки шумови импулси в лентата на тона, без тонални синусоиди
       this.tb = TONES.map(t => {
-        const n = Math.ceil(sr * t.dur * 3 / 1000), b = ctx.createBuffer(1, n, sr), y = b.getChannelData(0), tau = t.dur / 3000;
-        const fr = [t.c, Math.min(t.b[1], t.c * 1.6), Math.min(t.b[1], t.c * 2.3)], am = [1, 0.6, 0.35]; let pk = 0, lp = 0;
-        for (let j = 0; j < n; j++) {
-          const tt = j / sr, env = Math.min(1, tt / 0.003) * Math.exp(-tt / tau); let v = 0;
-          for (let q = 0; q < 3; q++) v += am[q] * Math.sin(2 * Math.PI * fr[q] * tt + q);
-          lp += 0.35 * ((Math.random() * 2 - 1) - lp); v += 0.5 * lp * Math.exp(-tt / (tau / 2));
-          y[j] = v * env; if (Math.abs(y[j]) > pk) pk = Math.abs(y[j]);
-        }
-        for (let j = 0; j < n; j++) y[j] /= pk || 1;
-        return b;
+        const n = Math.ceil(sr * t.dur * 3 / 1000), b = ctx.createBuffer(1, n, sr), y = b.getChannelData(0), tau = t.dur / 3000, a = Math.exp(-2 * Math.PI * t.c / sr); let lp = 0, lp2 = 0, pk = 0;
+        for (let j = 0; j < n; j++) { const tt = j / sr; lp += (1 - a) * ((Math.random() * 2 - 1) - lp); lp2 += (1 - a) * (lp - lp2); y[j] = (lp - 0.5 * lp2) * Math.min(1, tt / 0.003) * Math.exp(-tt / tau); if (Math.abs(y[j]) > pk) pk = Math.abs(y[j]); }
+        for (let j = 0; j < n; j++) y[j] /= pk || 1; return b;
       });
-      this.tg = TONES.map(() => { const g = ctx.createGain(); g.gain.value = 0; g.connect(f1); return g; });
-      // шумове: два бели шума (loop) → bandpass → gain
+      // gain за всеки вид тон → собствен филтър (S3/S4 ниски, щракания високи) → слушалка
+      this.tg = TONES.map(t => {
+        const g = ctx.createGain(); g.gain.value = 0; const m = TMAP[t.k];
+        if (m && m[2]) { const f = ctx.createBiquadFilter(); f.type = m[2]; f.frequency.value = m[3]; f.Q.value = 0.7; g.connect(f); f.connect(f1); } else g.connect(f1);
+        return g;
+      });
+      // шумове: източник → филтър по типа → gain (обвивката от модела)
       const nb = () => { const b = ctx.createBuffer(1, sr * 2, sr), y = b.getChannelData(0); for (let j = 0; j < y.length; j++) y[j] = Math.random() * 2 - 1; const src = ctx.createBufferSource(); src.buffer = b; src.loop = true; return src; };
       this.ns = [nb(), nb()];
+      this.mf = []; this.src = [];
       this.mg = MUR.map((m, i) => {
-        const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = m.c; bp.Q.value = m.Q;
+        const mm = MMAP[m.k], bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = m.c; bp.Q.value = m.Q; this.mf.push([bp, mm]);
         const g = ctx.createGain(); g.gain.value = 0; this.ns[i % 2].connect(bp);
         if (m.k === "PDA") { // машинен шум: AM 10 Hz
           const am = ctx.createGain(); am.gain.value = 0.65; const lfo = ctx.createOscillator(); lfo.frequency.value = 10; const lg = ctx.createGain(); lg.gain.value = 0.35;
@@ -454,11 +469,34 @@
       });
       this.ns.forEach(s => s.start());
       try { ctx.resume(); } catch (e) { /* */ }
-      this.on = 1; this.last = -1; return true;
+      this.on = 1; this.last = -1;
+      this.load(ctx);
+      return true;
+    },
+    // записите: тонове от слотовете, текстури вместо белия шум, тих телесен шум
+    load(ctx) {
+      fetchRaw().then(list => Promise.all(list.map(([k, ab]) => decode(ctx, ab).then(b => [k, b])))).then(list => {
+        if (ctx !== this.ctx) return;
+        const B2 = {}; list.forEach(([k, b]) => (B2[k] = b));
+        const on = b => { // начало на всеки удар в слота (кодекът mp3 добавя закъснение)
+          const y = b.getChannelData(0), sr = b.sampleRate, n = Math.round(SLOT * sr), r = []; let gm = 0, d = 0;
+          for (let j = 0; j < Math.min(y.length, n * 2); j++) gm = Math.max(gm, Math.abs(y[j]));
+          while (d < n * 2 && Math.abs(y[d]) < 0.15 * gm) d++;
+          for (let s0 = Math.max(0, d - Math.round(0.03 * sr)); s0 + n <= y.length; s0 += n) { let mx = 0; for (let j = 0; j < n; j++) mx = Math.max(mx, Math.abs(y[s0 + j])); let j = 0; while (j < n && Math.abs(y[s0 + j]) < 0.15 * mx) j++; r.push(Math.max(0, (s0 + j) / b.sampleRate - 0.012)); }
+          return r;
+        };
+        this.smp = { b: B2, on: { s1: on(B2.s1), s2: on(B2.s2) } };
+        this.ns.forEach(s => { try { s.stop(); s.disconnect(); } catch (e) { /* */ } }); this.ns = [];
+        const loop = (k, rate) => { const s = ctx.createBufferSource(); s.buffer = B2[k]; s.loop = true; s.loopStart = TPER * 0.5; s.loopEnd = TPER * 1.5; s.playbackRate.value = rate; s.start(0, TPER * (0.5 + Math.random())); this.src.push(s); return s; };
+        this.mf.forEach(([bp, mm]) => { bp.type = mm[2]; bp.frequency.value = mm[3]; bp.Q.value = mm[4]; loop(mm[0], mm[1]).connect(bp); });
+        const body = ctx.createBiquadFilter(); body.type = "lowpass"; body.frequency.value = 180; const bg = ctx.createGain(); bg.gain.value = 0.05; this.bodyG = bg;
+        loop("body", 1).connect(body); body.connect(bg); bg.connect(this.f1);
+      }).catch(e => { this.err = String(e && e.message || e); });
     },
     stop() {
       this.on = 0; const ctx = this.ctx; this.ctx = null; if (!ctx) return;
-      try { this.ns.forEach(s => s.stop()); if (this.lfo) this.lfo.stop(); } catch (e) { /* */ }
+      try { this.ns.concat(this.src).forEach(s => s.stop()); if (this.lfo) this.lfo.stop(); } catch (e) { /* */ }
+      this.src = []; this.ns = [];
       try { ctx.close(); } catch (e) { /* */ }
     },
     chest() {
@@ -469,16 +507,19 @@
     wall(tt, sp) { const w = this.w0 + (tt - this.t0) / sp + LAT, m = this.ctx.currentTime + 0.005; return w < m ? m : w; },
     hit(i, tt, a) {
       if (!this.on || !this.ctx || this.ctx.state !== "running" || !(a > 0)) return;
-      const when = this.wall(tt, SPD.v), src = this.ctx.createBufferSource(), g = this.tg[i];
-      src.buffer = this.tb[i]; src.playbackRate.value = 0.95 + 0.1 * Math.random();
-      g.gain.setValueAtTime(Math.min(1.5, a * 0.8), when); src.connect(g); src.start(when);
+      const when = this.wall(tt, SPD.v), src = this.ctx.createBufferSource(), g = this.tg[i], sm = this.smp, mp = TMAP[TONES[i].k];
+      if (sm && mp) { // запис: случаен удар от 6-те, леко различна скорост
+        const k = mp[0], o = sm.on[k], j = Math.floor(Math.random() * o.length);
+        src.buffer = sm.b[k]; src.playbackRate.value = mp[1] * (0.97 + 0.06 * Math.random());
+        g.gain.setValueAtTime(Math.min(2, a * 1.1), when); src.connect(g); src.start(when, o[j], mp[4] || 0.26);
+      } else { src.buffer = this.tb[i]; src.playbackRate.value = 0.95 + 0.1 * Math.random(); g.gain.setValueAtTime(Math.min(1.5, a * 0.8), when); src.connect(g); src.start(when); }
       src.onended = () => { try { src.disconnect(); } catch (e) { /* */ } };
     },
     frame(tsim, moving) { // веднъж на кадър: котва за времето и обвивки на шумовете
       if (!this.on || !this.ctx) return;
       const now = this.ctx.currentTime; this.w0 = now; this.t0 = tsim;
-      const si = siteI();
-      for (let i = 0; i < MUR.length; i++) this.mg[i].gain.setTargetAtTime(moving ? Math.min(1.5, 0.35 * SND.lv[i] * MUR[i].g[si]) : 0, now + LAT, 0.01);
+      const si = siteI(), k = this.smp ? 0.5 : 0.35;
+      for (let i = 0; i < MUR.length; i++) this.mg[i].gain.setTargetAtTime(moving ? Math.min(1.5, k * SND.lv[i] * MUR[i].g[si]) : 0, now + LAT, 0.01);
     },
     rms() { if (!this.an) return 0; this.an.getFloatTimeDomainData(this.buf); let q = 0; for (let j = 0; j < this.buf.length; j++) q += this.buf[j] * this.buf[j]; return Math.sqrt(q / this.buf.length); }
   };
