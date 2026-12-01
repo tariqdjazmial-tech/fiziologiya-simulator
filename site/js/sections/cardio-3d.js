@@ -88,7 +88,7 @@
     L("изоволумична релаксация", "isovolumic relaxation"), L("бързо пълнене", "rapid filling"), L("диастаза", "diastasis"), L("предсърдна систола", "atrial systole")];
   // легенда: само цветовете, които са в сцената (по изглед; розовото — само при регургитация)
   const LGR = {
-    blood: ["#6e1218", L("кръв (ивиците = течението)", "blood (streaks = the flow)")], fresh: ["#7d161c", L("прясна кръв от вените", "fresh blood from the veins")],
+    blood: ["#4a0a0e", L("кръв (ивиците = течението)", "blood (streaks = the flow)")], fresh: ["#9a2026", L("прясна кръв от вените", "fresh blood from the veins")],
     tis: ["#a86870", L("миокард (препарат)", "myocardium (specimen)"), "box"],
     valv: ["#b88488", L("клапи и хорди", "valves and chordae"), "box"], act: [C.red, L("съкращение (светене)", "contraction (glow)"), "box"]
   };
@@ -417,7 +417,7 @@ void main(){ vec2 c = gl_FragCoord.xy;
 #endif
   vec2 p = c - uDt * vel(c - 0.5 * uDt * vel(c)); gl_FragColor = bl(tS, p, uR); }`,
     // MacCormack: φ̂ + ½(φⁿ − φ̄), ограничено до min/max на φⁿ около точката на връщане (Selle et al. 2008); DYE: притоци с „нова“ кръв
-    mac: `uniform sampler2D tS, tH, tB, tV, tG; uniform vec2 uVR; uniform float uDt, uTm; uniform vec4 uIn[8];
+    mac: `uniform sampler2D tS, tH, tB, tV, tG; uniform vec2 uVR; uniform float uDt, uTm, uDec, uRel; uniform vec4 uIn[8];
 vec2 vel(vec2 c){ return bl(tV, c * uVR / uR, uVR).xy * uR / uVR; }
 void main(){ vec2 c = gl_FragCoord.xy;
 #ifdef VEL
@@ -428,8 +428,11 @@ void main(){ vec2 c = gl_FragCoord.xy;
   vec4 a0 = tx(tS, q, uR), a1 = tx(tS, q + vec2(1, 0), uR), a2 = tx(tS, q + vec2(0, 1), uR), a3 = tx(tS, q + vec2(1, 1), uR);
   r = clamp(r, min(min(a0, a1), min(a2, a3)), max(max(a0, a1), max(a2, a3)));
 #ifdef DYE
-  vec2 cv = c * uVR / uR;
-  for (int k = 0; k < 8; k++) { if (uIn[k].z > 0.0 && length(cv - uIn[k].xy) < uIn[k].z) r = vec4(uIn[k].w, 0.25 + 0.75 * vno(c * 0.55 + vec2(uTm * 37.0, uTm * 23.0)), 0.0, 1.0); }
+  vec2 cv = c * uVR / uR; r.x *= uDec;
+  r.y = mix(r.y, 0.65 * vno(c * 0.2) + 0.35 * vno(c * 0.5 + 7.0), uRel);     // текстурата се подновява бавно (τ ≈ 0,4 s), потокът я разтяга в ивици
+                                    // r = „прясна“ кръв: 1 при влизане от вените, гасне с τ ≈ 1,2 s
+  for (int k = 0; k < 8; k++) { if (uIn[k].z > 0.0) { float w = 1.0 - smoothstep(0.3, 1.0, length(cv - uIn[k].xy) / uIn[k].z);
+    if (w > 0.0) r = mix(r, vec4(uIn[k].w, 0.25 + 0.75 * vno(c * 0.3 + vec2(uTm * 21.0, uTm * 13.0)), 0.0, 1.0), w * 0.5); } }
 #endif
   gl_FragColor = r; }`,
     // вискозитет: (I − ν·dt·∇²) u = u*, Jacobi; съседна стена → скоростта на стената (no-slip)
@@ -489,7 +492,7 @@ void main(){ vec2 c = gl_FragCoord.xy; vec4 g = tx(tG, c, uR); if (g.r > 0.5) { 
     // начално багрило: r = „нова“ кръв (предсърдията, над пръстените), g = фина текстура (пасивен трасер)
     dye0: `uniform vec4 uLn;
 void main(){ vec2 c = gl_FragCoord.xy, a = uLn.xy, d = uLn.zw - a; float side = d.x * (c.y - a.y) - d.y * (c.x - a.x);
-  float n = 0.6 * vno(c * 0.32) + 0.4 * vno(c * 0.8 + 7.0); gl_FragColor = vec4(side > 0.0 ? 1.0 : 0.0, n, 0.0, 1.0); }`,
+  float n = 0.65 * vno(c * 0.2) + 0.35 * vno(c * 0.5 + 7.0); gl_FragColor = vec4(side > 0.0 ? 1.0 : 0.0, n, 0.0, 1.0); }`,
     // макс. скорост в областта на интерес (блок B×B → 1 тексел), без стени и отворени граници
     red1: `uniform sampler2D tV, tG; uniform vec3 uRoi;
 void main(){ vec2 b0 = floor(gl_FragCoord.xy) * float(BS); float m = 0.0;
@@ -537,7 +540,7 @@ void main(){
   float f = 0.4 * fl(cn) + 0.15 * (fl(cn + vec2(0.8, 0.3)) + fl(cn - vec2(0.8, 0.3)) + fl(cn + vec2(-0.3, 0.8)) + fl(cn - vec2(-0.3, 0.8))); if (f < 0.35) discard;
   float o = 0.0; for (int k = 0; k < 8; k++) { float a = float(k) * 0.785398; o += fl(cn + vec2(cos(a), sin(a)) * 2.5) + fl(cn + vec2(cos(a + 0.39), sin(a + 0.39)) * 5.0); }
   o /= 16.0;
-  vec3 col; vec3 n = vec3(0.0, 0.0, 1.0);
+  vec3 col; vec3 n = vec3(0.0, 0.0, 1.0); float sk = 0.3;
   if (uStat > 0.5) col = mix(uC0, uC1, 0.35);
   else {
     // трасерът, размазан по линиите на тока (LIC) на дължина ∝ |u| от решателя: ивиците са посоката и скоростта на течението
@@ -547,15 +550,22 @@ void main(){
     for (int i = 0; i < LICN; i++) { vec2 vf = blr(tV, pf, uNR).xy, vb = blr(tV, pb, uNR).xy;
       pf += vf / max(length(vf), 1e-3) * stL; pb -= vb / max(length(vb), 1e-3) * stL;
       float w = 1.0 - float(i) / float(LICN); acc += w * (blr(tD, pf * kd, uDR).g + blr(tD, pb * kd, uDR).g); ws += 2.0 * w; }
-    float lic = acc / ws, mv = smoothstep(0.015, 0.25, sp * uCm);               // |u| в m/s
-    lic = clamp(0.5 + (lic - 0.5) * mix(1.2, 3.6, smoothstep(0.0, 1.0, stL)), 0.0, 1.0);
-    float hgt = mix(0.5, lic, 0.3 + 0.7 * mv);                                // неподвижна кръв — гладка; течаща — с ивици
-    n = normalize(vec3(-dFdx(hgt) * 2.6, -dFdy(hgt) * 2.6, 1.0));
-    col = mix(uC0, uC1, smoothstep(0.1, 0.9, hgt)); col = mix(col, col * uC2, clamp(d.r, 0.0, 1.0)); }
+    float spd = sp * uCm, mv = smoothstep(0.01, 0.15, spd), mj = smoothstep(0.12, 0.7, spd);    // |u| в m/s
+    float lic = clamp(0.5 + (acc / ws - 0.5) * mix(1.0, 4.2, mv), 0.0, 1.0);
+    float hgt = mix(0.5, lic, 0.12 + 0.88 * mv);                               // покой — гладко; течение — ивици по линиите на тока
+    n = normalize(vec3(-dFdx(hgt) * 3.0, -dFdy(hgt) * 3.0, 1.0));
+    // завихряне ω = ∂v/∂x − ∂u/∂y (1/s) от решателя
+    float cu = 0.5 * abs(blr(tV, cn + vec2(1.0, 0.0), uNR).y - blr(tV, cn - vec2(1.0, 0.0), uNR).y - blr(tV, cn + vec2(0.0, 1.0), uNR).x + blr(tV, cn - vec2(0.0, 1.0), uNR).x);
+    float wv = smoothstep(15.0, 140.0, cu);
+    // прясна (наскоро влязла от вените) кръв — по-светла и наситена; старата — по-тъмна
+    col = mix(uC0, uC1, 0.15 + 0.85 * smoothstep(0.04, 0.6, d.r));
+    col *= mix(1.0, 0.5 + 1.0 * hgt, 0.3 + 0.7 * mv);                       // ивици
+    col = mix(col, col * 1.4, 0.7 * mj);                                       // ядрото на струята — малко по-светло
+    sk = 0.12 + 0.88 * max(mv, wv); }
   vec3 L = normalize(vec3(-0.35, 0.55, 0.75)), H = normalize(L + vec3(0.0, 0.0, 1.0));
   col *= 0.66 + 0.34 * max(dot(n, L), 0.0);
   col *= mix(0.4, 1.0, smoothstep(0.45, 0.95, o));                           // по-тъмно и „по-дълбоко“ до ендокарда
-  col += vec3(0.26, 0.17, 0.17) * pow(max(dot(n, H), 0.0), 60.0) * smoothstep(0.5, 0.9, o);   // влажен отблясък
+  col += vec3(0.30, 0.19, 0.19) * sk * pow(max(dot(n, H), 0.0), 40.0) * smoothstep(0.5, 0.9, o);   // влажен отблясък: течащата кръв проблясва, покоят е матов
   gl_FragColor = vec4(col, smoothstep(0.35, 0.65, f));
   #include <tonemapping_fragment>
   #include <encodings_fragment>
@@ -586,7 +596,7 @@ void main(){
     // показване
     const sm = F.show = new T.ShaderMaterial({ vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: SHOW_FS, transparent: true, depthWrite: false, extensions: { derivatives: true }, defines: { LICN: low ? 5 : 8 },
       uniforms: { tG: { value: null }, tD: { value: null }, tV: { value: null }, uLic: { value: 0.004 }, uCm: { value: FD.W * FD.CM / 100 / N }, uNR: { value: new T.Vector2(N, N) }, uDR: { value: new T.Vector2(ND, ND) }, uStat: { value: ty ? 0 : 1 }, uLw: { value: 0.9 }, uLf: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, uCv: { value: LIN(T, "#b88488") },
-        uC0: { value: LIN(T, "#4a0a0e") }, uC1: { value: LIN(T, "#7a1418") }, uC2: { value: new T.Vector3(1.18, 1.07, 1.07) } } });
+        uC0: { value: LIN(T, "#3a080b") }, uC1: { value: LIN(T, "#9a2026") }, uC2: { value: new T.Vector3(1.18, 1.07, 1.07) } } });
     const bq = new T.Mesh(new T.PlaneGeometry(FD.W, FD.W), sm); bq.position.set(FD.x0 + FD.W / 2, FD.y0 + FD.W / 2, FD.ZQ); bq.renderOrder = 2; bq.frustumCulled = false; ctx.G.scene.add(bq); F.bq = bq;
     if (!ty) { sm.uniforms.tG.value = F.mRT.texture; F.static = true; return; }
     const mk = (src, uni, def) => new T.ShaderMaterial({ vertexShader: FS_VS, fragmentShader: GL_COM + src, uniforms: Object.assign({ uR: { value: new T.Vector2(N, N) } }, uni), defines: def || {}, depthTest: false, depthWrite: false, toneMapped: false });
@@ -596,7 +606,7 @@ void main(){
       advV: mk(FS.adv, { tS: { value: null }, tV: { value: null }, tG: { value: null }, uVR: { value: new T.Vector2(N, N) }, uDt: { value: 0 } }, { VEL: 1 }),
       macV: mk(FS.mac, { tS: { value: null }, tH: { value: null }, tB: { value: null }, tV: { value: null }, tG: { value: null }, uVR: { value: new T.Vector2(N, N) }, uDt: { value: 0 }, uTm: { value: 0 }, uIn: { value: [] } }, { VEL: 1 }),
       advD: mk(FS.adv, { tS: { value: null }, tV: { value: null }, tG: { value: null }, uVR: { value: new T.Vector2(N, N) }, uDt: { value: 0 } }),
-      macD: mk(FS.mac, { tS: { value: null }, tH: { value: null }, tB: { value: null }, tV: { value: null }, tG: { value: null }, uVR: { value: new T.Vector2(N, N) }, uDt: { value: 0 }, uTm: { value: 0 }, uIn: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new T.Vector4()) } }, { DYE: 1 }),
+      macD: mk(FS.mac, { tS: { value: null }, tH: { value: null }, tB: { value: null }, tV: { value: null }, tG: { value: null }, uVR: { value: new T.Vector2(N, N) }, uDt: { value: 0 }, uTm: { value: 0 }, uDec: { value: 1 }, uRel: { value: 0 }, uIn: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new T.Vector4()) } }, { DYE: 1 }),
       visc: mk(FS.visc, { tX: { value: null }, tB: { value: null }, tG: { value: null }, uA: { value: 0 } }),
       div: mk(FS.div, { tV: { value: null }, tG: { value: null }, uSk: { value: [new T.Vector4(), new T.Vector4()] } }),
       prs: mk(FS.prs, { tP: { value: null }, tD: { value: null }, tG: { value: null }, uPar: { value: 0 }, uOm: { value: 1 }, uEps: { value: 0 } }),
@@ -766,7 +776,7 @@ void main(){
           // 4. багрило (MacCormack)
           u = M.advD.uniforms; u.tS.value = F.D[0].texture; u.tV.value = F.V[0].texture; u.tG.value = F.G.texture; u.uDt.value = h; fPass(F, ren, M.advD, F.Dh);
           u.tS.value = F.Dh.texture; u.uDt.value = -h; fPass(F, ren, M.advD, F.Db);
-          u = M.macD.uniforms; u.tS.value = F.D[0].texture; u.tH.value = F.Dh.texture; u.tB.value = F.Db.texture; u.tV.value = F.V[0].texture; u.tG.value = F.G.texture; u.uDt.value = h; u.uTm.value = F.tm; fPass(F, ren, M.macD, F.D[1]);
+          u = M.macD.uniforms; u.tS.value = F.D[0].texture; u.tH.value = F.Dh.texture; u.tB.value = F.Db.texture; u.tV.value = F.V[0].texture; u.tG.value = F.G.texture; u.uDt.value = h; u.uTm.value = F.tm; u.uDec.value = Math.exp(-h / 1.2); u.uRel.value = 1 - Math.exp(-h / 0.4); fPass(F, ren, M.macD, F.D[1]);
           const t = F.D[0]; F.D[0] = F.D[1]; F.D[1] = t;
         }
         F.show.uniforms.tD.value = F.D[0].texture; F.show.uniforms.tV.value = F.V[0].texture;
