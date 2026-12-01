@@ -140,8 +140,15 @@ function er3D(get){const W=document.createElement("div");W.className="card";W.st
     /* ================= S0: обзор (BodyParts3D, 0,02 ед./mm) ================= */
     SN.push(function(){const g=new T.Group();
       const ld=(f,m,cb)=>MK.loadMesh(T,"m/"+f).then(geo=>{if(G.dead)return;const o=new T.Mesh(rest(geo),m);g.add(o);if(cb)cb(o,geo)}).catch(()=>{});
-      const kM=tis([[0.45,0.19,0.16],[0.35,0.13,0.11],[0.55,0.26,0.21]],{sc:0.4});ld("bd_kidR.txt",kM);ld("bd_kidL.txt",kM);
-      const livM=tis([[0.42,0.15,0.13],[0.33,0.1,0.09],[0.5,0.21,0.18]],{sc:0.5});livM.transparent=true;livM.opacity=0.32;livM.depthWrite=false;livM.side=T.FrontSide;ld("bd_liver.txt",livM,o=>{o.renderOrder=4});
+      const kM=tis([[0.45,0.19,0.16],[0.35,0.13,0.11],[0.55,0.26,0.21]],{sc:0.4});/* бъбреците: текстуриран модел ORG (с надбъбрека), вписан по наклона и дължината на бъбреците от BodyParts3D; хилусните съдове и сегментът от аортата/ДКВ са отрязани */
+      const kOrg=(o,md)=>{if(!window.ORG||typeof orgKidneyFit!=="function"||(window.MK&&MK.real===false))return;orgKidneyFit(T,o,{medial:md,cutVes:true,mat:{clearcoat:0.45,roughness:0.7}}).then(k=>{if(G.dead)return k.userData.dispose();g.add(k);o.visible=false;orgCredit(document.getElementById("erW"),"kidney",60)}).catch(e=>console.warn(e))};
+      ld("bd_kidR.txt",kM,o=>kOrg(o,1));ld("bd_kidL.txt",kM,o=>kOrg(o,-1));
+      const livM=tis([[0.42,0.15,0.13],[0.33,0.1,0.09],[0.5,0.21,0.18]],{sc:0.5});livM.transparent=true;livM.opacity=0.32;livM.depthWrite=false;livM.side=T.FrontSide;ld("bd_liver.txt",livM,o=>{o.renderOrder=4;
+        /* черен дроб: текстуриран модел ORG (errinroy, CC BY 4.0), полупрозрачен; оста му (предна = +y, горна = −z) → сцената; вписан по кутията на BodyParts3D */
+        if(!window.ORG||(window.MK&&MK.real===false))return;ORG.load("liver",{transparent:true,opacity:0.5,clearcoat:0.5}).then(lv=>{if(G.dead)return lv.userData.dispose();
+          const h=new T.Group();lv.rotation.x=Math.PI/2;h.add(lv);h.updateMatrixWorld(true);o.geometry.computeBoundingBox();const tb=o.geometry.boundingBox.clone().applyMatrix4(o.matrix),bb=new T.Box3().setFromObject(lv);
+          const ts=tb.getSize(new T.Vector3()),bs=bb.getSize(new T.Vector3()),k=Math.cbrt(ts.x*ts.y*ts.z/(bs.x*bs.y*bs.z));h.scale.setScalar(k);h.position.copy(tb.getCenter(new T.Vector3())).addScaledVector(bb.getCenter(new T.Vector3()),-k);
+          lv.traverse(m=>{if(m.isMesh){m.material.depthWrite=false;m.renderOrder=4}});g.add(h);o.visible=false;orgCredit(document.getElementById("erW"),"liver",60)}).catch(e=>console.warn(e))});
       ld("bd_spleen.txt",tis([[0.42,0.16,0.26],[0.3,0.1,0.18],[0.5,0.2,0.3]],{sc:0.6}));ld("bd_duo.txt",tis([[0.88,0.56,0.52],[0.76,0.42,0.4],[0.93,0.68,0.62]],{sc:0.8}));
       const stM=ghost(0xd9a3a0,0.2,{side:T.FrontSide});ld("bd_stom.txt",stM,o=>{o.renderOrder=4});
       ld("bd_heart.txt",tis([[0.62,0.2,0.2],[0.5,0.14,0.15],[0.7,0.28,0.26]],{sc:0.5}));

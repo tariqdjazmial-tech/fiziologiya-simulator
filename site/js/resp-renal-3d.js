@@ -122,7 +122,19 @@ function r3Body(T,sc,o={}){const A=loadArcBin(),body=new T.Group();body.scale.se
   out.skin=mk("skin",R3.glass(T,0xe8b89a,o.skin||0.07,{side:T.FrontSide}),20);
   if(o.vessels!==false){const art=R3.phys(T,0xc92a2a,{roughness:0.4});out.aorta=mk("aorta",art);mk("neckart",art)}
   if(o.brain){out.cortex=mk("cortex",R3.glass(T,0xf2b6c0,0.13),11);out.cereb=mk("cerebellum",R3.glass(T,0xe39aa6,0.2),11);out.pons=mk("pons",R3.glass(T,0xc98a7c,0.55),9);out.med=mk("medulla",R3.glass(T,0xc7877a,0.6),9);
-    ["cordC","cordT14","cordT58"].forEach(k=>mk(k,R3.phys(T,0xe9c896,{roughness:0.6})))}
+    ["cordC","cordT14","cordT58"].forEach(k=>mk(k,R3.phys(T,0xe9c896,{roughness:0.6})))
+    /* реалистичен мозък (ORG „Human brain, Cerebrum & Brainstem“, pranktoy, CC BY 4.0) на мястото на стъклената кора и малкия мозък:
+       предната му ос (50,7° в xz на модела) → +z на сцената; дължина и връх = на кората+малкия мозък; полупрозрачен, за да личат стволът и ядрата */
+    if(window.ORG&&!(window.MK&&MK.real===false)){const G=o.G||window.__r3G;
+      ORG.load("brain",{transparent:true,opacity:o.brainOp||0.78,tint:[0.98,0.84,0.84],clearcoat:0.5}).then(b=>{if(G&&G.dead)return b.userData.dispose();
+        const hold=new T.Group();b.rotation.y=-0.686;hold.add(b);hold.updateMatrixWorld(true);body.updateMatrixWorld(true);
+        const bb=new T.Box3().setFromObject(b),tb=new T.Box3().setFromObject(out.cortex).union(new T.Box3().setFromObject(out.cereb));
+        const k=(tb.max.z-tb.min.z)/(bb.max.z-bb.min.z),pc=new T.Box3().setFromObject(out.pons).union(new T.Box3().setFromObject(out.med)).getCenter(new T.Vector3());
+        // ствол на модела = долните 15 % по височина → по оста x/z на моста и продълговатия мозък от атласа
+        const st=[0,0,0],v=new T.Vector3(),yc=bb.min.y+0.15*(bb.max.y-bb.min.y);b.traverse(m=>{if(!m.isMesh)return;const a=m.geometry.attributes.position;for(let i=0;i<a.count;i+=3){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);if(v.y<yc){st[0]+=v.x;st[1]+=v.z;st[2]++}}});
+        const sx=st[2]?st[0]/st[2]:bb.getCenter(v).x,sz=st[2]?st[1]/st[2]:bb.getCenter(v).z;hold.scale.setScalar(k);hold.position.set(pc.x-sx*k,tb.max.y-bb.max.y*k,pc.z-sz*k);
+        b.traverse(m=>{if(m.isMesh){m.material.depthWrite=false;m.renderOrder=11}});sc.add(hold);out.cortex.visible=out.cereb.visible=false;out.orgBrain=hold;
+        try{orgCredit(G.ren.domElement.parentElement,"brain")}catch(e){}}).catch(e=>console.warn(e))}}
   return out}
 // целият гръден кош с дишане; връща {update(V,ptxL,opts)}
 function r3Thorax(T,sc,o={}){const g=new T.Group();sc.add(g);const V3=(x,y,z)=>new T.Vector3(x,y,z);

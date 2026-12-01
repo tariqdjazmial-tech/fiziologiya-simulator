@@ -6052,13 +6052,8 @@ function lungThorax(wrapSel,st,opt={}){
   return mk3DView(wrapSel,()=>{const W=$(wrapSel),G=make3D(W,{r:15,th:0.0,phi:1.5,target:[0,0,0],min:4,max:40,hq:true});const T=G.T,sc=G.scene;G.ren.toneMappingExposure=0.92;
     const ctx={G,ready:false,ribsOn:true};const msg=document.createElement("div");msg.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none";msg.textContent="Зареждане на моделите…";W.appendChild(msg);
     const ov=document.createElement("div");ov.style.cssText="position:absolute;left:8px;top:8px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--panel) 82%,transparent);padding:4px 8px;border-radius:8px;pointer-events:none;font-variant-numeric:tabular-nums;max-width:60%";W.appendChild(ov);ctx.ov=ov;
-    if(!W.querySelector(".credit3d.lc")){const c=document.createElement("div");c.className="credit3d lc";c.style.bottom="26px";c.innerHTML='3D бели дробове: <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP HRA</a>, CC BY 4.0';W.appendChild(c)}
-    loadScript(GLTF_URL).then(loadLungGLB).then(gl=>{if(G.dead)throw {dead:1};
-      gl.scene.updateMatrixWorld(true);const raw=[];
-      gl.scene.traverse(o=>{if(!o.isMesh)return;const at=o.geometry.attributes.position,n=at.count,arr=at.isInterleavedBufferAttribute?at.data.array:at.array;
-        const div=!at.normalized?1:arr instanceof Int16Array?32767:arr instanceof Int8Array?127:arr instanceof Uint16Array?65535:arr instanceof Uint8Array?255:1;
-        const P=new Float32Array(n*3),v=new T.Vector3();for(let i=0;i<n;i++){v.set(at.getX(i)/div,at.getY(i)/div,at.getZ(i)/div).applyMatrix4(o.matrixWorld);P[3*i]=v.x;P[3*i+1]=v.y;P[3*i+2]=v.z}
-        raw.push({nm:o.name,lb:lobeOf(o.name),P,idx:o.geometry.index?o.geometry.index.array.slice():null})});
+    lungCredit(W);
+    lungRaw().then(raw0=>{if(G.dead)throw {dead:1};const raw=raw0.map(r=>Object.assign({},r,{P:r.P.slice()}));
       // мащаб: височината на белите дробове = 7 единици, център в началото
       const bb=new T.Box3();raw.filter(r=>r.lb.length===2&&r.lb!=="AW"&&r.lb!=="CA").forEach(r=>{for(let i=0;i<r.P.length;i+=3)bb.expandByPoint(new T.Vector3(r.P[i],r.P[i+1],r.P[i+2]))});
       const c0=bb.getCenter(new T.Vector3()),K=7/(bb.max.y-bb.min.y);ctx.K=K;ctx.c0=c0;
@@ -6068,11 +6063,11 @@ function lungThorax(wrapSel,st,opt={}){
       const yTop=lb.max.y,yBot=lb.min.y,Hh=yTop-yBot;
       // хилуси (за колапс и разширение)
       const hil={L:new T.Vector3(),R:new T.Vector3()},hn={L:0,R:0};raw.forEach(r=>{if(!/hilum/.test(r.nm))return;const s=/_R$|hilum_.*_R/.test(r.nm)?"R":"L";for(let i=0;i<r.P.length;i+=3){hil[s].x+=r.P[i];hil[s].y+=r.P[i+1];hil[s].z+=r.P[i+2];hn[s]++}});
-      ["L","R"].forEach(s=>hil[s].multiplyScalar(1/Math.max(1,hn[s])));ctx.hil=hil;
+      ["L","R"].forEach(s=>hil[s].multiplyScalar(1/Math.max(1,hn[s])));if(!hn.L&&raw0.hil)["L","R"].forEach(s=>hil[s].copy(toS(...raw0.hil[s])));ctx.hil=hil;
       const root=new T.Group();sc.add(root);ctx.root=root;ctx.items=[];
-      raw.forEach(r=>{const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(r.P.slice(),3));if(r.idx)g.setIndex(new T.BufferAttribute(r.idx,1));g.computeVertexNormals();
-        const inf=LOBES[r.lb],aw=r.lb==="AW"||r.lb==="CA";
-        const m=aw?airwayMaterial(T,r.lb==="CA"):lungMaterial(T,{sc:1,y0:lb.min.y,y1:lb.max.y});if(!aw)g.setAttribute("rest",new T.BufferAttribute(r.P.slice(),3));
+      raw.forEach(r=>{const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(r.P.slice(),3));if(r.uv)g.setAttribute("uv",new T.BufferAttribute(r.uv,2));if(r.idx)g.setIndex(new T.BufferAttribute(r.idx,1));if(r.N)g.setAttribute("normal",new T.BufferAttribute(r.N.slice(),3));else g.computeVertexNormals();
+        const aw=r.lb==="AW"||r.lb==="CA";
+        const m=r.om?orgLungMat(T,r.om,{aw}):aw?airwayMaterial(T,r.lb==="CA"):lungMaterial(T,{sc:1,y0:lb.min.y,y1:lb.max.y});if(!aw)g.setAttribute("rest",new T.BufferAttribute(r.P.slice(),3));
         const mesh=new T.Mesh(g,m);root.add(mesh);
         const side=r.lb[0]==="L"?"L":r.lb[0]==="R"?"R":(()=>{let sx=0;for(let i=0;i<r.P.length;i+=3)sx+=r.P[i];return sx/(r.P.length/3)>0.15?"L":sx/(r.P.length/3)<-0.15?"R":"M"})();
         const n=r.P.length/3,w=new Float32Array(n);for(let i=0;i<n;i++){const u=(yTop-r.P[3*i+1])/Hh;w[i]=Math.max(0,Math.min(1,u))}
@@ -6164,24 +6159,81 @@ function lungThorax(wrapSel,st,opt={}){
 }
 /* ---- общи помощници: реални бели дробове и реалистично сърце в чужда сцена (вписване в кутия) ---- */
 let __lungRaw=null;
-function lungRaw(){if(__lungRaw)return __lungRaw;__lungRaw=loadScript(GLTF_URL).then(loadLungGLB).then(gl=>{const T=THREE;gl.scene.updateMatrixWorld(true);const raw=[];
+/* бели дробове: текстуриран модел ORG „Respiratory System“ (vikrama1998, CC BY 4.0) → суровите върхове в рамката на стария HRA модел
+   (същия център и височина, y нагоре, +z напред, +x = ляво на пациента), за да важат координатите на сърцето/черния дроб/диафрагмата */
+const HRA_LUNG_BOX=[[-0.12497,0.38561,-0.09224],[0.13444,0.61475,0.09747]];
+function orgLungRaw(){return ORG.load("lungs").then(g=>{const T=THREE;g.updateMatrixWorld(true);const raw=[],bb=new T.Box3(),v=new T.Vector3();
+  g.traverse(o=>{if(!o.isMesh)return;const at=o.geometry.attributes.position,n=at.count,P=new Float32Array(n*3);for(let i=0;i<n;i++){v.set(at.getX(i),at.getY(i),at.getZ(i)).applyMatrix4(o.matrixWorld);P[3*i]=v.x;P[3*i+1]=v.y;P[3*i+2]=v.z}
+    const ua=o.geometry.attributes.uv;let uv=null;if(ua){uv=new Float32Array(n*2);for(let i=0;i<n;i++){uv[2*i]=ua.getX(i);uv[2*i+1]=ua.getY(i)}}
+    const lung=n<9000&&n>3000;let sx=0;for(let i=0;i<P.length;i+=3)sx+=P[i];const side=sx/n>0?"L":"R";
+    if(lung)for(let i=0;i<P.length;i+=3)bb.expandByPoint(v.set(P[i],P[i+1],P[i+2]));
+    raw.push({nm:o.name,lb:lung?side+"U":"AW",P,uv,idx:o.geometry.index?o.geometry.index.array.slice():null,om:o.material})});
+  const [a,b]=HRA_LUNG_BOX,K=(b[1]-a[1])/(bb.max.y-bb.min.y),KZ=K*1.3,c=bb.getCenter(new T.Vector3()),oc=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
+  raw.forEach(r=>{for(let i=0;i<r.P.length;i+=3){r.P[i]=oc[0]+(r.P[i]-c.x)*K;r.P[i+1]=oc[1]+(r.P[i+1]-c.y)*K;r.P[i+2]=oc[2]+(r.P[i+2]-c.z)*KZ}r.N=smoothNrm(r.P,r.idx)});
+  // хилус: средата на медиалната повърхност на всеки бял дроб (вътрешните 18 % по x, средната трета по височина)
+  raw.hil={};["L","R"].forEach(s=>{const r=raw.find(q=>q.lb===s+"U");if(!r)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<r.P.length;i+=3){x0=Math.min(x0,r.P[i]);x1=Math.max(x1,r.P[i]);y0=Math.min(y0,r.P[i+1]);y1=Math.max(y1,r.P[i+1])}
+    const m=[0,0,0,0];for(let i=0;i<r.P.length;i+=3){const u=s==="L"?(r.P[i]-x0)/(x1-x0):(x1-r.P[i])/(x1-x0),h=(r.P[i+1]-y0)/(y1-y0);if(u<0.18&&h>0.33&&h<0.66){m[0]+=r.P[i];m[1]+=r.P[i+1];m[2]+=r.P[i+2];m[3]++}}
+    raw.hil[s]=m[3]?[m[0]/m[3],m[1]/m[3],m[2]/m[3]]:[(x0+x1)/2,(y0+y1)/2,0]});
+  return raw})}
+// гладки нормали: усредняване по позиция (мрежата е разцепена по UV шевовете → иначе личат фасети)
+function smoothNrm(P,idx){const n=P.length/3,N=new Float32Array(P.length),key=new Int32Array(n),map=new Map(),q=1e5;
+  for(let i=0;i<n;i++){const k=Math.round(P[3*i]*q)+","+Math.round(P[3*i+1]*q)+","+Math.round(P[3*i+2]*q);let j=map.get(k);if(j==null){j=i;map.set(k,i)}key[i]=j}
+  const tri=idx?idx.length/3:n/3;for(let t=0;t<tri;t++){const a=idx?idx[3*t]:3*t,b=idx?idx[3*t+1]:3*t+1,c=idx?idx[3*t+2]:3*t+2;
+    const ux=P[3*b]-P[3*a],uy=P[3*b+1]-P[3*a+1],uz=P[3*b+2]-P[3*a+2],vx=P[3*c]-P[3*a],vy=P[3*c+1]-P[3*a+1],vz=P[3*c+2]-P[3*a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    [a,b,c].forEach(v=>{const k=3*key[v];N[k]+=nx;N[k+1]+=ny;N[k+2]+=nz})}
+  for(let i=0;i<n;i++){const k=3*key[i],l=Math.hypot(N[k],N[k+1],N[k+2])||1;N[3*i]=N[k]/l;N[3*i+1]=N[k+1]/l;N[3*i+2]=N[k+2]/l}return N}
+// материал на белия дроб от ORG + uSurf (сурфактант/колапс: по-тъмна, по-плътна тъкан), както в lungMaterial
+function orgLungMat(T,om,o={}){const tr=!!o.tr,m=ORG.material(om,o.aw?{tint:[0.98,0.86,0.86]}:{transparent:tr,opacity:tr?o.op:1,tint:[0.97,0.85,0.87],variation:0.08,dark:0.14,deepen:0,clearcoat:0.5,roughness:0.8});m.depthWrite=!tr;m.userData.u={uSurf:{value:1}};const f=m.onBeforeCompile;
+  m.onBeforeCompile=sh=>{f(sh);Object.assign(sh.uniforms,m.userData.u);sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform float uSurf;").replace("#include <color_fragment>","#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(0.62,0.24,0.32),(1.0-uSurf)*0.6);")};return m}
+// кредит по CC BY за моделите от ORG в една сцена (натрупва id-тата в един ред)
+function orgCredit(W,id,bot){if(!W||!window.ORG)return;const c0=W.querySelector(".credit3d.org"),ids=c0&&c0.dataset.ids?c0.dataset.ids.split(","):[];if(!ids.includes(id))ids.push(id);ORG.credit(W,ids);const c=W.querySelector(".credit3d.org");c.dataset.ids=ids.join(",");c.style.bottom=(bot||26)+"px"}
+/* бъбрек ORG („Medicine: Organ - The human kidney“, thepersonS, CC BY 4.0) на мястото на мрежа от атласа (tgt: THREE.Mesh, вече в сцената).
+   Моделът носи и надбъбрек, хилусни съдове, уретер и къс сегмент от аортата/долната куха вена: o.cutVes маха съдовете и уретера, o.cutAdr — надбъбрека
+   (по свързаните компоненти на мрежата, discard в шейдъра). Хилусът на модела гледа към −x; o.medial (+1/−1) = посоката към средната линия в сцената.
+   Наклонът (главна ос в челната равнина) и дължината се вземат от tgt. Връща Promise<Group> (userData.dispose). */
+function orgKidneyFit(T,tgt,o={}){return ORG.load("kidney",o.mat).then(g=>{g.updateMatrixWorld(true);const P=[],v=new T.Vector3();
+  g.traverse(m=>{if(!m.isMesh)return;const ge=m.geometry,a=ge.attributes.position,n=a.count,M0=m.matrixWorld;
+    if(!ge.attributes.kpart){/* свързани компоненти (заварени по позиция): бъбрек = най-обемният, надбъбрек = изцяло над средата му, останалото = съдове и уретер */
+      const par=new Int32Array(n).map((_,i)=>i),fd=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i},un=(x,y)=>{x=fd(x);y=fd(y);if(x!==y)par[x]=y},key=new Map(),ix=ge.index?ge.index.array:null;
+      for(let i=0;i<n;i++){const k=Math.round(a.getX(i)*1e4)+","+Math.round(a.getY(i)*1e4)+","+Math.round(a.getZ(i)*1e4);if(key.has(k))un(i,key.get(k));else key.set(k,i)}
+      if(ix)for(let t=0;t<ix.length;t+=3){un(ix[t],ix[t+1]);un(ix[t],ix[t+2])}
+      const C=new Map();for(let i=0;i<n;i++){const r=fd(i);let c=C.get(r);if(!c)C.set(r,c=new T.Box3());c.expandByPoint(v.fromBufferAttribute(a,i))}
+      let kr=-1,kv=-1;C.forEach((b,r)=>{const sz=b.getSize(v),vo=sz.x*sz.y*sz.z;if(vo>kv){kv=vo;kr=r}});const kb=C.get(kr),ym=(kb.min.y+kb.max.y)/2,kp=new Float32Array(n);
+      for(let i=0;i<n;i++){const r=fd(i);kp[i]=r===kr?0:C.get(r).min.y>ym?1:2}ge.setAttribute("kpart",new T.BufferAttribute(kp,1))}
+    const kp=ge.attributes.kpart.array;for(let i=0;i<n;i++)if(kp[i]===0)P.push(new T.Vector3().fromBufferAttribute(a,i).applyMatrix4(M0));
+    if(o.cutVes||o.cutAdr){const u={uKeep:{value:new T.Vector2(o.cutAdr?0:1,o.cutVes?0:1)}},f=m.material.onBeforeCompile;
+      m.material.onBeforeCompile=sh=>{f(sh);Object.assign(sh.uniforms,u);sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nattribute float kpart;varying float vKP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvKP=kpart;");
+        sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying float vKP;uniform vec2 uKeep;").replace("#include <map_fragment>","if((vKP>0.5&&vKP<1.5&&uKeep.x<0.5)||(vKP>1.5&&uKeep.y<0.5))discard;\n#include <map_fragment>")}}});
+  const ax=Q=>{let cx=0,cy=0;Q.forEach(p=>{cx+=p.x;cy+=p.y});cx/=Q.length;cy/=Q.length;let xx=0,yy=0,xy=0;Q.forEach(p=>{const x=p.x-cx,y=p.y-cy;xx+=x*x;yy+=y*y;xy+=x*y});return 0.5*Math.atan2(2*xy,xx-yy)};
+  const ext=(Q,a)=>{const d=[Math.cos(a),Math.sin(a)];let lo=1e9,hi=-1e9;Q.forEach(p=>{const u=p.x*d[0]+p.y*d[1];lo=Math.min(lo,u);hi=Math.max(hi,u)});return hi-lo};
+  tgt.updateMatrixWorld(true);const ta=tgt.geometry.attributes.position,TP=[];for(let i=0;i<ta.count;i+=2)TP.push(new T.Vector3().fromBufferAttribute(ta,i).applyMatrix4(tgt.matrixWorld));
+  const fy=(o.medial||-1)>0?Math.PI:0;if(fy)P.forEach(p=>{p.x=-p.x;p.z=-p.z});
+  let rz=ax(TP)-ax(P);while(rz>Math.PI/2)rz-=Math.PI;while(rz<-Math.PI/2)rz+=Math.PI;
+  const R=new T.Matrix4().makeRotationZ(rz);P.forEach(p=>p.applyMatrix4(R));
+  const k=ext(TP,ax(TP))/ext(P,ax(P))*(o.k||1),bc=new T.Box3().setFromPoints(P).getCenter(new T.Vector3()),tc=new T.Box3().setFromPoints(TP).getCenter(new T.Vector3());
+  const hold=new T.Group(),mid=new T.Group();mid.rotation.z=rz;g.rotation.y=fy;mid.add(g);hold.add(mid);hold.scale.setScalar(k);hold.position.copy(tc).addScaledVector(bc,-k);
+  hold.userData.dispose=g.userData.dispose;hold.userData.org=g.userData.org;return hold})}
+function lungCredit(W){if(!W)return;if(window.ORG){orgCredit(W,"lungs");return}
+  if(!W.querySelector(".credit3d.lc")){const c=document.createElement("div");c.className="credit3d lc";c.style.bottom="26px";c.innerHTML='3D бели дробове: <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP HRA</a>, CC BY 4.0';W.appendChild(c)}}
+function lungRaw(){if(__lungRaw)return __lungRaw;__lungRaw=(window.ORG?loadScript(GLTF_URL).then(orgLungRaw):Promise.reject()).catch(()=>hraLungRaw());return __lungRaw}
+function hraLungRaw(){return loadScript(GLTF_URL).then(loadLungGLB).then(gl=>{const T=THREE;gl.scene.updateMatrixWorld(true);const raw=[];
   gl.scene.traverse(o=>{if(!o.isMesh)return;const at=o.geometry.attributes.position,n=at.count,arr=at.isInterleavedBufferAttribute?at.data.array:at.array;
     const div=!at.normalized?1:arr instanceof Int16Array?32767:arr instanceof Int8Array?127:arr instanceof Uint16Array?65535:arr instanceof Uint8Array?255:1;
     const P=new Float32Array(n*3),v=new T.Vector3();for(let i=0;i<n;i++){v.set(at.getX(i)/div,at.getY(i)/div,at.getZ(i)/div).applyMatrix4(o.matrixWorld);P[3*i]=v.x;P[3*i+1]=v.y;P[3*i+2]=v.z}
-    raw.push({nm:o.name,lb:lobeOf(o.name),P,idx:o.geometry.index?o.geometry.index.array.slice():null})});return raw});return __lungRaw}
+    raw.push({nm:o.name,lb:lobeOf(o.name),P,idx:o.geometry.index?o.geometry.index.array.slice():null})});return raw})}
 function RealLungs(T,parent,box,o={}){const g=new T.Group();parent.add(g);const R={group:g,items:[],ready:false};
-  const G=o.G||window.__r3G;try{const w=G&&G.ren.domElement.parentElement;if(w&&!w.querySelector(".credit3d.lc")){const c=document.createElement("div");c.className="credit3d lc";c.style.bottom="26px";c.innerHTML='3D бели дробове: <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP HRA</a>, CC BY 4.0';w.appendChild(c)}}catch(e){}
+  const G=o.G||window.__r3G;try{lungCredit(G&&G.ren.domElement.parentElement)}catch(e){}
   lungRaw().then(raw=>{const bb=new T.Box3();raw.forEach(r=>{if(r.lb==="AW"||r.lb==="CA")return;for(let i=0;i<r.P.length;i+=3)bb.expandByPoint(new T.Vector3(r.P[i],r.P[i+1],r.P[i+2]))});
     const tc=box.getCenter(new T.Vector3()),K=(box.max.y-box.min.y)/(bb.max.y-bb.min.y),c0=bb.getCenter(new T.Vector3());
     const yTop=box.max.y,Hh=box.max.y-box.min.y;let zMin=1e9;const hil={L:new T.Vector3(),R:new T.Vector3()},hn={L:0,R:0};
     raw.forEach(r=>{const P=r.P.slice();for(let i=0;i<P.length;i+=3){P[i]=tc.x+(P[i]-c0.x)*K;P[i+1]=tc.y+(P[i+1]-c0.y)*K;P[i+2]=tc.z+(P[i+2]-c0.z)*K;if(r.lb!=="AW"&&r.lb!=="CA")zMin=Math.min(zMin,P[i+2])}
       if(/hilum/.test(r.nm)){const s=/_R$/.test(r.nm)?"R":"L";for(let i=0;i<P.length;i+=3){hil[s].x+=P[i];hil[s].y+=P[i+1];hil[s].z+=P[i+2];hn[s]++}}
-      const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(P.slice(),3));if(r.idx)geo.setIndex(new T.BufferAttribute(r.idx,1));geo.computeVertexNormals();
+      const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(P.slice(),3));if(r.uv)geo.setAttribute("uv",new T.BufferAttribute(r.uv,2));if(r.idx)geo.setIndex(new T.BufferAttribute(r.idx,1));if(r.N)geo.setAttribute("normal",new T.BufferAttribute(r.N.slice(),3));else geo.computeVertexNormals();
       const aw=r.lb==="AW"||r.lb==="CA",tr=!aw&&o.op&&o.op<1;
-      const m=aw?airwayMaterial(T,r.lb==="CA"):lungMaterial(T,{sc:7/Hh,y0:box.min.y,y1:box.max.y,tr,op:o.op});if(!aw)geo.setAttribute("rest",new T.BufferAttribute(P.slice(),3));
+      const m=r.om?orgLungMat(T,r.om,{aw,tr,op:o.op}):aw?airwayMaterial(T,r.lb==="CA"):lungMaterial(T,{sc:7/Hh,y0:box.min.y,y1:box.max.y,tr,op:o.op});if(!aw)geo.setAttribute("rest",new T.BufferAttribute(P.slice(),3));
       const mesh=new T.Mesh(geo,m);if(tr)mesh.renderOrder=6;g.add(mesh);const n=P.length/3,w=new Float32Array(n);for(let i=0;i<n;i++)w[i]=Math.max(0,Math.min(1,(yTop-P[3*i+1])/Hh));
       R.items.push({mesh,B:P,w,aw,side:r.lb[0]==="L"?"L":r.lb[0]==="R"?"R":"M"})});
-    ["L","R"].forEach(s=>hil[s].multiplyScalar(1/Math.max(1,hn[s])));R.map=(x,y,z)=>new T.Vector3(tc.x+(x-c0.x)*K,tc.y+(y-c0.y)*K,tc.z+(z-c0.z)*K);Object.assign(R,{hil,zMin,yTop,Hh,K,ready:true});(R.onReady||[]).forEach(f=>f(R))}).catch(e=>console.error(e));
+    ["L","R"].forEach(s=>hil[s].multiplyScalar(1/Math.max(1,hn[s])));R.map=(x,y,z)=>new T.Vector3(tc.x+(x-c0.x)*K,tc.y+(y-c0.y)*K,tc.z+(z-c0.z)*K);if(!hn.L&&raw.hil)["L","R"].forEach(s=>hil[s].copy(R.map(...raw.hil[s])));R.map=(x,y,z)=>new T.Vector3(tc.x+(x-c0.x)*K,tc.y+(y-c0.y)*K,tc.z+(z-c0.z)*K);Object.assign(R,{hil,zMin,yTop,Hh,K,ready:true});(R.onReady||[]).forEach(f=>f(R))}).catch(e=>console.error(e));
   // p: {V (L над FRC), dd (спускане на диафрагмата в единиците на сцената), col (0..1 колапс вляво)}
   R.update=p=>{if(!R.ready)return;const V=Math.min(3.6,Math.max(0,p.V||0)),dd=p.dd||0,ex=0.045*V,col=p.col||0,mx=(R.hil.L.x+R.hil.R.x)/2;
     R.items.forEach(it=>{const a=it.mesh.geometry.attributes.position.array,B=it.B,L=it.side==="L",h=L?R.hil.L:R.hil.R,cl=L&&!it.aw?col:0;
@@ -6262,7 +6314,7 @@ function RealLiver(T,parent,map,o={}){const g=new T.Group();parent.add(g);const 
   liverRaw().then(raw=>{const tr=o.op!=null&&o.op<1;raw.forEach(r=>{const P=new Float32Array(r.P.length);for(let i=0;i<P.length;i+=3){const v=map(r.P[i],r.P[i+1],r.P[i+2]);P[i]=v.x;P[i+1]=v.y;P[i+2]=v.z}
       const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(P,3));if(r.idx)geo.setIndex(new T.BufferAttribute(r.idx,1));geo.computeVertexNormals();
       let m;if(/capsule/.test(r.nm)){geo.setAttribute("rest",new T.BufferAttribute(r.P.map(x=>x*30),3));m=liverMaterial(T,{tr,op:o.op})}
-      else if(/gallbladder/.test(r.nm))m=new T.MeshPhysicalMaterial({color:LIN(T,0x5c7f2e),roughness:0.25,clearcoat:1,clearcoatRoughness:0.1,transparent:true,opacity:0.85});
+      else if(/gallbladder/.test(r.nm))m=new T.MeshPhysicalMaterial({color:LIN(T,0x5c3a3f),roughness:0.3,clearcoat:0.9,clearcoatRoughness:0.15,transparent:true,opacity:0.9});
       else{const c=/artery|celiac/.test(r.nm)?0xc92a2a:/portal/.test(r.nm)?0x7048e8:0x364fc7;m=new T.MeshPhysicalMaterial({color:LIN(T,c),roughness:0.35,clearcoat:0.6})}
       const mesh=new T.Mesh(geo,m);if(tr&&/capsule/.test(r.nm))mesh.renderOrder=6;g.add(mesh);R.meshes.push({mesh,nm:r.nm})});R.ready=true}).catch(e=>console.error(e));
   return R}
@@ -7788,6 +7840,6 @@ route();
 <script src="js/resp-renal-3d.js"></script>
 <script src="js/blood-3d.js"></script><script src="js/bpsim.js"></script><script src="js/theory-cv.js"></script><script src="js/barostage.js"></script>
 <script src="js/gutdata.js"></script><script src="js/bladder.js"></script>
-<script src="js/sys2.js"></script><script src="js/zorg.js"></script><script src="js/figs2.js"></script><script src="js/theory-rest.js"></script><script src="js/en.js"></script><script src="js/en_re.js"></script><script src="js/i18n.js"></script><script src="js/config.js"></script><script src="js/supabase.min.js"></script><script src="js/sb.js"></script><script src="js/native.js"></script><script src="js/shell.js"></script><script src="js/legal.js"></script><script src="js/atlas.js"></script><script src="js/calm.js"></script><script src="js/theme.js"></script><script src="js/polish.js"></script><script src="js/brutal.js"></script><script src="js/chrome.js"></script><script src="js/fullscreen.js"></script><script src="js/fonttest.js"></script><script src="js/intros.js"></script><script src="js/heartintro.js"></script><script src="js/neurointro.js"></script><script src="js/lungintro.js"></script><script src="js/zreg.js"></script><script src="js/mod-menst.js"></script><script src="js/mod-adrenal.js"></script><script src="js/mod-erythro.js"></script><script src="js/mod-shock.js"></script><script src="js/mobile.js"></script><script src="js/glass.js"></script><script src="js/sections/index.js"></script>
+<script src="js/sys2.js"></script><script src="js/zorg.js"></script><script src="js/figs2.js"></script><script src="js/theory-rest.js"></script><script src="js/en.js"></script><script src="js/en_re.js"></script><script src="js/i18n.js"></script><script src="js/config.js"></script><script src="js/supabase.min.js"></script><script src="js/sb.js"></script><script src="js/native.js"></script><script src="js/shell.js"></script><script src="js/legal.js"></script><script src="js/atlas.js"></script><script src="js/calm.js"></script><script src="js/theme.js"></script><script src="js/polish.js"></script><script src="js/brutal.js"></script><script src="js/chrome.js"></script><script src="js/fullscreen.js"></script><script src="js/fonttest.js"></script><script src="js/intros.js"></script><script src="js/heartintro.js"></script><script src="js/neurointro.js"></script><script src="js/lungintro.js"></script><script src="js/organs.js"></script><script src="js/zreg.js"></script><script src="js/mod-menst.js"></script><script src="js/mod-adrenal.js"></script><script src="js/mod-erythro.js"></script><script src="js/mod-shock.js"></script><script src="js/mobile.js"></script><script src="js/glass.js"></script><script src="js/sections/index.js"></script>
 </body>
 </html>
