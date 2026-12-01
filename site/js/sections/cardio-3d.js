@@ -8,10 +8,11 @@
      ЛП — мащаб по V_la; истинските митрални и трикуспидални платна (с хордите) се завъртат около пръстена по mv_open
      (пружина; при МС — ограничено отваряне и „opening snap“; при МР — непълно затваряне; при MVP — пролапс в ЛП, щом V_lv < Vmvp);
      S1/S2 — кратко трептене на платната в момента на затваряне (сила ∝ I_S1, I_A2).
-   Кръв като течност (без частици): обем в ЛК, ЛП, ДК, ДП по профила на кухината (деформира се със стената), прозрачност
-     по Beer–Lambert от дебелината зад среза; течението е адвекция на шум по полето на скоростта (двуфазов flowmap), скорост ∝ Q/площ;
-     ламинарно = удължени ивици, турбулентно = curl-noise вихри ∝ Re = ρvD/μ и G_* от модела; струите (пълнене, изтласкване,
-     АС, МР, АР, МС) са конусовидни обеми течност с мек край. Аортната клапа е пред среза (не се вижда в 4-кухинния изглед).
+   Кръв (без частици): 2D несвиваем вискозен Navier–Stokes на GPU (stable fluids, Stam 1999) в равнината на среза — адвекция
+     (MacCormack), вискозитет (ν = μ/ρ = 3,5e-3/1060 m²/s, Jacobi), проекция (налягане, червено-черен SOR), no-slip по движещите се
+     стени (скоростта на стената от деформацията), отворени граници (вени, изходни трактове); клапите са твърди платна с процеп по модела.
+     Показване: непрозрачна тъмночервена кръв само в кухините; ивиците са трасер, размазан по линиите на тока (LIC) ∝ |u|; Re от решателя.
+     Опростено: 2D вместо 3D (вихрите в 2D живеят по-дълго), числен вискозитет > физичния (решетка ≈0,9–1,3 mm), аортната клапа е пред среза.
    Движение: надлъжно скъсяване (MAPSE), радиално удебеляване, торзия ≈12°, ДК надлъжно, ЛП/ДП по V_la; нормали от деформацията в шейдъра.
    Вход: tc, T, V_lv, V_la, P_ao, P_lv, P_la, Q_mv, Q_av, Q_pv, e_lv, e_la, mv_open, av_open, phase, EDV, ESV, SW, AVgrad, RF,
    I_S1, I_A2, G_* и p:{HR, Ees, V0, A, k, Rav, Rmv, Rmr, Rar, Vmvp}.
@@ -55,7 +56,7 @@
       ao: [[-0.1, -0.12, -0.12], [-0.08, -0.22, 0.25], [-0.05, -0.3, 0.6], [-0.02, -0.36, 1.0], [0.0, -0.4, 1.4]].map(a => P(a[0], a[1], a[2])),
       pv: [[P(-0.7, -0.85, -0.55), P(-0.55, -0.75, -0.35)], [P(-0.1, -0.9, -0.55), P(-0.2, -0.8, -0.35)], [P(-0.75, -0.6, -0.5), P(-0.6, -0.6, -0.3)], [P(-0.05, -0.6, -0.5), P(-0.15, -0.62, -0.3)]],
       aoR: 0.12 * PX.s, dep: 0.28, cen: [0, 0, 0],
-      rcU: [0, 0.08, 0.2, 0.35, 0.5, 0.7, 0.85, 1, 1.08, 1.15], rcR: [0, 0.14, 0.24, 0.31, 0.35, 0.37, 0.36, 0.3, 0.15, 0].map(r => r * PX.s),
+      rcU: [0, 0.08, 0.2, 0.35, 0.5, 0.7, 0.85, 1, 1.08, 1.15], rcR: [0, 0.14, 0.24, 0.31, 0.35, 0.37, 0.36, 0.3, 0.15, 0].map(r => r * PX.s * 1.3),   // ×1,3: ендокардът на среза (r ≈ 0,6–0,8 ед. от оста) е вътре → FAC ≈ 40 %
       laH: [0, 0.2, 0.5, 0.8, 1.1, 1.3, 1.45], laR: [0.3, 0.33, 0.36, 0.36, 0.3, 0.18, 0].map(r => r * PX.s)
     };
   })();
@@ -87,9 +88,9 @@
     L("изоволумична релаксация", "isovolumic relaxation"), L("бързо пълнене", "rapid filling"), L("диастаза", "diastasis"), L("предсърдна систола", "atrial systole")];
   // легенда: само цветовете, които са в сцената (по изглед; розовото — само при регургитация)
   const LGR = {
-    blood: ["#6e1218", L("кръв в кухините (течение)", "blood in the chambers (flowing)")], jet: ["#b3262e", L("струя през клапа (и обратна)", "jet through a valve (and backflow)")],
-    turb: ["#c0464c", L("турбулентни вихри", "turbulent eddies")], tis: ["#a86870", L("миокард (препарат)", "myocardium (specimen)"), "box"],
-    valv: ["#e4d3d3", L("клапи и хорди", "valves and chordae"), "box"], act: [C.red, L("съкращение (светене)", "contraction (glow)"), "box"]
+    blood: ["#6e1218", L("кръв (ивиците = течението)", "blood (streaks = the flow)")], fresh: ["#7d161c", L("прясна кръв от вените", "fresh blood from the veins")],
+    tis: ["#a86870", L("миокард (препарат)", "myocardium (specimen)"), "box"],
+    valv: ["#b88488", L("клапи и хорди", "valves and chordae"), "box"], act: [C.red, L("съкращение (светене)", "contraction (glow)"), "box"]
   };
   const LG = {
     red: [C.red, L("кръв, P ЛК", "blood, LV P")], pink: [C.pink, L("регургитация", "regurgitation")], vio: [C.vio, L("ЛП, P ЛП", "LA, LA P"), "box"],
@@ -97,7 +98,7 @@
     teal: [C.teal, L("обем ЛК (контур)", "LV volume (contour)")], tealB: [C.teal, L("V ЛК", "LV V")], blue: [C.blue, L("P аорта", "aortic P")]
   };
   const LGc = { red: [C.red, L("P ЛК, PV примка", "LV P, PV loop")], gB: [C.g2, "EDPVR", "box"] };
-  const legFor = (mech, tb) => (mech === "curves" ? [LGc.red, LG.blue, LG.vio, LG.tealB, LG.valB, LGc.gB] : [LGR.blood, LGR.jet].concat(tb ? [LGR.turb] : [], [LGR.tis, LGR.valv, LGR.act]));
+  const legFor = (mech, tb) => (mech === "curves" ? [LGc.red, LG.blue, LG.vio, LG.tealB, LG.valB, LGc.gB] : [LGR.blood, LGR.fresh, LGR.tis, LGR.valv, LGR.act]);
   const isReal = () => !(typeof MK !== "undefined" && MK.real === false);
   const LEG = legFor("cyc", false);
   [LGR, LGc].forEach(G_ => Object.keys(G_).forEach(k => { const [c, bg, sh] = G_[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[bg]) EN[i + bg] = i + EN[bg]; }));
@@ -379,7 +380,7 @@ vec3 defP(vec3 p0){
   //   → изваждане на градиента → no-slip (скоростта на стената) → адвекция на багрилото (MacCormack). dt = моделното dt (забавено).
   const FD = { x0: -2.3, y0: -2.3, W: 4.6, ZQ: 0.03, ZC: -0.15, CM: 3.7 };   // ZQ — равнината на показаната кръв, ZC — на контурите (ръбът на ендокарда)
   const NU = 3.5e-3 / 1060;                       // кинематичен вискозитет на кръвта, m²/s (μ = 3,5 mPa·s, ρ = 1060 kg/m³)
-  const KAP = 0.25;                               // dA(2D)/dV(3D), 1/cm: площ на среза на кухината на mL обем (измерено от маската, вж. отчета)
+  const KAP = 0.18;                               // dA(2D)/dV(3D), cm²/mL: площ на среза на ЛК на mL обем (от деформацията за цикъла: ΔA ≈ 12,7 cm² за SV 72 mL, FAC ≈ 33 %)
   // кухините в покой (сцена x, y), по ендокарда; ЛК/ЛП и ДК/ДП се допират по клапните пръстени (шарнирите от LMA.hinge)
   const CH = {
     LV: [[-0.3, 0.47], [0.0, 0.56], [0.3, 0.66], [0.67, 0.79], [0.88, 0.64], [1.06, 0.42], [1.18, 0.12], [1.24, -0.2], [1.25, -0.6], [1.18, -1.0], [1.05, -1.35], [0.85, -1.6], [0.6, -1.72], [0.38, -1.66], [0.18, -1.48], [0.05, -1.2], [-0.03, -0.8], [-0.08, -0.4], [-0.12, 0.0], [-0.2, 0.28]],
@@ -437,15 +438,17 @@ vec2 nb(vec2 q){ vec4 g = tx(tG, q, uR); return g.r > 0.5 ? g.gb : tx(tX, q, uR)
 void main(){ vec2 c = gl_FragCoord.xy; vec4 g = tx(tG, c, uR); if (g.r > 0.5) { gl_FragColor = vec4(g.gb, 0.0, 1.0); return; }
   vec2 s = nb(c + vec2(1, 0)) + nb(c - vec2(1, 0)) + nb(c + vec2(0, 1)) + nb(c - vec2(0, 1));
   gl_FragColor = vec4((tx(tB, c, uR).xy + uA * s) / (1.0 + 4.0 * uA), 0.0, 1.0); }`,
-    // divergence (централни разлики; стената носи своята скорост) − зададения източник/мивка σ (1/s)
+    // divergence по стените на клетките − зададения източник/мивка σ (1/s)
     div: `uniform sampler2D tV, tG; uniform vec4 uSk[2];
-vec2 vn(vec2 q){ vec4 g = tx(tG, q, uR); return g.r > 0.5 ? g.gb : tx(tV, q, uR).xy; }
+// поток през стената на клетката: към течна съседка — средното; към стена — скоростта на стената (непроницаемост на движещата се стена)
+vec2 fc(vec2 q, vec2 uc){ vec4 g = tx(tG, q, uR); return g.r > 0.5 ? g.gb : 0.5 * (uc + tx(tV, q, uR).xy); }
 void main(){ vec2 c = gl_FragCoord.xy; if (tx(tG, c, uR).r > 0.5) { gl_FragColor = vec4(0.0); return; }
-  float d = 0.5 * (vn(c + vec2(1, 0)).x - vn(c - vec2(1, 0)).x + vn(c + vec2(0, 1)).y - vn(c - vec2(0, 1)).y);
+  vec2 uc = tx(tV, c, uR).xy;
+  float d = fc(c + vec2(1, 0), uc).x - fc(c - vec2(1, 0), uc).x + fc(c + vec2(0, 1), uc).y - fc(c - vec2(0, 1), uc).y;
   for (int k = 0; k < 2; k++) { if (uSk[k].z > 0.0 && length(c - uSk[k].xy) < uSk[k].z) d -= uSk[k].w; }
   gl_FragColor = vec4(d, 0.0, 0.0, 1.0); }`,
     // налягане: ∇²p = div, червено-черен SOR (ω); стена → Neumann (∂p/∂n = 0), отворена граница → p = 0
-    prs: `uniform sampler2D tP, tD, tG; uniform float uPar, uOm;
+    prs: `uniform sampler2D tP, tD, tG; uniform float uPar, uOm, uEps;
 void main(){ vec2 c = gl_FragCoord.xy; float p0 = tx(tP, c, uR).x; vec4 g = tx(tG, c, uR);
   if (g.a > 0.5) { gl_FragColor = vec4(0.0); return; }
   if (g.r > 0.5 || abs(mod(floor(c.x) + floor(c.y), 2.0) - uPar) > 0.5) { gl_FragColor = vec4(p0, 0.0, 0.0, 1.0); return; }
@@ -454,7 +457,29 @@ void main(){ vec2 c = gl_FragCoord.xy; float p0 = tx(tP, c, uR).x; vec4 g = tx(t
   q = c - vec2(1, 0); if (tx(tG, q, uR).r < 0.5) { s += tx(tP, q, uR).x; n += 1.0; }
   q = c + vec2(0, 1); if (tx(tG, q, uR).r < 0.5) { s += tx(tP, q, uR).x; n += 1.0; }
   q = c - vec2(0, 1); if (tx(tG, q, uR).r < 0.5) { s += tx(tP, q, uR).x; n += 1.0; }
-  float p = n > 0.5 ? mix(p0, (s - tx(tD, c, uR).x) / n, uOm) : p0; gl_FragColor = vec4(p, 0.0, 0.0, 1.0); }`,
+  float p = n > 0.5 ? mix(p0, (s - tx(tD, c, uR).x) / (n + uEps), uOm) : p0; gl_FragColor = vec4(p, 0.0, 0.0, 1.0); }`,
+    // multigrid: грубата геометрия (твърдо, ако и 4-те фини клетки са твърди; отворена граница, ако някоя е такава)
+    gdn: `uniform sampler2D tF; uniform vec2 uFR;
+void main(){ vec2 f = floor(gl_FragCoord.xy) * 2.0 + 0.5; float s = 1.0, o = 0.0;
+  for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { vec4 g = texture2D(tF, (f + vec2(float(i), float(j))) / uFR); if (g.r < 0.5) { s = 0.0; o = max(o, g.a); } }
+  gl_FragColor = vec4(s, 0.0, 0.0, o); }`,
+    // остатък r = d − L(p) на фините клетки → сбор от 4-те (дясна страна на грубото ниво: L_2h ≈ 4·L_h)
+    rst: `uniform sampler2D tP, tD, tF; uniform vec2 uFR; uniform float uEps;
+float pf(vec2 q){ return texture2D(tP, q / uFR).x; }
+float sl(vec2 q){ return texture2D(tF, q / uFR).r; }
+void main(){ vec2 f0 = floor(gl_FragCoord.xy) * 2.0 + 0.5; float r = 0.0;
+  for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { vec2 q = f0 + vec2(float(i), float(j)); vec4 g = texture2D(tF, q / uFR);
+    if (g.r > 0.5 || g.a > 0.5) continue;
+    float p = pf(q), s = 0.0, n = 0.0;
+    if (sl(q + vec2(1, 0)) < 0.5) { s += pf(q + vec2(1, 0)); n += 1.0; } if (sl(q - vec2(1, 0)) < 0.5) { s += pf(q - vec2(1, 0)); n += 1.0; }
+    if (sl(q + vec2(0, 1)) < 0.5) { s += pf(q + vec2(0, 1)); n += 1.0; } if (sl(q - vec2(0, 1)) < 0.5) { s += pf(q - vec2(0, 1)); n += 1.0; }
+    r += texture2D(tD, q / uFR).x - (s - (n + uEps) * p); }
+  gl_FragColor = vec4(r, 0.0, 0.0, 1.0); }`,
+    // корекция от грубото ниво (билинейно) към фините течни клетки
+    pro: `uniform sampler2D tP, tE, tG; uniform vec2 uCR;
+void main(){ vec2 c = gl_FragCoord.xy; float p = tx(tP, c, uR).x; vec4 g = tx(tG, c, uR);
+  if (g.r < 0.5 && g.a < 0.5) p += bl(tE, c * 0.5, uCR).x;
+  gl_FragColor = vec4(p, 0.0, 0.0, 1.0); }`,
     // u = u* − ∇p; в стената — скоростта на стената
     grd: `uniform sampler2D tP, tV, tG;
 float pa(vec2 q, float p0){ return tx(tG, q, uR).r > 0.5 ? p0 : tx(tP, q, uR).x; }
@@ -464,7 +489,7 @@ void main(){ vec2 c = gl_FragCoord.xy; vec4 g = tx(tG, c, uR); if (g.r > 0.5) { 
     // начално багрило: r = „нова“ кръв (предсърдията, над пръстените), g = фина текстура (пасивен трасер)
     dye0: `uniform vec4 uLn;
 void main(){ vec2 c = gl_FragCoord.xy, a = uLn.xy, d = uLn.zw - a; float side = d.x * (c.y - a.y) - d.y * (c.x - a.x);
-  float n = 0.62 * vno(c * 0.3) + 0.38 * vno(c * 0.75 + 7.0); gl_FragColor = vec4(side > 0.0 ? 1.0 : 0.0, n, 0.0, 1.0); }`,
+  float n = 0.55 * vno(c * 0.45) + 0.45 * vno(c * 1.1 + 7.0); gl_FragColor = vec4(side > 0.0 ? 1.0 : 0.0, n, 0.0, 1.0); }`,
     // макс. скорост в областта на интерес (блок B×B → 1 тексел), без стени и отворени граници
     red1: `uniform sampler2D tV, tG; uniform vec3 uRoi;
 void main(){ vec2 b0 = floor(gl_FragCoord.xy) * float(BS); float m = 0.0;
@@ -492,38 +517,46 @@ void main(){
 #endif
 }`;
   // показване: непрозрачна кръв само в кухините; осветяване с нормали от градиента на трасера, тъмно към стените
-  const SHOW_FS = `uniform sampler2D tG, tD; uniform vec2 uNR, uDR; uniform vec3 uC0, uC1, uC2, uCv; uniform float uStat, uLw; uniform vec4 uLf[4];
+  const SHOW_FS = `uniform sampler2D tG, tD, tV; uniform vec2 uNR, uDR; uniform vec3 uC0, uC1, uC2, uCv; uniform float uStat, uLw, uLic, uCm; uniform vec4 uLf[4];
 varying vec2 vUv;
-vec4 txg(vec2 c){ return texture2D(tG, (floor(c) + 0.5) / uNR); }
 vec4 blr(sampler2D t, vec2 c, vec2 r){ vec2 p = c - 0.5, i = floor(p), f = p - i;
   vec4 a = texture2D(t, (i + vec2(0.5, 0.5)) / r), b = texture2D(t, (i + vec2(1.5, 0.5)) / r), d = texture2D(t, (i + vec2(0.5, 1.5)) / r), e = texture2D(t, (i + vec2(1.5, 1.5)) / r);
   return mix(mix(a, b, f.x), mix(d, e, f.x), f.y); }
 float fl(vec2 c){ return 1.0 - blr(tG, c, uNR).r; }
 void main(){
   vec2 cn = vUv * uNR;
-  // платната на клапите (сечение в равнината): светла тъкан, заоблена по дебелината
+  // платната на клапите (сечение в равнината): тъкан, заоблена по дебелината
   float ld = 1e3; for (int k = 0; k < 4; k++) { vec2 a = uLf[k].xy, ab = uLf[k].zw - a; float L2 = dot(ab, ab); if (L2 < 1e-4) continue;
-    float t = clamp(dot(cn - a, ab) / L2, 0.0, 1.0); ld = min(ld, length(cn - a - ab * t)); }
-  float lw = uLw * 1.2;
-  if (ld < lw) { float t = ld / lw; vec3 c = uCv * (0.55 + 0.45 * sqrt(max(1.0 - t * t, 0.0)));
-    gl_FragColor = vec4(c, 1.0 - smoothstep(0.75, 1.0, t));
+    float t = clamp(dot(cn - a, ab) / L2, 0.0, 1.0); ld = min(ld, length(cn - a - ab * t) / (1.15 - 0.5 * t)); }   // платното изтънява към свободния ръб
+  float lw = uLw * 1.1;
+  if (ld < lw) { float t = ld / lw; vec3 c = uCv * (0.5 + 0.5 * sqrt(max(1.0 - t * t, 0.0)));
+    gl_FragColor = vec4(c, 1.0 - smoothstep(0.7, 1.0, t));
     #include <tonemapping_fragment>
     #include <encodings_fragment>
     return; }
-  float f = fl(cn); if (f < 0.5) discard;
+  float f = 0.4 * fl(cn) + 0.15 * (fl(cn + vec2(0.8, 0.3)) + fl(cn - vec2(0.8, 0.3)) + fl(cn + vec2(-0.3, 0.8)) + fl(cn - vec2(-0.3, 0.8))); if (f < 0.35) discard;
   float o = 0.0; for (int k = 0; k < 8; k++) { float a = float(k) * 0.785398; o += fl(cn + vec2(cos(a), sin(a)) * 2.5) + fl(cn + vec2(cos(a + 0.39), sin(a + 0.39)) * 5.0); }
   o /= 16.0;
   vec3 col; vec3 n = vec3(0.0, 0.0, 1.0);
   if (uStat > 0.5) col = mix(uC0, uC1, 0.35);
-  else { vec2 cd = vUv * uDR; vec4 d = blr(tD, cd, uDR);
-    float hx = blr(tD, cd + vec2(1.0, 0.0), uDR).g - blr(tD, cd - vec2(1.0, 0.0), uDR).g, hy = blr(tD, cd + vec2(0.0, 1.0), uDR).g - blr(tD, cd - vec2(0.0, 1.0), uDR).g;
-    n = normalize(vec3(-hx * 1.6, -hy * 1.6, 1.0));
-    col = mix(uC0, uC1, smoothstep(0.15, 0.95, d.g)); col = mix(col, col * uC2, clamp(d.r, 0.0, 1.0)); }
+  else {
+    // трасерът, размазан по линиите на тока (LIC) на дължина ∝ |u| от решателя: ивиците са посоката и скоростта на течението
+    float kd = uDR.x / uNR.x; vec2 cd = cn * kd; vec4 d = blr(tD, cd, uDR);
+    vec2 v0 = blr(tV, cn, uNR).xy; float sp = length(v0), stL = min(sp * uLic, 1.3);
+    float acc = d.g, ws = 1.0; vec2 pf = cn, pb = cn;
+    for (int i = 0; i < LICN; i++) { vec2 vf = blr(tV, pf, uNR).xy, vb = blr(tV, pb, uNR).xy;
+      pf += vf / max(length(vf), 1e-3) * stL; pb -= vb / max(length(vb), 1e-3) * stL;
+      float w = 1.0 - float(i) / float(LICN); acc += w * (blr(tD, pf * kd, uDR).g + blr(tD, pb * kd, uDR).g); ws += 2.0 * w; }
+    float lic = acc / ws, mv = smoothstep(0.02, 0.35, sp * uCm);               // |u| в m/s
+    lic = clamp(0.5 + (lic - 0.5) * mix(1.6, 4.0, smoothstep(0.0, 1.0, stL)), 0.0, 1.0);
+    float hgt = mix(0.5, lic, 0.45 + 0.55 * mv);                                // неподвижна кръв — гладка; течаща — с ивици
+    n = normalize(vec3(-dFdx(hgt) * 3.5, -dFdy(hgt) * 3.5, 1.0));
+    col = mix(uC0, uC1, smoothstep(0.1, 0.9, hgt)); col = mix(col, col * uC2, clamp(d.r, 0.0, 1.0)); }
   vec3 L = normalize(vec3(-0.35, 0.55, 0.75)), H = normalize(L + vec3(0.0, 0.0, 1.0));
-  col *= 0.62 + 0.38 * max(dot(n, L), 0.0);
-  col *= mix(0.38, 1.0, smoothstep(0.45, 0.95, o));                          // по-тъмно и „по-дълбоко“ до ендокарда
-  col += vec3(0.30, 0.20, 0.20) * pow(max(dot(n, H), 0.0), 70.0) * smoothstep(0.5, 0.9, o);   // влажен отблясък
-  gl_FragColor = vec4(col, smoothstep(0.5, 0.62, f));
+  col *= 0.66 + 0.34 * max(dot(n, L), 0.0);
+  col *= mix(0.4, 1.0, smoothstep(0.45, 0.95, o));                           // по-тъмно и „по-дълбоко“ до ендокарда
+  col += vec3(0.26, 0.17, 0.17) * pow(max(dot(n, H), 0.0), 60.0) * smoothstep(0.5, 0.9, o);   // влажен отблясък
+  gl_FragColor = vec4(col, smoothstep(0.35, 0.65, f));
   #include <tonemapping_fragment>
   #include <encodings_fragment>
 }`;
@@ -551,9 +584,9 @@ void main(){
       uniforms: Object.assign({}, U, U0, { uIdt: { value: 0 } }) });
     F.chG = chamberGeo(T); const cm = new T.Mesh(F.chG, F.mMat); cm.frustumCulled = false; F.mSc.add(cm);
     // показване
-    const sm = F.show = new T.ShaderMaterial({ vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: SHOW_FS, transparent: true, depthWrite: false,
-      uniforms: { tG: { value: null }, tD: { value: null }, uNR: { value: new T.Vector2(N, N) }, uDR: { value: new T.Vector2(ND, ND) }, uStat: { value: ty ? 0 : 1 }, uLw: { value: 0.9 }, uLf: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, uCv: { value: LIN(T, "#e4d3d3") },
-        uC0: { value: LIN(T, "#4a0a0e") }, uC1: { value: LIN(T, "#7a1418") }, uC2: { value: new T.Vector3(1.1, 1.02, 1.02) } } });
+    const sm = F.show = new T.ShaderMaterial({ vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: SHOW_FS, transparent: true, depthWrite: false, extensions: { derivatives: true }, defines: { LICN: low ? 5 : 8 },
+      uniforms: { tG: { value: null }, tD: { value: null }, tV: { value: null }, uLic: { value: 0.004 }, uCm: { value: FD.W * FD.CM / 100 / N }, uNR: { value: new T.Vector2(N, N) }, uDR: { value: new T.Vector2(ND, ND) }, uStat: { value: ty ? 0 : 1 }, uLw: { value: 0.9 }, uLf: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, uCv: { value: LIN(T, "#b88488") },
+        uC0: { value: LIN(T, "#4a0a0e") }, uC1: { value: LIN(T, "#7a1418") }, uC2: { value: new T.Vector3(1.18, 1.07, 1.07) } } });
     const bq = new T.Mesh(new T.PlaneGeometry(FD.W, FD.W), sm); bq.position.set(FD.x0 + FD.W / 2, FD.y0 + FD.W / 2, FD.ZQ); bq.renderOrder = 2; bq.frustumCulled = false; ctx.G.scene.add(bq); F.bq = bq;
     if (!ty) { sm.uniforms.tG.value = F.mRT.texture; F.static = true; return; }
     const mk = (src, uni, def) => new T.ShaderMaterial({ vertexShader: FS_VS, fragmentShader: GL_COM + src, uniforms: Object.assign({ uR: { value: new T.Vector2(N, N) } }, uni), defines: def || {}, depthTest: false, depthWrite: false, toneMapped: false });
@@ -566,7 +599,10 @@ void main(){
       macD: mk(FS.mac, { tS: { value: null }, tH: { value: null }, tB: { value: null }, tV: { value: null }, tG: { value: null }, uVR: { value: new T.Vector2(N, N) }, uDt: { value: 0 }, uTm: { value: 0 }, uIn: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new T.Vector4()) } }, { DYE: 1 }),
       visc: mk(FS.visc, { tX: { value: null }, tB: { value: null }, tG: { value: null }, uA: { value: 0 } }),
       div: mk(FS.div, { tV: { value: null }, tG: { value: null }, uSk: { value: [new T.Vector4(), new T.Vector4()] } }),
-      prs: mk(FS.prs, { tP: { value: null }, tD: { value: null }, tG: { value: null }, uPar: { value: 0 }, uOm: { value: 1.7 } }),
+      prs: mk(FS.prs, { tP: { value: null }, tD: { value: null }, tG: { value: null }, uPar: { value: 0 }, uOm: { value: 1 }, uEps: { value: 0 } }),
+      gdn: mk(FS.gdn, { tF: { value: null }, uFR: { value: new T.Vector2() } }),
+      rst: mk(FS.rst, { tP: { value: null }, tD: { value: null }, tF: { value: null }, uFR: { value: new T.Vector2() }, uEps: { value: 0 } }),
+      pro: mk(FS.pro, { tP: { value: null }, tE: { value: null }, tG: { value: null }, uCR: { value: new T.Vector2() } }),
       grd: mk(FS.grd, { tP: { value: null }, tV: { value: null }, tG: { value: null } }),
       dye0: mk(FS.dye0, { uLn: { value: new T.Vector4() } }),
       red1: mk(FS.red1, { tV: { value: null }, tG: { value: null }, uRoi: { value: new T.Vector3() } }, { BS }),
@@ -574,9 +610,14 @@ void main(){
     };
     F.m.macV.uniforms.uIn.value = F.m.macD.uniforms.uIn.value; sm.uniforms.uLf.value = F.m.geo.uniforms.uLf.value; sm.uniforms.uLw = F.m.geo.uniforms.uLw;           // масивът е общ (VEL не го чете)
     F.m.advD.uniforms.uR.value.set(ND, ND); F.m.macD.uniforms.uR.value.set(ND, ND); F.m.dye0.uniforms.uR.value.set(ND, ND);
-    F.G = rt(N); F.V = [rt(N), rt(N)]; F.Vh = rt(N); F.Vb = rt(N); F.P = [rt(N), rt(N)]; F.Dv = rt(N); F.D = [rt(ND), rt(ND)]; F.Dh = rt(ND); F.Db = rt(ND);
+    // налягане и дивергенция — Float32, ако може (точност на остатъка); иначе HalfFloat
+    const tyP = test(T.FloatType) ? T.FloatType : ty; F.tyP = tyP;
+    F.G = rt(N); F.V = [rt(N), rt(N)]; F.Vh = rt(N); F.Vb = rt(N); F.P = [rt(N, tyP), rt(N, tyP)]; F.Dv = rt(N, tyP);
+    // нива на multigrid: N, N/2, … до 16 (ниво 0 ползва G, P, Dv на решателя)
+    // ε: малка „свиваемост“ (L − ε)p = d — затворена кухина (изоволумична фаза), чиято 2D площ все пак се мени, остава решима (ε_2h = 4ε_h)
+    F.lv = [{ n: N, G: F.G, P: F.P, D: F.Dv, eps: 0.01 }]; for (let n = N / 2, e = 0.04; n >= 16; n /= 2, e *= 4) F.lv.push({ n, G: rt(n), P: [rt(n, tyP), rt(n, tyP)], D: rt(n, tyP), eps: e }); F.D = [rt(ND), rt(ND)]; F.Dh = rt(ND); F.Db = rt(ND);
     F.R1 = rt(16); F.R2 = new T.WebGLRenderTarget(1, 1, opt(1, T.UnsignedByteType)); F.px = new Uint8Array(4);
-    sm.uniforms.tG.value = F.G.texture; sm.uniforms.tD.value = F.D[0].texture;
+    sm.uniforms.tG.value = F.G.texture; sm.uniforms.tD.value = F.D[0].texture; sm.uniforms.tV.value = F.V[0].texture;
     F.lf = { mv: null, tv: null }; F.reset = true; F.ok = true;
   }
   // геометрия на маската: за всяка кухина пръстен от стена (fl = 0, 0,18 ед. навън) и вътрешност (fl = 1); тегла по области както в loadA4
@@ -635,6 +676,27 @@ void main(){
   }
   // площ на отвора (cm²) → процеп в 2D (cm): w = κ·A, така че скоростта в процепа = Q/A (същият дебит на единица площ на среза); ≥ 2 клетки
   const slit = (F, A) => Math.max(KAP * A, 2.2 * FD.W * FD.CM / F.N);
+  // червено-черен Gauss–Seidel/SOR на ниво A (it итерации = 2·it полу-прохода)
+  function relax(F, ren, M, A, it, om) {
+    const u = M.prs.uniforms; u.uR.value.set(A.n, A.n); u.tD.value = A.D.texture; u.tG.value = A.G.texture; u.uOm.value = om; u.uEps.value = A.eps;
+    for (let k = 0; k < 2 * it; k++) { u.uPar.value = k & 1; u.tP.value = A.P[0].texture; fPass(F, ren, M.prs, A.P[1]); const t = A.P[0]; A.P[0] = A.P[1]; A.P[1] = t; }
+  }
+  // V-цикъл (корекционна схема): изглаждане → остатък към грубото ниво → … → решение на 16×16 → корекция нагоре → изглаждане
+  function vcyc(F, ren, M) {
+    const L = F.lv, n = L.length;
+    for (let l = 0; l < n; l++) {
+      const A = L[l];
+      if (l > 0) { ren.setRenderTarget(A.P[0]); ren.setClearColor(0x000000, 0); ren.clear(true, false, false); }
+      if (l === n - 1) { relax(F, ren, M, A, 10, 1.5); break; }
+      relax(F, ren, M, A, 2, 1);
+      const B = L[l + 1], r = M.rst.uniforms; r.uR.value.set(B.n, B.n); r.uFR.value.set(A.n, A.n); r.tP.value = A.P[0].texture; r.tD.value = A.D.texture; r.tF.value = A.G.texture; r.uEps.value = A.eps; fPass(F, ren, M.rst, B.D);
+    }
+    for (let l = n - 2; l >= 0; l--) {
+      const A = L[l], B = L[l + 1], q = M.pro.uniforms; q.uR.value.set(A.n, A.n); q.uCR.value.set(B.n, B.n); q.tP.value = A.P[0].texture; q.tE.value = B.P[0].texture; q.tG.value = A.G.texture;
+      fPass(F, ren, M.pro, A.P[1]); const t = A.P[0]; A.P[0] = A.P[1]; A.P[1] = t;
+      relax(F, ren, M, A, 2, 1);
+    }
+  }
   function stepFluid(ctx, S) {
     const F = ctx.fl; if (!F || !ctx.U) return;
     const ren = ctx.G.ren, T = THREE, U = ctx.U, U0 = F.U0, M = F.m;
@@ -667,6 +729,7 @@ void main(){
         const avO = S.av_open > 0.5, lvIso = !leakyMR && om < 0.05;
         set(6, PORT.lvot, PORT.rLVOT, avO && lvIso && !leakyAR); set(7, PORT.rvot, PORT.rRVOT, avO);
         fPass(F, ren, M.geo, F.G);
+        for (let l = 1; l < F.lv.length; l++) { const g = M.gdn.uniforms; g.uR.value.set(F.lv[l].n, F.lv[l].n); g.uFR.value.set(F.lv[l - 1].n, F.lv[l - 1].n); g.tF.value = F.lv[l - 1].G.texture; fPass(F, ren, M.gdn, F.lv[l].G); }
         // мивка/източник в изходния тракт на ЛК: σ = κ·Q_av / площта на диска (клетки²) — когато ЛК не е изолирана (МР, АР, отворена МК)
         const Sk = M.div.uniforms.uSk.value, cA = Math.PI * Math.pow(PORT.rLVOT * sc, 2), c2 = Math.pow(FD.W * FD.CM / F.N, 2);
         const qav = num(S.Q_av, 0), useSk = Math.abs(qav) > 1 && !(avO && lvIso && !leakyAR);
@@ -694,11 +757,10 @@ void main(){
           u = M.visc.uniforms; u.uA.value = NU * h / (cell * cell); u.tB.value = F.V[1].texture; u.tG.value = F.G.texture;
           const nv = ctx.low ? 4 : 6; let src = F.V[1], dst = F.Vh;
           for (let k = 0; k < nv; k++) { u.tX.value = src.texture; fPass(F, ren, M.visc, dst); const t = src === F.V[1] ? F.Vb : src; src = dst; dst = t; }
-          // 3. divergence → налягане (червено-черен SOR) → градиент
+          // 3. divergence → налягане: V-цикъл на геометричен multigrid (червено-черен Gauss–Seidel; N → N/2 → … → 16) → градиент
           u = M.div.uniforms; u.tV.value = src.texture; u.tG.value = F.G.texture; fPass(F, ren, M.div, F.Dv);
-          u = M.prs.uniforms; u.tD.value = F.Dv.texture; u.tG.value = F.G.texture;
-          const np = ctx.low ? 16 : 24;
-          for (let k = 0; k < 2 * np; k++) { u.uPar.value = k & 1; u.tP.value = F.P[0].texture; fPass(F, ren, M.prs, F.P[1]); const t = F.P[0]; F.P[0] = F.P[1]; F.P[1] = t; }
+          for (let c = 0, nc = ctx.low ? 1 : 2; c < nc; c++) vcyc(F, ren, M);
+          M.prs.uniforms.uR.value.set(F.N, F.N);
           u = M.grd.uniforms; u.tP.value = F.P[0].texture; u.tV.value = src.texture; u.tG.value = F.G.texture; fPass(F, ren, M.grd, F.V[0]);
           // 4. багрило (MacCormack)
           u = M.advD.uniforms; u.tS.value = F.D[0].texture; u.tV.value = F.V[0].texture; u.tG.value = F.G.texture; u.uDt.value = h; fPass(F, ren, M.advD, F.Dh);
@@ -706,7 +768,7 @@ void main(){
           u = M.macD.uniforms; u.tS.value = F.D[0].texture; u.tH.value = F.Dh.texture; u.tB.value = F.Db.texture; u.tV.value = F.V[0].texture; u.tG.value = F.G.texture; u.uDt.value = h; u.uTm.value = F.tm; fPass(F, ren, M.macD, F.D[1]);
           const t = F.D[0]; F.D[0] = F.D[1]; F.D[1] = t;
         }
-        F.show.uniforms.tD.value = F.D[0].texture;
+        F.show.uniforms.tD.value = F.D[0].texture; F.show.uniforms.tV.value = F.V[0].texture;
       }
       // макс. скорост в областта на активния отвор (за Re), на всеки 12 кадъра
       if (F.frame % 12 === 0 && ctx.flow.k) {
@@ -987,7 +1049,7 @@ void main(){
       const G = ctx.G; if (!G) return;
       G.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); });
       if (ctx.hud) ctx.hud.tex.dispose();
-      const F = ctx.fl; if (F) { [F.G, F.Vh, F.Vb, F.Dv, F.Dh, F.Db, F.R1, F.R2, F.mRT].concat(F.V || [], F.P || [], F.D || []).forEach(r => r && r.dispose());
+      const F = ctx.fl; if (F) { [F.G, F.Vh, F.Vb, F.Dv, F.Dh, F.Db, F.R1, F.R2, F.mRT].concat(F.V || [], F.P || [], F.D || [], ...(F.lv || []).slice(1).map(l => [l.G, l.D].concat(l.P))).forEach(r => r && r.dispose());
         Object.values(F.m || {}).forEach(m => m.dispose()); if (F.mMat) F.mMat.dispose(); if (F.quad) F.quad.geometry.dispose(); if (F.chG) F.chG.dispose(); ctx.fl = null; }
       if (G.scene.environment) { G.scene.environment.dispose(); G.scene.environment = null; }
     } catch (e) { /* вече изчистено */ }
