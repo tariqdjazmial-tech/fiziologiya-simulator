@@ -598,6 +598,7 @@
       <div class="note" id="cdRd" style="min-height:4.5em"></div>
       <div class="legend"><span><i style="background:${COL.ink}"></i>${T_(L("тонове", "sounds"))}</span><span><i style="background:${COL.right}"></i>${T_(L("десни (T1, P2)", "right (T1, P2)"))}</span><span><i style="background:${COL.gal}"></i>S3, S4</span><span><i style="background:${COL.clk}"></i>${T_(L("щракане, OS", "click, OS"))}</span><span><i style="background:${COL.sys}"></i>${T_(L("систолен шум", "systolic murmur"))}</span><span><i style="background:${COL.dia}"></i>${T_(L("диастолен шум", "diastolic murmur"))}</span><span><i style="background:${COL.cont}"></i>${T_(L("непрекъснат", "continuous"))}</span></div>
       <div style="font-size:14px;color:var(--muted)">${L("Дясното сърце (T1, P2 и десните шумове) е приближение: в модела няма дясна камера. „Само звук“ не променя хемодинамиката.", "The right heart (T1, P2 and right-sided murmurs) is an approximation: the model has no right ventricle. “Sound only” does not change the haemodynamics.")}</div>
+      <div style="font-size:14px;color:var(--muted);margin-top:4px">${T_(L("Сърдечни звуци:", "Heart sounds:"))} <a href="https://physionet.org/content/circor-heart-sound/1.0.3/" target="_blank" rel="noopener">CirCor DigiScope (PhysioNet)</a>, <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener">ODC-BY 1.0</a></div>
     </div>`;
   }
   function readout() {

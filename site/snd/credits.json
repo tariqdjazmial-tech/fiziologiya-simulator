@@ -1,0 +1,128 @@
+{
+ "dataset": "The CirCor DigiScope Phonocardiogram Dataset, v1.0.3",
+ "url": "https://physionet.org/content/circor-heart-sound/1.0.3/",
+ "license": "Open Data Commons Attribution License v1.0 (ODC-BY 1.0)",
+ "license_url": "https://opendatacommons.org/licenses/by/1-0/",
+ "citation": [
+  "Oliveira, J., Renna, F., Costa, P., Nogueira, M., Oliveira, A. C., Elola, A., Ferreira, C., Jorge, A., Bahrami Rad, A., Reyna, M., Sameni, R., Clifford, G., & Coimbra, M. (2022). The CirCor DigiScope Phonocardiogram Dataset (version 1.0.3). PhysioNet. RRID:SCR_007345. https://doi.org/10.13026/tshs-mw03",
+  "Goldberger, A., Amaral, L., Glass, L., Hausdorff, J., Ivanov, P. C., Mark, R., ... & Stanley, H. E. (2000). PhysioBank, PhysioToolkit, and PhysioNet: Components of a new research resource for complex physiologic signals. Circulation, 101(23), e215–e220."
+ ],
+ "processing": "Изрязани по сегментацията .tsv на набора (S1, систола, S2, диастола); лентов филтър 25–600 Hz; нормализирани; текстурите с изравнена 30 ms обвивка и кръгово кросфейдване; 4 kHz → 8 kHz моно, MP3 40 kbps (ffmpeg/libmp3lame). Записите са на деца и юноши (кампании CC2014/CC2015, Бразилия).",
+ "used_in": "site/js/sections/cardio.js (панел „Аускултация“)",
+ "files": {
+  "cardio_s1.mp3": {
+   "content": "6 единични първи тона (S1), нормални записи в митралната точка; слотове по 0,3 s",
+   "source_recordings": [
+    "49653_MV",
+    "50017_MV",
+    "50231_MV"
+   ],
+   "beats": [
+    {
+     "rec": "49653_MV",
+     "t": 9.98,
+     "snr": 75.2
+    },
+    {
+     "rec": "49653_MV",
+     "t": 9.36,
+     "snr": 60.6
+    },
+    {
+     "rec": "50017_MV",
+     "t": 24.6,
+     "snr": 91.2
+    },
+    {
+     "rec": "50017_MV",
+     "t": 21.02,
+     "snr": 86.0
+    },
+    {
+     "rec": "50231_MV",
+     "t": 19.92,
+     "snr": 78.5
+    },
+    {
+     "rec": "50231_MV",
+     "t": 23.26,
+     "snr": 75.5
+    }
+   ]
+  },
+  "cardio_s2.mp3": {
+   "content": "6 единични втори тона (S2), същите записи; слотове по 0,3 s",
+   "source_recordings": [
+    "49653_MV",
+    "50017_MV",
+    "50231_MV"
+   ],
+   "beats": [
+    {
+     "rec": "49653_MV",
+     "t": 4.96,
+     "snr": 56.6
+    },
+    {
+     "rec": "49653_MV",
+     "t": 9.64,
+     "snr": 54.8
+    },
+    {
+     "rec": "50017_MV",
+     "t": 14.42,
+     "snr": 69.6
+    },
+    {
+     "rec": "50017_MV",
+     "t": 19.94,
+     "snr": 66.6
+    },
+    {
+     "rec": "50231_MV",
+     "t": 14.48,
+     "snr": 33.9
+    },
+    {
+     "rec": "50231_MV",
+     "t": 17.06,
+     "snr": 32.9
+    }
+   ]
+  },
+  "cardio_tex_harsh.mp3": {
+   "content": "систолни сегменти без S1/S2 от груби кресчендо-декресчендо шумове III/VI (AS-подобна текстура); изравнена обвивка, безшевен период 2 s",
+   "source_recordings": [
+    "40840_PV",
+    "49627_MV",
+    "68456_AV"
+   ],
+   "period_s": 2.0
+  },
+  "cardio_tex_blow.mp3": {
+   "content": "систолни сегменти от холосистолни платовидни духащи шумове II–III/VI (MR-подобна текстура)",
+   "source_recordings": [
+    "29045_TV",
+    "68487_MV",
+    "84718_PV"
+   ],
+   "period_s": 2.0
+  },
+  "cardio_tex_dia.mp3": {
+   "content": "ранни диастолни сегменти от декресчендо духащи диастолни шумове (AR/PR-подобна текстура)",
+   "source_recordings": [
+    "50238_MV",
+    "50277_PV"
+   ],
+   "period_s": 2.0
+  },
+  "cardio_tex_body.mp3": {
+   "content": "средата на диастолата от нормални записи — тих телесен/стетоскопен фон",
+   "source_recordings": [
+    "49653_MV",
+    "50017_AV"
+   ],
+   "period_s": 2.0
+  }
+ }
+}
