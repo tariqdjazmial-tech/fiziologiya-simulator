@@ -286,7 +286,7 @@
     M.blood = new T.MeshStandardMaterial({ color: LIN(T, C.dark), roughness: 0.4, transparent: true, opacity: 0.3, depthWrite: false, side: T.DoubleSide, clippingPlanes: [ctx.clip] });
     M.cont = new T.MeshBasicMaterial({ color: LIN(T, C.teal) });
     // маркери на кръвта: матови тъмночервени дискове, без светене
-    M.part = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0, envMapIntensity: 0.6 });
+    M.part = new T.MeshStandardMaterial({ color: new T.Color(0.62, 0.62, 0.62), roughness: 0.5, metalness: 0, envMapIntensity: 0.5 });
     ctx.col = { gry: LIN(T, C.gray), red: LIN(T, C.red), dark: LIN(T, C.dark), pink: LIN(T, C.pink), vio: LIN(T, C.vio), b0: LIN(T, "#7a1414"), b1: LIN(T, "#b3262e"), c: new T.Color(), lv: new T.Color(), la: new T.Color(), ao: new T.Color() };
     ctx.grp = { lv: [], la: [], ao: [] }; ctx.simple = []; ctx.leaf = [];
     if (!REAL) buildSimpleAll(ctx, T, sc);
@@ -327,7 +327,14 @@
       const nm = o.name || "", cnt = o.geometry.attributes.position.count;
       if (/13ja2_/.test(nm) || cnt < 3000) { o.material.dispose(); return; }        // низходящата аорта (отделно парче под ЛП) — не се показва
       const isValv = /13ja10/.test(nm), isMisc = /13ja12_01/.test(nm);
-      const geo = o.geometry.clone(); geo.applyMatrix4(toM.clone().multiply(o.matrixWorld));
+      // собствено копие с обикновени Float32 масиви (GLTF може да е преплетен/квантован; кешът на ORG не се пипа)
+      const src = o.geometry, geo = new T.BufferGeometry();
+      ["position", "normal", "color"].forEach(kk => { const at = src.attributes[kk]; if (!at) return; const is = at.itemSize, ar = new Float32Array(at.count * is);
+        for (let i = 0; i < at.count; i++) { ar[i * is] = at.getX(i); if (is > 1) ar[i * is + 1] = at.getY(i); if (is > 2) ar[i * is + 2] = at.getZ(i); if (is > 3) ar[i * is + 3] = at.getW(i); }
+        geo.setAttribute(kk, new T.BufferAttribute(ar, is)); });
+      if (src.index) geo.setIndex(new T.BufferAttribute(Uint32Array.from(src.index.array), 1));
+      if (!geo.attributes.normal) geo.computeVertexNormals();
+      geo.applyMatrix4(toM.clone().multiply(o.matrixWorld));
       const pos = geo.attributes.position, n = pos.count, P = pos.array;
       // клапи: свързани компоненти (по индекси) → предно митрално платно + хорди, аортни платна
       const VK = new Uint8Array(n), VW = new Float32Array(n);
@@ -869,11 +876,12 @@
   // ---------- камера за етапите с HUD (сърцето в свободната половина) ----------
   function camFix(ctx, stg) {
     const cv = ctx.G.cv, asp = (cv.clientWidth || 1) / (cv.clientHeight || 1), port = asp < 1.15, key = stg + (port ? "p" : "l");
-    if (ctx.camKey === key) return; ctx.camKey = key;
-    if (stg < 5) { if (port) { const f = FOC_CYC[stg]; ctx.G.flyTo(f[0], f[1], f[2], f[3] * 0.74, f[4], f[5]); } return; }   // телефон: по-тесен кадър → по-близо, обектът пак е цял
-    const r = port ? 9.4 : 8.0, rk = asp < 1.3 ? Math.pow(1.3 / asp, 0.8) : 1, hh = r * rk * Math.tan(19 * Math.PI / 180), hw = hh * asp;
-    let x = -0.42, y = 0.75; if (port) y += 0.5 * hh; else x -= 0.5 * hw;
-    ctx.G.flyTo(x, y, 0, r, 0.12, 1.44);
+    if (ctx.camKey === key || ctx.camKey === "lock") return; ctx.camKey = key;
+    const real = ctx.L === LMR;
+    if (stg < 5) { if (port) { const f = (real ? FOC_R : FOC_CYC)[stg]; ctx.G.flyTo(f[0], f[1], f[2], f[3] * (real ? 0.8 : 0.74), f[4], f[5]); } return; }   // телефон: по-тесен кадър → по-близо, обектът пак е цял
+    const r = real ? (port ? 8.0 : 6.8) : (port ? 9.4 : 8.0), rk = asp < 1.3 ? Math.pow(1.3 / asp, 0.8) : 1, hh = r * rk * Math.tan(19 * Math.PI / 180), hw = hh * asp;
+    let x = real ? -0.1 : -0.42, y = real ? 0.5 : 0.75; if (port) y += 0.5 * hh; else x -= 0.5 * hw;
+    ctx.G.flyTo(x, y, 0, r, real ? 0.14 : 0.12, real ? 1.46 : 1.44);
   }
 
   // ---------- кадър ----------
@@ -886,6 +894,7 @@
     const S = sample(ctx, stg, dt, raw);
     applyGeom(ctx, S);
     updParticles(ctx, S, dt);
+    updJets(ctx, S);
     hud(ctx, stg, S);
     camFix(ctx, stg);
     labels(ctx, stg, S);
@@ -901,6 +910,7 @@
   function labels(ctx, stg, S) {
     const out = ctx.labOut, lp = ctx.lp; out.length = 0; let n = 0;
     const put = (t, x, y, z) => { if (n >= 4) return; const q = lp[n++]; q[0] = LBL(t); q[1].set(x, y, z); out.push(q); };
+    if (ctx.L === LMR) { labelsR(ctx, stg, S, put); return; }
     const { A, ax, Lv, sL } = ctx, lx = A.x + ax.x * Lv * sL * 0.3 + 0.35, ly = A.y + ax.y * Lv * sL * 0.3 + 0.25;
     const LVt = () => put(TT(TX.lv), lx, ly, -0.3), LAt = () => put(TT(TX.la), -1.15, 1.15, -0.25), AOt = () => put(TT(TX.ao), 0.15, 2.35, -0.2);
     const MVt = () => put(TT(TX.mvl), -1.45, -0.25, 0), AVt = () => put(TT(TX.avl), 0.45, 1.25, 0), VAL = (t) => put(t, -0.25, -1.35, 0);
@@ -913,12 +923,30 @@
     else if (stg === 6) LVt();
     else { AVt(); MVt(); LAt(); if (S.Q_mv < -1) put(TT(TX.back), -1.6, 0.45, 0); else LVt(); }
   }
+  // препарат: етикетите стоят върху истинските структури (деформирани заедно с модела)
+  function labelsR(ctx, stg, S, put) {
+    const { A, ax, Lv, sL, e1, mvD, avD, nM, nA, yL } = ctx, t = ctx.tv2, q = ctx.tv3;
+    const LVt = () => { t.copy(A).addScaledVector(ax, Lv * sL * 0.42).addScaledVector(e1, -0.12); put(TT(TX.lv), t.x, t.y, -0.1); };
+    const LAt = () => { t.copy(ctx.mv).addScaledVector(yL, 0.72 * clamp(ctx.sLa, 0.8, 1.3)).add(ctx.dMV); put(TT(TX.la), t.x, t.y, -0.1); };
+    const AOt = () => { const i = Math.round(ctx.NA * 0.72) * 3; put(TT(TX.ao), ctx.aoP[i], ctx.aoP[i + 1] + 0.05, -0.1); };
+    const MVt = () => { t.copy(mvD).addScaledVector(nM, 0.42).addScaledVector(e1, -0.28); put(TT(TX.mvl), t.x, t.y, -0.1); };
+    const AVt = () => { t.copy(avD).addScaledVector(nA, 0.5).addScaledVector(e1, 0.12); put(TT(TX.avl), t.x, t.y, -0.1); };
+    q.copy(A).addScaledVector(ax, Lv * 0.6).addScaledVector(e1, -1.05); const VAL = s_ => put(s_, q.x, q.y, 0);
+    if (stg === 0) { LAt(); MVt(); LVt(); VAL(fill(TT(TX.qMV), fx(Math.max(0, S.Q_mv), 0))); }
+    else if (stg === 1) { LAt(); MVt(); LVt(); VAL(fill(TT(TX.pLA), fx(S.P_la, 1))); }
+    else if (stg === 2) { MVt(); AVt(); LVt(); VAL(fill(TT(TX.pLV), fx(S.P_lv, 0))); }
+    else if (stg === 3) { AVt(); AOt(); LVt(); VAL(fill(TT(TX.pAO), fx(S.P_ao, 0))); }
+    else if (stg === 4) { AVt(); MVt(); LVt(); VAL(fill(TT(TX.pLV), fx(S.P_lv, 0))); }
+    else if (stg === 5) { LVt(); LAt(); AOt(); }
+    else if (stg === 6) LVt();
+    else { AVt(); MVt(); LAt(); if (S.Q_mv < -1) { t.copy(mvD).addScaledVector(yL, 0.35); put(TT(TX.back), t.x, t.y - 0.25, -0.1); } else LVt(); }
+  }
   // легенда по изгледа: розово само при регургитация (p.Rmr < 1e3)
   function legend(ctx, S) {
-    const mech = (ctx.st && ctx.st.mech) || "cyc", mr = num(S.p && S.p.Rmr, 1e9) < 1e3, key = mech + (mr ? 1 : 0);
+    const mech = (ctx.st && ctx.st.mech) || "cyc", mr = num(S.p && S.p.Rmr, 1e9) < 1e3, real = ctx.L === LMR, key = mech + (mr ? 1 : 0) + (real ? "r" : "s");
     if (ctx.legKey === key) return; ctx.legKey = key;
     const el = ctx.G.cv.closest(".stage-card"), lg = el && el.querySelector(".legend"); if (!lg) return;
-    lg.innerHTML = legFor(mech, mr).map(([c, l, sh]) => `<span><i class="${sh || "dot"}" style="background:${c}"></i>${TT(l)}</span>`).join("");
+    lg.innerHTML = legFor(mech, mr, real).map(([c, l, sh]) => `<span><i class="${sh || "dot"}" style="background:${c}"></i>${TT(l)}</span>`).join("");
   }
   function stats(ctx, i) {
     const S = ctx.S; if (!S || S.V_lv == null) return [];
@@ -938,6 +966,7 @@
       const G = ctx.G; if (!G) return;
       G.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); });
       if (ctx.hud) ctx.hud.tex.dispose();
+      if (G.scene.environment) { G.scene.environment.dispose(); G.scene.environment = null; }
     } catch (e) { /* вече изчистено */ }
   }
 

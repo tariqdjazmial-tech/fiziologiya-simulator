@@ -21,6 +21,9 @@
     Rav: 0.004,    // mmHg·s/mL, отворена аортна клапа (стеноза: 0,3)
     Rmv: 0.004,    // mmHg·s/mL, отворена митрална клапа
     Rmr: 1e9,      // mmHg·s/mL, обратно съпротивление на затворена митрална клапа (регургитация: 0,4)
+    Rar: 1e9,      // mmHg·s/mL, обратно съпротивление на затворена аортна клапа (аортна регургитация: 0,6; spec_sounds)
+    Vmvp: 0,       // mL, критичен обем на ЛК за пролапс на митралната клапа (0 = няма; MVP: 90)
+    Rmvp: 1e9,     // mmHg·s/mL, обратно съпротивление на митралната клапа след пролапса (MVP: 3)
     Rpv: 0.03,     // mmHg·s/mL, белодробни вени → ЛП
     Ela_min: 0.15, Ela_max: 0.3, // mmHg/mL, еластанс на ЛП
     V0_la: 4,      // mL
@@ -28,7 +31,13 @@
     Tas: 0.08,     // s, полупродължителност на предсърдната систола
     Pven: 5        // mmHg, налягане на изтичане на системния кръг
   };
-  const fresh = () => ({ Vmax: -1e9, Vmin: 1e9, Pmax: -1e9, Pmin: 1e9, Plvmax: -1e9, Plamax: -1e9, sumP: 0, sumPla: 0, n: 0, qr: 0, qf: 0, sw: 0, Pes: 0 });
+  const fresh = () => ({ Vmax: -1e9, Vmin: 1e9, Pmax: -1e9, Pmin: 1e9, Plvmax: -1e9, Plamax: -1e9, sumP: 0, sumPla: 0, n: 0, qr: 0, qr_ao: 0, qf: 0, sw: 0, Pes: 0,
+    // събития и индекси за тоновете и шумовете (spec_sounds.json: events, sounds, levine_mapping)
+    mvo0: -1, dPla0: 0, tM1: -1, tAO: -1, tAC: -1, PaoAC: 0, tMO: -1, tS3: -1, dec: 0, tS4: -1, dPA: 0, tCl: -1, ph6: 0,
+    dPdt1: 0, Wej: 0, tWej: -1, Wmr: 0, War: 0, Wms: 0, WmsA: 0, WmsE: 0, gms: 0, nms: 0, Qmax: 0 });
+  const tACref = T => 0.202 + 0.154 * T; // s, нормално време на A2 при тази честота (права през модела, HR 40–180)
+  const grade = (W, Wr) => (W > 0 ? Math.min(6, Math.max(0, 1 + 2.5 * Math.log10(W / Wr))) : 0); // Levine от мощността на струята
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   // нормиране и момент на пика на еластанса за дадена честота
   function norm(s, p) { const T = 60 / p.HR; let em = 0, tp = 0; for (let t = 0; t < T; t += 1e-4) { const a = act(t, T); if (a > em) { em = a; tp = t; } } s.em = em; s.tpk = tp; s.HR = p.HR; }
   const W = {}; // работен обект (без заемане на памет във всяка стъпка)
@@ -40,8 +49,8 @@
     const P_la = (p.Ela_min + (p.Ela_max - p.Ela_min) * ea) * (s.V_la - p.V0_la);
     o.T = T; o.e_lv = e; o.e_la = ea; o.P_lv = P_lv; o.P_la = P_la;
     o.Q_pv = (p.Pv - P_la) / p.Rpv;
-    o.Q_mv = P_la > P_lv ? (P_la - P_lv) / p.Rmv : (P_la - P_lv) / p.Rmr;
-    o.Q_av = P_lv > s.P_ao ? (P_lv - s.P_ao) / p.Rav : 0;
+    o.Q_mv = P_la > P_lv ? (P_la - P_lv) / p.Rmv : (P_la - P_lv) / (s.V_lv < p.Vmvp ? Math.min(p.Rmr, p.Rmvp) : p.Rmr);
+    o.Q_av = P_lv > s.P_ao ? (P_lv - s.P_ao) / p.Rav : (P_lv - s.P_ao) / p.Rar; // < 0 = аортна регургитация
     o.Q_out = (s.P_ao - p.Pven) / p.R;
     o.mv_open = P_la > P_lv ? 1 : 0; o.av_open = P_lv > s.P_ao ? 1 : 0;
     // фаза 1–7 (Guyton гл. 9); s.ej = имало е изтласкване в този цикъл, s.red = вече е бавно изтласкване
@@ -54,7 +63,7 @@
   }
   const M = {
     params0: () => Object.assign({}, P0),
-    init(p) { const s = { tc: 0, V_lv: 120, V_la: 50, P_ao: 85, tMO: 0, mv0: 1, tAO: 0, av0: 0, ej: 0, ejT: 0.27, em: 1, tpk: 0.3, HR: 0, c: fresh(), sum: {} }; norm(s, p); return s; },
+    init(p) { const s = { tc: 0, V_lv: 120, V_la: 50, P_ao: 85, tMO: 0, mv0: 1, tAO: 0, av0: 0, ej: 0, ejT: 0.27, em: 1, tpk: 0.3, HR: 0, Plv1: NaN, Qmv1: NaN, c: fresh(), sum: {} }; norm(s, p); return s; },
     step(s, p, dt) {
       if (!(dt > 0)) return s;
       if (s.HR !== p.HR) norm(s, p);
@@ -63,7 +72,24 @@
       if (s.P_ao > c.Pmax) c.Pmax = s.P_ao; if (s.P_ao < c.Pmin) c.Pmin = s.P_ao;
       if (i.P_lv > c.Plvmax) c.Plvmax = i.P_lv; if (i.P_la > c.Plamax) c.Plamax = i.P_la;
       c.sumP += s.P_ao; c.sumPla += i.P_la; c.n++;
-      if (i.Q_mv < 0) c.qr -= i.Q_mv * dt; c.qf += i.Q_av * dt; c.sw -= i.P_lv * dV;
+      if (i.Q_mv < 0) c.qr -= i.Q_mv * dt; if (i.Q_av < 0) c.qr_ao -= i.Q_av * dt; c.qf += i.Q_av * dt; c.sw -= i.P_lv * dV;
+      // --- събития (преходи между две подстъпки) и мощност на струите ---
+      const tc = s.tc, dPdt = (i.P_lv - s.Plv1) / dt, dQ = (i.Q_mv - s.Qmv1) / dt;
+      if (c.mvo0 < 0) { c.mvo0 = i.mv_open; c.dPla0 = i.P_la - i.P_lv; }
+      if (c.tM1 < 0) { if (c.mvo0) { if (!i.mv_open && s.mv0) c.tM1 = tc; } else if (i.phase === 1 && dPdt > 300) c.tM1 = tc; }
+      if (i.phase === 1 && dPdt > c.dPdt1) c.dPdt1 = dPdt;
+      if (i.av_open && !s.av0 && c.tAO < 0) c.tAO = tc;
+      if (!i.av_open && s.av0 && c.tAC < 0) { c.tAC = tc; c.PaoAC = s.P_ao; }
+      if (i.mv_open && !s.mv0 && c.tAC >= 0 && c.tMO < 0) c.tMO = tc;
+      if (i.phase === 6) c.ph6 = 1;
+      if (i.mv_open && i.e_la === 0 && c.tMO >= 0) { if (i.Q_mv > c.Qmax) c.Qmax = i.Q_mv; else if (-dQ > c.dec && i.Q_mv < c.Qmax) { c.dec = -dQ; c.tS3 = tc; } }
+      if (i.mv_open && i.e_la > 0 && c.tAC >= 0 && dPdt > c.dPA) { c.dPA = dPdt; c.tS4 = tc; }
+      if (p.Vmvp > 0 && c.tCl < 0 && i.av_open && s.V_lv <= p.Vmvp) c.tCl = tc;
+      if (i.Q_av > 0) { const w = (i.P_lv - s.P_ao) * i.Q_av; if (w > c.Wej) { c.Wej = w; c.tWej = tc; } }
+      else { const w = (s.P_ao - i.P_lv) * -i.Q_av; if (w > c.War) c.War = w; }
+      if (i.Q_mv < 0) { const w = (i.P_lv - i.P_la) * -i.Q_mv; if (w > c.Wmr) c.Wmr = w; }
+      else if (i.mv_open) { const w = (i.P_la - i.P_lv) * i.Q_mv; if (w > c.Wms) c.Wms = w; if (i.e_la > 0) { if (w > c.WmsA) c.WmsA = w; } else if (w > c.WmsE) c.WmsE = w; c.gms += i.P_la - i.P_lv; c.nms++; }
+      s.Plv1 = i.P_lv; s.Qmv1 = i.Q_mv;
       if (i.mv_open && !s.mv0) { s.tMO = s.tc; s.ej = 0; } s.mv0 = i.mv_open;
       if (i.av_open && !s.av0) s.tAO = s.tc;
       if (!i.av_open && s.av0) { s.ejT = ((s.tc - s.tAO) % i.T + i.T) % i.T; c.Pes = i.P_lv; } s.av0 = i.av_open;
@@ -72,9 +98,19 @@
       if (s.tc >= i.T) {
         s.tc %= i.T; s.tMO = 0; s.tAO -= i.T;
         const SV = c.Vmax - c.Vmin;
-        s.sum = { EDV: c.Vmax, ESV: c.Vmin, SV, SVf: c.qf, RSV: c.qr, RF: c.qr / SV, EF: SV / c.Vmax, CO: c.qf * p.HR / 1000,
+        const T = i.T, ms = p.Rmv > 0.02, gal = !ms && c.ph6, mob = 1 / (1 + Math.max(0, p.Rav - 0.004) / 0.1), arf = p.Rar > 1e6 ? 1 : p.Rar / (p.Rar + 0.6);
+        const snd = { RSV_ao: c.qr_ao, MVgrad_mean: c.nms ? c.gms / c.nms : 0,
+          t_M1: c.tM1, t_AO: c.tAO, t_AC: c.tAC, t_MO: c.tMO, t_S3: c.tS3, t_S4: c.tS4, t_click: c.tCl, P_ao_AC: c.PaoAC, dec: c.dec, dPA: c.dPA, dPdt_max: c.dPdt1,
+          dA2: (c.tAC - tACref(T)) * 1000, A2OS: (c.tMO - c.tAC) * 1000, S3_A2: (c.tS3 - c.tAC) * 1000, click_ms: c.tCl >= 0 ? (c.tCl - c.tAO) * 1000 : NaN,
+          I_S1: Math.sqrt(Math.max(0, c.dPdt1) / 1275) * clamp(1 + c.dPla0 / 10, 0.5, 2), I_A2: (c.PaoAC / 119) * mob * arf,
+          I_S3: gal ? clamp((c.dec - 15000) / 6000, 0, 1.5) : 0, I_S4: gal ? clamp((c.dPA - 90) / 100, 0, 1.5) : 0, I_OS: ms ? clamp(c.sumPla / c.n / 20, 0.3, 1.5) : 0,
+          W_ej: c.Wej, W_mr: c.Wmr, W_ar: c.War, W_ms: ms ? c.Wms : 0,
+          G_as: grade(c.Wej, 2000), G_mr: grade(c.Wmr, 2000), G_ar: grade(c.War, 2000), G_ms: ms ? grade(c.Wms, 4000) : 0,
+          as_peak_frac: c.tAC > c.tAO && c.tWej >= 0 ? (c.tWej - c.tAO) / (c.tAC - c.tAO) : 0, ms_AE: c.WmsE > 0 ? c.WmsA / c.WmsE : 0, ph6: c.ph6 };
+        s.sum = { EDV: c.Vmax, ESV: c.Vmin, SV, SVf: c.qf, RSV: c.qr, RF: (c.qr + c.qr_ao) / SV, EF: SV / c.Vmax, CO: c.qf * p.HR / 1000,
           SBP: c.Pmax, DBP: c.Pmin, PP: c.Pmax - c.Pmin, MAP: c.sumP / c.n, LVSP: c.Plvmax, LVEDP: i.P_lv,
           AVgrad: c.Plvmax - c.Pmax, Pla_max: c.Plamax, Pla_mean: c.sumPla / c.n, SW: c.sw, Ea: (c.Pes || c.Plvmax) / SV, Pes: c.Pes };
+        Object.assign(s.sum, snd);
         s.c = fresh();
       }
       return s;
