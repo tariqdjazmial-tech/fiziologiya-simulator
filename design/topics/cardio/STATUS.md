@@ -10,7 +10,7 @@
 
 ## В работа (фонови агенти, след подновяване поради лимит на API)
 1. 3D агентът: cardio-3d.js върху heart_plax/heart_a4c (анимация по V_lv, клапи, кръв), проверка с t_section + realism-review.sh.
-2. Агентът за звука: cardio.js — тонове и шумове по design/topics/cardio/spec_sounds.json (нови параметри Rar/Vmvp/Rmvp, производни, Web Audio, фонокардиограма, 5 точки за аускултация, маневри, урок/тест/речник/EN; cases_add в spec.json → spec-test изцяло).
+2. ГОТОВО (spec-test 111/111): агентът за звука: cardio.js — тонове и шумове по design/topics/cardio/spec_sounds.json (нови параметри Rar/Vmvp/Rmvp, производни, Web Audio, фонокардиограма, 5 точки за аускултация, маневри, урок/тест/речник/EN; cases_add в spec.json → spec-test изцяло).
 Ако агентите са изчезнали: файловете са на диска и в git (междинни commit-и); провери node --check, spec-test, t_section и довърши.
 
 ## След това

@@ -221,13 +221,13 @@
   }
 
   // реалистичен режим: 0 пълнене (МК/ЛК), 1 ЛП, 2 цялата ЛК, 3 АК и аорта, 4 АК/ЛК
-  const FOC_R = [[-0.05, 0.35, 0, 6.3, 0.2, 1.47], [0.15, 0.35, 0, 6.3, 0.3, 1.46], [-0.25, 0.4, 0, 6.3, 0.1, 1.47], [0.05, 0.6, 0, 6.3, 0.22, 1.45], [-0.1, 0.5, 0, 6.3, 0.16, 1.46]];
+  const FOC_R = [[-0.1, 0.3, 0, 6.0, 0.06, 1.5], [0.1, 0.3, 0, 6.0, 0.14, 1.5], [-0.25, 0.3, 0, 6.0, -0.02, 1.52], [0.0, 0.45, 0, 6.0, 0.08, 1.48], [-0.1, 0.35, 0, 6.0, 0.04, 1.5]];
   const FOC_CYC = [[-0.5, 0.65, 0, 8.2, 0.2, 1.42], [-0.6, 0.85, 0, 8.2, -0.1, 1.4], [-0.3, 0.6, 0, 8.2, 0.22, 1.46], [-0.45, 0.9, 0, 8.2, 0.1, 1.4], [-0.3, 0.65, 0, 8.2, 0.25, 1.46]];
   // ---------- cfg за stageViewer ----------
   function mkCfg(H, id, h) {
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 5,
-      cam: isReal() ? { r: 6.4, th: 0.16, phi: 1.46, target: [-0.1, 0.5, 0], min: 2.5, max: 18, fov: 38 } : { r: 8.4, th: 0.12, phi: 1.42, target: [-0.42, 0.75, 0], min: 2.5, max: 22, fov: 38 },
+      cam: isReal() ? { r: 6.2, th: 0.06, phi: 1.5, target: [-0.1, 0.35, 0], min: 2.5, max: 18, fov: 38 } : { r: 8.4, th: 0.12, phi: 1.42, target: [-0.42, 0.75, 0], min: 2.5, max: 22, fov: 38 },
       foc: {
         // целият препарат (≈4 × 3,4 ед.) винаги в кадър; етапът само леко измества/завърта към структурата от текста
         cyc: isReal() ? FOC_R : FOC_CYC,
@@ -323,6 +323,9 @@
     const L_ = ctx.L, V3 = a => new T.Vector3(a[0], a[1], a[2]), Ma = V3(L_.ma), Ac = V3(L_.av), dA = ctx.nA, Lc = V3(L_.la);
     const items = [], meshes = []; g.traverse(o => { if (o.isMesh) meshes.push(o); });
     ctx.uAct = { value: new T.Vector2() };
+    const U = ctx.U = { uA: { value: ctx.A.clone() }, uAx: { value: ctx.ax.clone() }, uMa: { value: Ma.clone() }, uAc: { value: Ac.clone() }, uDA: { value: dA.clone() }, uLc: { value: Lc.clone() },
+      uLv: { value: ctx.Lv }, uSR: { value: 1 }, uSh: { value: 0 }, uPhi: { value: 0 }, uOa: { value: 0 }, uRa: { value: L_.Ra }, uKla: { value: 0 }, uDl: { value: 0 },
+      uRcU: { value: LMR.rcU.slice() }, uRcR: { value: LMR.rcR.slice() } };
     meshes.forEach(o => {
       const nm = o.name || "", cnt = o.geometry.attributes.position.count;
       if (/13ja2_/.test(nm) || cnt < 3000) { o.material.dispose(); return; }        // низходящата аорта (отделно парче под ЛП) — не се показва
@@ -357,65 +360,55 @@
       for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], d = (x + 0.03) * 0.942 - (y + 0.31) * 0.336;
         WLA[i] = sm2(0.05, 0.17, d) * (1 - sm2(-0.13, -0.03, y)) * (1 - sm2(0.85, 0.98, x)); }
       geo.applyMatrix4(toS);
-      const B = new Float32Array(geo.attributes.position.array), N = new Float32Array(geo.attributes.normal.array);
+      const B = geo.attributes.position.array;
       // аорта (по оста от аортния пръстен), ЛК (ос връх → основа; тегло за светенето)
-      const WAO = new Float32Array(n), AOR = new Float32Array(n * 3), RG = new Float32Array(n * 2), { A, ax, Lv } = ctx;
+      const WAO = new Float32Array(n), RG = new Float32Array(n * 2), { A, ax, Lv } = ctx;
       for (let i = 0; i < n; i++) { const x = B[3 * i] - Ac.x, y = B[3 * i + 1] - Ac.y, z = B[3 * i + 2] - Ac.z, h = x * dA.x + y * dA.y + z * dA.z, rx = x - dA.x * h, ry = y - dA.y * h, rz = z - dA.z * h, r = Math.hypot(rx, ry, rz);
-        WAO[i] = sm2(0.1, 0.4, h) * (1 - sm2(0.62, 0.85, r)) * (1 - WLA[i]); AOR[3 * i] = rx; AOR[3 * i + 1] = ry; AOR[3 * i + 2] = rz;
+        WAO[i] = sm2(0.1, 0.4, h) * (1 - sm2(0.62, 0.85, r)) * (1 - WLA[i]);
         const px = B[3 * i] - A.x, py = B[3 * i + 1] - A.y, pz = B[3 * i + 2] - A.z, a = px * ax.x + py * ax.y + pz * ax.z, qr = Math.hypot(px - ax.x * a, py - ax.y * a, pz - ax.z * a), u = a / Lv;
         RG[2 * i] = VK[i] ? 0 : (1 - sm2(0.95, 1.05, u)) * (1 - sm2(Rc(clamp(u, 0, 1)) + 0.3, Rc(clamp(u, 0, 1)) + 0.55, qr)) * (1 - WLA[i]);
         RG[2 * i + 1] = VK[i] ? 0 : WLA[i]; }
       geo.setAttribute("rgw", new T.BufferAttribute(RG, 2));
-      geo.attributes.position.setUsage(T.DynamicDrawUsage); geo.attributes.normal.setUsage(T.DynamicDrawUsage);
+      const DV = new Float32Array(n * 4); for (let i = 0; i < n; i++) { DV[4 * i] = VK[i]; DV[4 * i + 1] = VW[i]; DV[4 * i + 2] = WLA[i]; DV[4 * i + 3] = WAO[i]; }
+      geo.setAttribute("dv", new T.BufferAttribute(DV, 4));
       geo.computeBoundingSphere();
       const m = o.material; m.side = T.DoubleSide;
       const ob = m.onBeforeCompile;
-      m.onBeforeCompile = (sh, r) => { if (ob) ob(sh, r); sh.uniforms.uAct = ctx.uAct;
-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 rgw; varying vec2 vRg;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRg = rgw;");
+      m.onBeforeCompile = (sh, r) => { if (ob) ob(sh, r); sh.uniforms.uAct = ctx.uAct; Object.assign(sh.uniforms, ctx.U);
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 rgw; varying vec2 vRg;\n" + DEF_GLSL)
+          .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n if (dv.x > 0.5 && dv.x < 1.5) { float aN = uPhi * dv.y; objectNormal.xy = mat2(cos(aN), sin(aN), -sin(aN), cos(aN)) * objectNormal.xy; }")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRg = rgw; transformed = defP(position);");
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec2 uAct; varying vec2 vRg;")
           .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.42, 0.035, 0.04) * (uAct.x * vRg.x + uAct.y * vRg.y);"); };
       m.customProgramCacheKey = () => "cardioPlax";
       const mesh = new T.Mesh(geo, m); mesh.frustumCulled = false; grp.add(mesh);
-      const vix = []; for (let i = 0; i < n; i++) if (VK[i]) vix.push(i);
-      items.push({ mesh, geo, B, N, VK, VW, WLA, WAO, AOR, vix: Int32Array.from(vix), n });
+      items.push({ mesh, geo, n });
     });
     g.traverse(o => { if (o.isMesh && o.parent) { /* оригиналните мрежи остават в кеша на ORG */ } });
     ctx.plax = items; ctx.MaS = Ma; ctx.AcS = Ac; ctx.LcS = Lc; ctx.defKey = -1; ctx.real = true; ctx.im.visible = true; ctx.snap = true;
   }
-  // деформация на препарата по състоянието (само когато се промени)
+  // деформация на препарата: във вершинния шейдър (GPU), тук само униформите. Същите закони като defPt().
+  const DEF_GLSL = `attribute vec4 dv;
+uniform vec3 uA, uAx, uMa, uAc, uDA, uLc; uniform float uLv, uSR, uSh, uPhi, uOa, uRa, uKla, uDl; uniform float uRcU[10]; uniform float uRcR[10];
+float rcF(float u){ if (u <= uRcU[0]) return uRcR[0]; for (int i = 1; i < 10; i++) { if (u <= uRcU[i]) return mix(uRcR[i-1], uRcR[i], (u - uRcU[i-1]) / (uRcU[i] - uRcU[i-1])); } return uRcR[9]; }
+vec3 defP(vec3 p0){
+  vec3 p = p0;
+  if (dv.x > 0.5 && dv.x < 1.5) { float a = uPhi * dv.y; vec2 d = p.xy - uMa.xy; p.xy = uMa.xy + mat2(cos(a), sin(a), -sin(a), cos(a)) * d; }
+  else if (dv.x > 1.5 && uOa > 0.001) { vec3 r0 = p - uAc; float h = dot(r0, uDA); vec3 rv = r0 - uDA * h; float r = length(rv); vec3 rd = rv; rd.z = min(rd.z, 0.0) - 0.01; rd = normalize(rd);
+    float xr = min(r / uRa, 1.0), r2 = uRa * (xr + (0.8 + 0.15 * xr - xr) * uOa), h2 = h + uOa * (1.0 - xr) * 0.5 * uRa; p = uAc + uDA * h2 + rd * r2; }
+  p += (p0 - uLc) * uKla * dv.z;
+  { vec3 r0 = p0 - uAc; p += (r0 - uDA * dot(r0, uDA)) * uDl * dv.w; }
+  vec3 q = p - uA; float a = dot(q, uAx), u = a / uLv;
+  if (u > 0.0) { vec3 rv = q - uAx * a; float r = length(rv), rc = rcF(min(u, 1.12)), kr = 1.0;
+    if (rc > 0.0 && r > 1e-6) kr = r <= rc ? uSR : sqrt(max(r * r - rc * rc * (1.0 - uSR * uSR), 0.0)) / r;
+    float g = u <= 1.0 ? u : 1.0 - smoothstep(0.0, 1.0, (u - 1.0) * uLv / 1.1);
+    p = uA + uAx * (a - uSh * g) + rv * kr; }
+  return p; }`;
   function deformPlax(ctx, S) {
-    const { A, ax, Lv, sR, sL, sLa, dl, MaS: Ma, AcS: Ac, LcS: Lc, nA: dA } = ctx, leaky = num(S.p && S.p.Rmr, 1e9) < 1e3;
+    const U = ctx.U, leaky = num(S.p && S.p.Rmr, 1e9) < 1e3;
     // митрално платно: затворено = природната поза; отворено = завъртяно към върха (≈55°); при МР не се затваря докрай
-    const phi = -(0.96 * ctx.om + (leaky ? 0.22 * (1 - ctx.om) : 0)), cph = Math.cos(phi), sph = Math.sin(phi);
-    const oaE = ctx.oa * ctx.omax, Ra = ctx.L.Ra, sh = Lv * (1 - sL), kLa = clamp(sLa, 0.75, 1.4) - 1;
-    for (const it of ctx.plax) {
-      const B = it.B, N = it.N, p = it.geo.attributes.position.array, nr = it.geo.attributes.normal.array, VK = it.VK, VW = it.VW, WLA = it.WLA, WAO = it.WAO, AOR = it.AOR;
-      for (let i = 0, n = it.n; i < n; i++) {
-        let x = B[3 * i], y = B[3 * i + 1], z = B[3 * i + 2];
-        const vk = VK[i];
-        if (vk === 1) { const w = VW[i], c = 1 + (cph - 1) * w, s_ = sph * w, dx = x - Ma.x, dy = y - Ma.y; x = Ma.x + dx * c - dy * s_; y = Ma.y + dx * s_ + dy * c;
-          const n0 = N[3 * i], n1 = N[3 * i + 1]; nr[3 * i] = n0 * c - n1 * s_; nr[3 * i + 1] = n0 * s_ + n1 * c; }
-        else if (vk === 2 && oaE > 0.001) {
-          const rx0 = x - Ac.x, ry0 = y - Ac.y, rz0 = z - Ac.z, h = rx0 * dA.x + ry0 * dA.y + rz0 * dA.z;
-          let rx = rx0 - dA.x * h, ry = ry0 - dA.y * h, rz = Math.min(rz0 - dA.z * h, 0) - 0.01; const r = Math.hypot(rx0 - dA.x * h, ry0 - dA.y * h, rz0 - dA.z * h), rl = Math.hypot(rx, ry, rz) || 1;
-          const xr = Math.min(r / Ra, 1), r2 = Ra * (xr + (0.8 + 0.15 * xr - xr) * oaE), h2 = h + oaE * (1 - xr) * 0.5 * Ra;
-          rx /= rl; ry /= rl; rz /= rl; x = Ac.x + dA.x * h2 + rx * r2; y = Ac.y + dA.y * h2 + ry * r2; z = Ac.z + dA.z * h2 + rz * r2; }
-        // ЛП: мащаб около центъра; аорта: радиус по P_ao
-        const wl = WLA[i]; if (wl > 0) { x += (B[3 * i] - Lc.x) * kLa * wl; y += (B[3 * i + 1] - Lc.y) * kLa * wl; z += (B[3 * i + 2] - Lc.z) * kLa * wl; }
-        const wa = WAO[i]; if (wa > 0) { x += AOR[3 * i] * dl * wa; y += AOR[3 * i + 1] * dl * wa; z += AOR[3 * i + 2] * dl * wa; }
-        // ЛК: радиално към оста (кухината по-силно → стената се удебелява) и основата към върха
-        const px = x - A.x, py = y - A.y, pz = z - A.z, a = px * ax.x + py * ax.y + pz * ax.z, u = a / Lv;
-        let ox = x, oy = y, oz = z;
-        if (u > 0) {
-          const rx = px - ax.x * a, ry = py - ax.y * a, rz = pz - ax.z * a, r = Math.hypot(rx, ry, rz), rc = Rc(Math.min(u, 1.12));
-          const kr = rc <= 0 || r < 1e-6 ? 1 : r <= rc ? sR : Math.sqrt(r * r - rc * rc * (1 - sR * sR)) / r;
-          const g = u <= 1 ? u : 1 - sm((u - 1) * Lv / 1.1), aa = a - sh * g;
-          ox = A.x + ax.x * aa + rx * kr; oy = A.y + ax.y * aa + ry * kr; oz = A.z + ax.z * aa + rz * kr;
-        }
-        p[3 * i] = ox; p[3 * i + 1] = oy; p[3 * i + 2] = oz;
-      }
-      it.geo.attributes.position.needsUpdate = true; if (it.vix.length) it.geo.attributes.normal.needsUpdate = true;
-    }
+    U.uPhi.value = -(0.96 * ctx.om + (leaky ? 0.22 * (1 - ctx.om) : 0));
+    U.uOa.value = ctx.oa * ctx.omax; U.uSR.value = ctx.sR; U.uSh.value = ctx.Lv * (1 - ctx.sL); U.uKla.value = clamp(ctx.sLa, 0.75, 1.4) - 1; U.uDl.value = ctx.dl;
   }
   // същата деформация за една точка (етикети, частици, струи)
   function defPt(ctx, p, out) {
@@ -439,23 +432,23 @@
       const mesh = new T.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 3; mesh.visible = false; sc.add(mesh);
       const j = { m: mesh, mat: m, len }; ctx.jets.push(j); return j;
     };
-    ctx.jMV = mk("#7d1c20", 0.34, 0.46, 1.25); ctx.jAV = mk("#8a1e24", 0.3, 0.34, 1.5); ctx.jMR = mk("#b0505f", 0.07, 0.3, 1.05);
+    ctx.jMV = mk("#a8323a", 0.3, 0.42, 1.25); ctx.jAV = mk("#b3262e", 0.28, 0.32, 1.5); ctx.jMR = mk("#d0687a", 0.06, 0.3, 1.05);
     ctx.jB = new T.Matrix4(); ctx.jX = new T.Vector3(); ctx.jY = new T.Vector3(); ctx.jZ = new T.Vector3(); ctx.jt = 0;
   }
   function jetPose(ctx, j, o, dir, wr) {
     const Y = ctx.jY.copy(dir).normalize(), Z = ctx.jZ.set(0, 0, 1).addScaledVector(Y, -Y.z).normalize(), X = ctx.jX.copy(Y).cross(Z).normalize();   // локалното −z (полу-конусът) е зад среза
-    j.m.matrixAutoUpdate = false; ctx.jB.makeBasis(X.multiplyScalar(wr), Y, Z.multiplyScalar(wr)); ctx.jB.setPosition(o.x, o.y, Math.min(o.z, -0.02)); j.m.matrix.copy(ctx.jB); j.m.matrixWorldNeedsUpdate = true;
+    j.m.matrixAutoUpdate = false; ctx.jB.makeBasis(X.multiplyScalar(wr), Y, Z.multiplyScalar(wr * 0.3));   // сплескан към среза — иначе се скрива в задната стена ctx.jB.setPosition(o.x, o.y, Math.min(o.z, -0.02)); j.m.matrix.copy(ctx.jB); j.m.matrixWorldNeedsUpdate = true;
   }
   function updJets(ctx, S) {
     if (!ctx.jets || !ctx.plax) return;
     ctx.jt += ctx.simDt * 30;
     const Qm = S.Q_mv, Qa = S.Q_av, om = ctx.om, oa = ctx.oa * ctx.omax, mid = ctx.tv3;
     // МК: от средата на отвора (между пръстена и върха на отвореното платно) към върха на ЛК
-    const aM = clamp(Qm / 450, 0, 1) * om * 0.34;
+    const aM = clamp(Qm / 400, 0, 1) * om * 0.5;
     ctx.jMV.m.visible = aM > 0.004; if (ctx.jMV.m.visible) { mid.copy(ctx.mvD).addScaledVector(ctx.nM, 0.12); jetPose(ctx, ctx.jMV, mid, ctx.nM, 0.8 + 0.25 * om); ctx.jMV.mat.uniforms.uA.value = aM; ctx.jMV.mat.uniforms.uT.value = ctx.jt; }
-    const aA = clamp(Qa / 450, 0, 1) * Math.min(1, oa * 2.5) * 0.4;
+    const aA = clamp(Qa / 400, 0, 1) * Math.min(1, oa * 2.5) * 0.55;
     ctx.jAV.m.visible = aA > 0.004; if (ctx.jAV.m.visible) { mid.copy(ctx.avD).addScaledVector(ctx.nA, 0.05); jetPose(ctx, ctx.jAV, mid, ctx.nA, Math.max(0.3, ctx.omax)); ctx.jAV.mat.uniforms.uA.value = aA * (1.2 - 0.2 * ctx.omax); ctx.jAV.mat.uniforms.uT.value = ctx.jt * (1.6 - 0.6 * ctx.omax); }
-    const aR = clamp(-Qm / 250, 0, 1) * 0.5;
+    const aR = clamp(-Qm / 200, 0, 1) * 0.7;
     ctx.jMR.m.visible = aR > 0.004; if (ctx.jMR.m.visible) { mid.copy(ctx.mvD).addScaledVector(ctx.nM, 0.05); ctx.tv4.copy(ctx.yL); jetPose(ctx, ctx.jMR, mid, ctx.tv4, 1); ctx.jMR.mat.uniforms.uA.value = aR; ctx.jMR.mat.uniforms.uT.value = ctx.jt * 1.5; }
   }
 
@@ -698,9 +691,9 @@
     if (ctx.plax) {
       defPt(ctx, ctx.mv, ctx.mvD); ctx.dMV.copy(ctx.mvD).sub(ctx.mv); defPt(ctx, ctx.av, ctx.avD); ctx.dAV.copy(ctx.avD).sub(ctx.av);
       const key = [Math.round(sR * 1500), Math.round(sL * 1500), Math.round(sLa * 600), Math.round(ctx.dl * 600), Math.round(ctx.om * 60), Math.round(ctx.oa * ctx.omax * 60), num(p.Rmr, 1e9) < 1e3 ? 1 : 0].join();
-      if (key !== ctx.defKey) { ctx.defKey = key; deformPlax(ctx, S); }
+      deformPlax(ctx, S);
       // светене (emissive акцент върху естествената тъкан): ЛК ∝ e_lv, ЛП ∝ e_la
-      ctx.uAct.value.set(0.55 * clamp(num(S.e_lv, 0), 0, 1), 0.5 * clamp(num(S.e_la, 0), 0, 1));
+      ctx.uAct.value.set(0.3 * clamp(num(S.e_lv, 0), 0, 1), 0.22 * clamp(num(S.e_la, 0), 0, 1));
       return;
     }
     const { A, ax, Lv } = ctx;
@@ -926,12 +919,12 @@
   // препарат: етикетите стоят върху истинските структури (деформирани заедно с модела)
   function labelsR(ctx, stg, S, put) {
     const { A, ax, Lv, sL, e1, mvD, avD, nM, nA, yL } = ctx, t = ctx.tv2, q = ctx.tv3;
-    const LVt = () => { t.copy(A).addScaledVector(ax, Lv * sL * 0.42).addScaledVector(e1, -0.12); put(TT(TX.lv), t.x, t.y, -0.1); };
+    const LVt = () => { t.copy(A).addScaledVector(ax, Lv * sL * 0.38).addScaledVector(e1, 0.12); put(TT(TX.lv), t.x, t.y, -0.1); };
     const LAt = () => { t.copy(ctx.mv).addScaledVector(yL, 0.72 * clamp(ctx.sLa, 0.8, 1.3)).add(ctx.dMV); put(TT(TX.la), t.x, t.y, -0.1); };
     const AOt = () => { const i = Math.round(ctx.NA * 0.72) * 3; put(TT(TX.ao), ctx.aoP[i], ctx.aoP[i + 1] + 0.05, -0.1); };
-    const MVt = () => { t.copy(mvD).addScaledVector(nM, 0.42).addScaledVector(e1, -0.28); put(TT(TX.mvl), t.x, t.y, -0.1); };
+    const MVt = () => { t.copy(mvD).addScaledVector(yL, 0.3).addScaledVector(e1, -0.62); put(TT(TX.mvl), t.x, t.y, -0.1); };
     const AVt = () => { t.copy(avD).addScaledVector(nA, 0.5).addScaledVector(e1, 0.12); put(TT(TX.avl), t.x, t.y, -0.1); };
-    q.copy(A).addScaledVector(ax, Lv * 0.6).addScaledVector(e1, -1.05); const VAL = s_ => put(s_, q.x, q.y, 0);
+    const VAL = s_ => put(s_, -2.0, 1.75, 0);          // число в празния ъгъл горе-вляво
     if (stg === 0) { LAt(); MVt(); LVt(); VAL(fill(TT(TX.qMV), fx(Math.max(0, S.Q_mv), 0))); }
     else if (stg === 1) { LAt(); MVt(); LVt(); VAL(fill(TT(TX.pLA), fx(S.P_la, 1))); }
     else if (stg === 2) { MVt(); AVt(); LVt(); VAL(fill(TT(TX.pLV), fx(S.P_lv, 0))); }
