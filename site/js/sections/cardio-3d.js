@@ -205,12 +205,12 @@
 
   // реалистичен режим: 0 пълнене (МК/ЛК), 1 ЛП, 2 цялата ЛК, 3 АК и аорта, 4 АК/ЛК
   // 0 пълнене (МК/ЛК), 1 ЛП, 2 цялата ЛК, 3 изходният тракт и аортата, 4 ЛК/МК
-  const FOC_R = [[0.1, 0.15, 0, 7.9, 0.04, 1.55], [0.15, 0.25, 0, 7.9, 0.1, 1.55], [0.25, 0.1, 0, 7.9, -0.04, 1.57], [0.0, 0.15, 0, 7.9, 0.1, 1.53], [0.1, 0.15, 0, 7.9, 0.02, 1.56]];
+  const FOC_R = [[0.1, 0.15, 0, 7.4, 0.04, 1.55], [0.15, 0.25, 0, 7.4, 0.1, 1.55], [0.25, 0.1, 0, 7.4, -0.04, 1.57], [0.0, 0.15, 0, 7.4, 0.1, 1.53], [0.1, 0.15, 0, 7.4, 0.02, 1.56]];
     // ---------- cfg за stageViewer ----------
   function mkCfg(H, id, h) {
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 5,
-      cam: { r: 7.9, th: 0.04, phi: 1.55, target: [0.05, 0.15, 0], min: 2.5, max: 18, fov: 38 },
+      cam: { r: 7.4, th: 0.04, phi: 1.55, target: [0.05, 0.15, 0], min: 2.5, max: 18, fov: 38 },
       foc: {
         // целият препарат (≈4 × 4 ед.) винаги в кадър; етапът само леко измества/завърта към структурата от текста
         cyc: FOC_R,
@@ -256,7 +256,7 @@
     frames(ctx, T);
     // маркери на кръвта: матови тъмночервени дискове, без светене
     const M = ctx.M = {};
-    M.part = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0, envMapIntensity: 0.6 });
+    M.part = new T.MeshStandardMaterial({ color: new T.Color(0.8, 0.8, 0.8), roughness: 0.55, metalness: 0, envMapIntensity: 0.45 });
     ctx.col = { b0: LIN(T, "#7a1414"), b1: LIN(T, "#b3262e"), pink: LIN(T, C.pink), turb: LIN(T, "#ff8787"), c: new T.Color(), lv: new T.Color(), la: new T.Color(), ao: new T.Color() };
     buildParticles(ctx, T, sc);
     buildHUD(ctx, T, G);
@@ -367,7 +367,7 @@ vec3 defP(vec3 p0){
       da: new Float32Array(n), db: new Float32Array(n), dc: new Float32Array(n), oo: new Float32Array(n), vi: new Int8Array(n), pk: new Float32Array(n), tk: new Float32Array(n), sc: new Float32Array(n), out: new Int8Array(n), ph: new Float32Array(n) };
     ctx.vPer = ctx.low ? 2.4 : 1.8; ctx.seed = 12345;
     for (let i = 0; i < n; i++) P.ph[i] = (i * 2.399) % 6.283;
-    const dg = new T.SphereGeometry(0.048, ctx.low ? 9 : 12, ctx.low ? 5 : 7); dg.scale(1, 0.4, 1);                       // сплескан диск, не топче
+    const dg = new T.SphereGeometry(0.04, ctx.low ? 9 : 12, ctx.low ? 5 : 7); dg.scale(1, 0.4, 1);                       // сплескан диск, не топче
     const im = new T.InstancedMesh(dg, ctx.M.part, n); im.frustumCulled = false; ctx.eul = new T.Euler(); ctx.sv = new T.Vector3();
     im.instanceMatrix.setUsage(T.DynamicDrawUsage);
     im.count = n; const c0 = new T.Color(1, 1, 1); for (let i = 0; i < n; i++) im.setColorAt(i, c0); im.count = 0;   // setColorAt заделя по count
@@ -705,7 +705,7 @@ vec3 defP(vec3 p0){
     const TVt = () => { const h = LMA.tv; put(TT(TX.tvl), h[0], h[1] - 0.3, 0); };
     const AOt = () => { put(TT(TX.aoF), avD.x, avD.y - 0.15, 0.3); };
     const VAL = s_ => put(s_, -2.55, 0.9, 0);          // число в празното място вляво от сърцето
-    const RE = () => { if (!F.k) return; const at = F.k === "av" || F.k === "ar" ? avD : mvD; put(fill(TT(F.Re > 2000 && F.tu > 0.12 ? TX.reT : TX.reL), fx(Math.round(F.Re / 100) * 100, 0)), at.x - 0.9, at.y + 0.35, 0); };
+    const RE = () => { if (!F.k) return; const at = F.k === "av" || F.k === "ar" ? avD : mvD; put(fill(TT(F.tu >= 0.25 ? TX.reT : TX.reL), fx(Math.round(F.Re / 100) * 100, 0)), at.x - 0.9, at.y + 0.35, 0); };
     if (stg === 0) { LAt(); MVt(); LVt(); if (F.k) RE(); else VAL(fill(TT(TX.qMV), fx(Math.max(0, S.Q_mv), 0))); }
     else if (stg === 1) { LAt(); MVt(); LVt(); VAL(fill(TT(TX.pLA), fx(S.P_la, 1))); }
     else if (stg === 2) { MVt(); TVt(); LVt(); VAL(fill(TT(TX.pLV), fx(S.P_lv, 0))); }
