@@ -1,5 +1,6 @@
 /* ===== ORG: реалистични текстурирани органи (Sketchfab, CC BY) — зареждане, материал, осветление, кадър, кредит =====
-   Сърце: НЕ е тук — ползвай сърцето от ЕКГ (loadHeartGLB()/makeRealHeart, m/hglb3.txt), по желание на потребителя.
+   Сърце (цяло): НЕ е тук — ползвай сърцето от ЕКГ (loadHeartGLB()/makeRealHeart, m/hglb3.txt), по желание на потребителя.
+   Разрези на сърце (фотограметрия на препарати, UMCG): heart_plax (надлъжен, през ЛК, МК, АК), heart_a4c (4 кухини).
    Модели: site/m/org_<id>.txt (base64 GLB, текстури JPEG ≤1024, без зелено/жълто — design/tools/organs/). Мярка: design/reference/realism/RUBRIC.md.
    Употреба:  ORG.env(G)                         — RoomEnvironment + ACES в сцена от make3D (или {ren,scene})
               ORG.load("lungs").then(o=>{…})     — THREE.Group с „органичен“ материал; o.userData.org = мета
@@ -11,7 +12,9 @@
     lungs: { f: "org_lungs", n: "Respiratory System", a: "vikrama1998", u: "https://sketchfab.com/3d-models/none-a7ac43a140644662a9b896b8a8a10f57" },
     liver: { f: "org_liver", n: "Liver", a: "errinroy", u: "https://sketchfab.com/3d-models/none-d0bce1a8e16a4b69b5b235e4248b2d19" },
     kidney: { f: "org_kidney", n: "Medicine: Organ - The human kidney", a: "thepersonS", u: "https://sketchfab.com/3d-models/none-54bd93f545064617bbef79013efd2192" },
-    brain: { f: "org_brain", n: "Human brain, Cerebrum & Brainstem", a: "pranktoy", u: "https://sketchfab.com/3d-models/none-0aa0e33c5c854d1bab7bac9e1c7acaec" }
+    brain: { f: "org_brain", n: "Human brain, Cerebrum & Brainstem", a: "pranktoy", u: "https://sketchfab.com/3d-models/none-0aa0e33c5c854d1bab7bac9e1c7acaec" },
+    heart_plax: { f: "org_heart_plax", n: "Cardiac Anatomy: Parasternal Long Axis", a: "eLearningUMCG", u: "https://sketchfab.com/3d-models/381456fe61d04fa49984f38acfca3fd6", lic: "CC BY-SA 4.0", lu: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    heart_a4c: { f: "org_heart_a4c", n: "Cardiac Anatomy: Other Half Apical 4 Chamber", a: "eLearningUMCG", u: "https://sketchfab.com/3d-models/b5cb86ff51504e95a7ed6b4f6cb78700" }
   };
   const GLTF = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
   const ROOM = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js";
@@ -38,6 +41,7 @@ varying vec3 vOP;
 float oh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
  return mix(mix(mix(oh(i),oh(i+vec3(1,0,0)),f.x),mix(oh(i+vec3(0,1,0)),oh(i+vec3(1,1,0)),f.x),f.y),mix(mix(oh(i+vec3(0,0,1)),oh(i+vec3(1,0,1)),f.x),mix(oh(i+vec3(0,1,1)),oh(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+        .replace("#include <color_fragment>", o.vc ? "#include <color_fragment>\n diffuseColor.rgb = pow(diffuseColor.rgb, vec3(2.2)); /* цветовете по върхове са sRGB */" : "#include <color_fragment>")
         .replace("#include <map_fragment>", `#include <map_fragment>
  {vec3 q=vOP*${(o.scale || 3.0).toFixed(2)};float n=on(q)*0.6+on(q*2.3)*0.4;
   float lum=dot(diffuseColor.rgb,vec3(0.299,0.587,0.114));
@@ -64,7 +68,7 @@ float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
     load(id, opt) {
       return parse(id).then(gl => {
         const g = gl.scene.clone(true);
-        g.traverse(o => { if (o.isMesh) { const old = o.material; o.material = organMat(old, Object.assign({}, (opt || {})[o.name] || {}, opt)); o.castShadow = o.receiveShadow = false; } });
+        g.traverse(o => { if (o.isMesh) { const old = o.material; const vc = !!o.geometry.attributes.color; o.material = organMat(old, Object.assign({ vc }, (opt || {})[o.name] || {}, opt)); if (vc) o.material.vertexColors = true; o.castShadow = o.receiveShadow = false; } });
         g.userData.org = Object.assign({ id }, M[id]);
         g.userData.dispose = () => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); const mt = o.material; ["map", "normalMap", "roughnessMap", "aoMap"].forEach(k => mt[k] && mt[k].dispose()); mt.dispose(); } });
         return g;
@@ -95,7 +99,7 @@ float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
     },
     credit(wrap, ids) {
       if (!wrap) return; let c = wrap.querySelector(".credit3d.org"); if (!c) { c = document.createElement("div"); c.className = "credit3d org"; wrap.appendChild(c); }
-      c.innerHTML = "3D: " + ids.map(i => M[i]).filter(Boolean).map(m => `<a href="${m.u}" target="_blank" rel="noopener">„${m.n}“</a> — ${m.a}`).join("; ") + ', <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
+      c.innerHTML = "3D: " + ids.map(i => M[i]).filter(Boolean).map(m => `<a href="${m.u}" target="_blank" rel="noopener">„${m.n}“</a> — ${m.a}, <a href="${m.lu || "https://creativecommons.org/licenses/by/4.0/"}" target="_blank" rel="noopener">${m.lic || "CC BY 4.0"}</a>`).join("; ");
     }
   };
 })();
