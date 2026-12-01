@@ -88,8 +88,8 @@
     L("изоволумична релаксация", "isovolumic relaxation"), L("бързо пълнене", "rapid filling"), L("диастаза", "diastasis"), L("предсърдна систола", "atrial systole")];
   // легенда: само цветовете, които са в сцената (по изглед; розовото — само при регургитация)
   const LGR = {
-    blood: ["#7a1418", L("артериална кръв (ляво сърце)", "arterial blood (left heart)")], ven: ["#4e0d12", L("венозна кръв (дясно сърце)", "venous blood (right heart)")],
-    fresh: ["#9a2026", L("току-що влязла кръв", "newly entered blood")],
+    blood: ["#6a1015", L("артериална кръв (ляво сърце)", "arterial blood (left heart)")], ven: ["#4a0c10", L("венозна кръв (дясно сърце)", "venous blood (right heart)")],
+    fresh: ["#8a1a1e", L("току-що влязла кръв", "newly entered blood")],
     tis: ["#a86870", L("миокард (препарат)", "myocardium (specimen)"), "box"],
     valv: ["#b88488", L("клапи и хорди", "valves and chordae"), "box"], act: [C.red, L("съкращение (светене)", "contraction (glow)"), "box"]
   };
@@ -323,7 +323,7 @@
         ctx.tipR = ctx.tipR || []; for (let hd = 1; hd <= 4; hd++) if (sn[hd]) ctx.tipR[hd - 1] = [sx[hd] / sn[hd], sy[hd] / sn[hd]];
       }
       geo.setAttribute("dv", new T.BufferAttribute(DV, 4)); geo.setAttribute("wra", new T.BufferAttribute(WR, 1)); geo.setAttribute("rgw", new T.BufferAttribute(RG, 2)); geo.computeBoundingSphere();
-      const m = o.material; m.side = T.DoubleSide;
+      const used = ctx.mUsed || (ctx.mUsed = new Set()); let m = o.material; if ((isMV || isTV) && used.has(m)) m = m.clone(); used.add(m); m.side = T.DoubleSide;
       const ob = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => { if (ob) ob(sh, r); sh.uniforms.uAct = ctx.uAct; Object.assign(sh.uniforms, ctx.U);
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 rgw; varying vec2 vRg;\n" + DEF_GLSL)
@@ -335,7 +335,8 @@
           .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= mix(1.0, 0.55, (1.0 - smoothstep(-0.9, 0.05, vZd))); reflectedLight.directDiffuse *= mix(1.0, 0.75, (1.0 - smoothstep(-0.9, 0.05, vZd)));")   // лека AO в дълбокото (трабекули)
           .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.42, 0.035, 0.04) * (uAct.x * vRg.x + uAct.y * vRg.y);"); };
       m.customProgramCacheKey = () => "cardioA4";
-      const mesh = new T.Mesh(geo, m); mesh.frustumCulled = false; mesh.userData.valve = isMV ? 1 : isTV ? 2 : 0; grp.add(mesh); ctx.items.push(mesh);
+      const mesh = new T.Mesh(geo, m); mesh.frustumCulled = false; mesh.userData.valve = isMV ? 1 : isTV ? 2 : 0; if (isMV || isTV) { m.transparent = true; m.opacity = 1; mesh.renderOrder = 11; if (m.color) m.color.multiply(new T.Color(0xc4868c)); }   // бледите платна — към розово-сивото на легендата (без кремаво)   // платната — над течността (след композицията)
+      grp.add(mesh); ctx.items.push(mesh);
     });
     ctx.real = true;
     try { buildFluid(ctx, T); } catch (e) { console.warn("cardio-3d: fluid", e && e.message); }
@@ -397,7 +398,7 @@ vec3 defP(vec3 p0){
   const CHK = ["", "LV", "LA", "RV", "RA"];     // етикет на клетка: 1 ЛК, 2 ЛП, 3 ДК, 4 ДП
   // входове/изходи (сцена, покой): бел. вени — устия в задната стена на ЛП; кухи вени — ДП; изходните трактове (аорта, бел. артерия) — пред среза
   const PORT = { pv: [[0.9, 1.08], [0.4, 1.3], [-0.3, 1.35], [-0.25, 0.92]], cv: [[-1.25, 0.38], [-1.15, 1.05]], lvot: [-0.03, 0.2], rvot: [-0.62, -0.3], rPV: 0.13, rCV: 0.16, rLVOT: 0.2, rRVOT: 0.18 };
-  const KM = 160, KX = -2.3, KW = 4.6, KC = KW / KM, ZG = 0.0;     // 2D карти: KM² клетки по KC ед.; ZG — равнината на среза (прозрачна стена)
+  const KM = 160, KX = -2.3, KW = 4.6, KC = KW / KM, ZG = 0.0, ZL = -0.07;     // ZL — нивото на кръвта ≈2,6 mm под ръба на среза     // 2D карти: KM² клетки по KC ед.; ZG — равнината на среза (прозрачна стена)
 
   /*PBF{*/
   // ---- ядро на PBF (чист JS; тества се и в Node) ----
@@ -406,7 +407,7 @@ vec3 defP(vec3 p0){
     let vol = 0; const n2 = M.n * M.n, cc = M.c * M.c;
     for (let i = 0; i < n2; i++) if (M.lab[i] && M.sd[i] > 0) vol += Math.max(0, M.zg - M.zf[i]) * cc;
     const s0 = s0o || Math.cbrt(vol / NP), h = 2.0 * s0, MN = low ? 40 : 48;
-    const F = { M, NP, NMAX, n: 0, s0, h, rc: 0.5 * s0, MN, vol, zg: M.zg, iters: low ? 2 : 3, vort: low ? 0 : 1, grav: 0.05 * 9.81 / 0.037, gb: 0.5 * 9.81 / 0.037, kz: 3000, cap: 0.12,
+    const F = { M, NP, NMAX, n: 0, s0, h, rc: 0.5 * s0, MN, vol, zg: M.zg, iters: low ? 2 : 3, vort: low ? 0 : 1, grav: 0.05 * 9.81 / 0.037, gb: 0.5 * 9.81 / 0.037, kz: 4000, cap: 0.03,
       xsph: 0.03, ms: 0, msN: 0, sub: 1, vmax: 0, cnt: new Float32Array(5), tgt: new Float32Array(5), n0: new Float32Array(5), J: new Float32Array([1, 1, 1, 1, 1]), err: 0, cneg: 0.05 };
     const A = k => new Float32Array(NMAX * k);
     Object.assign(F, { px: A(1), py: A(1), pz: A(1), qx: A(1), qy: A(1), qz: A(1), vx: A(1), vy: A(1), vz: A(1), lam: A(1), dx: A(3), age: A(1), art: new Uint8Array(NMAX), lb: new Uint8Array(NMAX),
@@ -613,14 +614,14 @@ vec3 defP(vec3 p0){
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = KX + (i + 0.5) * KC, y = KX + (j + 0.5) * KC, k = j * n + i;
       for (let c = 1; c <= 4; c++) if (pip(CH[CHK[c]], x, y)) { lab[k] = c; break; }
-      inm[k] = lab[k] && ZG - zf[k] > room ? 1 : 0;
+      inm[k] = lab[k] && ZL - zf[k] > room ? 1 : 0;
     }
     const dIn = edt(inm, n, 1), dOut = edt(inm, n, 0), sd = new Float32Array(n * n), gx = new Float32Array(n * n), gy = new Float32Array(n * n);
     for (let i = 0; i < n * n; i++) sd[i] = (inm[i] ? Math.sqrt(dOut[i]) - 0.5 : 0.5 - Math.sqrt(dIn[i])) * KC;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), c = Math.max(0, j - 1), d = Math.min(n - 1, j + 1);
       gx[k] = (sd[j * n + b] - sd[j * n + a]) / ((b - a) * KC); gy[k] = (sd[d * n + i] - sd[c * n + i]) / ((d - c) * KC); }
     // етикетът извън мястото — по най-близката кухина (за J на частица до стената)
-    return { n, x0: KX, c: KC, sd, gx, gy, zf, lab, zg: ZG };
+    return { n, x0: KX, c: KC, sd, gx, gy, zf, lab, zg: ZL };
   }
   // най-близката точка в мястото за кръв в кухина c (за входовете/изходите), с поне r място
   function fitPort(M, xy, c, r) {
@@ -655,19 +656,19 @@ vec3 defP(vec3 p0){
   }
 
   // ---------- screen-space шейдъри ----------
-  const SS_PT_VS = `attribute vec2 aC; uniform float uR, uPx; varying float vZ; varying vec2 vC;
+  const SS_PT_VS = `attribute vec3 aC; uniform float uR, uPx; varying float vZ; varying vec3 vC;
 void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vZ = mv.z; vC = aC; gl_Position = projectionMatrix * mv; gl_PointSize = max(2.0 * uR * uPx / -mv.z, 1.0); }`;
   // дълбочина на предната повърхност на сферата; зад препарата — отпада
-  const SS_DEP_FS = `uniform sampler2D tO; uniform vec2 uRes; uniform float uR, uRz, uZ0, uP22, uP32; varying float vZ;
+  const SS_DEP_FS = `uniform sampler2D tO; uniform vec2 uRes; uniform float uR, uRz, uZ0, uP22, uP32; varying float vZ; varying vec3 vC;
 void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 1.0) discard;
-  float z = vZ + uRz * sqrt(1.0 - r2); vec4 o = texture2D(tO, gl_FragCoord.xy / uRes); if (o.a > 0.5 && z < o.r / o.a - uZ0) discard;
+  float z = vZ + uRz * (sqrt(1.0 - r2) + 1.1 * vC.z); vec4 o = texture2D(tO, gl_FragCoord.xy / uRes); if (o.a > 0.5 && z < o.r / o.a - uZ0) discard;   // бързите частици повдигат повърхността (струя = набъбване)
   gl_FragColor = vec4(z + uZ0, 0.0, 0.0, 1.0);
 #ifdef FD
   gl_FragDepthEXT = 0.5 + 0.5 * (uP22 * z + uP32) / -z;
 #endif
 }`;
   // дебелина (адитивно): R — път през сферата, G — артериална (ляво сърце) част, B — „прясна“ (току-що влязла) част
-  const SS_TH_FS = `uniform sampler2D tO; uniform vec2 uRes; uniform float uR, uRz, uZ0, uTk; varying float vZ; varying vec2 vC;
+  const SS_TH_FS = `uniform sampler2D tO; uniform vec2 uRes; uniform float uR, uRz, uZ0, uTk; varying float vZ; varying vec3 vC;
 void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 1.0) discard;
   float s = sqrt(1.0 - r2), z = vZ + uRz * s; vec4 o = texture2D(tO, gl_FragCoord.xy / uRes); if (o.a > 0.5 && z < o.r / o.a - uZ0) discard;
   float t = 2.0 * uRz * s * uTk; gl_FragColor = vec4(t, t * vC.x, t * vC.y, 1.0); }`;
@@ -677,11 +678,12 @@ void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 
   // двустранно (bilateral) изглаждане на дълбочината по посока uDir; радиус ∝ проекцията на частицата
   const SS_BLUR_FS = `uniform sampler2D tD; uniform vec2 uDR, uDir; uniform float uR, uPx, uZ0, uSr;
 void main(){ vec2 uv = gl_FragCoord.xy / uDR; vec4 c = texture2D(tD, uv); if (c.a < 0.5) { gl_FragColor = vec4(0.0); return; }
-  float z0 = c.r / c.a, rad = clamp(uR * uPx / max(uZ0 - z0, 0.05), 1.0, float(MAXR)), sg = max(0.5 * rad, 0.7), s = z0, w = 1.0;
+  float z0 = c.r / c.a, rad = clamp(2.4 * uR * uPx / max(uZ0 - z0, 0.05), 1.0, float(MAXR)), sg = max(0.5 * rad, 0.7), s = z0, w = 1.0;
   for (int i = 1; i <= MAXR; i++) { float fi = float(i); if (fi > rad) break; float ws = exp(-fi * fi / (2.0 * sg * sg));
     vec4 a = texture2D(tD, uv + uDir * fi / uDR), b = texture2D(tD, uv - uDir * fi / uDR);
-    if (a.a > 0.5) { float za = a.r / a.a, dd = za - z0, wr = ws * exp(-dd * dd / (2.0 * uSr * uSr)); s += za * wr; w += wr; }
-    if (b.a > 0.5) { float zb = b.r / b.a, dd = zb - z0, wr = ws * exp(-dd * dd / (2.0 * uSr * uSr)); s += zb * wr; w += wr; } }
+    // narrow-range (Truong & Yuksel 2018): далеч зад — пропуска се, иначе се приближава до ±uSr
+    if (a.a > 0.5) { float dd = a.r / a.a - z0; if (dd > -3.0 * uSr) { s += (z0 + clamp(dd, -uSr, uSr)) * ws; w += ws; } }
+    if (b.a > 0.5) { float dd = b.r / b.a - z0; if (dd > -3.0 * uSr) { s += (z0 + clamp(dd, -uSr, uSr)) * ws; w += ws; } } }
   gl_FragColor = vec4(s / w, 0.0, 0.0, 1.0); }`;
   // композиция: нормали от изгладената дълбочина, Beer–Lambert по дебелината, Френел с отражение от средата, отблясък
   const SS_COMP_FS = `uniform sampler2D tD, tT, tO; uniform vec2 uRes, uDR; uniform float uZ0, uP00, uP11, uEnv, uSa, uSc, uFk; uniform mat3 uVinv;
@@ -701,21 +703,22 @@ void main(){
   vec4 o = texture2D(tO, uv); if (o.a > 0.5) t = min(t, max(z - (o.r / o.a - uZ0), 0.0) + 0.012);
   // Beer–Lambert: тънкият слой е по-светъл и пропуска, дебелият — тъмен и непрозрачен; артериална (ляво) / венозна (дясно)
   float Tc = exp(-uSc * t); vec3 body = mix(mix(uV1, uA1, ar), mix(uV0, uA0, ar), Tc); body = mix(body, uFr, uFk * fr);
-  vec3 V = normalize(-P); float nv = clamp(dot(N, V), 0.0, 1.0), F = 0.028 + 0.972 * pow(1.0 - nv, 5.0);
+  vec3 V = normalize(-P); float nv = clamp(dot(N, V), 0.0, 1.0), F = min(0.028 + 0.972 * pow(1.0 - nv, 5.0), 0.25);
   vec3 Nw = normalize(uVinv * N), Rw = normalize(uVinv * reflect(-V, N)), envS, envD;
 #ifdef ENVMAP_TYPE_CUBE_UV
   if (uEnv > 0.5) { envS = textureCubeUV(envMap, Rw, 0.16).rgb; envD = textureCubeUV(envMap, Nw, 1.0).rgb; } else
 #endif
   { envS = vec3(mix(0.06, 0.75, smoothstep(-0.3, 0.9, Rw.y))); envD = vec3(0.45 + 0.2 * Nw.y); }
-  vec3 L = normalize(vec3(-0.35, 0.65, 0.68)), H = normalize(L + V);
-  float dif = 0.25 + 0.75 * max(dot(N, L), 0.0), sp = pow(max(dot(N, H), 0.0), 160.0);
-  vec3 col = body * (0.55 * envD + 0.65 * dif) * (1.0 - F) + F * envS * 0.6 + sp * (0.04 + 0.6 * F) * vec3(1.0, 0.95, 0.93) * 0.9;
+  vec3 L = normalize(vec3(-0.35, 0.65, 0.68));
+  float dif = 0.3 + 0.7 * max(dot(N, L), 0.0);
+  // отражение от средата: тонирано тъмночервено (кръвта поглъща), без точкови отблясъци от директните светлини
+  vec3 col = body * (0.5 * envD + 0.6 * dif) * (1.0 - F) + F * min(envS, vec3(1.2)) * vec3(0.75, 0.42, 0.42);
   gl_FragColor = vec4(col, 1.0 - exp(-uSa * t));
   #include <tonemapping_fragment>
   #include <encodings_fragment>
 }`;
   // резервен вид (без float цели): сферични спрайтове, осветени, непрозрачни
-  const SS_FB_FS = `uniform vec3 uA0, uV0; varying vec2 vC;
+  const SS_FB_FS = `uniform vec3 uA0, uV0; varying vec3 vC;
 void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 1.0) discard; vec3 n = vec3(d.x, -d.y, sqrt(1.0 - r2));
   vec3 b = mix(uV0, uA0, vC.x); float l = 0.35 + 0.65 * max(dot(n, normalize(vec3(-0.4, 0.6, 0.7))), 0.0); gl_FragColor = vec4(b * l + pow(max(n.z, 0.0), 40.0) * 0.15, 1.0);
   #include <tonemapping_fragment>
@@ -760,24 +763,24 @@ void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 
       ren.setRenderTarget(old); rt.dispose(); return ok; };
     const fl32 = test(T.FloatType), hf = test(T.HalfFloatType), linF = W2 ? X.has("OES_texture_float_linear") : X.has("OES_texture_float_linear");
     const tyD = fl32 ? T.FloatType : hf ? T.HalfFloatType : 0, linD = tyD === T.HalfFloatType || linF, tyT = hf ? T.HalfFloatType : fl32 ? T.FloatType : 0;
-    const NMAX = F.NMAX, pos = new Float32Array(NMAX * 3), col = new Float32Array(NMAX * 2), geo = new T.BufferGeometry();
-    geo.setAttribute("position", new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage)); geo.setAttribute("aC", new T.BufferAttribute(col, 2).setUsage(T.DynamicDrawUsage)); geo.setDrawRange(0, 0);
-    const S = F.ss = { geo, pos, col, rR: 1.7 * F.s0, rZ: 0.6 * F.s0, ok: false, v2: new T.Vector2(), w: 0, h: 0 };
+    const NMAX = F.NMAX, pos = new Float32Array(NMAX * 3), col = new Float32Array(NMAX * 3), geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage)); geo.setAttribute("aC", new T.BufferAttribute(col, 3).setUsage(T.DynamicDrawUsage)); geo.setDrawRange(0, 0);
+    const S = F.ss = { geo, pos, col, rR: 1.3 * F.s0, rZ: 0.5 * F.s0, ok: false, v2: new T.Vector2(), w: 0, h: 0 };
     ctx.dw1 = [0, 0, 0]; ctx.dw2 = [0, 0, 0];
-    const cA0 = LIN(T, "#7a1418"), cA1 = LIN(T, "#3a070a"), cV0 = LIN(T, "#4e0d12"), cV1 = LIN(T, "#1e0406"), cFr = LIN(T, "#9a2026");
+    const cA0 = LIN(T, "#6a1015"), cA1 = LIN(T, "#3a070a"), cV0 = LIN(T, "#4a0c10"), cV1 = LIN(T, "#22050a"), cFr = LIN(T, "#8a1a1e");
     if (!tyD || !tyT) {    // резервен вид: сферични спрайтове направо в сцената
       const m = new T.ShaderMaterial({ vertexShader: SS_PT_VS, fragmentShader: SS_FB_FS, uniforms: { uR: { value: S.rR }, uPx: { value: 400 }, uA0: { value: cA0 }, uV0: { value: cV0 } } });
       const p = new T.Points(geo, m); p.frustumCulled = false; p.onBeforeRender = (r, sc, cam) => { m.uniforms.uPx.value = cam.projectionMatrix.elements[5] * r.getDrawingBufferSize(S.v2).y / 2; };
       ctx.G.scene.add(p); S.fb = p; S.ok = true; return;
     }
-    const U = ctx.U, MAXR = low ? 9 : 16;
+    const U = ctx.U, MAXR = low ? 12 : 22;
     S.occ = new T.WebGLRenderTarget(4, 4, Object.assign(opt(tyD, linD), { depthBuffer: true }));
     S.dA = new T.WebGLRenderTarget(4, 4, Object.assign(opt(tyD, linD), { depthBuffer: true })); S.dB = new T.WebGLRenderTarget(4, 4, opt(tyD, linD));
     S.th = new T.WebGLRenderTarget(4, 4, opt(tyT, true));
     const uZ0 = { value: 6 }, uR = { value: S.rR }, uRz = { value: S.rZ }, FD = W2 || X.has("EXT_frag_depth");
     S.uZ0 = uZ0;
     S.occM = new T.ShaderMaterial({ vertexShader: SS_OCC_VS, fragmentShader: SS_OCC_FS, side: T.DoubleSide, uniforms: Object.assign({}, U, { uZ0 }) });
-    S.occSc = new T.Scene(); ctx.items.forEach(o => { const q = new T.Mesh(o.geometry, S.occM); q.frustumCulled = false; S.occSc.add(q); });
+    S.occSc = new T.Scene(); ctx.items.forEach(o => { if (o.userData.valve) return; const q = new T.Mesh(o.geometry, S.occM); q.frustumCulled = false; S.occSc.add(q); });
     S.depM = new T.ShaderMaterial({ vertexShader: SS_PT_VS, fragmentShader: SS_DEP_FS, defines: FD ? { FD: 1 } : {}, extensions: { fragDepth: !!FD },
       uniforms: { tO: { value: S.occ.texture }, uRes: { value: new T.Vector2() }, uR, uRz, uPx: { value: 1 }, uZ0, uP22: { value: 0 }, uP32: { value: 0 } } });
     S.thM = new T.ShaderMaterial({ vertexShader: SS_PT_VS, fragmentShader: SS_TH_FS, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor,
@@ -787,11 +790,11 @@ void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 
     S.blM = new T.ShaderMaterial({ vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: SS_BLUR_FS, defines: { MAXR }, depthTest: false, depthWrite: false,
       uniforms: { tD: { value: null }, uDR: { value: new T.Vector2() }, uDir: { value: new T.Vector2(1, 0) }, uR, uPx: { value: 1 }, uZ0, uSr: { value: 2.0 * F.s0 } } });
     S.qSc = new T.Scene(); S.quad = new T.Mesh(new T.PlaneGeometry(2, 2), S.blM); S.quad.frustumCulled = false; S.qSc.add(S.quad); S.qCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    S.blur = REAL ? 2 : 1;
+    S.blur = REAL ? (low ? 2 : 3) : 1;
     S.coM = new T.ShaderMaterial({ vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: SS_COMP_FS, transparent: true, depthTest: false, depthWrite: false,
       defines: { ENVMAP_TYPE_CUBE_UV: 1, envMapTexelToLinear: "RGBEToLinear" },
       uniforms: { tD: { value: S.dA.texture }, tT: { value: S.th.texture }, tO: { value: S.occ.texture }, uRes: { value: new T.Vector2() }, uDR: { value: new T.Vector2() }, uZ0, uP00: { value: 1 }, uP11: { value: 1 },
-        uEnv: { value: 0 }, uSa: { value: 26 }, uSc: { value: 5.5 }, uFk: { value: 0.35 }, uVinv: { value: new T.Matrix3() }, envMap: { value: null },
+        uEnv: { value: 0 }, uSa: { value: 16 }, uSc: { value: 6 }, uFk: { value: 0.25 }, uVinv: { value: new T.Matrix3() }, envMap: { value: null },
         uA0: { value: cA0 }, uA1: { value: cA1 }, uV0: { value: cV0 }, uV1: { value: cV1 }, uFr: { value: cFr } } });
     const cm = new T.Mesh(new T.PlaneGeometry(2, 2), S.coM); cm.frustumCulled = false; cm.renderOrder = 10; S.cm = cm;
     cm.onBeforeRender = (r, sc, cam) => { try { ssPasses(ctx, F, r, sc, cam); } catch (e) { if (!S.err) { S.err = 1; console.warn("cardio-3d: ssf", e && e.message); } } };
@@ -923,7 +926,7 @@ void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 
     } else if (!fk) F.reV = 0;
     // буфери за рендериране: позиции в сцената (със същата деформация), цвят (артериална, прясна)
     const SS = F.ss; if (SS) { const P = SS.pos, Cc = SS.col;
-      for (let i = 0; i < F.n; i++) { defW(ctx, F.px[i], F.py[i], F.pz[i], P, 3 * i); Cc[2 * i] = F.art[i]; Cc[2 * i + 1] = Math.exp(-F.age[i] / 0.3); }
+      for (let i = 0; i < F.n; i++) { defW(ctx, F.px[i], F.py[i], F.pz[i], P, 3 * i); Cc[3 * i] = F.art[i]; Cc[3 * i + 1] = Math.exp(-F.age[i] / 0.3); Cc[3 * i + 2] = Math.min(1, Math.sqrt(F.vx[i] * F.vx[i] + F.vy[i] * F.vy[i] + F.vz[i] * F.vz[i]) * 0.037 / 0.9); }
       SS.geo.setDrawRange(0, F.n); SS.geo.attributes.position.needsUpdate = true; SS.geo.attributes.aC.needsUpdate = true;
       if (SS.cm) SS.cm.visible = F.n > 0; }
     const ms = performance.now() - t0; F.ms = F.msN ? 0.95 * F.ms + 0.05 * ms : ms; F.msN++;
