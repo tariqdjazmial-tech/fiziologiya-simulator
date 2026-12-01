@@ -425,7 +425,7 @@ vec3 defP(vec3 p0){
     ctx.jets = [];
     const mk = (hex, rt, rb, len) => {
       const g = new T.CylinderGeometry(rt, rb, len, ctx.low ? 14 : 22, 6, true, -Math.PI / 2, Math.PI); g.translate(0, -len / 2, 0); g.rotateX(Math.PI);   // локално +Y = посоката на струята, начало в 0
-      const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide,
+      const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide,   // струята е вътре в кухината; без тест за дълбочина — иначе я крият трабекулите
         uniforms: { uC: { value: new T.Color(hex) }, uA: { value: 0 }, uT: { value: 0 } },
         vertexShader: "varying vec2 vUv; varying float vF; void main(){ vUv = uv; vec3 n = normalize(normalMatrix * normal); vF = abs(n.z); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
         fragmentShader: "uniform vec3 uC; uniform float uA, uT; varying vec2 vUv; varying float vF; void main(){ float v = vUv.y; float a = uA * pow(v, 1.3) * (0.7 + 0.3 * sin(26.0 * v + uT)) * pow(vF, 1.6); gl_FragColor = vec4(uC, a); }" });
