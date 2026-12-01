@@ -489,7 +489,7 @@ void main(){ vec2 c = gl_FragCoord.xy; vec4 g = tx(tG, c, uR); if (g.r > 0.5) { 
     // начално багрило: r = „нова“ кръв (предсърдията, над пръстените), g = фина текстура (пасивен трасер)
     dye0: `uniform vec4 uLn;
 void main(){ vec2 c = gl_FragCoord.xy, a = uLn.xy, d = uLn.zw - a; float side = d.x * (c.y - a.y) - d.y * (c.x - a.x);
-  float n = 0.55 * vno(c * 0.45) + 0.45 * vno(c * 1.1 + 7.0); gl_FragColor = vec4(side > 0.0 ? 1.0 : 0.0, n, 0.0, 1.0); }`,
+  float n = 0.6 * vno(c * 0.32) + 0.4 * vno(c * 0.8 + 7.0); gl_FragColor = vec4(side > 0.0 ? 1.0 : 0.0, n, 0.0, 1.0); }`,
     // макс. скорост в областта на интерес (блок B×B → 1 тексел), без стени и отворени граници
     red1: `uniform sampler2D tV, tG; uniform vec3 uRoi;
 void main(){ vec2 b0 = floor(gl_FragCoord.xy) * float(BS); float m = 0.0;
@@ -547,10 +547,10 @@ void main(){
     for (int i = 0; i < LICN; i++) { vec2 vf = blr(tV, pf, uNR).xy, vb = blr(tV, pb, uNR).xy;
       pf += vf / max(length(vf), 1e-3) * stL; pb -= vb / max(length(vb), 1e-3) * stL;
       float w = 1.0 - float(i) / float(LICN); acc += w * (blr(tD, pf * kd, uDR).g + blr(tD, pb * kd, uDR).g); ws += 2.0 * w; }
-    float lic = acc / ws, mv = smoothstep(0.02, 0.35, sp * uCm);               // |u| в m/s
-    lic = clamp(0.5 + (lic - 0.5) * mix(1.6, 4.0, smoothstep(0.0, 1.0, stL)), 0.0, 1.0);
-    float hgt = mix(0.5, lic, 0.45 + 0.55 * mv);                                // неподвижна кръв — гладка; течаща — с ивици
-    n = normalize(vec3(-dFdx(hgt) * 3.5, -dFdy(hgt) * 3.5, 1.0));
+    float lic = acc / ws, mv = smoothstep(0.015, 0.25, sp * uCm);               // |u| в m/s
+    lic = clamp(0.5 + (lic - 0.5) * mix(1.2, 3.6, smoothstep(0.0, 1.0, stL)), 0.0, 1.0);
+    float hgt = mix(0.5, lic, 0.3 + 0.7 * mv);                                // неподвижна кръв — гладка; течаща — с ивици
+    n = normalize(vec3(-dFdx(hgt) * 2.6, -dFdy(hgt) * 2.6, 1.0));
     col = mix(uC0, uC1, smoothstep(0.1, 0.9, hgt)); col = mix(col, col * uC2, clamp(d.r, 0.0, 1.0)); }
   vec3 L = normalize(vec3(-0.35, 0.55, 0.75)), H = normalize(L + vec3(0.0, 0.0, 1.0));
   col *= 0.66 + 0.34 * max(dot(n, L), 0.0);
@@ -687,7 +687,7 @@ void main(){
     for (let l = 0; l < n; l++) {
       const A = L[l];
       if (l > 0) { ren.setRenderTarget(A.P[0]); ren.setClearColor(0x000000, 0); ren.clear(true, false, false); }
-      if (l === n - 1) { relax(F, ren, M, A, 10, 1.5); break; }
+      if (l === n - 1) { relax(F, ren, M, A, 8, 1.5); break; }
       relax(F, ren, M, A, 2, 1);
       const B = L[l + 1], r = M.rst.uniforms; r.uR.value.set(B.n, B.n); r.uFR.value.set(A.n, A.n); r.tP.value = A.P[0].texture; r.tD.value = A.D.texture; r.tF.value = A.G.texture; r.uEps.value = A.eps; fPass(F, ren, M.rst, B.D);
     }
@@ -742,7 +742,8 @@ void main(){
       const dt = clamp(ctx.simDt || 0, 0, 0.012);
       if (F.reset) {
         M.dye0.uniforms.uLn.value.set(0, 0, 0, 0); { const a = [], b = []; toC(F, LMA.hinge[0][0], LMA.hinge[0][1], a, 0); toC(F, LMA.hinge[3][0], LMA.hinge[3][1], b, 0); const k = F.ND / F.N; M.dye0.uniforms.uLn.value.set(b[0] * k, b[1] * k, a[0] * k, a[1] * k); }
-        fPass(F, ren, M.dye0, F.D[0]); ren.setRenderTarget(F.V[0]); ren.setClearColor(0x000000, 0); ren.clear(true, false, false); ren.setRenderTarget(F.P[0]); ren.clear(true, false, false);
+        if (!F.dyeOk) { fPass(F, ren, M.dye0, F.D[0]); F.dyeOk = true; }      // трасерът остава между циклите: размесването се натрупва като в истинския поток
+        ren.setRenderTarget(F.V[0]); ren.setClearColor(0x000000, 0); ren.clear(true, false, false); ren.setRenderTarget(F.P[0]); ren.clear(true, false, false);
         F.reset = false; F.tm = 0;
       }
       if (dt > 0) {
@@ -797,7 +798,7 @@ void main(){
     if (Qm < -15) { k = "mr"; A = O.mr; } else if (Qa < -15) { k = "ar"; A = O.ar; } else if (Qa > 15) { k = "av"; A = O.av; } else if (Qm > 15) { k = "mv"; A = O.mv; }
     F.k = k; F.A = A;
     const v = ctx.fl && ctx.fl.ok ? ctx.fl.vmax : 0, D = 2 * Math.sqrt(A / Math.PI) / 100;
-    F.v = v; F.Re = k ? v * D / NU : 0; F.tu = F.Re > 8000 ? 1 : 0;      // пулсиращ клапен поток: критичното Re е по-високо от 2300 (стационарна тръба)
+    F.v = v; F.Re = k ? v * D / NU : 0; F.tu = F.Re > 12000 ? 1 : 0;     // пулсираща струя през отвор: нормалната E-вълна (Re ≈ 5–10·10³) е ламинарна с вихров пръстен; прагът е условен
     return F;
   }
   // ---------- деформация и клапи по състоянието (униформи за шейдъра) ----------
