@@ -262,11 +262,11 @@
   // Събитията (M1, AO, AC, MO, щракане) идват от модела в реално време; S3, S4 и P2 — по времената от предишния цикъл (s.sum).
   // Дясното сърце (T1, P2, десни шумове) е приближение: закъснение спрямо левите събития + дишане.
   const SITES = [
-    { k: "aortic", n: L("Аортна", "Aortic"), w: L("II междуребрие, десен стернален ръб", "2nd right intercostal space, right sternal border"), x: -0.16, y: 0.2 },
-    { k: "pulmonic", n: L("Пулмонална", "Pulmonic"), w: L("II междуребрие, ляв стернален ръб", "2nd left intercostal space, left sternal border"), x: 0.16, y: 0.2 },
-    { k: "erb", n: L("Erb", "Erb"), w: L("III междуребрие, ляв стернален ръб", "3rd left intercostal space, left sternal border"), x: 0.16, y: 0.36 },
-    { k: "tricuspid", n: L("Трикуспидална", "Tricuspid"), w: L("IV–V междуребрие, долен ляв стернален ръб", "4th–5th left intercostal space, lower left sternal border"), x: 0.12, y: 0.6 },
-    { k: "mitral", n: L("Митрална (връх)", "Mitral (apex)"), w: L("V междуребрие, медиоклавикуларна линия вляво", "5th left intercostal space, midclavicular line"), x: 0.5, y: 0.64 }
+    { k: "aortic", n: L("Аортна", "Aortic"), w: L("II междуребрие, десен стернален ръб", "2nd right intercostal space, right sternal border"), x: 205, y: 75 },
+    { k: "pulmonic", n: L("Пулмонална", "Pulmonic"), w: L("II междуребрие, ляв стернален ръб", "2nd left intercostal space, left sternal border"), x: 287, y: 75 },
+    { k: "erb", n: L("Erb", "Erb"), w: L("III междуребрие, ляв стернален ръб", "3rd left intercostal space, left sternal border"), x: 292, y: 128 },
+    { k: "tricuspid", n: L("Трикуспидална", "Tricuspid"), w: L("IV–V междуребрие, долен ляв стернален ръб", "4th–5th left intercostal space, lower left sternal border"), x: 275, y: 222 },
+    { k: "mitral", n: L("Митрална (връх)", "Mitral (apex)"), w: L("V междуребрие, медиоклавикуларна линия вляво", "5th left intercostal space, midclavicular line"), x: 362, y: 252 }
   ];
   // gain по точки [aortic, pulmonic, erb, tricuspid, mitral] (spec ui.points.gain: 1 най-добро място, 0,6 съседно, 0,3 останалите; ирадиация 0,5)
   const COL = { ink: "#1D1D1F", right: "#7950f2", gal: "#0c8599", clk: "#e8590c", sys: "#e03131", dia: "#1c7ed6", cont: "#9c36b5" };
@@ -532,13 +532,12 @@
   const SNDK = ["ar", "ms", "mvp", "hf3", "stiff4"];
   const tg = (id, items, cur) => `<div class="toggle" id="${id}">${items.map(([v, n]) => `<button data-v="${v}" style="min-height:44px"${v === cur ? ' class="on"' : ""}>${n}</button>`).join("")}</div>`;
   const lab = t => `<div style="font-size:14px;color:var(--muted);margin-top:6px">${t}</div>`;
+  // снимка на истински гръден кош (Wikimedia Commons: „MaleAbdomenPhoto.jpg“, Robystarm07, CC BY-SA 4.0; изрязана), координати в пиксели 500×310
   function chestSVG() {
-    const pts = SITES.map((p, i) => `<g data-i="${i}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="0.16" fill="transparent"/><circle class="cdPt" cx="${p.x}" cy="${p.y}" r="0.055" fill="var(--muted)" stroke="var(--panel)" stroke-width="0.015"/></g>`).join("");
-    return `<svg id="cdChest" viewBox="-1.15 -0.12 2.3 1.12" style="width:100%;max-width:300px;height:auto;display:block;margin:4px auto 0;touch-action:manipulation" role="img" aria-label="${L("Точки за аускултация", "Auscultation sites")}">
-      <path d="M-0.95 1 C-1.02 0.6 -1 0.25 -0.82 0.05 L-0.35 -0.06 Q0 0.02 0.35 -0.06 L0.82 0.05 C1 0.25 1.02 0.6 0.95 1 Z" fill="var(--chip)" stroke="var(--line)" stroke-width="0.012"/>
-      <path d="M-0.08 0.04 L0.08 0.04 L0.07 0.78 L0 0.86 L-0.07 0.78 Z" fill="var(--panel)" stroke="var(--line)" stroke-width="0.01"/>
-      <path d="M-0.08 0.04 Q-0.45 -0.02 -0.8 0.06 M0.08 0.04 Q0.45 -0.02 0.8 0.06" fill="none" stroke="var(--muted)" stroke-width="0.02" opacity=".5"/>
-      <path d="M-0.18 0.3 C-0.2 0.55 0.05 0.72 0.52 0.68 C0.45 0.45 0.25 0.3 0.05 0.24 Z" fill="${COL.sys}" opacity=".12"/>${pts}</svg>`;
+    const pts = SITES.map((p, i) => `<g data-i="${i}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="26" fill="transparent"/><circle class="cdPt" cx="${p.x}" cy="${p.y}" r="10" fill="var(--muted)" stroke="#fff" stroke-width="3" opacity=".92"/><text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="pointer-events:none">${i + 1}</text></g>`).join("");
+    return `<svg id="cdChest" viewBox="0 0 500 310" style="width:100%;max-width:420px;height:auto;display:block;margin:4px auto 0;border-radius:10px;touch-action:manipulation" role="img" aria-label="${L("Точки за аускултация", "Auscultation sites")}">
+      <image href="img/ausc_chest.jpg" x="0" y="0" width="500" height="310" preserveAspectRatio="xMidYMid slice"/>${pts}</svg>
+      <div style="font-size:12px;color:var(--muted);text-align:center">${L("Снимка", "Photo")}: <a href="https://commons.wikimedia.org/wiki/File:MaleAbdomenPhoto.jpg" target="_blank" rel="noopener">Robystarm07</a>, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>`;
   }
   function auscHTML() {
     const opt = a => a.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
@@ -623,7 +622,7 @@
     function setSite(i, ch) {
       if (i >= 0) SND.site = i; if (ch) { SND.chest = ch; AU.chest(); $q("#cdCh").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === ch)); }
       $q("#cdSite").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v === SND.site));
-      main.querySelectorAll("#cdChest g[data-i]").forEach(gq => { const on = +gq.dataset.i === SND.site, c = gq.querySelector(".cdPt"); c.setAttribute("fill", on ? "var(--pri)" : "var(--muted)"); c.setAttribute("r", on ? 0.075 : 0.055); });
+      main.querySelectorAll("#cdChest g[data-i]").forEach(gq => { const on = +gq.dataset.i === SND.site, c = gq.querySelector(".cdPt"); c.setAttribute("fill", on ? "var(--pri)" : "var(--muted)"); c.setAttribute("r", on ? 13 : 10); });
       const st = SITES[SND.site]; $q("#cdSiteW").innerHTML = `<b>${T_(st.n)}</b>: ${T_(st.w)}`;
     }
     tgl("cdSite", v => setSite(+v)); tgl("cdCh", v => setSite(-1, v)); tgl("cdRs", v => (SND.resp = v));
