@@ -8,11 +8,11 @@
      ЛП — мащаб по V_la; истинските митрални и трикуспидални платна (с хордите) се завъртат около пръстена по mv_open
      (пружина; при МС — ограничено отваряне и „opening snap“; при МР — непълно затваряне; при MVP — пролапс в ЛП, щом V_lv < Vmvp);
      S1/S2 — кратко трептене на платната в момента на затваряне (сила ∝ I_S1, I_A2).
-   Кръв (без частици): 2D несвиваем вискозен Navier–Stokes на GPU (stable fluids, Stam 1999) в равнината на среза — адвекция
-     (MacCormack), вискозитет (ν = μ/ρ = 3,5e-3/1060 m²/s, Jacobi), проекция (налягане, червено-черен SOR), no-slip по движещите се
-     стени (скоростта на стената от деформацията), отворени граници (вени, изходни трактове); клапите са твърди платна с процеп по модела.
-     Показване: непрозрачна тъмночервена кръв само в кухините; ивиците са трасер, размазан по линиите на тока (LIC) ∝ |u|; Re от решателя.
-     Опростено: 2D вместо 3D (вихрите в 2D живеят по-дълго), числен вискозитет > физичния (решетка ≈0,9–1,3 mm), аортната клапа е пред среза.
+   Кръв: 3D течност от частици (Position-Based Fluids, Macklin & Müller 2013) в кухините на препарата — плътностно ограничение,
+     XSPH вискозитет, слабо vorticity confinement; стените на кухините (SDF от мрежата в покой) се свиват със същата деформация като
+     миокарда (J = V/V_покой), клапите са подвижни платна с процеп по модела, вените са източници (Q_pv), изходните трактове — мивки (Q_av).
+     Показване: screen-space течност (дълбочина на сферите → двустранно изглаждане → нормали → дебелина → Beer–Lambert + Френел от средата).
+     Опростено: само половината кухина (препаратът е срязан), ефективен вискозитет > ν на кръвта, аортната клапа е пред среза.
    Движение: надлъжно скъсяване (MAPSE), радиално удебеляване, торзия ≈12°, ДК надлъжно, ЛП/ДП по V_la; нормали от деформацията в шейдъра.
    Вход: tc, T, V_lv, V_la, P_ao, P_lv, P_la, Q_mv, Q_av, Q_pv, e_lv, e_la, mv_open, av_open, phase, EDV, ESV, SW, AVgrad, RF,
    I_S1, I_A2, G_* и p:{HR, Ees, V0, A, k, Rav, Rmv, Rmr, Rar, Vmvp}.
@@ -65,8 +65,8 @@
   // ---------- текстове (BG → EN) ----------
   const TX = {
     title: L("Сърдечен цикъл в 3D: лявото сърце", "Cardiac cycle in 3D: the left heart"),
-    intro: L("Фронтален (4-кухинен) разрез на истинско човешко сърце — фотограметрия на препарат, истински мащаб. Стените, митралната и трикуспидалната клапа се движат по модела. Аортната клапа е пред среза. Кръвта е показана като течност: течението се вижда по движението на ивиците и вихрите.",
-      "Frontal (four-chamber) cut through a real human heart — photogrammetry of a specimen, true scale. The walls and the mitral and tricuspid valves move according to the model. The aortic valve lies in front of the cut. Blood is shown as a fluid: its flow is seen in the moving streaks and eddies."),
+    intro: L("Фронтален (4-кухинен) разрез на истинско човешко сърце — фотограметрия на препарат, истински мащаб. Стените, митралната и трикуспидалната клапа се движат по модела. Аортната клапа е пред среза. Кръвта е 3D течност от частици: влиза от вените, пълни кухините и се изтласква.",
+      "Frontal (four-chamber) cut through a real human heart — photogrammetry of a specimen, true scale. The walls and the mitral and tricuspid valves move according to the model. The aortic valve lies in front of the cut. Blood is a 3D particle fluid: it enters from the veins, fills the chambers and is ejected."),
     introS: L("Същият 4-кухинен препарат с по-проста светлина (без отражения от среда). Стените и клапите се движат по модела; кръвта е течност. Всяка фаза се пуска забавено от последния цикъл.",
       "The same four-chamber specimen with simpler lighting (no environment reflections). The walls and valves move according to the model; blood is shown as a fluid. Each phase is replayed in slow motion from the last cycle."),
     mA: L("Фазите", "The phases"), mB: L("Криви и клапи", "Curves and valves"), cA: L("Един удар", "One beat"), cB: L("Wiggers, PV, патология", "Wiggers, PV, pathology"),
@@ -88,7 +88,8 @@
     L("изоволумична релаксация", "isovolumic relaxation"), L("бързо пълнене", "rapid filling"), L("диастаза", "diastasis"), L("предсърдна систола", "atrial systole")];
   // легенда: само цветовете, които са в сцената (по изглед; розовото — само при регургитация)
   const LGR = {
-    blood: ["#4a0a0e", L("кръв (ивиците = течението)", "blood (streaks = the flow)")], fresh: ["#9a2026", L("прясна кръв от вените", "fresh blood from the veins")],
+    blood: ["#7a1418", L("артериална кръв (ляво сърце)", "arterial blood (left heart)")], ven: ["#4e0d12", L("венозна кръв (дясно сърце)", "venous blood (right heart)")],
+    fresh: ["#9a2026", L("току-що влязла кръв", "newly entered blood")],
     tis: ["#a86870", L("миокард (препарат)", "myocardium (specimen)"), "box"],
     valv: ["#b88488", L("клапи и хорди", "valves and chordae"), "box"], act: [C.red, L("съкращение (светене)", "contraction (glow)"), "box"]
   };
@@ -98,7 +99,7 @@
     teal: [C.teal, L("обем ЛК (контур)", "LV volume (contour)")], tealB: [C.teal, L("V ЛК", "LV V")], blue: [C.blue, L("P аорта", "aortic P")]
   };
   const LGc = { red: [C.red, L("P ЛК, PV примка", "LV P, PV loop")], gB: [C.g2, "EDPVR", "box"] };
-  const legFor = (mech, tb) => (mech === "curves" ? [LGc.red, LG.blue, LG.vio, LG.tealB, LG.valB, LGc.gB] : [LGR.blood, LGR.fresh, LGR.tis, LGR.valv, LGR.act]);
+  const legFor = (mech, tb) => (mech === "curves" ? [LGc.red, LG.blue, LG.vio, LG.tealB, LG.valB, LGc.gB] : [LGR.blood, LGR.ven, LGR.fresh, LGR.tis, LGR.valv, LGR.act]);
   const isReal = () => !(typeof MK !== "undefined" && MK.real === false);
   const LEG = legFor("cyc", false);
   [LGR, LGc].forEach(G_ => Object.keys(G_).forEach(k => { const [c, bg, sh] = G_[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[bg]) EN[i + bg] = i + EN[bg]; }));
@@ -406,7 +407,7 @@ vec3 defP(vec3 p0){
     for (let i = 0; i < n2; i++) if (M.lab[i] && M.sd[i] > 0) vol += Math.max(0, M.zg - M.zf[i]) * cc;
     const s0 = s0o || Math.cbrt(vol / NP), h = 2.0 * s0, MN = low ? 40 : 48;
     const F = { M, NP, NMAX, n: 0, s0, h, rc: 0.5 * s0, MN, vol, zg: M.zg, iters: low ? 2 : 3, vort: low ? 0 : 1, grav: 0.05 * 9.81 / 0.037, gb: 0.5 * 9.81 / 0.037, kz: 3000, cap: 0.12,
-      xsph: 0.03, ms: 0, msN: 0, sub: 1, vmax: 0, cnt: new Float32Array(5), tgt: new Float32Array(5), n0: new Float32Array(5), J: new Float32Array([1, 1, 1, 1, 1]), err: 0, cneg: 0.25 };
+      xsph: 0.03, ms: 0, msN: 0, sub: 1, vmax: 0, cnt: new Float32Array(5), tgt: new Float32Array(5), n0: new Float32Array(5), J: new Float32Array([1, 1, 1, 1, 1]), err: 0, cneg: 0.05 };
     const A = k => new Float32Array(NMAX * k);
     Object.assign(F, { px: A(1), py: A(1), pz: A(1), qx: A(1), qy: A(1), qz: A(1), vx: A(1), vy: A(1), vz: A(1), lam: A(1), dx: A(3), age: A(1), art: new Uint8Array(NMAX), lb: new Uint8Array(NMAX),
       wd: A(1), wn: A(3), nb: new Int32Array(NMAX * MN), nn: new Uint16Array(NMAX), cid: new Int32Array(NMAX), srt: new Int32Array(NMAX), om: A(3), gate: new Float32Array(8 * 5), ng: 0 });
@@ -703,12 +704,12 @@ void main(){
   vec3 V = normalize(-P); float nv = clamp(dot(N, V), 0.0, 1.0), F = 0.028 + 0.972 * pow(1.0 - nv, 5.0);
   vec3 Nw = normalize(uVinv * N), Rw = normalize(uVinv * reflect(-V, N)), envS, envD;
 #ifdef ENVMAP_TYPE_CUBE_UV
-  if (uEnv > 0.5) { envS = textureCubeUV(envMap, Rw, 0.1).rgb; envD = textureCubeUV(envMap, Nw, 1.0).rgb; } else
+  if (uEnv > 0.5) { envS = textureCubeUV(envMap, Rw, 0.16).rgb; envD = textureCubeUV(envMap, Nw, 1.0).rgb; } else
 #endif
   { envS = vec3(mix(0.06, 0.75, smoothstep(-0.3, 0.9, Rw.y))); envD = vec3(0.45 + 0.2 * Nw.y); }
   vec3 L = normalize(vec3(-0.35, 0.65, 0.68)), H = normalize(L + V);
   float dif = 0.25 + 0.75 * max(dot(N, L), 0.0), sp = pow(max(dot(N, H), 0.0), 160.0);
-  vec3 col = body * (0.55 * envD + 0.65 * dif) * (1.0 - F) + F * envS * 1.1 + sp * (0.06 + 0.9 * F) * vec3(1.0, 0.95, 0.93) * 1.6;
+  vec3 col = body * (0.55 * envD + 0.65 * dif) * (1.0 - F) + F * envS * 0.6 + sp * (0.04 + 0.6 * F) * vec3(1.0, 0.95, 0.93) * 0.9;
   gl_FragColor = vec4(col, 1.0 - exp(-uSa * t));
   #include <tonemapping_fragment>
   #include <encodings_fragment>
@@ -761,7 +762,7 @@ void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 
     const tyD = fl32 ? T.FloatType : hf ? T.HalfFloatType : 0, linD = tyD === T.HalfFloatType || linF, tyT = hf ? T.HalfFloatType : fl32 ? T.FloatType : 0;
     const NMAX = F.NMAX, pos = new Float32Array(NMAX * 3), col = new Float32Array(NMAX * 2), geo = new T.BufferGeometry();
     geo.setAttribute("position", new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage)); geo.setAttribute("aC", new T.BufferAttribute(col, 2).setUsage(T.DynamicDrawUsage)); geo.setDrawRange(0, 0);
-    const S = F.ss = { geo, pos, col, rR: 1.5 * F.s0, rZ: 0.55 * F.s0, ok: false, v2: new T.Vector2(), w: 0, h: 0 };
+    const S = F.ss = { geo, pos, col, rR: 1.7 * F.s0, rZ: 0.6 * F.s0, ok: false, v2: new T.Vector2(), w: 0, h: 0 };
     ctx.dw1 = [0, 0, 0]; ctx.dw2 = [0, 0, 0];
     const cA0 = LIN(T, "#7a1418"), cA1 = LIN(T, "#3a070a"), cV0 = LIN(T, "#4e0d12"), cV1 = LIN(T, "#1e0406"), cFr = LIN(T, "#9a2026");
     if (!tyD || !tyT) {    // резервен вид: сферични спрайтове направо в сцената
@@ -769,7 +770,7 @@ void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 
       const p = new T.Points(geo, m); p.frustumCulled = false; p.onBeforeRender = (r, sc, cam) => { m.uniforms.uPx.value = cam.projectionMatrix.elements[5] * r.getDrawingBufferSize(S.v2).y / 2; };
       ctx.G.scene.add(p); S.fb = p; S.ok = true; return;
     }
-    const U = ctx.U, MAXR = low ? 6 : 12;
+    const U = ctx.U, MAXR = low ? 9 : 16;
     S.occ = new T.WebGLRenderTarget(4, 4, Object.assign(opt(tyD, linD), { depthBuffer: true }));
     S.dA = new T.WebGLRenderTarget(4, 4, Object.assign(opt(tyD, linD), { depthBuffer: true })); S.dB = new T.WebGLRenderTarget(4, 4, opt(tyD, linD));
     S.th = new T.WebGLRenderTarget(4, 4, opt(tyT, true));
@@ -784,9 +785,9 @@ void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 
     S.dP = new T.Points(geo, S.depM); S.dP.frustumCulled = false; S.ptSc = new T.Scene(); S.ptSc.add(S.dP);
     S.tP = new T.Points(geo, S.thM); S.tP.frustumCulled = false; S.thSc = new T.Scene(); S.thSc.add(S.tP);
     S.blM = new T.ShaderMaterial({ vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: SS_BLUR_FS, defines: { MAXR }, depthTest: false, depthWrite: false,
-      uniforms: { tD: { value: null }, uDR: { value: new T.Vector2() }, uDir: { value: new T.Vector2(1, 0) }, uR, uPx: { value: 1 }, uZ0, uSr: { value: 1.2 * F.s0 } } });
+      uniforms: { tD: { value: null }, uDR: { value: new T.Vector2() }, uDir: { value: new T.Vector2(1, 0) }, uR, uPx: { value: 1 }, uZ0, uSr: { value: 2.0 * F.s0 } } });
     S.qSc = new T.Scene(); S.quad = new T.Mesh(new T.PlaneGeometry(2, 2), S.blM); S.quad.frustumCulled = false; S.qSc.add(S.quad); S.qCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    S.blur = REAL ? (low ? 1 : 2) : 1;
+    S.blur = REAL ? 2 : 1;
     S.coM = new T.ShaderMaterial({ vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: SS_COMP_FS, transparent: true, depthTest: false, depthWrite: false,
       defines: { ENVMAP_TYPE_CUBE_UV: 1, envMapTexelToLinear: "RGBEToLinear" },
       uniforms: { tD: { value: S.dA.texture }, tT: { value: S.th.texture }, tO: { value: S.occ.texture }, uRes: { value: new T.Vector2() }, uDR: { value: new T.Vector2() }, uZ0, uP00: { value: 1 }, uP11: { value: 1 },
@@ -917,8 +918,8 @@ void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 
     // Re: скорост на частиците в активния отвор (90-и персентил ≈ 0,9·max), m/s
     const fk = ctx.flow.k; if (fk && F.frame % 4 === 0) {
       let c; if (fk === "mv" || fk === "mr") c = [(F.gs[0] + F.gs[2]) / 2, (F.gs[1] + F.gs[3]) / 2]; else c = F.lvot;
-      let mx = 0; for (let i = 0; i < F.n; i++) { const dx = F.px[i] - c[0], dy = F.py[i] - c[1]; if (dx * dx + dy * dy > 0.16) continue; const s = F.vx[i] * F.vx[i] + F.vy[i] * F.vy[i] + F.vz[i] * F.vz[i]; if (s > mx) mx = s; }
-      F.reV = 0.9 * Math.sqrt(mx) * CMU / 100;
+      const B = F.dx; let m = 0; for (let i = 0; i < F.n && m < B.length; i++) { const dx = F.px[i] - c[0], dy = F.py[i] - c[1]; if (dx * dx + dy * dy > 0.09) continue; B[m++] = Math.sqrt(F.vx[i] * F.vx[i] + F.vy[i] * F.vy[i] + F.vz[i] * F.vz[i]); }
+      if (m > 4) { const q = B.subarray(0, m).sort(); F.reV = q[Math.floor((fk === "mr" || fk === "ar" ? 0.97 : 0.8) * (m - 1))] * CMU / 100; } else F.reV = 0;      // 80-и персентил на скоростта в отвора, m/s
     } else if (!fk) F.reV = 0;
     // буфери за рендериране: позиции в сцената (със същата деформация), цвят (артериална, прясна)
     const SS = F.ss; if (SS) { const P = SS.pos, Cc = SS.col;
