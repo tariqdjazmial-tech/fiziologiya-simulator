@@ -1,4 +1,5 @@
 /* ===== ORG: реалистични текстурирани органи (Sketchfab, CC BY) — зареждане, материал, осветление, кадър, кредит =====
+   Сърце: НЕ е тук — ползвай сърцето от ЕКГ (loadHeartGLB()/makeRealHeart, m/hglb3.txt), по желание на потребителя.
    Модели: site/m/org_<id>.txt (base64 GLB, текстури JPEG ≤1024, без зелено/жълто — design/tools/organs/). Мярка: design/reference/realism/RUBRIC.md.
    Употреба:  ORG.env(G)                         — RoomEnvironment + ACES в сцена от make3D (или {ren,scene})
               ORG.load("lungs").then(o=>{…})     — THREE.Group с „органичен“ материал; o.userData.org = мета
@@ -7,7 +8,6 @@
 (function () {
   "use strict";
   const M = {
-    heart: { f: "org_heart", n: "Realistic Human Heart", a: "neshallads", u: "https://sketchfab.com/3d-models/none-3f8072336ce94d18b3d0d055a1ece089" },
     lungs: { f: "org_lungs", n: "Respiratory System", a: "vikrama1998", u: "https://sketchfab.com/3d-models/none-a7ac43a140644662a9b896b8a8a10f57" },
     liver: { f: "org_liver", n: "Liver", a: "errinroy", u: "https://sketchfab.com/3d-models/none-d0bce1a8e16a4b69b5b235e4248b2d19" },
     kidney: { f: "org_kidney", n: "Medicine: Organ - The human kidney", a: "thepersonS", u: "https://sketchfab.com/3d-models/none-54bd93f545064617bbef79013efd2192" },
