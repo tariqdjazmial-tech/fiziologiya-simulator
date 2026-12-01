@@ -2,7 +2,7 @@
 import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import sharp from 'sharp';
 const [,,inp,out]=process.argv;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);const d=await io.read(inp);
 function fix(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,c=mx-mn;if(c<0.06)return null;let h;if(mx===r)h=((g-b)/c)%6;else if(mx===g)h=(b-r)/c+2;else h=(r-g)/c+4;h*=60;if(h<0)h+=360;
-  if(h<30||h>175)return null;const s=c/(1-Math.abs(2*l-1)||1);if(s<0.18)return null;
+  if(h<(+process.env.HMIN||30)||h>175)return null;const s=c/(1-Math.abs(2*l-1)||1);if(s<(+process.env.SMIN||0.18))return null;
   // към винено-розово (hue 352°), по-ниска наситеност, малко по-тъмно
   const H=352/60,S=Math.min(0.55,s*0.8),L=l*0.82,C=(1-Math.abs(2*L-1))*S,X=C*(1-Math.abs(H%2-1)),m=L-C/2;let R=C,G=0,B=X;return [R+m,G+m,B+m]}
 let nt=0,nm=0;

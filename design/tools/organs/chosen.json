@@ -1,0 +1,37 @@
+{
+ "heart": {
+  "f": "org_heart",
+  "n": "Realistic Human Heart",
+  "a": "neshallads",
+  "u": "https://sketchfab.com/3d-models/none-3f8072336ce94d18b3d0d055a1ece089",
+  "lic": "CC Attribution"
+ },
+ "lungs": {
+  "f": "org_lungs",
+  "n": "Respiratory System",
+  "a": "vikrama1998",
+  "u": "https://sketchfab.com/3d-models/none-a7ac43a140644662a9b896b8a8a10f57",
+  "lic": "CC Attribution"
+ },
+ "liver": {
+  "f": "org_liver",
+  "n": "Liver",
+  "a": "errinroy",
+  "u": "https://sketchfab.com/3d-models/none-d0bce1a8e16a4b69b5b235e4248b2d19",
+  "lic": "CC Attribution"
+ },
+ "kidney": {
+  "f": "org_kidney",
+  "n": "Medicine: Organ - The human kidney",
+  "a": "thepersonS",
+  "u": "https://sketchfab.com/3d-models/none-54bd93f545064617bbef79013efd2192",
+  "lic": "CC Attribution"
+ },
+ "brain": {
+  "f": "org_brain",
+  "n": "Human brain, Cerebrum & Brainstem",
+  "a": "pranktoy",
+  "u": "https://sketchfab.com/3d-models/none-0aa0e33c5c854d1bab7bac9e1c7acaec",
+  "lic": "CC Attribution"
+ }
+}

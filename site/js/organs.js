@@ -7,13 +7,11 @@
 (function () {
   "use strict";
   const M = {
-    heart:     { f: "org_heart",     n: "Human heart, realistic anatomical model", a: "tinkerlane_studio", u: "https://sketchfab.com/3d-models/human-heart-realistic-anatomical-model-adb2c91ec8194b24b7ba431aa573a906" },
-    lungs:     { f: "org_lungs",     n: "Realistic Human Lungs", a: "neshallads", u: "https://sketchfab.com/3d-models/realistic-human-lungs-ce09f4099a68467880f46e61eb9a3531" },
-    liver:     { f: "org_liver",     n: "Liver", a: "errinroy", u: "https://sketchfab.com/3d-models/liver-d0bce1a8e16a4b69b5b235e4248b2d19" },
-    stomach:   { f: "org_stomach",   n: "Stomach", a: "SAIKIRAN.PANDHINA", u: "https://sketchfab.com/3d-models/stomach-29b78b9373c943a8bb6c5c2cf4592967" },
-    intestine: { f: "org_intestine", n: "Small and large intestine", a: "antonia.sundberg", u: "https://sketchfab.com/3d-models/small-and-large-intestine-8a1ca8e3ca224cdeb9264674416bde38" },
-    kidney:    { f: "org_kidney",    n: "Human Kidney", a: "neshallads", u: "https://sketchfab.com/3d-models/human-kidney-e1476ceb1e3b4412af5418eee9c5ed08" },
-    brain:     { f: "org_brain",     n: "Brain Realistic FREE", a: "erebus3d", u: "https://sketchfab.com/3d-models/brain-realistic-free-756bc05dd59e4f3ca1a93ffcc57a8994" }
+    heart: { f: "org_heart", n: "Realistic Human Heart", a: "neshallads", u: "https://sketchfab.com/3d-models/none-3f8072336ce94d18b3d0d055a1ece089" },
+    lungs: { f: "org_lungs", n: "Respiratory System", a: "vikrama1998", u: "https://sketchfab.com/3d-models/none-a7ac43a140644662a9b896b8a8a10f57" },
+    liver: { f: "org_liver", n: "Liver", a: "errinroy", u: "https://sketchfab.com/3d-models/none-d0bce1a8e16a4b69b5b235e4248b2d19" },
+    kidney: { f: "org_kidney", n: "Medicine: Organ - The human kidney", a: "thepersonS", u: "https://sketchfab.com/3d-models/none-54bd93f545064617bbef79013efd2192" },
+    brain: { f: "org_brain", n: "Human brain, Cerebrum & Brainstem", a: "pranktoy", u: "https://sketchfab.com/3d-models/none-0aa0e33c5c854d1bab7bac9e1c7acaec" }
   };
   const GLTF = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
   const ROOM = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js";
@@ -78,11 +76,13 @@ float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
     },
     // камера: обектът заема fill (0–1) от по-тясната страна на кадъра (проекция на 8-те ъгъла на кутията)
     frame(cam, o, fill) {
-      const T = THREE, bb = new T.Box3().setFromObject(o), c = bb.getCenter(new T.Vector3()), dir = cam.position.clone().sub(c).normalize(), P = [], v = new T.Vector3();
-      for (let i = 0; i < 8; i++) P.push(new T.Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z));
-      let lo = 0.1, hi = 200; fill = fill || 0.7;
+      const T = THREE, P = [], v = new T.Vector3(); o.updateMatrixWorld(true);
+      o.traverse(m => { if (!m.isMesh) return; const a = m.geometry.attributes.position, st = Math.max(1, Math.floor(a.count / 1500));
+        for (let i = 0; i < a.count; i += st) P.push(v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).clone()); });
+      const bb = new T.Box3().setFromPoints(P), c = bb.getCenter(new T.Vector3()), dir = cam.position.clone().sub(c).normalize();
+      let lo = 0.05, hi = 500; fill = fill || 0.8;
       for (let k = 0; k < 40; k++) { const d = (lo + hi) / 2; cam.position.copy(c).addScaledVector(dir, d); cam.lookAt(c); cam.updateMatrixWorld(); let mx = 0;
-        P.forEach(p => { v.copy(p).project(cam); mx = Math.max(mx, Math.abs(v.x), Math.abs(v.y)); }); if (mx > fill) lo = d; else hi = d; }
+        for (const p of P) { v.copy(p).project(cam); const q = Math.max(Math.abs(v.x), Math.abs(v.y)); if (q > mx) mx = q; } if (mx > fill) lo = d; else hi = d; }
       return cam;
     },
     env(G) {
