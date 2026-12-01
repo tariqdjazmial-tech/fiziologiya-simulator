@@ -256,7 +256,7 @@
     frames(ctx, T);
     // маркери на кръвта: матови тъмночервени дискове, без светене
     const M = ctx.M = {};
-    M.part = new T.MeshStandardMaterial({ color: new T.Color(0.62, 0.62, 0.62), roughness: 0.5, metalness: 0, envMapIntensity: 0.5 });
+    M.part = new T.MeshStandardMaterial({ color: new T.Color(0.62, 0.62, 0.62), roughness: 0.5, metalness: 0, envMapIntensity: 0.5, depthTest: !window.__dbgNoDepth });
     ctx.col = { b0: LIN(T, "#7a1414"), b1: LIN(T, "#b3262e"), pink: LIN(T, C.pink), turb: LIN(T, "#ff8787"), c: new T.Color(), lv: new T.Color(), la: new T.Color(), ao: new T.Color() };
     buildParticles(ctx, T, sc);
     buildHUD(ctx, T, G);
