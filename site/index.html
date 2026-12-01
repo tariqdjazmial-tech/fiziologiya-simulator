@@ -5965,7 +5965,7 @@ const EXP_LM=[
 function viewLungMech(main){
   main.innerHTML=`<h2>Механика на дишането</h2><p class="lead">Гръдният кош, плеврата и белите дробове в движение. Промени съпротивлението, комплайънса и сурфактанта и виж как се променят наляганията, обемите и спирометрията.</p>
   <div class="card" style="padding:10px"><div class="btns"><select id="lmPre" style="width:auto;max-width:100%"></select><button class="b" id="lmPl">⏸︎ Пауза</button><label class="small" style="display:flex;align-items:center;gap:6px">Скорост<select id="lmSp" style="width:auto"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
-   <div class="btns" style="margin-top:6px"><button class="b" data-lv="ant">Отпред</button><button class="b" data-lv="lat">Отстрани</button><button class="b" data-lv="post">Отзад</button><button class="b" data-ribs="1">Ребра: вкл.</button></div>
+   <div class="btns" style="margin-top:6px"><button class="b" data-lv="ant">Отпред</button><button class="b" data-lv="lat">Отстрани</button><button class="b" data-lv="post">Отзад</button></div>
    <div id="lmWrap">${wrap3D("lmW",460)}</div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:8px"><canvas class="plot" id="lmV" style="height:130px"></canvas><canvas class="plot" id="lmA" style="height:130px"></canvas><canvas class="plot" id="lmP" style="height:130px"></canvas></div>
    <div class="stats" id="lmS" style="margin-top:8px"></div>
@@ -6050,7 +6050,7 @@ function lobeOf(nm){if(/cartilage/.test(nm))return "CA";if(/bronch|trache|carina
 // st(): {V: обем над FRC (L), flow, insp, ptx, surf, frcR (FRC/2,3), HR}
 function lungThorax(wrapSel,st,opt={}){
   return mk3DView(wrapSel,()=>{const W=$(wrapSel),G=make3D(W,{r:15,th:0.0,phi:1.5,target:[0,0,0],min:4,max:40,hq:true});const T=G.T,sc=G.scene;G.ren.toneMappingExposure=0.92;
-    const ctx={G,ready:false,ribsOn:true};const msg=document.createElement("div");msg.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none";msg.textContent="Зареждане на моделите…";W.appendChild(msg);
+    const ctx={G,ready:false,ribsOn:false}; /* гръдният кош е махнат по желание на потребителя */const msg=document.createElement("div");msg.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none";msg.textContent="Зареждане на моделите…";W.appendChild(msg);
     const ov=document.createElement("div");ov.style.cssText="position:absolute;left:8px;top:8px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--panel) 82%,transparent);padding:4px 8px;border-radius:8px;pointer-events:none;font-variant-numeric:tabular-nums;max-width:60%";W.appendChild(ov);ctx.ov=ov;
     lungCredit(W);
     lungRaw().then(raw0=>{if(G.dead)throw {dead:1};const raw=raw0.map(r=>Object.assign({},r,{P:r.P.slice()}));
