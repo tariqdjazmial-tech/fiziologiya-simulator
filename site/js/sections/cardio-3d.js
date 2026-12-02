@@ -366,18 +366,18 @@
   // Канали: 0 ляво сърце, 1 дясно сърце (моделът няма отделни десни потоци → същите Q_pv/Q_mv/Q_av: в стационарно състояние
   // ударните обеми на двете камери са равни; закъснението между тях (≈20–40 ms) не е показано), 2 митрална, 3 аортна регургитация.
   const FLP = (() => {
-    const AO = [[-0.1, -0.12, -0.1, 2], [-0.08, -0.22, 0.25, 2], [-0.04, -0.32, 0.7, 2], [0.0, -0.4, 1.3, 2]];
-    const PA = [[0.18, -0.12, 0.05, 2], [0.1, -0.3, 0.45, 2], [-0.02, -0.5, 0.85, 2], [-0.15, -0.66, 1.25, 2]];
+    const AO = [[-0.1, -0.12, -0.1, 2], [-0.09, -0.18, 0.2, 2], [-0.07, -0.25, 0.5, 2], [-0.05, -0.31, 0.85, 2]];
+    const PA = [[0.19, -0.08, 0.05, 2], [0.16, -0.16, 0.35, 2], [0.11, -0.25, 0.65, 2], [0.05, -0.34, 0.95, 2]];
     const L = [], fan = [-1, 0, 1];
-    L.push({ k: 0, a: 1, b: 1, p: [[-0.8, -0.92, -0.45, 0], [-0.64, -0.76, null, 0], [-0.52, -0.55, null, 0.55], [-0.44, -0.34, null, 1], [-0.45, -0.08, null, 1], [-0.47, 0.22, null, 1], [-0.42, 0.55, null, 1], [-0.33, 0.78, null, 1.25], [-0.2, 0.8, null, 1.6], [-0.1, 0.6, null, 2], [-0.05, 0.3, null, 2], [-0.06, 0.04, null, 2]].concat(AO) });
-    L.push({ k: 0, a: 1, b: 1, p: [[-0.12, -0.94, -0.45, 0], [-0.2, -0.76, null, 0], [-0.27, -0.53, null, 0.55], [-0.29, -0.32, null, 1], [-0.31, -0.04, null, 1], [-0.32, 0.3, null, 1], [-0.27, 0.58, null, 1.3], [-0.17, 0.6, null, 1.7], [-0.11, 0.38, null, 2], [-0.09, 0.12, null, 2]].concat(AO.map(a => [a[0] + 0.03, a[1] + 0.02, a[2], 2])) });
-    L.push({ k: 1, a: 1, b: 1, p: [[0.5, -1.12, -0.3, 0], [0.5, -0.86, null, 0], [0.55, -0.56, null, 0.55], [0.56, -0.3, null, 1], [0.58, 0.0, null, 1], [0.58, 0.36, null, 1], [0.5, 0.7, null, 1.25], [0.38, 0.76, null, 1.6], [0.29, 0.5, null, 2], [0.23, 0.2, null, 2], [0.2, 0.0, null, 2]].concat(PA) });
-    L.push({ k: 1, a: 1, b: 1, p: [[0.86, -0.5, -0.5, 0], [0.72, -0.46, null, 0.2], [0.55, -0.42, null, 0.6], [0.42, -0.3, null, 1], [0.38, -0.04, null, 1], [0.4, 0.3, null, 1], [0.37, 0.56, null, 1.3], [0.3, 0.46, null, 1.7], [0.25, 0.22, null, 2], [0.22, 0.02, null, 2]].concat(PA.map(a => [a[0] + 0.03, a[1] + 0.02, a[2], 2])) });
-    fan.forEach(o => L.push({ k: 2, a: 0, b: 1, p: [[-0.33, -0.16, null, 0], [-0.33, -0.3, null, 0], [-0.34 + 0.05 * o, -0.5, null, 0], [-0.35 + 0.13 * o, -0.72, null, 0], [-0.36 + 0.2 * o, -0.88, null, 0]] }));
+    L.push({ k: 0, a: 1, b: 1, p: [[-0.62, -0.7, -0.5, 0], [-0.56, -0.62, null, 0], [-0.5, -0.5, null, 0.55], [-0.44, -0.34, null, 1], [-0.45, -0.08, null, 1], [-0.47, 0.22, null, 1], [-0.42, 0.55, null, 1], [-0.33, 0.78, null, 1.25], [-0.22, 0.8, null, 1.6], [-0.14, 0.6, null, 2], [-0.1, 0.3, null, 2], [-0.09, 0.04, null, 2]].concat(AO) });
+    L.push({ k: 0, a: 1, b: 1, p: [[-0.1, -0.72, -0.5, 0], [-0.16, -0.62, null, 0], [-0.25, -0.5, null, 0.55], [-0.29, -0.32, null, 1], [-0.31, -0.04, null, 1], [-0.32, 0.3, null, 1], [-0.27, 0.58, null, 1.3], [-0.19, 0.6, null, 1.7], [-0.16, 0.38, null, 2], [-0.13, 0.12, null, 2]].concat(AO.map(a => [a[0] + 0.03, a[1] + 0.02, a[2], 2])) });
+    L.push({ k: 1, a: 1, b: 1, p: [[0.36, -0.95, -0.45, 0], [0.42, -0.78, null, 0], [0.55, -0.56, null, 0.55], [0.56, -0.3, null, 1], [0.58, 0.0, null, 1], [0.58, 0.36, null, 1], [0.5, 0.7, null, 1.25], [0.38, 0.76, null, 1.6], [0.29, 0.5, null, 2], [0.23, 0.2, null, 2], [0.2, 0.0, null, 2]].concat(PA) });
+    L.push({ k: 1, a: 1, b: 1, p: [[0.86, -0.3, -0.5, 0], [0.72, -0.36, null, 0.2], [0.56, -0.38, null, 0.6], [0.42, -0.3, null, 1], [0.38, -0.04, null, 1], [0.4, 0.3, null, 1], [0.37, 0.56, null, 1.3], [0.3, 0.46, null, 1.7], [0.25, 0.22, null, 2], [0.22, 0.02, null, 2]].concat(PA.map(a => [a[0] + 0.03, a[1] + 0.02, a[2], 2])) });
+    fan.forEach(o => L.push({ k: 2, a: 0, b: 1, p: [[-0.32, -0.04, null, 0], [-0.33, -0.3, null, 0], [-0.34 + 0.05 * o, -0.5, null, 0], [-0.35 + 0.13 * o, -0.72, null, 0], [-0.36 + 0.2 * o, -0.88, null, 0]] }));
     fan.forEach(o => L.push({ k: 3, a: 0, b: 1, p: [[-0.05, -0.26, 0.2, 0], [-0.1, -0.12, -0.08, 0], [-0.14, 0.08, null, 0], [-0.18 + 0.05 * o, 0.3, null, 0], [-0.22 + 0.12 * o, 0.5, null, 0]] }));
     return L;
   })();
-  const FL_COL = [["#b3262e", "#d6424a"], ["#2f5fb3", "#4c7fd6"], ["#c23a42", "#e06a72"], ["#c23a42", "#e06a72"]];
+  const FL_COL = [["#b3262e", "#d6424a"], ["#2f5fb3", "#4c7fd6"], ["#d6424a", "#f0a0a6"], ["#d6424a", "#f0a0a6"]];   // регургитацията — по-светла
   const FL_VS = () => `attribute vec3 tg; attribute vec4 fa; attribute float sd;
 uniform float uPh[4]; uniform vec3 uI[4]; uniform float uHw[4]; uniform vec3 uCa[4], uCb[4];
 varying float vS, vV, vI, vU, vPh, vJ; varying vec3 vCa, vCb;
@@ -390,26 +390,22 @@ void main(){
   float jet = k >= 2 ? 1.0 : 0.0;
   float hw = uHw[k] * (0.3 + 0.7 * min(I, 1.3)) * mix(0.55 + 0.45 * smoothstep(0.0, 0.08, u) * (1.0 - 0.6 * smoothstep(0.85, 1.0, u)), 0.45 + 1.9 * u * u, jet);
   vS = fa.x; vV = sd; vI = I; vU = u; vPh = uPh[k]; vJ = jet; vCa = uCa[k]; vCb = uCb[k];
-  gl_Position = projectionMatrix * viewMatrix * vec4(c + sv * sd * hw, 1.0); }`;
+  gl_Position = projectionMatrix * viewMatrix * vec4(c + sv * sd * hw, 1.0); gl_Position.z -= 0.0015 * gl_Position.w; }`;   // малко отместване в дълбочина (над хордите/трабекулите)
   const FL_FS = `uniform float uK; varying float vS, vV, vI, vU, vPh, vJ; varying vec3 vCa, vCb;
 void main(){
-  float av = abs(vV), e = 1.0 - smoothstep(0.55, 1.0, av), core = 1.0 - smoothstep(0.2, 0.62, av), vis = smoothstep(0.02, 0.2, vI);
+  float av = abs(vV), e = 1.0 - smoothstep(0.6, 1.0, av), core = 1.0 - smoothstep(0.38, 0.62, av), vis = smoothstep(0.02, 0.2, vI);
   float f = fract(vS * uK * (1.0 + vJ) - vPh + 0.32 * abs(vV));
   float pl = smoothstep(0.5, 0.95, f) * (1.0 - smoothstep(0.95, 1.0, f));
   float fade = mix(smoothstep(0.0, 0.12, vU) * (1.0 - smoothstep(0.8, 1.0, vU)), smoothstep(0.0, 0.06, vU) * (1.0 - smoothstep(0.45, 1.0, vU)), vJ);
-  vec3 col = mix(vCa, vCb, vU); col = mix(col, col + 0.6 * (vec3(1.0) - col), pl * core);
-  col *= mix(0.3, 1.0, core);                                                                     // мек тъмен кант (сянка) — отделя лентата от тъканта
-  float a = vis * e * fade * mix(0.3, 0.4 + 0.55 * pl, core);
+  vec3 col = mix(vCa, vCb, vU); col = mix(col * 1.2, col + 0.72 * (vec3(1.0) - col), pl);
+  col = mix(vec3(0.05, 0.015, 0.02), col, core);                                                  // мек тъмен кант (сянка) — отделя лентата от тъканта
+  float a = vis * e * fade * mix(0.55, 0.66 + 0.34 * pl, core) * (1.0 + 0.25 * vJ);
   if (a < 0.004) discard;
-  gl_FragColor = vec4(col, a);
-#ifdef DBG
- gl_FragColor = vec4(vU, vI, float(vJ), 1.0);
-#endif
- }`;
+  gl_FragColor = vec4(col, a); }`;
   function buildFlow(ctx, T, sc) {
     if (!ctx.U || !ctx.zg) return;
     const low = ctx.low, Z = ctx.zg, s = PX.s;
-    const zIn = (x, y) => { const c = Z.cell(x, y); if (c < 0) return 0; const f = Z.fl[c], r = Z.rim[c]; return r - f > 0.12 ? Math.max(f + 0.04, r - 0.07) : r + 0.03; };
+    const zIn = (x, y) => { const c = Z.cell(x, y); if (c < 0) return 0; const f = Z.fl[c], r = Z.rim[c]; return Math.max(f + 0.03, r - 0.03); };
     const P = [], TG = [], FA = [], SD = [], DV = [], WR = [], IDX = [];
     FLP.forEach(L => {
       const pts = L.p.map(a => { const q = PX.f(a[0], a[1], a[2] == null ? 0 : a[2]); return new T.Vector3(q[0], q[1], a[2] == null ? zIn(q[0], q[1]) : q[2]); });
@@ -426,9 +422,9 @@ void main(){
     geo.setAttribute("position", A(P, 3)); geo.setAttribute("tg", A(TG, 3)); geo.setAttribute("fa", A(FA, 4)); geo.setAttribute("sd", A(SD, 1));
     geo.setAttribute("dv", A(DV, 4)); geo.setAttribute("wra", A(WR, 1)); geo.setAttribute("lf", A(new Array(SD.length).fill(0), 1)); geo.setIndex(IDX);
     const lin = h => { const c = new T.Color(h); return new T.Vector3(c.r, c.g, c.b); };
-    const uni = Object.assign({}, ctx.U, { uPh: { value: [0, 0, 0, 0] }, uI: { value: [0, 1, 2, 3].map(() => new T.Vector3()) }, uHw: { value: [0.085, 0.085, 0.04, 0.04] },
+    const uni = Object.assign({}, ctx.U, { uPh: { value: [0, 0, 0, 0] }, uI: { value: [0, 1, 2, 3].map(() => new T.Vector3()) }, uHw: { value: [0.11, 0.11, 0.055, 0.055] },
       uCa: { value: FL_COL.map(c => lin(c[0])) }, uCb: { value: FL_COL.map(c => lin(c[1])) }, uK: { value: 1.7 } });
-    const mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: FL_VS(), fragmentShader: FL_FS, transparent: true, depthWrite: false, depthTest: !window.__flowNoDepth, side: T.DoubleSide, blending: T.NormalBlending, defines: window.__flowNoDepth ? { DBG: 1 } : {} });
+    const mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: FL_VS(), fragmentShader: FL_FS, transparent: true, depthWrite: false, depthTest: true, side: T.DoubleSide, blending: T.NormalBlending });
     const mesh = new T.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 4; sc.add(mesh);
     ctx.flow = { mesh, U: uni, K: [{}, {}, {}, {}, {}], ph: [0, 0, 0, 0] };
   }
@@ -439,7 +435,7 @@ void main(){
     const p = S.p || {}, slow = Math.max(1, ctx.slowK || 1), w = 30 / slow, dt = ctx.rdt, K = F.K, U = F.U, sdt = clamp(num(ctx.simDt, 0), 0, 0.05);
     const qpv = num(S.Q_pv, 0), qmv = num(S.Q_mv, 0), qav = num(S.Q_av, 0);
     const iPV = spr(K[0], clamp(qpv / 160, 0, 1.3), w, 1, dt), iMV = spr(K[1], clamp(qmv / 380, 0, 1.3), w, 1, dt), iAV = spr(K[2], clamp(qav / 420, 0, 1.3), w, 1, dt);
-    const iMR = spr(K[3], clamp(-qmv / 140, 0, 1.3), w, 1, dt), iAR = spr(K[4], clamp(-qav / 140, 0, 1.3), w, 1, dt);
+    const iMR = spr(K[3], clamp(-qmv / 110, 0, 1.3), w, 1, dt), iAR = spr(K[4], clamp(-qav / 80, 0, 1.3), w, 1, dt);
     const Amv = 4.5 * clamp(Math.sqrt(0.004 / num(p.Rmv, 0.004)), 0.2, 1), Aav = 3.2 * clamp(Math.sqrt(0.004 / num(p.Rav, 0.004)), 0.2, 1);   // cm²
     const v = (q, A) => Math.max(0, q) / A / 3.7, on = i => sm(i / 0.15);                                                         // ед./s (1 ед. ≈ 3,7 cm)
     const vf = Math.max(v(qpv, 4.5) * on(iPV), v(qmv, Amv) * on(iMV), v(qav, Aav) * on(iAV));
@@ -753,9 +749,9 @@ vec3 defP(vec3 p0){
     const MVt = () => { t.copy(mvD).addScaledVector(e1, 0.55); put(TT(TX.mvl), t.x, t.y, 0); };
     const TVt = () => { const h = LMA.tv; put(TT(TX.tvl), h[0], h[1] - 0.3, 0); };
     const AOt = () => { put(TT(TX.aoF), avD.x, avD.y - 0.15, 0.3); };
-    const PVt = () => { const q = PX.f(-0.62, -0.95, 0); put(TT(TX.pvl), q[0], q[1], 0.1); };
-    const VCt = () => { const q = PX.f(0.5, -1.12, 0); put(TT(TX.vcl), q[0], q[1], 0.1); };
-    const PAt = () => { const q = PX.f(-0.15, -0.66, 1.25); put(TT(TX.paF), q[0], q[1], q[2]); };
+    const PVt = () => { const q = PX.f(-0.4, -0.8, 0); put(TT(TX.pvl), q[0], q[1], 0.1); };
+    const VCt = () => { const q = PX.f(0.62, -0.98, 0); put(TT(TX.vcl), q[0], q[1], 0.1); };
+    const PAt = () => { const q = PX.f(0.34, 0.08, 0.3); put(TT(TX.paF), q[0], q[1], q[2]); };
     const VAL = s_ => put(s_, -2.55, 0.9, 0);          // число в празното място вляво от сърцето
     if (stg === 0) { LAt(); MVt(); LVt(); PVt(); VAL(fill(TT(TX.qMV), fx(Math.max(0, S.Q_mv), 0))); }
     else if (stg === 1) { LAt(); MVt(); LVt(); VCt(); VAL(fill(TT(TX.pLA), fx(S.P_la, 1))); }
@@ -827,6 +823,7 @@ vec3 defP(vec3 p0){
       return { tau: S.tau, phase: S.phase, V_lv: S.V_lv, V_la: S.V_la, mv_open: S.mv_open, sR: c.G0.sR, sL: c.G0.sL, om: c.om, pro: c.pro, twistDeg: c.G0.tw * 180 / Math.PI,
         baseCm: base, tapseCm: tv, apexCm: apex, latWallCm: latW, septCm: sepW, areaCm2: Math.abs(A2) / 2 * CM * CM };
     },
+    _m2s(x, y, dz) { return PX.f(x, y, dz || 0); },
     _trace() { const c = this._ctx; if (!c) return null; if (!c.trace) { c.trace = new Float32Array(5 * 240); return []; } return Array.from(c.trace); }
   };
 })();
