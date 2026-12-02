@@ -205,12 +205,12 @@
 
   // реалистичен режим: 0 пълнене (МК/ЛК), 1 ЛП, 2 цялата ЛК, 3 АК и аорта, 4 АК/ЛК
   // 0 пълнене (МК/ЛК), 1 ЛП, 2 цялата ЛК, 3 изходният тракт и аортата, 4 ЛК/МК
-  const FOC_R = [0, 1, 2, 3, 4].map(() => [0.05, 0.05, 0, 6.3, 0.04, 1.55]);   // камерата стои: без скокове между етапите
+  const FOC_R = [0, 1, 2, 3, 4].map(() => [0.05, 0.25, 0, 7.1, 0.04, 1.55]);   // камерата стои: без скокове между етапите
     // ---------- cfg за stageViewer ----------
   function mkCfg(H, id, h) {
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 5,
-      cam: { r: 6.3, th: 0.04, phi: 1.55, target: [0.05, 0.05, 0], min: 2.5, max: 18, fov: 38 },
+      cam: { r: 7.1, th: 0.04, phi: 1.55, target: [0.05, 0.25, 0], min: 2.5, max: 18, fov: 38 },
       foc: {
         // целият препарат (≈4 × 4 ед.) винаги в кадър; етапът само леко измества/завърта към структурата от текста
         cyc: FOC_R,
@@ -260,7 +260,7 @@
     if (typeof ORG === "undefined") { console.warn("cardio-3d: няма ORG"); return; }
     // „Реалистичен“: осветление от среда (RoomEnvironment, ACES) и влажен clearcoat; „Опростен“: същият препарат, само насочени светлини, матов
     if (REAL) ORG.env(G).catch(() => null).then(() => { if (!ctx.dead) G.ren.toneMappingExposure = 1.0; });
-    ORG.load("heart_a4c", REAL ? { deepen: -0.1, variation: 0.2, dark: 0.4, tint: [0.84, 0.66, 0.7], scale: 6.0, clearcoat: 0.4, env: 0.65 } : { clearcoat: 0, roughness: 0.82, variation: 0.06, deepen: -0.14 }).then(g => { if (!ctx.dead) loadA4(ctx, T, sc, g); else g.userData.dispose(); })
+    ORG.load("heart_a4c", REAL ? { deepen: -0.24, variation: 0.3, dark: 0.5, tint: [0.8, 0.62, 0.65], scale: 9.0, clearcoat: 0.25, env: 0.5, roughness: 0.8 } : { clearcoat: 0, roughness: 0.82, variation: 0.06, deepen: -0.14 }).then(g => { if (!ctx.dead) loadA4(ctx, T, sc, g); else g.userData.dispose(); })
       .catch(e => { if (!ctx.dead) console.warn("cardio-3d: heart_a4c", e && e.message); });
     ORG.credit(G.cv.parentNode, ["heart_a4c"]);
   }
@@ -332,9 +332,9 @@
           .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRg = rgw; vCv = cav; transformed = gQ0;");
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec2 uAct; varying vec2 vRg; varying float vCv;")
           // кухини: ендокард — по-тъмен, наситено тъмночервен (без жълто), влажен (гладък, лъскав)
-          .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.5, vCv); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.5, 0.3, 0.33), vCv);")
+          .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.5, vCv); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.4, 0.22, 0.25), vCv);")
           .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef CLEARCOAT\n material.clearcoat = mix(material.clearcoat, 0.5, vCv); material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.3, vCv);\n#endif")
-          .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= mix(1.0, 0.45, vCv); reflectedLight.directDiffuse *= mix(1.0, 0.75, vCv); reflectedLight.indirectSpecular *= mix(1.0, 0.22, vCv);")
+          .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= mix(1.0, 0.45, vCv); reflectedLight.directDiffuse *= mix(1.0, 0.75, vCv); reflectedLight.indirectSpecular *= mix(0.55, 0.15, vCv);")
           .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.42, 0.035, 0.04) * (uAct.x * vRg.x + uAct.y * vRg.y);"); };
       m.customProgramCacheKey = () => "cardioA4";
       const mesh = new T.Mesh(geo, m); mesh.frustumCulled = false; mesh.userData.valve = isMV ? 1 : isTV ? 2 : 0;
@@ -354,7 +354,7 @@
     for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { let v = -9; for (let d = -R; d <= R; d++) { const q = a + d; if (q >= 0 && q < N && zm[b * N + q] > v) v = zm[b * N + q]; } tmp[b * N + a] = v; }
     for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { let v = -9; for (let d = -R; d <= R; d++) { const q = b + d; if (q >= 0 && q < N && tmp[q * N + a] > v) v = tmp[q * N + a]; } zm[b * N + a] = v; }
     ctx.items.forEach(m => { const P = m.geometry.attributes.position.array, n = P.length / 3, C = new Float32Array(n);
-      if (!m.userData.valve) for (let i = 0; i < n; i++) { const k = cell(P[3 * i], P[3 * i + 1]); C[i] = k < 0 ? 0 : sm2(0.07, 0.38, zm[k] - P[3 * i + 2]); }
+      if (!m.userData.valve) for (let i = 0; i < n; i++) { const k = cell(P[3 * i], P[3 * i + 1]); C[i] = k < 0 ? 0 : sm2(0.05, 0.3, zm[k] - P[3 * i + 2]); }
       m.geometry.setAttribute("cav", new T.BufferAttribute(C, 1)); });
   }
   // ---------- деформация във вершинния шейдър (GPU); defJS() е същото на CPU (етикети, измервания) ----------
