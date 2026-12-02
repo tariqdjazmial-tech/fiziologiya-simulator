@@ -738,7 +738,7 @@ vec3 defP(vec3 p0){
       if (ctx.vm.textContent !== t) ctx.vm.textContent = t;
     }
   }
-  // ≤4 етикета на етап, 12,5 px, поставени в празното място до структурата (без застъпване)
+  // ≤5 етикета на етап, 12,5 px, поставени в празното място до структурата (без застъпване)
   const LBL = s => `<span style="font-size:12.5px">${s}</span>`;
   function labels(ctx, stg, S) {
     const out = ctx.labOut, lp = ctx.lp; out.length = 0; let n = 0;
@@ -750,8 +750,8 @@ vec3 defP(vec3 p0){
     const TVt = () => { const h = LMA.tv; put(TT(TX.tvl), h[0], h[1] - 0.3, 0); };
     const AOt = () => { put(TT(TX.aoF), avD.x, avD.y - 0.15, 0.3); };
     const PVt = () => { const q = PX.f(-0.4, -0.8, 0); put(TT(TX.pvl), q[0], q[1], 0.1); };
-    const VCt = () => { const q = PX.f(0.62, -0.98, 0); put(TT(TX.vcl), q[0], q[1], 0.1); };
-    const PAt = () => { const q = PX.f(0.34, 0.08, 0.3); put(TT(TX.paF), q[0], q[1], q[2]); };
+    const VCt = () => { const q = PX.f(0.6, -0.62, 0); put(TT(TX.vcl), q[0], q[1], 0.1); };
+    const PAt = () => { const q = PX.f(0.38, 0.26, 0.3); put(TT(TX.paF), q[0], q[1], q[2]); };
     const VAL = s_ => put(s_, -2.55, 0.9, 0);          // число в празното място вляво от сърцето
     if (stg === 0) { LAt(); MVt(); LVt(); PVt(); VAL(fill(TT(TX.qMV), fx(Math.max(0, S.Q_mv), 0))); }
     else if (stg === 1) { LAt(); MVt(); LVt(); VCt(); VAL(fill(TT(TX.pLA), fx(S.P_la, 1))); }
