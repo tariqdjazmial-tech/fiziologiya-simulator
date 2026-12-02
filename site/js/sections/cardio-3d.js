@@ -72,7 +72,7 @@
     lv: L("ЛК", "LV"), la: L("ЛП", "LA"), ao: L("Аорта", "Aorta"), mvl: L("Митрална клапа", "Mitral valve"), avl: L("Аортна клапа", "Aortic valve"), pvl: L("Бел. вени", "Pulm. veins"),
     pLV: L("P ЛК # mmHg", "LV P # mmHg"), pAO: L("P ао # mmHg", "Aortic P # mmHg"), pLA: L("P ЛП # mmHg", "LA P # mmHg"), qMV: L("Q митр. # mL/s", "Q mitral # mL/s"), qAV: L("Q аорт. # mL/s", "Q aortic # mL/s"),
     grad: L("градиент # mmHg", "gradient # mmHg"), rf: L("регург. # %", "regurg. # %"), back: L("обратна струя", "backflow jet"),
-    slow: L("забавено ×# · t = # s", "slowed ×# · t = # s"), live: L("на живо · t = # s", "live · t = # s"), rec: L("запис на цикъла…", "recording the cycle…"),
+    slow: L("забавено ×# (етапът ×#) · t = # s", "slowed ×# (stage ×#) · t = # s"), live: L("на живо · t = # s", "live · t = # s"), rec: L("запис на цикъла…", "recording the cycle…"),
     hint: L("избери пресет „Аортна стеноза“ или „Митрална регургитация“", "choose the “Aortic stenosis” or “Mitral regurgitation” preset"),
     phase: L("Фаза #", "Phase #"), sPh: L("Фаза", "Phase"), sV: L("Обем ЛК", "LV volume"), sP: L("P ЛК / аорта", "LV / aortic P"), sPla: L("P ЛП", "LA P"), sQ: L("Q митр. / аорт.", "Q mitral / aortic"),
     sSV: L("Ударен обем", "Stroke volume"), sSW: L("Ударна работа", "Stroke work"), sEF: L("EF", "EF"), sGr: L("Градиент ЛК–аорта", "LV–aorta gradient"), sRF: L("Регургитантна фракция", "Regurgitant fraction"),
@@ -329,6 +329,9 @@
       const used = ctx.mUsed || (ctx.mUsed = new Set()); let m = o.material; if ((isMV || isTV) && used.has(m)) m = m.clone(); used.add(m); m.side = T.DoubleSide;
       const ob = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => { if (ob) ob(sh, r); sh.uniforms.uAct = ctx.uAct; Object.assign(sh.uniforms, ctx.U);
+        // vOP (покойна позиция) идва от ORG.material (organs.js: „varying vec3 vOP“ + „vOP=position“ в двата шейдъра); ако го няма — добавя се тук (без двойна декларация)
+        if (!/varying vec3 vOP/.test(sh.vertexShader)) { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOP = position;"); }
+        if (!/varying vec3 vOP/.test(sh.fragmentShader)) sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;");
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 rgw; attribute float cav, cut; varying vec2 vRg; varying float vCv, vCt, vAt, vVl;\n" + DEF_GLSL)
           .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n gQ0 = defP(position);" +
             "\n { vec3 n0 = normalize(objectNormal), t1 = normalize(cross(n0, abs(n0.x) < 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), t2 = cross(n0, t1);" +
@@ -423,11 +426,14 @@
       D[4 * i] = S[i] ? Math.round(clamp(Math.max(dE[i], 0.004) / 0.3, 0, 1) * 255) : 0; D[4 * i + 1] = Math.round(clamp(dX[i] / 0.3, 0, 1) * 255);
       D[4 * i + 2] = Math.round((cx[i] / l * 0.5 + 0.5) * 255); D[4 * i + 3] = Math.round((cy[i] / l * 0.5 + 0.5) * 255); }
     const tex = new T.DataTexture(D, M, M, T.RGBAFormat); tex.magFilter = T.LinearFilter; tex.minFilter = T.LinearFilter; tex.needsUpdate = true;
+    // епикардна мазнина: главно в AV браздите (латерално на МК и ТК), в предната интервентрикуларна бразда до върха и над ДК (x, y, радиус, дебелина)
+    const fp = (x, y, r, t) => { const q = PX.f(x, y, 0); return new T.Vector4(q[0], q[1], r, t); };
+    ctx.U.uFat = { value: [fp(-0.68, -0.3, 0.55, 0.06), fp(0.82, -0.15, 0.6, 0.07), fp(0.1, 1.05, 0.5, 0.05), fp(0.85, 0.45, 0.6, 0.04)] };
     ctx.capTex = tex; ctx.U.uCapT = { value: tex }; ctx.U.uCapO = { value: new T.Vector2(X0, X0) }; ctx.U.uCapS = { value: 1 / (M * g) };
   }
   // срез (миокард): снопчета по стената (подендокардно и подепикардно — по дължина, в средния слой — напречно срязани, зърнисто),
   // по-светъл тънък ендокард, тънък бледорозов подепикарден слой (мастна тъкан — без жълто); цялата тъкан: по-малко наситена, червено-кафява
-  const CAP_GLSL = low => `uniform sampler2D uCapT; uniform vec2 uCapO; uniform float uCapS;
+  const CAP_GLSL = low => `uniform sampler2D uCapT; uniform vec2 uCapO; uniform float uCapS; uniform vec4 uFat[4];
 float cH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float cN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(cH(i), cH(i + vec2(1.0, 0.0)), f.x), mix(cH(i + vec2(0.0, 1.0)), cH(i + vec2(1.0, 1.0)), f.x), f.y); }
 void capTissue(vec3 p, inout vec3 col, inout float rough, out float w, out vec2 nb){
@@ -450,7 +456,7 @@ void capTissue(vec3 p, inout vec3 col, inout float rough, out float w, out vec2 
   vec3 myo = vec3(0.07, 0.013, 0.011) * (0.55 + 0.9 * fib) * (1.0 - 0.55 * cl);
   float e = 1.0 - smoothstep(0.005, 0.018, dE);
   myo = mix(myo, vec3(0.15, 0.055, 0.058), 0.65 * e);
-  float fw = 0.025 + 0.05 * cN(p.xy * 5.0), fa = (1.0 - smoothstep(fw * 0.5, fw, dX)) * (0.65 + 0.35 * cN(p.xy * 80.0));
+  float fw = 0.006 + 0.012 * cN(p.xy * 5.0); for (int i = 0; i < 4; i++) { vec2 q = p.xy - uFat[i].xy; fw += uFat[i].w * exp(-dot(q, q) / (uFat[i].z * uFat[i].z)); } fw *= 0.8 + 0.4 * cN(p.xy * 9.0); float fa = (1.0 - smoothstep(fw * 0.5, fw, dX)) * (0.65 + 0.35 * cN(p.xy * 80.0));
   myo = mix(myo, vec3(0.26, 0.11, 0.105), 0.85 * fa);
   col = mix(col, myo, 0.9 * w);${window.__capDbg ? " col = vec3(w, f.r, f.g);" : ""}
   rough = mix(rough, 0.62 - 0.12 * fa, w);
@@ -690,7 +696,7 @@ vec3 defP(vec3 p0){
     } else {
       // непрекъснато пускане с „изкривено“ време: прозорецът на етапа — забавено (Dl s), останалото от цикъла — по-бързо (≈0,45× реално);
       // скоростта се сменя плавно (smoothstep по τ) → положението е C¹, без замръзване и без връщане назад (по-рано: пауза 0,45 s + скок към началото)
-      const w = P.win[stg] || [0, P.T], Dl = stg <= 4 ? 2.6 : 3.6, spS = w[1] / Dl, full = w[1] >= P.T * 0.98;
+      const w = P.win[stg] || [0, P.T], Dl = stg <= 4 ? Math.min(2.6, 12 * w[1]) : 3.6, spS = w[1] / Dl, full = w[1] >= P.T * 0.98;
       if (ctx.stgKey !== stg || ctx.ver !== P.ver) { if (ctx.stgKey !== stg) { ctx.ptau = w[0]; if (ctx.stgKey >= 0) ctx.blend = 0.5; } ctx.stgKey = stg; ctx.ver = P.ver; }
       let sp = spS;
       if (!full) { const T = P.T, rl = Math.min(0.05, 0.25 * w[1]); let d = ((ctx.ptau - w[0]) % T + T) % T; if (d > (T + w[1]) / 2) d -= T;     // d < 0: точно преди прозореца
@@ -701,7 +707,7 @@ vec3 defP(vec3 p0){
       if (ctx.fixF != null) tau = ((ctx.fixF % 1) + 1) % 1 * P.T;      // отладка: замразен момент от цикъла
       const f = tau / P.T * NB, b0 = Math.floor(f) % NB, u = f - Math.floor(f), br = Math.round(f) % NB;
       for (let j = 0; j < RF.length; j++) { const a = P.f[RF[j]]; S[RF[j]] = DISC[RF[j]] ? a[br] : crI(a, b0, u); }
-      S.tau = tau; S.T = P.T; S.slow = full ? 1 / spS : Dl / w[1]; S.ok = true; ctx.slowK = 1 / sp;
+      S.tau = tau; S.T = P.T; S.slow = 1 / sp; S.slowW = 1 / spS; S.ok = true; ctx.slowK = 1 / sp;
     }
     // прескачане (нов прозорец/цикъл): пружините връщат формата плавно, без скок
     if (ctx.prevV != null && (Math.abs(S.V_lv - ctx.prevV) > 8 || Math.abs(S.V_la - ctx.prevVla) > 8)) ctx.blend = 0.5;
@@ -849,7 +855,7 @@ vec3 defP(vec3 p0){
     legend(ctx, S);
     if (ctx.vm && ctx.frame % 6 === 0) {
       ctx.vm.style.display = "block";
-      const t = S.ok ? fill(TT(TX.slow), fx(S.slow, S.slow < 10 ? 1 : 0), fx(S.tau, 2)) : ctx.play.ok ? fill(TT(TX.live), fx(S.tau, 2)) : TT(TX.rec);
+      const t = S.ok ? fill(TT(TX.slow), fx(S.slow, S.slow < 10 ? 1 : 0), fx(S.slowW, S.slowW < 10 ? 1 : 0), fx(S.tau, 2)) : ctx.play.ok ? fill(TT(TX.live), fx(S.tau, 2)) : TT(TX.rec);
       if (ctx.vm.textContent !== t) ctx.vm.textContent = t;
     }
   }
