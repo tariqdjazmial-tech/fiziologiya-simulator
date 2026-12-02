@@ -178,7 +178,8 @@
     $q("#egLr").onclick = () => { X.lr = S.p.lr ? 0 : 1; };
     $q("#egDex").onclick = () => { X.dex = S.p.dex ? 0 : 1; };
     const iv = setInterval(sync, 250); (window.__cleanups = window.__cleanups || []).push(() => clearInterval(iv));
-    // 3D над картата
+    // 3D над картата (само ако 3D файлът е зареден)
+    if (!(window.SEC3D && SEC3D[ID])) return;
     const box = document.createElement("div");
     box.innerHTML = typeof wrap3D === "function" ? wrap3D("w3" + ID, innerWidth <= 700 ? Math.min(460, Math.round(innerHeight * 0.62)) : 460) : `<div id="w3${ID}" style="height:460px"></div>`;
     const w3 = box.firstElementChild; card.parentNode.insertBefore(w3, card);
