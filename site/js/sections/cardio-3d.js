@@ -260,7 +260,7 @@
     if (typeof ORG === "undefined") { console.warn("cardio-3d: няма ORG"); return; }
     // „Реалистичен“: осветление от среда (RoomEnvironment, ACES) и влажен clearcoat; „Опростен“: същият препарат, само насочени светлини, матов
     if (REAL) ORG.env(G).catch(() => null).then(() => { if (!ctx.dead) G.ren.toneMappingExposure = 1.0; });
-    ORG.load("heart_a4c", REAL ? { deepen: -0.14, variation: 0.2, dark: 0.4, tint: [0.92, 0.8, 0.82], scale: 6.0 } : { clearcoat: 0, roughness: 0.82, variation: 0.06, deepen: -0.14 }).then(g => { if (!ctx.dead) loadA4(ctx, T, sc, g); else g.userData.dispose(); })
+    ORG.load("heart_a4c", REAL ? { deepen: -0.1, variation: 0.2, dark: 0.4, tint: [0.84, 0.66, 0.7], scale: 6.0, clearcoat: 0.4, env: 0.65 } : { clearcoat: 0, roughness: 0.82, variation: 0.06, deepen: -0.14 }).then(g => { if (!ctx.dead) loadA4(ctx, T, sc, g); else g.userData.dispose(); })
       .catch(e => { if (!ctx.dead) console.warn("cardio-3d: heart_a4c", e && e.message); });
     ORG.credit(G.cv.parentNode, ["heart_a4c"]);
   }
@@ -332,14 +332,14 @@
           .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRg = rgw; vCv = cav; transformed = gQ0;");
         sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec2 uAct; varying vec2 vRg; varying float vCv;")
           // кухини: ендокард — по-тъмен, наситено тъмночервен (без жълто), влажен (гладък, лъскав)
-          .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.34, vCv); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.56, 0.36, 0.40), vCv);")
-          .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef CLEARCOAT\n material.clearcoat = mix(material.clearcoat, 1.0, vCv); material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.1, vCv);\n#endif")
-          .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= mix(1.0, 0.5, vCv); reflectedLight.directDiffuse *= mix(1.0, 0.8, vCv);")
+          .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.5, vCv); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.5, 0.3, 0.33), vCv);")
+          .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef CLEARCOAT\n material.clearcoat = mix(material.clearcoat, 0.5, vCv); material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.3, vCv);\n#endif")
+          .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= mix(1.0, 0.45, vCv); reflectedLight.directDiffuse *= mix(1.0, 0.75, vCv); reflectedLight.indirectSpecular *= mix(1.0, 0.22, vCv);")
           .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.42, 0.035, 0.04) * (uAct.x * vRg.x + uAct.y * vRg.y);"); };
       m.customProgramCacheKey = () => "cardioA4";
       const mesh = new T.Mesh(geo, m); mesh.frustumCulled = false; mesh.userData.valve = isMV ? 1 : isTV ? 2 : 0;
       if (isMV || isTV) {   // платната: тънка влажна съединителна тъкан, леко прозрачна (розово-сиво, без кремаво)
-        m.transparent = true; m.opacity = 0.9; m.depthWrite = true; mesh.renderOrder = 2; if (m.color) m.color.multiply(new T.Color(0xbe8088));
+        m.transparent = true; m.opacity = 0.84; m.depthWrite = true; mesh.renderOrder = 2; if (m.color) m.color.multiply(new T.Color(0xa8707a));
         m.roughness = 0.42; if (m.clearcoat != null && m.clearcoat > 0) m.clearcoat = 0.8; }
       grp.add(mesh); ctx.items.push(mesh);
     });
@@ -404,7 +404,7 @@ vec3 defP(vec3 p0){
   vec3 p = p0;
   if (dv.x > 0.5) { float w = dv.y, b = lf > 0.0 ? sin(3.14159 * lf) : 0.0;
     float a = selF(uAng, dv.x) * w + uWv * w * w * (1.0 - 0.5 * w) + selF(uBl, dv.x) * b;
-    vec3 h = hingeOf(dv.x); vec2 dd = p.xy - h.xy; p.xy = h.xy + mat2(cos(a), sin(a), -sin(a), cos(a)) * dd; }
+    vec3 h = hingeOf(dv.x); vec2 dd = p.xy - h.xy; p.xy = h.xy + mat2(cos(a), sin(a), -sin(a), cos(a)) * dd; p.z -= 0.07 * b * (0.6 + 0.4 * w); }   // платното — извито (корито), не плоско
   p += (p0 - uLc) * uKla * dv.z + (p0 - uRc) * uKla * wra;
   return dv.w < 0.001 ? ventL(p) : dv.w > 0.999 ? ventR(p) : mix(ventL(p), ventR(p), dv.w); }`;
   const DCT = Math.cos(200 * Math.PI / 180), DST = Math.sin(200 * Math.PI / 180);
