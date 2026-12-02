@@ -62,10 +62,10 @@
   // ---------- текстове (BG → EN) ----------
   const TX = {
     title: L("Сърдечен цикъл в 3D: лявото сърце", "Cardiac cycle in 3D: the left heart"),
-    intro: L("Фронтален (4-кухинен) разрез на истинско човешко сърце — фотограметрия на препарат, истински мащаб. Стените се движат по модела: основата слиза към върха, стената се удебелява, лека торзия; митралната и трикуспидалната клапа се отварят и затварят. Кръвта не е показана — кухините са като на срязан препарат. Аортната клапа е пред среза.",
-      "Frontal (four-chamber) cut through a real human heart — photogrammetry of a specimen, true scale. The walls move according to the model: the base descends towards the apex, the wall thickens, with slight twist; the mitral and tricuspid valves open and close. Blood is not shown — the chambers look as in a cut specimen. The aortic valve lies in front of the cut."),
-    introS: L("Същият 4-кухинен препарат с по-проста светлина (без отражения от среда). Стените и клапите се движат по модела; кръвта не е показана. Всяка фаза се пуска забавено от последния цикъл.",
-      "The same four-chamber specimen with simpler lighting (no environment reflections). The walls and valves move according to the model; blood is not shown. Each phase is replayed in slow motion from the last cycle."),
+    intro: L("Фронтален (4-кухинен) разрез на истинско човешко сърце — фотограметрия на препарат, истински мащаб. Стените се движат по модела: основата слиза към върха, стената се удебелява, лека торзия; митралната и трикуспидалната клапа се отварят и затварят. Кръвта не е показана като течност: пътят ѝ е начертан с ленти като при 4D flow ЯМР (червено — артериална, синьо — венозна; ширината ∝ дебита, вълните се движат по посоката на потока). Аортната клапа е пред среза.",
+      "Frontal (four-chamber) cut through a real human heart — photogrammetry of a specimen, true scale. The walls move according to the model: the base descends towards the apex, the wall thickens, with slight twist; the mitral and tricuspid valves open and close. Blood is not drawn as a fluid: its path is traced with ribbons as in 4D flow MRI (red — arterial, blue — venous; width ∝ flow rate, the pulses travel in the direction of flow). The aortic valve lies in front of the cut."),
+    introS: L("Същият 4-кухинен препарат с по-проста светлина (без отражения от среда). Стените и клапите се движат по модела; пътят на кръвта е показан с ленти (4D flow). Всяка фаза се пуска забавено от последния цикъл.",
+      "The same four-chamber specimen with simpler lighting (no environment reflections). The walls and valves move according to the model; the path of blood is shown with ribbons (4D flow). Each phase is replayed in slow motion from the last cycle."),
     mA: L("Фазите", "The phases"), mB: L("Криви и клапи", "Curves and valves"), cA: L("Един удар", "One beat"), cB: L("Wiggers, PV, патология", "Wiggers, PV, pathology"),
     lv: L("ЛК", "LV"), la: L("ЛП", "LA"), ao: L("Аорта", "Aorta"), mvl: L("Митрална клапа", "Mitral valve"), avl: L("Аортна клапа", "Aortic valve"), pvl: L("Бел. вени", "Pulm. veins"),
     pLV: L("P ЛК # mmHg", "LV P # mmHg"), pAO: L("P ао # mmHg", "Aortic P # mmHg"), pLA: L("P ЛП # mmHg", "LA P # mmHg"), qMV: L("Q митр. # mL/s", "Q mitral # mL/s"), qAV: L("Q аорт. # mL/s", "Q aortic # mL/s"),
@@ -78,7 +78,7 @@
     vax: L("обем ЛК, mL", "LV volume, mL"), pax: L("P ЛК, mmHg", "LV P, mmHg"), sv: L("SV = # mL", "SV = # mL"), sw: L("SW = # J", "SW = # J"), vw: L("v-вълна", "v wave"), aw: L("a-вълна", "a wave"),
     gr: L("градиент", "gradient"), prev: L("преди", "before"),
     tvl: L("Трикуспидална клапа", "Tricuspid valve"), aoF: L("към аортата (пред среза)", "to the aorta (in front of the cut)"), lvot: L("изходен тракт", "outflow tract"),
-    rv: L("ДК", "RV"),
+    rv: L("ДК", "RV"), paF: L("към бел. артерия", "to the pulm. artery"), vcl: L("Кухи вени", "Venae cavae"),
     arj: L("АР струя", "AR jet"), msj: L("МС струя", "MS jet"), asj: L("АС струя", "AS jet")
   };
   const PH = ["", L("изоволумично съкращение", "isovolumic contraction"), L("бързо изтласкване", "rapid ejection"), L("бавно изтласкване", "reduced ejection"),
@@ -87,7 +87,8 @@
   const LGR = {
     endo: ["#5e1a22", L("ендокард, кухини (без кръв)", "endocardium, chambers (no blood)"), "box"],
     tis: ["#a86870", L("миокард (срез)", "myocardium (cut)"), "box"],
-    valv: ["#b88488", L("клапи и хорди", "valves and chordae"), "box"], act: [C.red, L("съкращение (светене)", "contraction (glow)"), "box"]
+    valv: ["#b88488", L("клапи и хорди", "valves and chordae"), "box"], act: [C.red, L("съкращение (светене)", "contraction (glow)"), "box"],
+    art: ["#c4343c", L("артериален поток (ЛК)", "arterial flow (LV)")], ven: ["#3d6fc4", L("венозен поток (ДК)", "venous flow (RV)")]
   };
   const LG = {
     red: [C.red, L("кръв, P ЛК", "blood, LV P")], pink: [C.pink, L("регургитация", "regurgitation")], vio: [C.vio, L("ЛП, P ЛП", "LA, LA P"), "box"],
@@ -95,7 +96,7 @@
     teal: [C.teal, L("обем ЛК (контур)", "LV volume (contour)")], tealB: [C.teal, L("V ЛК", "LV V")], blue: [C.blue, L("P аорта", "aortic P")]
   };
   const LGc = { red: [C.red, L("P ЛК, PV примка", "LV P, PV loop")], gB: [C.g2, "EDPVR", "box"] };
-  const legFor = (mech, tb) => (mech === "curves" ? [LGc.red, LG.blue, LG.vio, LG.tealB, LG.valB, LGc.gB] : [LGR.tis, LGR.endo, LGR.valv, LGR.act]);
+  const legFor = (mech, tb) => (mech === "curves" ? [LGc.red, LG.blue, LG.vio, LG.tealB, LG.valB, LGc.gB] : [LGR.tis, LGR.endo, LGR.valv, LGR.act, LGR.art, LGR.ven]);
   const isReal = () => !(typeof MK !== "undefined" && MK.real === false);
   const LEG = legFor("cyc", false);
   [LGR, LGc].forEach(G_ => Object.keys(G_).forEach(k => { const [c, bg, sh] = G_[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[bg]) EN[i + bg] = i + EN[bg]; }));
@@ -344,6 +345,7 @@
       grp.add(mesh); ctx.items.push(mesh);
     });
     cavity(ctx, T);
+    try { buildFlow(ctx, T, sc); } catch (e) { console.warn("cardio-3d: flow", e && e.message); }
     ctx.real = true;
   }
   // кухини (ендокард): дълбочина под местния ръб на среза — решетка от max z (покой), разширена с max-филтър ≈0,35 ед.
@@ -351,11 +353,100 @@
     const G = 0.05, X0 = -2.8, N = 112, R = 7, zm = new Float32Array(N * N).fill(-9), tmp = new Float32Array(N * N);
     const cell = (x, y) => { const a = Math.floor((x - X0) / G), b = Math.floor((y - X0) / G); return a < 0 || b < 0 || a >= N || b >= N ? -1 : b * N + a; };
     ctx.items.forEach(m => { if (m.userData.valve) return; const P = m.geometry.attributes.position.array; for (let i = 0; i < P.length; i += 3) { const k = cell(P[i], P[i + 1]); if (k >= 0 && P[i + 2] > zm[k]) zm[k] = P[i + 2]; } });
+    ctx.zg = { fl: zm.slice(), rim: zm, cell };      // дъно (без разширяване) и ръб на среза — за пътищата на потока
     for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { let v = -9; for (let d = -R; d <= R; d++) { const q = a + d; if (q >= 0 && q < N && zm[b * N + q] > v) v = zm[b * N + q]; } tmp[b * N + a] = v; }
     for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { let v = -9; for (let d = -R; d <= R; d++) { const q = b + d; if (q >= 0 && q < N && tmp[q * N + a] > v) v = tmp[q * N + a]; } zm[b * N + a] = v; }
     ctx.items.forEach(m => { const P = m.geometry.attributes.position.array, n = P.length / 3, C = new Float32Array(n);
       if (!m.userData.valve) for (let i = 0; i < n; i++) { const k = cell(P[3 * i], P[3 * i + 1]); C[i] = k < 0 ? 0 : sm2(0.05, 0.3, zm[k] - P[3 * i + 2]); }
       m.geometry.setAttribute("cav", new T.BufferAttribute(C, 1)); });
+  }
+  // ---------- пътища на кръвта в стил „4D flow MRI pathlines“ (без течност и частици) ----------
+  // Контролни точки в M (x, y по среза; dz = явна дълбочина за входове/изходи, null → в кухината: дъно + 60 % до ръба на среза);
+  // g = сегмент по пътя: 0 вход от вените (Q_pv), 1 през AV клапата към върха (Q_mv), 2 по преградата към изходния тракт (Q_av).
+  // Канали: 0 ляво сърце, 1 дясно сърце (моделът няма отделни десни потоци → същите Q_pv/Q_mv/Q_av: в стационарно състояние
+  // ударните обеми на двете камери са равни; закъснението между тях (≈20–40 ms) не е показано), 2 митрална, 3 аортна регургитация.
+  const FLP = (() => {
+    const AO = [[-0.1, -0.12, -0.1, 2], [-0.08, -0.22, 0.25, 2], [-0.04, -0.32, 0.7, 2], [0.0, -0.4, 1.3, 2]];
+    const PA = [[0.18, -0.12, 0.05, 2], [0.1, -0.3, 0.45, 2], [-0.02, -0.5, 0.85, 2], [-0.15, -0.66, 1.25, 2]];
+    const L = [], fan = [-1, 0, 1];
+    L.push({ k: 0, a: 1, b: 1, p: [[-0.8, -0.92, -0.45, 0], [-0.64, -0.76, null, 0], [-0.52, -0.55, null, 0.55], [-0.44, -0.34, null, 1], [-0.45, -0.08, null, 1], [-0.47, 0.22, null, 1], [-0.42, 0.55, null, 1], [-0.33, 0.78, null, 1.25], [-0.2, 0.8, null, 1.6], [-0.1, 0.6, null, 2], [-0.05, 0.3, null, 2], [-0.06, 0.04, null, 2]].concat(AO) });
+    L.push({ k: 0, a: 1, b: 1, p: [[-0.12, -0.94, -0.45, 0], [-0.2, -0.76, null, 0], [-0.27, -0.53, null, 0.55], [-0.29, -0.32, null, 1], [-0.31, -0.04, null, 1], [-0.32, 0.3, null, 1], [-0.27, 0.58, null, 1.3], [-0.17, 0.6, null, 1.7], [-0.11, 0.38, null, 2], [-0.09, 0.12, null, 2]].concat(AO.map(a => [a[0] + 0.03, a[1] + 0.02, a[2], 2])) });
+    L.push({ k: 1, a: 1, b: 1, p: [[0.5, -1.12, -0.3, 0], [0.5, -0.86, null, 0], [0.55, -0.56, null, 0.55], [0.56, -0.3, null, 1], [0.58, 0.0, null, 1], [0.58, 0.36, null, 1], [0.5, 0.7, null, 1.25], [0.38, 0.76, null, 1.6], [0.29, 0.5, null, 2], [0.23, 0.2, null, 2], [0.2, 0.0, null, 2]].concat(PA) });
+    L.push({ k: 1, a: 1, b: 1, p: [[0.86, -0.5, -0.5, 0], [0.72, -0.46, null, 0.2], [0.55, -0.42, null, 0.6], [0.42, -0.3, null, 1], [0.38, -0.04, null, 1], [0.4, 0.3, null, 1], [0.37, 0.56, null, 1.3], [0.3, 0.46, null, 1.7], [0.25, 0.22, null, 2], [0.22, 0.02, null, 2]].concat(PA.map(a => [a[0] + 0.03, a[1] + 0.02, a[2], 2])) });
+    fan.forEach(o => L.push({ k: 2, a: 0, b: 1, p: [[-0.33, -0.16, null, 0], [-0.33, -0.3, null, 0], [-0.34 + 0.05 * o, -0.5, null, 0], [-0.35 + 0.13 * o, -0.72, null, 0], [-0.36 + 0.2 * o, -0.88, null, 0]] }));
+    fan.forEach(o => L.push({ k: 3, a: 0, b: 1, p: [[-0.05, -0.26, 0.2, 0], [-0.1, -0.12, -0.08, 0], [-0.14, 0.08, null, 0], [-0.18 + 0.05 * o, 0.3, null, 0], [-0.22 + 0.12 * o, 0.5, null, 0]] }));
+    return L;
+  })();
+  const FL_COL = [["#b3262e", "#d6424a"], ["#2f5fb3", "#4c7fd6"], ["#c23a42", "#e06a72"], ["#c23a42", "#e06a72"]];
+  const FL_VS = () => `attribute vec3 tg; attribute vec4 fa; attribute float sd;
+uniform float uPh[4]; uniform vec3 uI[4]; uniform float uHw[4]; uniform vec3 uCa[4], uCb[4];
+varying float vS, vV, vI, vU, vPh, vJ; varying vec3 vCa, vCb;
+${DEF_GLSL}
+void main(){
+  int k = int(fa.z + 0.5); float g = fa.y, u = fa.w; vec3 I3 = uI[k];
+  float I = k < 2 ? mix(mix(I3.x, I3.y, smoothstep(0.7, 1.0, g)), I3.z, smoothstep(1.7, 2.0, g)) : I3.x;
+  vec3 c = defP(position), c2 = defP(position + tg * 0.02), T = normalize(c2 - c), V = normalize(cameraPosition - c);
+  vec3 sv = cross(T, V); sv = length(sv) > 1e-4 ? normalize(sv) : vec3(1.0, 0.0, 0.0);
+  float jet = k >= 2 ? 1.0 : 0.0;
+  float hw = uHw[k] * (0.3 + 0.7 * min(I, 1.3)) * mix(0.55 + 0.45 * smoothstep(0.0, 0.08, u) * (1.0 - 0.6 * smoothstep(0.85, 1.0, u)), 0.45 + 1.9 * u * u, jet);
+  vS = fa.x; vV = sd; vI = I; vU = u; vPh = uPh[k]; vJ = jet; vCa = uCa[k]; vCb = uCb[k];
+  gl_Position = projectionMatrix * viewMatrix * vec4(c + sv * sd * hw, 1.0); }`;
+  const FL_FS = `uniform float uK; varying float vS, vV, vI, vU, vPh, vJ; varying vec3 vCa, vCb;
+void main(){
+  float av = abs(vV), e = 1.0 - smoothstep(0.55, 1.0, av), core = 1.0 - smoothstep(0.2, 0.62, av), vis = smoothstep(0.02, 0.2, vI);
+  float f = fract(vS * uK * (1.0 + vJ) - vPh + 0.32 * abs(vV));
+  float pl = smoothstep(0.5, 0.95, f) * (1.0 - smoothstep(0.95, 1.0, f));
+  float fade = mix(smoothstep(0.0, 0.12, vU) * (1.0 - smoothstep(0.8, 1.0, vU)), smoothstep(0.0, 0.06, vU) * (1.0 - smoothstep(0.45, 1.0, vU)), vJ);
+  vec3 col = mix(vCa, vCb, vU); col = mix(col, col + 0.6 * (vec3(1.0) - col), pl * core);
+  col *= mix(0.3, 1.0, core);                                                                     // мек тъмен кант (сянка) — отделя лентата от тъканта
+  float a = vis * e * fade * mix(0.3, 0.4 + 0.55 * pl, core);
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(col, a);
+#ifdef DBG
+ gl_FragColor = vec4(vU, vI, float(vJ), 1.0);
+#endif
+ }`;
+  function buildFlow(ctx, T, sc) {
+    if (!ctx.U || !ctx.zg) return;
+    const low = ctx.low, Z = ctx.zg, s = PX.s;
+    const zIn = (x, y) => { const c = Z.cell(x, y); if (c < 0) return 0; const f = Z.fl[c], r = Z.rim[c]; return r - f > 0.12 ? Math.max(f + 0.04, r - 0.07) : r + 0.03; };
+    const P = [], TG = [], FA = [], SD = [], DV = [], WR = [], IDX = [];
+    FLP.forEach(L => {
+      const pts = L.p.map(a => { const q = PX.f(a[0], a[1], a[2] == null ? 0 : a[2]); return new T.Vector3(q[0], q[1], a[2] == null ? zIn(q[0], q[1]) : q[2]); });
+      const cu = new T.CatmullRomCurve3(pts, false, "centripetal"), len = cu.getLength(), N = Math.max(16, Math.round(len * (low ? 14 : 30))), n = pts.length - 1, base = P.length / 3;
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, p = cu.getPointAt(u), t = cu.getTangentAt(u), tt = cu.getUtoTmapping(u) * n, j = Math.min(n - 1, Math.floor(tt)), g = L.p[j][3] + (L.p[j + 1][3] - L.p[j][3]) * (tt - j);
+        const mx = (DCT * p.x + DST * p.y) / s + PX.C0[0], my = (-DST * p.x + DCT * p.y) / s + PX.C0[1];
+        const wRV = sm2(0.04, 0.17, mx), wLA = (1 - sm2(-0.42, -0.3, my)) * (1 - sm2(0.0, 0.12, mx)), wRA = (1 - sm2(-0.4, -0.28, my)) * sm2(0.05, 0.17, mx);
+        for (const sd of [-1, 1]) { P.push(p.x, p.y, p.z); TG.push(t.x, t.y, t.z); FA.push(u * len, g, L.k, u); SD.push(sd); DV.push(0, 0, wLA, wRV); WR.push(wRA); }
+        if (i < N) { const a = base + 2 * i; IDX.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      }
+    });
+    const geo = new T.BufferGeometry(), A = (a, k) => new T.BufferAttribute(new Float32Array(a), k);
+    geo.setAttribute("position", A(P, 3)); geo.setAttribute("tg", A(TG, 3)); geo.setAttribute("fa", A(FA, 4)); geo.setAttribute("sd", A(SD, 1));
+    geo.setAttribute("dv", A(DV, 4)); geo.setAttribute("wra", A(WR, 1)); geo.setAttribute("lf", A(new Array(SD.length).fill(0), 1)); geo.setIndex(IDX);
+    const lin = h => { const c = new T.Color(h); return new T.Vector3(c.r, c.g, c.b); };
+    const uni = Object.assign({}, ctx.U, { uPh: { value: [0, 0, 0, 0] }, uI: { value: [0, 1, 2, 3].map(() => new T.Vector3()) }, uHw: { value: [0.085, 0.085, 0.04, 0.04] },
+      uCa: { value: FL_COL.map(c => lin(c[0])) }, uCb: { value: FL_COL.map(c => lin(c[1])) }, uK: { value: 1.7 } });
+    const mat = new T.ShaderMaterial({ uniforms: uni, vertexShader: FL_VS(), fragmentShader: FL_FS, transparent: true, depthWrite: false, depthTest: !window.__flowNoDepth, side: T.DoubleSide, blending: T.NormalBlending, defines: window.__flowNoDepth ? { DBG: 1 } : {} });
+    const mesh = new T.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 4; sc.add(mesh);
+    ctx.flow = { mesh, U: uni, K: [{}, {}, {}, {}, {}], ph: [0, 0, 0, 0] };
+  }
+  // кадър: видимост/ширина ∝ Q (пружина, без скокове), скорост на импулсите ∝ Q/площ на отвора (с горна граница срещу трептене)
+  function flowUpd(ctx, S, mech) {
+    const F = ctx.flow; if (!F) return;
+    F.mesh.visible = mech === "cyc"; if (!F.mesh.visible) return;
+    const p = S.p || {}, slow = Math.max(1, ctx.slowK || 1), w = 30 / slow, dt = ctx.rdt, K = F.K, U = F.U, sdt = clamp(num(ctx.simDt, 0), 0, 0.05);
+    const qpv = num(S.Q_pv, 0), qmv = num(S.Q_mv, 0), qav = num(S.Q_av, 0);
+    const iPV = spr(K[0], clamp(qpv / 160, 0, 1.3), w, 1, dt), iMV = spr(K[1], clamp(qmv / 380, 0, 1.3), w, 1, dt), iAV = spr(K[2], clamp(qav / 420, 0, 1.3), w, 1, dt);
+    const iMR = spr(K[3], clamp(-qmv / 140, 0, 1.3), w, 1, dt), iAR = spr(K[4], clamp(-qav / 140, 0, 1.3), w, 1, dt);
+    const Amv = 4.5 * clamp(Math.sqrt(0.004 / num(p.Rmv, 0.004)), 0.2, 1), Aav = 3.2 * clamp(Math.sqrt(0.004 / num(p.Rav, 0.004)), 0.2, 1);   // cm²
+    const v = (q, A) => Math.max(0, q) / A / 3.7, on = i => sm(i / 0.15);                                                         // ед./s (1 ед. ≈ 3,7 cm)
+    const vf = Math.max(v(qpv, 4.5) * on(iPV), v(qmv, Amv) * on(iMV), v(qav, Aav) * on(iAV));
+    const kk = U.uK.value, adv = (j, vel, cap) => { F.ph[j] = (F.ph[j] + Math.min(cap, kk * vel * sdt)) % 1000; };
+    adv(0, vf, 0.12); adv(1, vf, 0.12); adv(2, v(-qmv, 0.5), 0.2); adv(3, v(-qav, 0.4), 0.2);
+    const I = U.uI.value; I[0].set(iPV, iMV, iAV); I[1].set(iPV, iMV, iAV); I[2].set(iMR, 0, 0); I[3].set(iAR, 0, 0);
+    for (let j = 0; j < 4; j++) U.uPh.value[j] = F.ph[j];
   }
   // ---------- деформация във вершинния шейдър (GPU); defJS() е същото на CPU (етикети, измервания) ----------
   // ЛК: локални координати около централната линия на кухината в среза — t (в равнината на среза, ⟂ на оста), d (дълбочина).
@@ -640,6 +731,7 @@ vec3 defP(vec3 p0){
     ctx.rdt = clamp(num(dt, 0.016), 0, 0.1);
     const S = sample(ctx, stg, dt, raw);
     applyGeom(ctx, S);
+    flowUpd(ctx, S, mech);
     hud(ctx, stg, S);
     camFix(ctx, stg);
     labels(ctx, stg, S);
@@ -654,18 +746,21 @@ vec3 defP(vec3 p0){
   const LBL = s => `<span style="font-size:12.5px">${s}</span>`;
   function labels(ctx, stg, S) {
     const out = ctx.labOut, lp = ctx.lp; out.length = 0; let n = 0;
-    const put = (t, x, y, z) => { if (n >= 4) return; const q = lp[n++]; q[0] = LBL(t); q[1].set(x, y, z); out.push(q); };
+    const put = (t, x, y, z) => { if (n >= 5) return; const q = lp[n++]; q[0] = LBL(t); q[1].set(x, y, z); out.push(q); };
     const { A, ax, Lv, sL, e1, mvD, avD, yL } = ctx, t = ctx.tv2;
     const LVt = () => { t.copy(A).addScaledVector(ax, Lv * sL * 0.45); put(TT(TX.lv), t.x, t.y, -0.1); };
     const LAt = () => { t.copy(ctx.mv).addScaledVector(yL, 0.75 * clamp(ctx.sLa, 0.8, 1.3)).add(ctx.dMV); put(TT(TX.la), t.x, t.y, -0.1); };
     const MVt = () => { t.copy(mvD).addScaledVector(e1, 0.55); put(TT(TX.mvl), t.x, t.y, 0); };
     const TVt = () => { const h = LMA.tv; put(TT(TX.tvl), h[0], h[1] - 0.3, 0); };
     const AOt = () => { put(TT(TX.aoF), avD.x, avD.y - 0.15, 0.3); };
+    const PVt = () => { const q = PX.f(-0.62, -0.95, 0); put(TT(TX.pvl), q[0], q[1], 0.1); };
+    const VCt = () => { const q = PX.f(0.5, -1.12, 0); put(TT(TX.vcl), q[0], q[1], 0.1); };
+    const PAt = () => { const q = PX.f(-0.15, -0.66, 1.25); put(TT(TX.paF), q[0], q[1], q[2]); };
     const VAL = s_ => put(s_, -2.55, 0.9, 0);          // число в празното място вляво от сърцето
-    if (stg === 0) { LAt(); MVt(); LVt(); VAL(fill(TT(TX.qMV), fx(Math.max(0, S.Q_mv), 0))); }
-    else if (stg === 1) { LAt(); MVt(); LVt(); VAL(fill(TT(TX.pLA), fx(S.P_la, 1))); }
+    if (stg === 0) { LAt(); MVt(); LVt(); PVt(); VAL(fill(TT(TX.qMV), fx(Math.max(0, S.Q_mv), 0))); }
+    else if (stg === 1) { LAt(); MVt(); LVt(); VCt(); VAL(fill(TT(TX.pLA), fx(S.P_la, 1))); }
     else if (stg === 2) { MVt(); TVt(); LVt(); VAL(fill(TT(TX.pLV), fx(S.P_lv, 0))); }
-    else if (stg === 3) { AOt(); LVt(); VAL(fill(TT(TX.pAO), fx(S.P_ao, 0))); }
+    else if (stg === 3) { AOt(); PAt(); LVt(); VAL(fill(TT(TX.pAO), fx(S.P_ao, 0))); }
     else if (stg === 4) { MVt(); LVt(); VAL(fill(TT(TX.pLV), fx(S.P_lv, 0))); }
     else if (stg === 5) { LVt(); LAt(); }
     else if (stg === 6) LVt();
