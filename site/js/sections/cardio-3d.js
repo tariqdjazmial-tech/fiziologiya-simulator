@@ -30,7 +30,8 @@
   // ---------- цветове (ZC / 3D_API.md; без зелено и жълто) ----------
   const C = { red: "#e03131", dark: "#7a1a1a", blue: "#1c7ed6", vio: "#9c36b5", teal: "#0c8599", pink: "#c2566b", org: "#e8590c", gray: "#868e96", g2: "#495057" };
   // пътища на потока (4D flow): 0 ляво сърце (оксигенирана), 1 дясно (дезоксигенирана), 2/3 регургитантни струи (C.pink — като в легендата)
-  const FL_COL = [["#e5484d", "#ff8a8f"], ["#2f5fb3", "#4c7fd6"], [C.pink, "#e48a9c"], [C.pink, "#e48a9c"]];
+  const RG_COL = "#e8849a";   // регургитантна струя: светлорозово (по-светло от лявата лента и от тъканта)
+  const FL_COL = [["#e5484d", "#ff8a8f"], ["#2f5fb3", "#4c7fd6"], [RG_COL, "#f4b3c2"], [RG_COL, "#f4b3c2"]];
 
   // ---------- heart_a4c (UMCG): M = (свят GLB − c)·k (най-голям размер 3); сцена = s·Rz(θ)·(M − C0) ----------
   // В M: разрезът (фронтален, 4 кухини) гледа към +z при z ≈ 0,45; върхът е горе, ЛК вляво, ЛП долу-вляво (зад него — низходящата аорта).
@@ -91,7 +92,7 @@
     tis: ["#6e2a28", L("миокард, епикард (срез)", "myocardium, epicardium (cut)"), "box"],
     valv: ["#b88488", L("клапи и хорди", "valves and chordae"), "box"], act: [C.red, L("съкращение (светене)", "contraction (glow)"), "box"],
     art: [FL_COL[0][0], L("оксигенирана кръв (ляво сърце)", "oxygenated blood (left heart)")], ven: [FL_COL[1][0], L("дезоксигенирана кръв (дясно сърце)", "deoxygenated blood (right heart)")],
-    rg: [C.pink, L("регургитация (струя)", "regurgitant jet")]
+    rg: [RG_COL, L("регургитация (струя)", "regurgitant jet")]
   };
   const LG = {
     red: [C.red, L("кръв, P ЛК", "blood, LV P")], pink: [C.pink, L("регургитация", "regurgitation")], vio: [C.vio, L("ЛП, P ЛП", "LA, LA P"), "box"],
@@ -581,7 +582,7 @@ void main(){
     const qtv = Math.max(0, qmv, qAt(ctx, S, "Q_mv", -0.02)) * fR, qpa = Math.max(0, qAt(ctx, S, "Q_av", 0.01), qAt(ctx, S, "Q_av", -0.03)) * fR;
     const iMR = fIa(K[3], dt, -qmv, 110), iAR = fIa(K[4], dt, -qav, 80);
     // вихри: ЛК — ∝ трансмитралната скорост, бавно затихва; аортната регургитация го разрушава; дилатацията (EDV) го прави голям, централен и бавен
-    const vxL = sprA(K[8], vM * MS2U, 9, 4, dt), vxR = sprA(K[9], qtv / 450 * MS2U, 9, 4, dt), dis = 1 - 0.8 * clamp(iAR, 0, 1);
+    const vxL = sprA(K[8], vM * MS2U, 5, 3, dt), vxR = sprA(K[9], qtv / 450 * MS2U, 5, 3, dt), dis = 1 - 0.8 * clamp(iAR, 0, 1);
     const dil = fSw(K[14], dt, clamp((num(raw.EDV, 120) - 145) / 35, 0, 1), 3), Vla = num(S.V_la, 50);
     const V = F.V, Ic = F.Ic, Wc = F.Wc, iMV = fIa(K[1], dt, qmv, 380), iAV = fIa(K[2], dt, qav, 420);   // [канал·4 + област]
     V[0] = qpv / 4.5 / 3.7; V[1] = vM * MS2U; V[2] = Math.max(vA * MS2U, 0.35 * vxL * dis * (1 - 0.6 * dil)); V[3] = vA * MS2U;
