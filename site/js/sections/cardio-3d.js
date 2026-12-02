@@ -25,7 +25,7 @@
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   const sm = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
   const tab = (X, Y, x) => { const n = X.length - 1; if (x <= X[0]) return Y[0]; if (x >= X[n]) return Y[n]; let i = 1; while (X[i] < x) i++; return Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]); };
-  const LOW = () => (typeof LOWGPU !== "undefined" && !!LOWGPU);
+  const LOW = () => (typeof LOWGPU !== "undefined" && !!LOWGPU) || (typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /Mac|iPad/.test(navigator.platform || navigator.userAgent));   // iPadOS се представя като Mac
 
   // ---------- цветове (ZC / 3D_API.md; без зелено и жълто) ----------
   const C = { red: "#e03131", dark: "#7a1a1a", blue: "#1c7ed6", vio: "#9c36b5", teal: "#0c8599", pink: "#c2566b", org: "#e8590c", gray: "#868e96", g2: "#495057" };
@@ -254,6 +254,7 @@
     (window.__cleanups = window.__cleanups || []).push(() => dispose(ctx));
     if (typeof MK !== "undefined") { try { MK.usedView = typeof curView !== "undefined" ? curView : location.hash; } catch (e) { /* без превключвател */ } }
     const low = LOW(), sc = G.scene, REAL = isReal();
+    if (low && G.ren && G.ren.setPixelRatio) { const ph = Math.min(screen.width, screen.height) < 600; G.ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, ph ? 1.25 : 1.5)); }   // iPad ≤1,5, телефон ≤1,25
     ctx.low = low; ctx.rec = mkBuf(); ctx.play = mkBuf(); ctx.ghost = { V: new Float32Array(NB), P: new Float32Array(NB), ok: false }; ctx.lastTc = -1; ctx.sig = null;
     ctx.S = {}; ctx.frame = 0; ctx.tl = 0; ctx.hold = 0; ctx.stgKey = -1; ctx.om = 0; ctx.omV = 0; ctx.oa = 0; ctx.omax = 1; ctx.vib = 0; ctx.vibT = 9; ctx.vibA = 0; ctx.vibR = 0; ctx.vibRT = 9;
     ctx.dMV = new T.Vector3(); ctx.dAV = new T.Vector3(); ctx.mvD = new T.Vector3(); ctx.avD = new T.Vector3();
@@ -532,15 +533,18 @@ void main(){
   // кадър: видимост/ширина ∝ Q (пружина, без скокове), скорост на импулсите ∝ Q/площ на отвора (с горна граница срещу трептене)
   // асиметрична пружина: плавно нарастване, бързо угасване (в ИВК/ИВР, когато Q ≤ 0, лентата изгасва)
   function sprA(o, g, wUp, wDn, dt) { if (o.x == null) { o.x = g; o.v = 0; return g; } if (g <= 0.001 && o.x < 0.02) { o.x = 0; o.v = 0; return 0; } return Math.max(0, spr(o, g, g < o.x ? wDn : wUp, 1, dt)); }
+  const fIa = (o, q, ref, wU, wD, dt) => sprA(o, q > 0 ? clamp(q / ref, 0, 1.3) : 0, wU, wD, dt);
+  const fv = (q, A) => Math.max(0, q) / A / 3.7;                                                       // ед./s (1 ед. ≈ 3,7 cm)
+  const advPh = (ph, j, kk, sdt, cap, vel) => { ph[j] = (ph[j] + cap * Math.tanh(kk * vel * sdt / cap)) % 1000; };
   // стойност от записания цикъл с отместване по време (s); без запис — текущата
   function qAt(ctx, S, k, off) { const P = ctx.play; if (!P.ok || !S.ok) return num(S[k], 0); const tau = ((S.tau + off) % P.T + P.T) % P.T, f = tau / P.T * NB, b0 = Math.floor(f) % NB; return crI(P.f[k], b0, f - Math.floor(f)); }
   // кадър: видимост/ширина ∝ Q, скорост на импулсите ∝ Q/площ на отвора (своя фаза за всеки сегмент; горна граница срещу трептене)
   function flowUpd(ctx, S, mech) {
     const F = ctx.flow; if (!F) return;
     F.mesh.visible = mech === "cyc"; if (!F.mesh.visible) return;
-    const p = S.p || {}, raw = S.raw || {}, slow = Math.max(1, ctx.slowK || 1), wU = 30 / slow, wD = 140 / slow, dt = ctx.rdt, K = F.K, U = F.U, sdt = clamp(num(ctx.simDt, 0), 0, 0.05);
+    // пружините на видимостта: ≤12–14 rad/s в реално време (≥0,25 s), иначе при бързото пускане лентите „светват/гаснат“ за 2–3 кадъра
+    const p = S.p || {}, raw = S.raw || {}, slow = Math.max(1, ctx.slowK || 1), wU = Math.min(30 / slow, 12), wD = Math.min(140 / slow, 14), dt = ctx.rdt, K = F.K, U = F.U, sdt = clamp(num(ctx.simDt, 0), 0, 0.05);
     for (let j = K.length; j < 8; j++) K.push({});
-    const ia = (j, q, ref) => sprA(K[j], q > 0 ? clamp(q / ref, 0, 1.3) : 0, wU, wD, dt);
     const qpv = num(S.Q_pv, 0), qmv = num(S.Q_mv, 0), qav = num(S.Q_av, 0);
     // дясно сърце: моделът няма отделни десни потоци → същият цикъл, мащабиран до ефективните (forward) ударни обеми
     // (при МР притокът през ТК = Q_mv·(1−RF); при АР изтласкването в РВОТ = Q_av·(1−RF)); T1 след M1 (≈20 ms),
@@ -548,17 +552,19 @@ void main(){
     const RF = clamp(num(raw.RF, 0), 0, 0.9), mr = num(p.Rmr, 1e9) < 1e6 || num(p.Vmvp, 0) > 0, ar = num(p.Rar, 1e9) < 1e6;
     const qtv = Math.max(0, Math.max(qmv, qAt(ctx, S, "Q_mv", -0.02))) * (mr ? 1 - RF : 1);
     const qpa = Math.max(0, qAt(ctx, S, "Q_av", 0.01), qAt(ctx, S, "Q_av", -0.03)) * (ar ? 1 - RF : 1);
-    const iPV = ia(0, qpv, 160), iMV = ia(1, qmv, 380), iAV = ia(2, qav, 420), iVC = ia(5, qpv, 160), iTV = ia(6, qtv, 380), iPA = ia(7, qpa, 420);
-    const iMR = ia(3, -qmv, 110), iAR = ia(4, -qav, 80);
+    const iPV = fIa(K[0], qpv, 160, wU, wD, dt), iMV = fIa(K[1], qmv, 380, wU, wD, dt), iAV = fIa(K[2], qav, 420, wU, wD, dt), iVC = fIa(K[5], qpv, 160, wU, wD, dt), iTV = fIa(K[6], qtv, 380, wU, wD, dt), iPA = fIa(K[7], qpa, 420, wU, wD, dt);
+    const iMR = fIa(K[3], -qmv, 110, wU, wD, dt), iAR = fIa(K[4], -qav, 80, wU, wD, dt);
     const Amv = 4.5 * clamp(Math.sqrt(0.004 / num(p.Rmv, 0.004)), 0.2, 1), Aav = 3.2 * clamp(Math.sqrt(0.004 / num(p.Rav, 0.004)), 0.2, 1);   // cm²
     const Rm = Math.min(num(p.Rmr, 1e9), num(p.Vmvp, 0) > 0 ? num(p.Rmvp, 1e9) : 1e9), Amr = clamp(0.5 * Math.sqrt(0.4 / Rm), 0.05, 1.5), Aar = clamp(0.5 * Math.sqrt(0.6 / num(p.Rar, 1e9)), 0.05, 1.5);   // площ на регургитантния отвор, cm²
-    const v = (q, A) => Math.max(0, q) / A / 3.7;                                                       // ед./s (1 ед. ≈ 3,7 cm)
-    const kk = U.uK.value, ph = F.ph, adv = (j, vel, cap) => { ph[j] = (ph[j] + Math.min(cap, kk * vel * sdt)) % 1000; };
-    adv(0, v(qpv, 4.5), 0.12); adv(1, v(qmv, Amv), 0.12); adv(2, v(qav, Aav), 0.12);
-    adv(3, v(qpv, 4.5), 0.12); adv(4, v(qtv, Amv), 0.12); adv(5, v(qpa, Aav), 0.12);
-    adv(6, v(-qmv, Amr), 0.2); adv(9, v(-qav, Aar), 0.2);
+    // ЕДНА непрекъсната фаза на канал (по-рано — своя за всеки сегмент: на границите импулсите се „двояха“ и изскачаха);
+    // скоростта ѝ = средната на сегментите, претеглена по видимостта им; меко ограничение (tanh) вместо рязко срязване
+    const kk = U.uK.value, ph = F.ph;
+    advPh(ph, 0, kk, sdt, 0.12, (iPV * fv(qpv, 4.5) + iMV * fv(qmv, Amv) + iAV * fv(qav, Aav)) / (iPV + iMV + iAV + 1e-3));
+    advPh(ph, 1, kk, sdt, 0.12, (iVC * fv(qpv, 4.5) + iTV * fv(qtv, Amv) + iPA * fv(qpa, Aav)) / (iVC + iTV + iPA + 1e-3));
+    advPh(ph, 2, kk, sdt, 0.2, fv(-qmv, Amr)); advPh(ph, 3, kk, sdt, 0.2, fv(-qav, Aar));
     const I = U.uI.value; I[0].set(iPV, iMV, iAV); I[1].set(iVC, iTV, iPA); I[2].set(iMR, 0, 0); I[3].set(iAR, 0, 0);
-    for (let j = 0; j < 4; j++) U.uPh.value[j].set(ph[3 * j], ph[3 * j + 1], ph[3 * j + 2]);
+    for (let j = 0; j < 4; j++) U.uPh.value[j].set(ph[j], ph[j], ph[j]);   // шейдърът е същият (смесва три еднакви фази → един и същ импулс)
+    if (ctx.fdbg) ctx.fdbg.push(ph[0], ph[1], iMV, iAV);
   }
 
   // ---------- деформация във вершинния шейдър (GPU); defJS() е същото на CPU (етикети, измервания) ----------
@@ -653,8 +659,8 @@ vec3 defP(vec3 p0){
   function applyGeom(ctx, S) {
     const p = S.p || {}, rdt = ctx.rdt, slow = Math.max(1, ctx.slowK || 1), K = ctx.K || (ctx.K = { V: {}, E: {}, La: {}, Om: {}, Pr: {}, Pl: {} });
     if (ctx.blend > 0) ctx.blend -= rdt;
-    let wG = 160 / slow, wV = 70 / slow; if (!S.ok) { wG = Math.min(wG, 40); wV = Math.min(wV, 30); }   // на живо: моделът стъпва на порции → по-меко (τ ≈ 25 ms)
-    if (ctx.blend > 0) { wG = Math.min(wG, 9); wV = Math.min(wV, 9); }   // при прескачане на прозореца — плавно връщане (~0,4 s)
+    let wG = 160 / slow, wV = Math.min(70 / slow, 26); if (!S.ok) { wG = Math.min(wG, 40); wV = Math.min(wV, 26); }   // на живо: моделът стъпва на порции → по-меко; клапите ≥0,12 s
+    if (ctx.blend > 0) { const b = sm(ctx.blend / 0.6); wG = wG + (Math.min(wG, 9) - wG) * b; wV = wV + (Math.min(wV, 9) - wV) * b; }   // при прескачане — плавно връщане, твърдостта се връща постепенно
     if (ctx.fixF != null) { ["V", "E", "La", "Om", "Pr", "Pl"].forEach(k => { K[k].x = null; }); }
     const V = spr(K.V, clamp(num(S.V_lv, 120), 8, 320), wG, 1, rdt), e = spr(K.E, clamp(num(S.e_lv, 0), 0, 1.2), wG, 1, rdt), Vla = spr(K.La, clamp(num(S.V_la, 50), 5, 400), wG, 1, rdt);
     const x = V / 120, sg = 1 - 0.035 * clamp(e, 0, 1), xr = clamp(V, 8, 320) / 120;
@@ -697,10 +703,13 @@ vec3 defP(vec3 p0){
       // непрекъснато пускане с „изкривено“ време: прозорецът на етапа — забавено (Dl s), останалото от цикъла — по-бързо (≈0,45× реално);
       // скоростта се сменя плавно (smoothstep по τ) → положението е C¹, без замръзване и без връщане назад (по-рано: пауза 0,45 s + скок към началото)
       const w = P.win[stg] || [0, P.T], Dl = stg <= 4 ? Math.min(2.6, 12 * w[1]) : 3.6, spS = w[1] / Dl, full = w[1] >= P.T * 0.98;
-      if (ctx.stgKey !== stg || ctx.ver !== P.ver) { if (ctx.stgKey !== stg) { ctx.ptau = w[0]; if (ctx.stgKey >= 0) ctx.blend = 0.5; } ctx.stgKey = stg; ctx.ver = P.ver; }
+      // смяна на етапа: без нулиране — цикълът продължава и плавно „влиза“ в новия прозорец (без скок на формата)
+      if (ctx.ptau == null) { ctx.ptau = w[0]; ctx.spS = { x: null }; }
+      ctx.stgKey = stg; ctx.ver = P.ver;
       let sp = spS;
-      if (!full) { const T = P.T, rl = Math.min(0.05, 0.25 * w[1]); let d = ((ctx.ptau - w[0]) % T + T) % T; if (d > (T + w[1]) / 2) d -= T;     // d < 0: точно преди прозореца
+      if (!full) { const T = P.T, rl = Math.min(0.1, 0.4 * w[1]); let d = ((ctx.ptau - w[0]) % T + T) % T; if (d > (T + w[1]) / 2) d -= T;     // d < 0: точно преди прозореца
         const wg = sm((d + rl) / rl) * (1 - sm((d - w[1]) / rl)); sp = Math.max(spS, 0.45) + (spS - Math.max(spS, 0.45)) * wg; }
+      sp = Math.max(0.02, spr(ctx.spS, sp, 7, 1, Math.min(dt, 0.1)));                // скоростта на пускане — пружина в реално време (≈0,4 s), без стъпки
       const adv = Math.min(dt, 0.05) * sp; ctx.ptau = ((ctx.ptau + adv) % P.T + P.T) % P.T;
       ctx.simDt = adv;
       let tau = ctx.ptau;
@@ -710,7 +719,7 @@ vec3 defP(vec3 p0){
       S.tau = tau; S.T = P.T; S.slow = 1 / sp; S.slowW = 1 / spS; S.ok = true; ctx.slowK = 1 / sp;
     }
     // прескачане (нов прозорец/цикъл): пружините връщат формата плавно, без скок
-    if (ctx.prevV != null && (Math.abs(S.V_lv - ctx.prevV) > 8 || Math.abs(S.V_la - ctx.prevVla) > 8)) ctx.blend = 0.5;
+    if (ctx.prevV != null && (Math.abs(S.V_lv - ctx.prevV) > 8 || Math.abs(S.V_la - ctx.prevVla) > 8)) ctx.blend = 0.6;
     ctx.prevV = S.V_lv; ctx.prevVla = S.V_la;
     return S;
   }
@@ -840,7 +849,7 @@ vec3 defP(vec3 p0){
 
   // ---------- кадър ----------
   function update(ctx, i, u, dt) {
-    ctx.frame++; if (ctx.fixDt) dt = ctx.fixDt;      // отладка: фиксиран кадър (измерване на плавността при 60 fps)
+    ctx.frame++; if (ctx.fixDt) dt = ctx.fixDt; const t0 = ctx.prof ? performance.now() : 0;      // отладка: фиксиран кадър (измерване на плавността при 60 fps)
     const mech = (ctx.st && ctx.st.mech) || "cyc", stg = mech === "curves" ? 5 + i : i;
     let raw = null; try { raw = ctx.get(); } catch (e) { raw = null; }
     if (!raw || !isFinite(raw.V_lv) || !isFinite(raw.tc)) raw = MOCK();
@@ -851,6 +860,7 @@ vec3 defP(vec3 p0){
     flowUpd(ctx, S, mech);
     hud(ctx, stg, S);
     camFix(ctx, stg);
+    if (ctx.prof) ctx.prof.push(performance.now() - t0);
     labels(ctx, stg, S);
     legend(ctx, S);
     if (ctx.vm && ctx.frame % 6 === 0) {
@@ -929,6 +939,8 @@ vec3 defP(vec3 p0){
     _ctx: null,
     // отладка/проверка (само при извикване): замразяване на момент от цикъла и измервания на кинематиката (cm; 1 ед. ≈ 3,7 cm)
     _pose(f) { const c = this._ctx; if (c) c.fixF = f == null ? null : f; },
+    _ftr() { const c = this._ctx; if (!c) return null; const r = c.fdbg || []; c.fdbg = []; return r; },
+    _prof(on) { const c = this._ctx; if (!c) return null; const r = c.prof || []; c.prof = on ? [] : null; return r; },
     _fixDt(d) { const c = this._ctx; if (c) c.fixDt = d || 0; },
     _dbg() {
       const c = this._ctx; if (!c || !c.G0 || !c.U) return null;
