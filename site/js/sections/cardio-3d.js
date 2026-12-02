@@ -88,7 +88,7 @@
   // легенда: само цветовете, които са в сцената (по изглед; розовото — само при регургитация)
   const LGR = {
     endo: ["#5e1a22", L("ендокард, кухини (без кръв)", "endocardium, chambers (no blood)"), "box"],
-    tis: ["#a86870", L("миокард (срез)", "myocardium (cut)"), "box"],
+    tis: ["#6e2a28", L("миокард, епикард (срез)", "myocardium, epicardium (cut)"), "box"],
     valv: ["#b88488", L("клапи и хорди", "valves and chordae"), "box"], act: [C.red, L("съкращение (светене)", "contraction (glow)"), "box"],
     art: [FL_COL[0][0], L("оксигенирана кръв (ляво сърце)", "oxygenated blood (left heart)")], ven: [FL_COL[1][0], L("дезоксигенирана кръв (дясно сърце)", "deoxygenated blood (right heart)")],
     rg: [C.pink, L("регургитация (струя)", "regurgitant jet")]
@@ -329,22 +329,26 @@
       const used = ctx.mUsed || (ctx.mUsed = new Set()); let m = o.material; if ((isMV || isTV) && used.has(m)) m = m.clone(); used.add(m); m.side = T.DoubleSide;
       const ob = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => { if (ob) ob(sh, r); sh.uniforms.uAct = ctx.uAct; Object.assign(sh.uniforms, ctx.U);
-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 rgw; attribute float cav; varying vec2 vRg; varying float vCv;\n" + DEF_GLSL)
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 rgw; attribute float cav, cut; varying vec2 vRg; varying float vCv, vCt, vAt, vVl;\n" + DEF_GLSL)
           .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n gQ0 = defP(position);" +
             "\n { vec3 n0 = normalize(objectNormal), t1 = normalize(cross(n0, abs(n0.x) < 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), t2 = cross(n0, t1);" +
             " vec3 nn = cross(defP(position + 0.01 * t1) - gQ0, defP(position + 0.01 * t2) - gQ0); if (length(nn) > 1e-9) { nn = normalize(nn); objectNormal = dot(nn, n0) < 0.0 ? -nn : nn; } }")   // нормали от деформацията (крайни разлики) — и на iPad
-          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRg = rgw; vCv = cav; transformed = gQ0;");
-        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec2 uAct; varying vec2 vRg; varying float vCv;")
-          // кухини: ендокард — по-тъмен, наситено тъмночервен (без жълто), влажен (гладък, лъскав)
-          .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.5, vCv); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.4, 0.22, 0.25), vCv);")
-          .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef CLEARCOAT\n material.clearcoat = mix(material.clearcoat, 0.5, vCv); material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.3, vCv);\n#endif")
-          .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= mix(1.0, 0.45, vCv); reflectedLight.directDiffuse *= mix(1.0, 0.75, vCv); reflectedLight.indirectSpecular *= mix(0.55, 0.15, vCv);")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRg = rgw; vCv = cav; vCt = cut; vVl = dv.x > 0.5 ? 1.0 : 0.0; vAt = clamp(rgw.y + wra, 0.0, 1.0) * (1.0 - vVl); transformed = gQ0;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec2 uAct; varying vec2 vRg; varying float vCv, vCt, vAt, vVl;\n" + CAP_GLSL(ctx.low))
+          // тъкан: по-малко наситена, към тъмно червено-кафяво (препарат); запечените в цветовете отблясъци (светло и сиво) → тъкан;
+          // срез: процедурен миокард (CAP_GLSL); кухини: тъмен ендокард, матов; предсърдия: без лъскави петна
+          .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n float capW = 0.0; vec2 capN = vec2(0.0); capTissue(vOP, diffuseColor.rgb, roughnessFactor, capW, capN);" +
+            "\n roughnessFactor = mix(roughnessFactor, 0.62, vCv * (1.0 - capW)); roughnessFactor = mix(roughnessFactor, 0.9, vAt * (1.0 - capW)); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.42, 0.24, 0.25), vCv * (1.0 - capW));")
+          .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n if (capW > 0.001) normal = normalize(normal + capW * (viewMatrix * vec4(capN, 0.0, 0.0)).xyz);")   // релеф на снопчетата
+          .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef CLEARCOAT\n material.clearcoat = mix(material.clearcoat, 0.12, vCv) * (1.0 - 0.9 * vAt * (1.0 - capW)); material.clearcoat = mix(material.clearcoat, 0.3, capW); material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.4, max(vCv, capW));\n#endif")
+          .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= mix(1.0, 0.45, vCv * (1.0 - capW)); reflectedLight.directDiffuse *= mix(1.0, 0.75, vCv * (1.0 - capW));" +
+            " reflectedLight.indirectSpecular *= mix(mix(0.5, 0.12, vCv), 0.35, capW) * (1.0 - 0.7 * vAt * (1.0 - capW)); reflectedLight.directSpecular *= 1.0 - 0.6 * max(vAt, vCv) * (1.0 - capW);")
           .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.42, 0.035, 0.04) * (uAct.x * vRg.x + uAct.y * vRg.y);"); };
       m.customProgramCacheKey = () => "cardioA4";
       const mesh = new T.Mesh(geo, m); mesh.frustumCulled = false; mesh.userData.valve = isMV ? 1 : isTV ? 2 : 0;
       if (isMV || isTV) {   // платната: тънка влажна съединителна тъкан, леко прозрачна (розово-сиво, без кремаво)
-        m.transparent = true; m.opacity = 0.84; m.depthWrite = true; mesh.renderOrder = 2; if (m.color) m.color.multiply(new T.Color(0xa8707a));
-        m.roughness = 0.42; if (m.clearcoat != null && m.clearcoat > 0) m.clearcoat = 0.8; }
+        m.transparent = true; m.opacity = 0.84; m.depthWrite = true; mesh.renderOrder = 2; if (m.color) m.color.multiply(new T.Color(0x8e5a63));
+        m.roughness = 0.6; if (m.clearcoat != null && m.clearcoat > 0) m.clearcoat = 0.25; }
       grp.add(mesh); ctx.items.push(mesh);
     });
     cavity(ctx, T);
@@ -362,7 +366,96 @@
     ctx.items.forEach(m => { const P = m.geometry.attributes.position.array, n = P.length / 3, C = new Float32Array(n);
       if (!m.userData.valve) for (let i = 0; i < n; i++) { const k = cell(P[3 * i], P[3 * i + 1]); C[i] = k < 0 ? 0 : sm2(0.05, 0.3, zm[k] - P[3 * i + 2]); }
       m.geometry.setAttribute("cav", new T.BufferAttribute(C, 1)); });
+    capField(ctx, T, ctx.zg.fl, N, X0, G);
   }
+  // ---------- срез на миокарда („капачка“) ----------
+  // Плоскостта на разреза е част от препарата (фотограметрия), но без структура. Веднъж при зареждане:
+  //  cut — тежест по върховете (нормалата към зрителя и на нивото на местния ръб на среза);
+  //  карта 224² (0,025 ед. ≈ 0,9 mm): R = разстояние до кухината (ендокард), G = до външната страна (епикард), BA = посока на стената (двоен ъгъл).
+  // Шейдърът я чете по покойната позиция (position) → текстурата се движи с GPU деформацията (удебеляването в систола се вижда).
+  function capField(ctx, T, fl, N, X0, G) {
+    const fl2 = new Float32Array(N * N), R2 = 2;
+    for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { let v = -9; for (let j = -R2; j <= R2; j++) for (let i = -R2; i <= R2; i++) { const p = a + i, q = b + j; if (p >= 0 && q >= 0 && p < N && q < N && fl[q * N + p] > v) v = fl[q * N + p]; } fl2[b * N + a] = v; }
+    const M = 224, g = 5.6 / M, occ = new Uint8Array(M * M), sol = new Uint8Array(M * M), vlv = new Uint8Array(M * M);
+    const ras = (P, i0, i1, i2, out) => {   // клетки, чиито центрове са в триъгълника (проекция xy)
+      const x0 = (P[3 * i0] - X0) / g - 0.5, y0 = (P[3 * i0 + 1] - X0) / g - 0.5, x1 = (P[3 * i1] - X0) / g - 0.5, y1 = (P[3 * i1 + 1] - X0) / g - 0.5, x2 = (P[3 * i2] - X0) / g - 0.5, y2 = (P[3 * i2 + 1] - X0) / g - 0.5;
+      const A = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (Math.abs(A) < 1e-9) { const a = Math.round(x0), b = Math.round(y0); if (a >= 0 && b >= 0 && a < M && b < M) out[b * M + a] = 1; return; }
+      const a0 = Math.max(0, Math.ceil(Math.min(x0, x1, x2))), a1 = Math.min(M - 1, Math.floor(Math.max(x0, x1, x2))), b0 = Math.max(0, Math.ceil(Math.min(y0, y1, y2))), b1 = Math.min(M - 1, Math.floor(Math.max(y0, y1, y2)));
+      if (a0 > a1 || b0 > b1) { const a = Math.round((x0 + x1 + x2) / 3), b = Math.round((y0 + y1 + y2) / 3); if (a >= 0 && b >= 0 && a < M && b < M) out[b * M + a] = 1; return; }
+      for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) {
+        const w0 = ((x1 - a) * (y2 - b) - (x2 - a) * (y1 - b)) / A, w1 = ((x2 - a) * (y0 - b) - (x0 - a) * (y2 - b)) / A;
+        if (w0 >= -1e-6 && w1 >= -1e-6 && w0 + w1 <= 1 + 1e-6) out[b * M + a] = 1; }
+    };
+    ctx.items.forEach(m => {
+      const geo = m.geometry, P = geo.attributes.position.array, Nr = geo.attributes.normal.array, n = P.length / 3, CT = new Float32Array(n);
+      if (!m.userData.valve) for (let i = 0; i < n; i++) {
+        const a = Math.floor((P[3 * i] - X0) / G), b = Math.floor((P[3 * i + 1] - X0) / G), k = a < 0 || b < 0 || a >= N || b >= N ? -1 : b * N + a;
+        CT[i] = k < 0 ? 0 : sm2(0.12, 0.45, Nr[3 * i + 2]) * (1 - sm2(0.05, 0.13, fl2[k] - P[3 * i + 2])); }
+      geo.setAttribute("cut", new T.BufferAttribute(CT, 1));
+      const I = geo.index ? geo.index.array : null, nt = I ? I.length / 3 : n / 3;
+      for (let t = 0; t < nt; t++) { const i0 = I ? I[3 * t] : 3 * t, i1 = I ? I[3 * t + 1] : 3 * t + 1, i2 = I ? I[3 * t + 2] : 3 * t + 2;
+        if (m.userData.valve) { ras(P, i0, i1, i2, vlv); continue; }
+        ras(P, i0, i1, i2, occ); if (CT[i0] + CT[i1] + CT[i2] > 1.5) ras(P, i0, i1, i2, sol); }
+    });
+    const morph = (src, r, mx) => { const o = new Uint8Array(M * M); for (let b = 0; b < M; b++) for (let a = 0; a < M; a++) { let v = mx ? 0 : 1;
+      for (let j = -r; j <= r && v !== (mx ? 1 : 0); j++) for (let i = -r; i <= r; i++) { const p = a + i, q = b + j, s = p < 0 || q < 0 || p >= M || q >= M ? 0 : src[q * M + p]; if (mx ? s : !s) { v = mx ? 1 : 0; break; } } o[b * M + a] = v; } return o; };
+    const S = morph(morph(sol, 1, true), 1, false);                          // затваряне: без дупки между върховете
+    const bar = morph(S.map((v, i) => v | vlv[i]), 3, true);                  // преграда за наводняването (затваря процепи ≤ 0,15 ед.)
+    // външност = достижимо от ръба на картата, без да се минава през среза; кухини = затвореното (ЛК, ДК, ЛП, ДП)
+    const ext = new Uint8Array(M * M), st = new Int32Array(M * M); let sp = 0;
+    for (let i = 0; i < M; i++) [i, (M - 1) * M + i, i * M, i * M + M - 1].forEach(k => { if (!bar[k] && !ext[k]) { ext[k] = 1; st[sp++] = k; } });
+    while (sp) { const k = st[--sp], a = k % M, b = (k - a) / M; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => { const p = a + i, q = b + j; if (p < 0 || q < 0 || p >= M || q >= M) return; const kk = q * M + p; if (!bar[kk] && !ext[kk]) { ext[kk] = 1; st[sp++] = kk; } }); }
+    const extG = morph(ext, 3, true).map((v, i) => v & !S[i]);
+    const cham = src => { const d = new Float32Array(M * M), r2 = Math.SQRT2; for (let i = 0; i < M * M; i++) d[i] = src(i) ? 0 : 1e6;
+      for (let b = 0; b < M; b++) for (let a = 0; a < M; a++) { const k = b * M + a; let v = d[k]; if (a > 0) v = Math.min(v, d[k - 1] + 1); if (b > 0) { v = Math.min(v, d[k - M] + 1); if (a > 0) v = Math.min(v, d[k - M - 1] + r2); if (a < M - 1) v = Math.min(v, d[k - M + 1] + r2); } d[k] = v; }
+      for (let b = M - 1; b >= 0; b--) for (let a = M - 1; a >= 0; a--) { const k = b * M + a; let v = d[k]; if (a < M - 1) v = Math.min(v, d[k + 1] + 1); if (b < M - 1) { v = Math.min(v, d[k + M] + 1); if (a < M - 1) v = Math.min(v, d[k + M + 1] + r2); if (a > 0) v = Math.min(v, d[k + M - 1] + r2); } d[k] = v; }
+      for (let i = 0; i < M * M; i++) d[i] = (d[i] - 0.5) * g; return d; };
+    const dE = cham(i => !S[i] && !extG[i]), dX = cham(i => !!extG[i]);
+    // посока на стената: градиент на (dE − dX), изгладен в представяне с двоен ъгъл
+    let cx = new Float32Array(M * M), cy = new Float32Array(M * M);
+    for (let b = 1; b < M - 1; b++) for (let a = 1; a < M - 1; a++) { const k = b * M + a, gx = (dE[k + 1] - dX[k + 1]) - (dE[k - 1] - dX[k - 1]), gy = (dE[k + M] - dX[k + M]) - (dE[k - M] - dX[k - M]), l = Math.hypot(gx, gy);
+      if (l > 1e-9) { const c = (gx * gx - gy * gy) / (l * l), s = 2 * gx * gy / (l * l); cx[k] = c; cy[k] = s; } }
+    for (let it = 0; it < 4; it++) { const nx = new Float32Array(M * M), ny = new Float32Array(M * M);
+      for (let b = 1; b < M - 1; b++) for (let a = 1; a < M - 1; a++) { let sx = 0, sy = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const kk = (b + j) * M + a + i; sx += cx[kk]; sy += cy[kk]; } nx[b * M + a] = sx / 9; ny[b * M + a] = sy / 9; }
+      cx = nx; cy = ny; }
+    const D = new Uint8Array(M * M * 4);
+    for (let i = 0; i < M * M; i++) { const l = Math.hypot(cx[i], cy[i]) || 1;
+      D[4 * i] = S[i] ? Math.round(clamp(Math.max(dE[i], 0.004) / 0.3, 0, 1) * 255) : 0; D[4 * i + 1] = Math.round(clamp(dX[i] / 0.3, 0, 1) * 255);
+      D[4 * i + 2] = Math.round((cx[i] / l * 0.5 + 0.5) * 255); D[4 * i + 3] = Math.round((cy[i] / l * 0.5 + 0.5) * 255); }
+    const tex = new T.DataTexture(D, M, M, T.RGBAFormat); tex.magFilter = T.LinearFilter; tex.minFilter = T.LinearFilter; tex.needsUpdate = true;
+    ctx.capTex = tex; ctx.U.uCapT = { value: tex }; ctx.U.uCapO = { value: new T.Vector2(X0, X0) }; ctx.U.uCapS = { value: 1 / (M * g) };
+  }
+  // срез (миокард): снопчета по стената (подендокардно и подепикардно — по дължина, в средния слой — напречно срязани, зърнисто),
+  // по-светъл тънък ендокард, тънък бледорозов подепикарден слой (мастна тъкан — без жълто); цялата тъкан: по-малко наситена, червено-кафява
+  const CAP_GLSL = low => `uniform sampler2D uCapT; uniform vec2 uCapO; uniform float uCapS;
+float cH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float cN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(cH(i), cH(i + vec2(1.0, 0.0)), f.x), mix(cH(i + vec2(0.0, 1.0)), cH(i + vec2(1.0, 1.0)), f.x), f.y); }
+void capTissue(vec3 p, inout vec3 col, inout float rough, out float w, out vec2 nb){
+  float mx = max(col.r, max(col.g, col.b)), mn = min(col.r, min(col.g, col.b)), lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  float gl = (1.0 - smoothstep(0.3, 0.55, (mx - mn) / max(mx, 1e-4))) * smoothstep(0.02, 0.1, lum) * (1.0 - vVl);   // запечени отблясъци (сиво-бели петна)
+  col = mix(col, vec3(1.0, 0.3, 0.27) * lum * 1.2, gl * 0.85);
+  lum = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(vec3(lum), col, 0.8) * vec3(0.74, 0.56, 0.54);
+  w = 0.0; nb = vec2(0.0);
+  if (vCt < 0.01) return;
+  vec4 f = texture2D(uCapT, (p.xy - uCapO) * uCapS);
+  w = vCt * smoothstep(0.008, 0.03, f.r);
+  if (w < 0.001) return;
+  float dE = f.r * 0.3, dX = f.g * 0.3, a2 = atan(f.a * 2.0 - 1.0, f.b * 2.0 - 1.0) * 0.5;
+  vec2 n = vec2(cos(a2), sin(a2)), t = vec2(-n.y, n.x);
+  float al = dot(p.xy, t), mid = smoothstep(0.025, 0.1, min(dE, dX));
+  float f1 = cN(vec2(al * 5.0, dE * 110.0)), f2 = ${low ? "f1" : "cN(vec2(al * 12.0 + 7.3, dE * 220.0))"};
+  float gr = cN(p.xy * 110.0);
+  float fib = mix(0.6 * f1 + 0.4 * f2, gr, 0.5 * mid);
+  float cl = (1.0 - smoothstep(0.0, 0.06, abs(f1 - 0.5))) * (1.0 - 0.6 * mid);
+  vec3 myo = vec3(0.07, 0.013, 0.011) * (0.55 + 0.9 * fib) * (1.0 - 0.55 * cl);
+  float e = 1.0 - smoothstep(0.005, 0.018, dE);
+  myo = mix(myo, vec3(0.15, 0.055, 0.058), 0.65 * e);
+  float fw = 0.025 + 0.05 * cN(p.xy * 5.0), fa = (1.0 - smoothstep(fw * 0.5, fw, dX)) * (0.65 + 0.35 * cN(p.xy * 80.0));
+  myo = mix(myo, vec3(0.26, 0.11, 0.105), 0.85 * fa);
+  col = mix(col, myo, 0.9 * w);${window.__capDbg ? " col = vec3(w, f.r, f.g);" : ""}
+  rough = mix(rough, 0.62 - 0.12 * fa, w);
+  nb = n * ((fib - 0.5) * 0.45 - 0.3 * cl) * (1.0 - fa); }
+`;
   // ---------- пътища на кръвта в стил „4D flow MRI pathlines“ (без течност и частици) ----------
   // Контролни точки в M (x, y по среза; dz = явна дълбочина за входове/изходи, null → в кухината: дъно + 60 % до ръба на среза);
   // g = сегмент по пътя: 0 вход от вените (Q_pv), 1 през AV клапата към върха (Q_mv), 2 по преградата към изходния тракт (Q_av).
@@ -554,7 +647,8 @@ vec3 defP(vec3 p0){
   function applyGeom(ctx, S) {
     const p = S.p || {}, rdt = ctx.rdt, slow = Math.max(1, ctx.slowK || 1), K = ctx.K || (ctx.K = { V: {}, E: {}, La: {}, Om: {}, Pr: {}, Pl: {} });
     if (ctx.blend > 0) ctx.blend -= rdt;
-    let wG = 160 / slow, wV = 70 / slow; if (ctx.blend > 0) { wG = Math.min(wG, 9); wV = Math.min(wV, 9); }   // при прескачане на прозореца — плавно връщане (~0,4 s)
+    let wG = 160 / slow, wV = 70 / slow; if (!S.ok) { wG = Math.min(wG, 40); wV = Math.min(wV, 30); }   // на живо: моделът стъпва на порции → по-меко (τ ≈ 25 ms)
+    if (ctx.blend > 0) { wG = Math.min(wG, 9); wV = Math.min(wV, 9); }   // при прескачане на прозореца — плавно връщане (~0,4 s)
     if (ctx.fixF != null) { ["V", "E", "La", "Om", "Pr", "Pl"].forEach(k => { K[k].x = null; }); }
     const V = spr(K.V, clamp(num(S.V_lv, 120), 8, 320), wG, 1, rdt), e = spr(K.E, clamp(num(S.e_lv, 0), 0, 1.2), wG, 1, rdt), Vla = spr(K.La, clamp(num(S.V_la, 50), 5, 400), wG, 1, rdt);
     const x = V / 120, sg = 1 - 0.035 * clamp(e, 0, 1), xr = clamp(V, 8, 320) / 120;
@@ -594,17 +688,20 @@ vec3 defP(vec3 p0){
       const T = num(raw.T, 0.833), tc = num(raw.tc, 0); let d = tc - num(ctx.liveTc, tc); if (d < 0) d += T;
       ctx.simDt = d > 0.1 ? 0 : d; ctx.liveTc = tc; S.tau = tc; S.T = T; S.slow = 0; S.ok = false; ctx.slowK = 1;
     } else {
-      const w = P.win[stg] || [0, P.T], Dl = stg <= 4 ? 2.6 : 3.6, sp = w[1] / Dl;
-      if (ctx.stgKey !== stg || ctx.ver !== P.ver) { if (ctx.stgKey !== stg) { ctx.tl = 0; ctx.hold = 0; } ctx.stgKey = stg; ctx.ver = P.ver; ctx.tl = Math.min(ctx.tl, w[1]); }
-      let adv = dt * sp;
-      if (ctx.tl >= w[1]) { adv = 0; ctx.hold += dt; if (ctx.hold > (stg <= 4 ? 0.45 : 0)) { ctx.tl = 0; ctx.hold = 0; } }
-      else ctx.tl = Math.min(w[1], ctx.tl + adv);
+      // непрекъснато пускане с „изкривено“ време: прозорецът на етапа — забавено (Dl s), останалото от цикъла — по-бързо (≈0,45× реално);
+      // скоростта се сменя плавно (smoothstep по τ) → положението е C¹, без замръзване и без връщане назад (по-рано: пауза 0,45 s + скок към началото)
+      const w = P.win[stg] || [0, P.T], Dl = stg <= 4 ? 2.6 : 3.6, spS = w[1] / Dl, full = w[1] >= P.T * 0.98;
+      if (ctx.stgKey !== stg || ctx.ver !== P.ver) { if (ctx.stgKey !== stg) { ctx.ptau = w[0]; if (ctx.stgKey >= 0) ctx.blend = 0.5; } ctx.stgKey = stg; ctx.ver = P.ver; }
+      let sp = spS;
+      if (!full) { const T = P.T, rl = Math.min(0.05, 0.25 * w[1]); let d = ((ctx.ptau - w[0]) % T + T) % T; if (d > (T + w[1]) / 2) d -= T;     // d < 0: точно преди прозореца
+        const wg = sm((d + rl) / rl) * (1 - sm((d - w[1]) / rl)); sp = Math.max(spS, 0.45) + (spS - Math.max(spS, 0.45)) * wg; }
+      const adv = Math.min(dt, 0.05) * sp; ctx.ptau = ((ctx.ptau + adv) % P.T + P.T) % P.T;
       ctx.simDt = adv;
-      let tau = ((w[0] + ctx.tl) % P.T + P.T) % P.T;
+      let tau = ctx.ptau;
       if (ctx.fixF != null) tau = ((ctx.fixF % 1) + 1) % 1 * P.T;      // отладка: замразен момент от цикъла
       const f = tau / P.T * NB, b0 = Math.floor(f) % NB, u = f - Math.floor(f), br = Math.round(f) % NB;
       for (let j = 0; j < RF.length; j++) { const a = P.f[RF[j]]; S[RF[j]] = DISC[RF[j]] ? a[br] : crI(a, b0, u); }
-      S.tau = tau; S.T = P.T; S.slow = 1 / sp; S.ok = true; ctx.slowK = 1 / sp;
+      S.tau = tau; S.T = P.T; S.slow = full ? 1 / spS : Dl / w[1]; S.ok = true; ctx.slowK = 1 / sp;
     }
     // прескачане (нов прозорец/цикъл): пружините връщат формата плавно, без скок
     if (ctx.prevV != null && (Math.abs(S.V_lv - ctx.prevV) > 8 || Math.abs(S.V_la - ctx.prevVla) > 8)) ctx.blend = 0.5;
@@ -737,7 +834,7 @@ vec3 defP(vec3 p0){
 
   // ---------- кадър ----------
   function update(ctx, i, u, dt) {
-    ctx.frame++;
+    ctx.frame++; if (ctx.fixDt) dt = ctx.fixDt;      // отладка: фиксиран кадър (измерване на плавността при 60 fps)
     const mech = (ctx.st && ctx.st.mech) || "cyc", stg = mech === "curves" ? 5 + i : i;
     let raw = null; try { raw = ctx.get(); } catch (e) { raw = null; }
     if (!raw || !isFinite(raw.V_lv) || !isFinite(raw.tc)) raw = MOCK();
@@ -806,6 +903,7 @@ vec3 defP(vec3 p0){
       const G = ctx.G; if (!G) return;
       G.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); });
       if (ctx.hud) ctx.hud.tex.dispose();
+      if (ctx.capTex) ctx.capTex.dispose();
       if (G.scene.environment) { G.scene.environment.dispose(); G.scene.environment = null; }
     } catch (e) { /* вече изчистено */ }
   }
@@ -825,6 +923,7 @@ vec3 defP(vec3 p0){
     _ctx: null,
     // отладка/проверка (само при извикване): замразяване на момент от цикъла и измервания на кинематиката (cm; 1 ед. ≈ 3,7 cm)
     _pose(f) { const c = this._ctx; if (c) c.fixF = f == null ? null : f; },
+    _fixDt(d) { const c = this._ctx; if (c) c.fixDt = d || 0; },
     _dbg() {
       const c = this._ctx; if (!c || !c.G0 || !c.U) return null;
       const T = THREE, CM = 3.7, S = c.S || {}, o = [0, 0, 0], o2 = [0, 0, 0];
