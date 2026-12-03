@@ -242,7 +242,8 @@ function decorate(){
   document.querySelectorAll(".btxt p").forEach(p=>{if(p.dataset.co)return;p.dataset.co=1;if(/^\s*(Клинич|Clinical|В клиниката|In the clinic)/.test(p.textContent)){p.classList.add("co-clin");p.insertAdjacentHTML("afterbegin",`<span class="co-lbl">${ico("steth",15)}${L("Клинична бележка","Clinical note")}</span>`)}});
   document.querySelectorAll(".navfoot .pm svg").forEach(s=>{if(s.dataset.ic)return;s.outerHTML=ico("shield",18).replace('class="lc"','class="lc" data-ic="1"')});
 }
-let tm=0;const mo=new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{decorate();prog()},150)});
+// debounce с гарантиран максимум: при вървяща симулация DOM се мени всеки ~130 ms и чистият debounce никога не стига до decorate() → иконките на менюто изчезваха
+let tm=0,tFirst=0;const mo=new MutationObserver(()=>{const now=Date.now();if(!tFirst)tFirst=now;clearTimeout(tm);const run=()=>{tFirst=0;decorate();prog()};if(now-tFirst>300)run();else tm=setTimeout(run,150)});
 function start(){addBar();decorate();prog();mo.observe(document.body,{childList:true,subtree:true});addEventListener("hashchange",()=>setTimeout(prog,300));setInterval(prog,4000)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

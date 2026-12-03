@@ -57,7 +57,7 @@ function decorate(root){
   if(tab&&!tab.querySelector(":scope > .fs-bar")){const bar=document.createElement("div");bar.className="fs-bar";
     const b=document.createElement("button");b.type="button";b.className="fs-tab";b._t=tab;b.addEventListener("click",()=>toggle(tab));bar.appendChild(b);tab.insertBefore(bar,tab.firstChild)}
   setIcons(!!cur)}
-let tm=0;const mo=new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>decorate(document),60)});
+let tm=0,tF=0;const mo=new MutationObserver(()=>{const now=Date.now();if(!tF)tF=now;clearTimeout(tm);const run=()=>{tF=0;decorate(document)};if(now-tF>250)run();else tm=setTimeout(run,60)});
 const start=()=>{decorate(document);mo.observe(document.body,{childList:true,subtree:true})};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 window.__fs={enter,exit};
