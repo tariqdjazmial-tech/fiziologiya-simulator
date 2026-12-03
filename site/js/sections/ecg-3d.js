@@ -6,8 +6,12 @@
    y = нагоре, z = напред. Електрическа рамка (Frank) → three.js: (x, −y, −z).
    Електродите: (x, y) от spec.electrodes → лъч от оста на торса към кожата (първото пресичане) → дискът „ляга“ по нормалата.
    Крайниковите — на дисталната предмишница и подбедрицата (диагностична ЕКГ, AHA 2007), не по Mason–Likar.
-   Стените на сърцето: тегла по върховете (нормала + радиален вектор от оста на ЛК, маска камера/ДК от makeRealHeart);
-   коронарните артерии са тръби по бразди, изчислени от геометрията (АВ бразда = горният ръб на камерите, IV бразди = граница ЛК/ДК).
+   Стените на сърцето (етапи 4–5): всеки връх на камерите се разпределя по 6 територии (дял на единицата, плавни граници):
+   преграда = ивицата по предната IV бразда (граница ЛК/ДК отпред), ДК = свободната стена (маска rv от makeRealHeart),
+   ЛК → softmax по посоката на повърхността (нормала + радиален вектор от оста на ЛК) спрямо посоките на стените от spec (inj_u);
+   върхът отива към предната (LAD), базалните задни сегменти — към задната. Етикетите на отвежданията стоят там, където
+   положителният полюс на отвеждането „гледа“ стената (максимум на cos между посоката на отвеждането и нормалата в територията).
+   Коронарните артерии са тръби по бразди, изчислени от геометрията (АВ бразда = горният ръб на камерите, IV бразди = граница ЛК/ДК).
    Камерата: критично затихнала пружина (C¹, точно решение — не зависи от честотата на кадрите), собствено завъртане с пръст.
    Вход: th, M, vz, jx, jy, jz, ph, I…aVF, V1…V9, V3R, V4R, ST_<отв.>, axis, axisClass, quad, isoLead, trans, einth, RR,
    p:{HR, axis, Mq, ST, wall, grp, lr, dex}.
@@ -33,7 +37,9 @@
   function spr(s, g, w, dt) { const y = s.x - g, c = s.v + w * y, e = Math.exp(-w * dt); s.x = g + (y + c * dt) * e; s.v = (s.v - w * c * dt) * e; return s.x; }
 
   // ---------- цветове (ZC / 3D_API.md; без зелено, жълто, златисто, кремаво) ----------
-  const C = { red: "#e03131", blue: "#1c7ed6", vio: "#9c36b5", kv: "#7950f2", org: "#f76707", act: "#e8590c", gray: "#868e96", g2: "#495057", el: "#dee2e6", lm: "#adb5bd", wh: "#f8f9fa", dark: "#343a40" };
+  const C = { red: "#e03131", blue: "#1c7ed6", vio: "#9c36b5", kv: "#7950f2", org: "#f76707", act: "#e8590c", gray: "#868e96", g2: "#495057", el: "#dee2e6", lm: "#adb5bd", wh: "#f8f9fa", dark: "#343a40", art: "#ff8787" };
+  // цвят на всяка територия (код на стената 1…6 от spec.walls): долна, странична, предна, преграда, задна, ДК
+  const TC = [null, "#1c7ed6", "#f06595", "#f76707", "#9c36b5", "#7950f2", "#74c0fc"];
 
   // ---------- геометрия от spec.json (cm, рамка на торса) ----------
   const SA_M = [0, 0.545, 0.108];           // стерналният ъгъл в patient.txt (m): ставата манубриум–тяло (BodyParts3D) по средната линия, върху кожата
@@ -107,24 +113,28 @@
       "Средният вектор на QRS се проектира върху всяко отвеждане: A = |V|·cos(θ − θ отв.). I и aVF положителни → норма. Отвеждането с QRS ≈ 0 е перпендикулярно на оста. Най-голям QRS има отвеждането, успоредно на вектора.",
       "The mean QRS vector projects onto every lead: A = |V|·cos(θ − θ lead). I and aVF positive → normal. The lead with QRS ≈ 0 is perpendicular to the axis. The largest QRS is in the lead parallel to the vector."]
   ];
-  const STG = SD.map(a => { L(a[0], a[1]); L(a[2], a[3]); L(a[5], a[6]); EN["#. " + a[0]] = "#. " + a[1]; EN["#. " + a[2]] = "#. " + a[3]; return { t: a[0], short: a[2], badge: a[4], d: a[5] }; });
+  const STG = SD.map(a => { L(a[0], a[1]); L(a[2], a[3]); L(a[5], a[6]); EN["#. " + a[0]] = "#. " + a[1]; EN["#. " + a[2]] = "#. " + a[3]; EN[a[4] + ". " + a[0]] = a[4] + ". " + a[1]; EN["<span>" + a[4] + "</span>" + a[2]] = "<span>" + a[4] + "</span>" + a[3]; return { t: a[0], short: a[2], badge: a[4], d: a[5] }; });
   // легенда по етап (3–7 реда; само цветове, които са в сцената)
   const LR = {
     el: [C.el, L("електрод, ос на отвеждане (+)", "electrode, lead axis (+)")], gnd: [C.gray, L("RL — земя; отрицателна половина", "RL — ground; negative half")],
     cab: [C.g2, L("кабел", "cable")], act: [C.act, L("възбуждане (по фазата)", "excitation (by phase)")],
     lm: [C.lm, L("ориентир: междуребрие, линия", "landmark: intercostal space, line")], bone: ["#c3c3c8", L("ребра и стернум", "ribs and sternum"), "box"],
     dim: [C.gray, L("вече поставени V1–V6", "V1–V6 already placed")],
-    wall: [C.red, L("огледана стена, избрана група", "viewed wall, selected group")], art: [C.kv, L("коронарна артерия", "coronary artery"), "box"],
+    t1: [TC[1], L("долна: II, III, aVF", "inferior: II, III, aVF")], t2: [TC[2], L("странична: I, aVL, V5–V6", "lateral: I, aVL, V5–V6")],
+    t3: [TC[3], L("предна: V3–V4", "anterior: V3–V4")], t4: [TC[4], L("преграда: V1–V2", "septum: V1–V2")],
+    t5: [TC[5], L("задна: V7–V9", "posterior: V7–V9")], t6: [TC[6], L("дясна камера: V3R, V4R", "right ventricle: V3R, V4R")],
+    art: [C.art, L("коронарна артерия на стената", "coronary artery of the wall"), "box"], bas: [C.vio, L("басейн на артерията", "territory of the artery")],
     mir: [C.gray, L("огледален образ (пунктир)", "mirror image (dashed)")],
     stU: [C.red, L("ST↑, увредена стена, ток на увреждане", "ST↑, injured wall, current of injury")], stD: [C.blue, L("ST↓ (реципрочно)", "ST↓ (reciprocal)")],
-    occ: [C.kv, L("запушена артерия (след запушването — тъмна)", "occluded artery (dark beyond the occlusion)"), "box"],
+    occ: [C.art, L("запушена артерия (след запушването — тъмна)", "occluded artery (dark beyond the occlusion)"), "box"],
     nrm: [C.blue, L("норма −30…+90°", "normal −30…+90°")], lft: [C.vio, L("ляво отклонение", "left deviation")], rgt: [C.org, L("дясно отклонение", "right deviation")],
     ext: [C.gray, L("екстремна ос; отрицателен полюс", "extreme axis; negative pole")], pos: [C.el, L("положителен полюс", "positive pole")],
     qrs: [C.red, L("вектор на QRS; проекция > 0", "QRS vector; projection > 0")], neg: [C.blue, L("проекция < 0; норма", "projection < 0; normal")],
     iso: [C.wh, L("изоелектрично отвеждание (⟂)", "isoelectric lead (⟂)")]
   };
-  const LEGS = [["el", "gnd", "cab", "act"], ["el", "lm", "bone"], ["el", "dim", "lm", "bone"], ["el", "wall", "art", "mir", "act"], ["stU", "stD", "occ", "el"], ["pos", "ext", "nrm", "lft", "rgt"], ["qrs", "neg", "lft", "rgt", "ext", "iso"]];
-  const legRows = i => LEGS[i].filter(k => isReal() || k !== "bone").map(k => LR[k]);
+  const LEGS = [["el", "gnd", "cab", "act"], ["el", "lm", "bone"], ["el", "dim", "lm", "bone"], ["t1", "t2", "t3", "t4", "t5", "t6", "art"], ["stU", "stD", "occ"], ["pos", "ext", "nrm", "lft", "rgt"], ["qrs", "neg", "lft", "rgt", "ext", "iso"]];
+  const LEG5T = ["bas", "art"];   // етап 5 без увреждане: обхождане на басейните
+  const legRows = (i, tour) => (i === 4 && tour ? LEG5T : LEGS[i]).filter(k => isReal() || k !== "bone").map(k => LR[k]);
   Object.keys(LR).forEach(k => { const [c, bg, sh] = LR[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; EN[i + bg] = i + EN[bg]; });
 
   // ---------- MOCK: само докато моделът липсва (имената и формулите от spec.json; норма + бавна вариация) ----------
@@ -217,17 +227,19 @@
     (window.__cleanups = window.__cleanups || []).push(() => dispose(ctx));
     if (typeof MK !== "undefined") { try { MK.usedView = typeof curView !== "undefined" ? curView : location.hash; } catch (e) { /* без превключвател */ } }
     const low = ctx.low = LOW(), sc = G.scene, REAL = ctx.real = isReal();
+    ctx.narrow = typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches;
     if (low && G.ren && G.ren.setPixelRatio) { const ph = Math.min(screen.width, screen.height) < 600; G.ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, ph ? 1.25 : 1.5)); }   // iPad ≤1,5, телефон ≤1,25
     G.ren.toneMappingExposure = 1.05; G.cam.near = 0.5; G.cam.far = 900; G.cam.updateProjectionMatrix();
     const V = (x, y, z) => new T.Vector3(x, y, z), col = h => LIN(T, h);
     ctx.col = { red: col(C.red), blue: col(C.blue), vio: col(C.vio), kv: col(C.kv), org: col(C.org), gray: col(C.gray), g2: col(C.g2), el: col(C.el), lm: col(C.lm), wh: col(C.wh), dark: col(C.dark), tmp: new T.Color() };
+    ctx.tcol = TC.map(h => (h ? col(h) : null));
     // временни обекти (без заемане на памет в кадъра)
     Object.assign(ctx, { _a: V(0, 0, 0), _b: V(0, 0, 0), _c: V(0, 0, 0), _d: V(0, 0, 0), _e: V(0, 0, 0), _y: V(0, 1, 0), _z: V(0, 0, 1), _q: new T.Quaternion(), _q2: new T.Quaternion(), _s: V(1, 1, 1), _m: new T.Matrix4(), hc: V(HC[0], HC[1], HC[2]), _f: V(0, 0, 0), pq: new T.Quaternion(), t1: V(0, 0, 0), t2: V(0, 0, 0), t3: V(0, 0, 0), t4: V(0, 0, 0), t5: V(0, 0, 0), t6: V(0, 0, 0) });
     ctx.S = null; ctx.si = -1; ctx.t0 = 0; ctx.user = false; ctx.dex = 0; ctx.lr = -1; ctx.grpShown = -1; ctx.ok = { body: false, heart: false };
     // камера: [tx, ty, tz, r, th, phi] — пружини
     ctx.cam = [SP(0), SP(-35), SP(12), SP(230), SP(0.32), SP(1.5)];
     ctx.op = { skin: SP(0.6), bone: SP(0.3), hex: SP(0), art: SP(0) };
-    ctx.wA = [SP(0), SP(0), SP(0)]; ctx.wB = [SP(0), SP(0), SP(0)];
+    ctx.wA = [SP(0), SP(0), SP(0)]; ctx.wB = [SP(0), SP(0), SP(0)]; ctx.wS = [SP(0), SP(0), SP(0), SP(0), SP(0), SP(0)]; ctx.dim = SP(0); ctx.tMode = 0; ctx.legK = -1; ctx.selK = null;
     ctx.vArr = [SP(4.8 * 0.5), SP(-4.8 * 0.866), SP(-1.2)];   // вектор на QRS (cm), пружина по компоненти
     ctx.vInj = [SP(0), SP(0), SP(0)];
     // пулове (InstancedMesh): отсечки и конуси — с дълбочина (D) и винаги отгоре (T)
@@ -395,48 +407,106 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     const apex = H.apex, avC = H.avC, ax = H.ax, e1 = H.e1, e2 = H.e2, Lav = avC.distanceTo(apex);
     const s = ctx.hs = 9.5 / Lav, cM = avC.clone().lerp(apex, 0.38); ctx.cM = cM;
     placeHeart(ctx, 0);
-    // тегла на стените по върховете (модел = рамка на торса, преди огледалото при декстрокардия)
-    const dir = a => new T.Vector3(a[0], -a[1], -a[2]).normalize().applyQuaternion(qi);   // рамка на тялото → рамка на модела
-    const dInf = dir(WALLS[1].inj), dLat = dir(WALLS[2].inj), dAnt = dir(WALLS[3].inj), dPost = dir(WALLS[5].inj);
-    const rvD = new T.Vector3(-0.55, 0, 0.83); rvD.sub(ax.clone().multiplyScalar(rvD.dot(ax))).normalize();
-    const U = ctx.hU = { uWa: { value: new T.Vector3() }, uWb: { value: new T.Vector3() }, uWc: { value: LIN(T, C.red) } };
+    // център и радиус на камерите и предсърдията (без големите съдове) — за кадъра в етапи 4–5
+    { const bb = new T.Box3(), v = new T.Vector3(); H.items.forEach(it => { for (let j = 0; j < it.a.length; j++) if (it.kind[j]) bb.expandByPoint(v.set(it.B[3 * j], it.B[3 * j + 1], it.B[3 * j + 2])); });
+      ctx.cB = bb.getCenter(new T.Vector3()); let r2 = 0; H.items.forEach(it => { for (let j = 0; j < it.a.length; j++) if (it.kind[j]) r2 = Math.max(r2, ctx.cB.distanceToSquared(v.set(it.B[3 * j], it.B[3 * j + 1], it.B[3 * j + 2]))); });
+      ctx.rB = Math.sqrt(r2) * s; ctx.tgt = new T.Vector3(); }
+    // ---- територии на стените: дял на единицата по върховете на камерите (рамка на тялото, без огледалото при декстрокардия) ----
+    const Rm = new T.Matrix4().makeRotationFromQuaternion(ctx.hq).elements;
+    const rot = (x, y, z, o) => { o[0] = Rm[0] * x + Rm[4] * y + Rm[8] * z; o[1] = Rm[1] * x + Rm[5] * y + Rm[9] * z; o[2] = Rm[2] * x + Rm[6] * y + Rm[10] * z; return o; };
+    const nrm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+    const qb = [0, 0, 0];
+    // ъгъл около оста на ЛК: предната и задната IV бразда = границите ЛК/ДК (rv = 0,5), както при артериите
+    const rvA = new T.Vector3(-0.55, 0, 0.83); rvA.sub(ax.clone().multiplyScalar(rvA.dot(ax))).normalize();
+    const fRv = Math.atan2(rvA.dot(e2), rvA.dot(e1)), ca = Math.acos(0.45), rad = f => e1.clone().multiplyScalar(Math.cos(f)).addScaledVector(e2, Math.sin(f));
+    let fA = fRv + ca, fP = fRv - ca; if (rad(fA).z < rad(fP).z) { const t = fA; fA = fP; fP = t; }
+    const sLV = Math.sign(wrapR(fA - fRv)) || 1, LVarc = 2 * Math.PI - 2 * ca, TW = 0.045;
+    // свободната стена на ЛК от предната към задната бразда (AHA, 6 сегмента по 60°, групирани по отвежданията):
+    // предна (антериорен) → странична (антеролатерален) → задна (инферолатерален, само базален и среден) → долна (инфериорен)
+    const SB = [0.26, 0.52, 0.72], Sx = (t, x0) => sm((t - x0 + TW) / (2 * TW));
+    const U = ctx.hU = { uIa: { value: new T.Vector3() }, uIb: { value: new T.Vector3() }, uSa: { value: new T.Vector3() }, uSb: { value: new T.Vector3() },
+      uC: { value: TC.slice(1).map(h => LIN(T, h)) }, uRd: { value: LIN(T, C.red) }, uBl: { value: LIN(T, C.blue) }, uDim: { value: 0 } };
     const cen = []; for (let k = 0; k < 6; k++) cen.push([0, 0, 0, 0]);
+    const VW = [];   // за котвите на етикетите: [item, j, w(6), qb, g]
     H.items.forEach(it => {
       const n = it.a.length, W0 = new Float32Array(n * 3), W1 = new Float32Array(n * 3), B = it.B, N = it.N;
       for (let j = 0; j < n; j++) {
         if (it.kind[j] !== 2) continue;
         const a = it.a[j], px = B[3 * j] - apex.x - ax.x * a, py = B[3 * j + 1] - apex.y - ax.y * a, pz = B[3 * j + 2] - apex.z - ax.z * a, pr = Math.hypot(px, py, pz) || 1;
-        let qx = 0.55 * px / pr + 0.45 * N[3 * j], qy = 0.55 * py / pr + 0.45 * N[3 * j + 1], qz = 0.55 * pz / pr + 0.45 * N[3 * j + 2]; const ql = Math.hypot(qx, qy, qz) || 1; qx /= ql; qy /= ql; qz /= ql;
-        const rv = it.rv[j], lv = 1 - rv, g = it.g[j], dt = d => qx * d.x + qy * d.y + qz * d.z;
-        const ant = (px * dAnt.x + py * dAnt.y + pz * dAnt.z) / pr, band = 1 - Math.abs(rv - 0.5) * 2;
-        const w = [
-          sm((dt(dInf) - 0.25) / 0.45) * (1 - 0.6 * rv),                                         // долна (диафрагмална)
-          sm((dt(dLat) - 0.3) / 0.45) * lv,                                                        // странична
-          Math.max(sm((dt(dAnt) - 0.2) / 0.45) * lv, (1 - sm(g / 0.22)) * 0.85),                   // предна + връх (LAD)
-          sm((band - 0.35) / 0.45) * sm((ant + 0.1) / 0.5) * sm((g - 0.15) / 0.25),                // преграда: проекцията ѝ — предната IV бразда
-          sm((dt(dPost) - 0.3) / 0.4) * lv * sm((g - 0.35) / 0.3),                                // задна (базално-латерална)
-          sm((rv - 0.45) / 0.35)                                                                   // дясна камера
-        ];
+        // посока на повърхността: радиален вектор от оста на ЛК + нормала (по-гладко от самата нормала)
+        let qx = 0.55 * px / pr + 0.45 * N[3 * j], qy = 0.55 * py / pr + 0.45 * N[3 * j + 1], qz = 0.55 * pz / pr + 0.45 * N[3 * j + 2]; const ql = Math.hypot(qx, qy, qz) || 1;
+        rot(qx / ql, qy / ql, qz / ql, qb);
+        const rv = it.rv[j], g = it.g[j], band = 1 - Math.abs(rv - 0.5) * 2;
+        // преграда: ивицата по предната IV бразда (rv ≈ 0,5 и повърхността гледа напред), без върха
+        const mSep = sm((band - 0.12) / 0.4) * sm((qb[2] + 0.05) / 0.5) * sm((g - 0.2) / 0.22);
+        const mRV = sm((rv - 0.5) / 0.32) * (1 - mSep), mLV = Math.max(0, 1 - mSep - mRV);
+        // ЛК: softmax по посоката (C∞ граници); върхът → предна (LAD), базалните задни → задна
+        let t = ((sLV * (it.f[j] - fA)) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); if (t > LVarc) t = t > LVarc + ca ? 0 : LVarc;
+        const tau = t / LVarc, s1 = Sx(tau, SB[0]), s2 = Sx(tau, SB[1]), s3 = Sx(tau, SB[2]);
+        const bas = sm((g - 0.32) / 0.2), ap = 1 - sm((g - 0.06) / 0.16);   // задната — само базално/средно; върхът → предна (LAD)
+        let wAn = 1 - s1, wLa = s1 - s2 + (s2 - s3) * (1 - bas), wPo = (s2 - s3) * bas, wIn = s3;
+        wAn = ap + (1 - ap) * wAn; wLa *= 1 - ap; wPo *= 1 - ap; wIn *= 1 - ap;
+        const w = [mLV * wIn, mLV * wLa, mLV * wAn, mSep, mLV * wPo, mRV];
         W0[3 * j] = w[0]; W0[3 * j + 1] = w[1]; W0[3 * j + 2] = w[2]; W1[3 * j] = w[3]; W1[3 * j + 1] = w[4]; W1[3 * j + 2] = w[5];
-        for (let k = 0; k < 6; k++) if (w[k] > 0.5) { const c = cen[k]; c[0] += B[3 * j]; c[1] += B[3 * j + 1]; c[2] += B[3 * j + 2]; c[3]++; }
+        for (let k = 0; k < 6; k++) if (w[k] > 0.55) { const c = cen[k]; c[0] += B[3 * j]; c[1] += B[3 * j + 1]; c[2] += B[3 * j + 2]; c[3]++; }
+        if ((j & 1) === 0) VW.push([B[3 * j], B[3 * j + 1], B[3 * j + 2], qb[0], qb[1], qb[2], g, w]);
       }
       const geo = it.mesh.geometry; geo.setAttribute("wl0", new T.BufferAttribute(W0, 3)); geo.setAttribute("wl1", new T.BufferAttribute(W1, 3));
       const m = it.mesh.material, prev = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => {
         if (prev) prev(sh, r);
         Object.assign(sh.uniforms, U);
-        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 wl0;attribute vec3 wl1;uniform vec3 uWa;uniform vec3 uWb;varying float vWl;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvWl=clamp(dot(wl0,uWa)+dot(wl1,uWb),0.,1.);");
-        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uWc;varying float vWl;")
-          .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,uWc,vWl*.55);totalEmissiveRadiance+=uWc*vWl*1.0;");
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 wl0;attribute vec3 wl1;varying vec3 vW0;varying vec3 vW1;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvW0=wl0;vW1=wl1;");
+        // тон на територията върху текстурата на миокарда (яркостта на текстурата се запазва), после ST↑ (червено) / ST↓ (синьо)
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uC[6];uniform vec3 uIa;uniform vec3 uIb;uniform vec3 uSa;uniform vec3 uSb;uniform vec3 uRd;uniform vec3 uBl;uniform float uDim;varying vec3 vW0;varying vec3 vW1;")
+          .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+{vec3 tc=vW0.x*uC[0]+vW0.y*uC[1]+vW0.z*uC[2]+vW1.x*uC[3]+vW1.y*uC[4]+vW1.z*uC[5];float I=clamp(dot(vW0,uIa)+dot(vW1,uIb),0.,1.);
+float lu=dot(diffuseColor.rgb,vec3(.299,.587,.114));float ta=clamp(I*2.2,0.,1.)*.42+I*.33;diffuseColor.rgb=mix(diffuseColor.rgb,tc*(.14+2.4*lu)*(.5+.5*I),ta);totalEmissiveRadiance+=tc*I*I*.1;
+float st=clamp(dot(vW0,uSa)+dot(vW1,uSb),-1.,1.),sa=abs(st);vec3 sc=mix(uBl,uRd,step(0.,st));diffuseColor.rgb*=1.-uDim*.5*(1.-sa);diffuseColor.rgb=mix(diffuseColor.rgb,sc*(.25+2.3*lu),sa*.72);totalEmissiveRadiance+=sc*sa*.5;}`);
       };
-      m.customProgramCacheKey = () => "ecgwall" + (ctx.real ? 1 : 0);
+      m.customProgramCacheKey = () => "ecgwall2" + (ctx.real ? 1 : 0);
       if (!ctx.real) { m.clearcoat = 0; m.envMapIntensity = 0.3; m.roughness = 0.82; }
       m.needsUpdate = true;
     });
-    // центрове на стените (за етикетите), изместени навън
-    ctx.wallC = cen.map((c, k) => { const v = c[3] ? new T.Vector3(c[0] / c[3], c[1] / c[3], c[2] / c[3]) : cM.clone(); const o = v.clone().sub(cM).normalize(); return v.addScaledVector(o, 1.6 / s); });
+    // центрове на стените (модел) и камера към всяка стена (посока център → център на стената, рамка на тялото)
+    const camOf = v => { const d = nrm3(rot(v[0], v[1], v[2], [0, 0, 0])); return [Math.atan2(d[0], d[2]), clamp(Math.acos(clamp(d[1], -1, 1)), 1.45, 2.35)]; };
+    ctx.wallC = cen.map(c => (c[3] ? new T.Vector3(c[0] / c[3], c[1] / c[3], c[2] / c[3]) : cM.clone()));
+    const wd = ctx.wallC.map(v => [v.x - cM.x, v.y - cM.y, v.z - cM.z]);
+    ctx.wCam = [null].concat(wd.map(camOf));
+    ctx.tCam = TERR.map(t => { const a = wd[t.w[0] - 1], b = wd[t.w[1] - 1]; return camOf([a[0] + b[0], a[1] + b[1], a[2] + b[2]]); });
+    // котви на отвежданията: точката от територията, към която гледа положителният полюс (максимум на cos)
+    const ldir = nm => (LTH[nm] != null ? [Math.cos(LTH[nm] * D2R), -Math.sin(LTH[nm] * D2R), 0] : nrm3([EL[nm][0] - HC[0], EL[nm][1] - HC[1], EL[nm][2] - HC[2]]));
+    // мек argmax: среден център на територията с тегло exp(κ·cos) → вътрешна точка, която се мести към посоката; после най-близкият връх
+    const GR = { I: [0.5, 0.92], aVL: [0.58, 0.92], V5: [0.1, 0.5], V6: [0.1, 0.5] };   // високостранична (I, aVL) и ниска странична (V5–V6)
+    const anchor = (k, d, gr) => {
+      let mx = -9; for (let t = 0; t < VW.length; t++) { const v = VW[t]; if (v[7][k - 1] < 0.6) continue; mx = Math.max(mx, v[3] * d[0] + v[4] * d[1] + v[5] * d[2]); }
+      if (mx < -8) return null;
+      let sw = 0, cx = 0, cy = 0, cz = 0;
+      for (let t = 0; t < VW.length; t++) { const v = VW[t], wk = v[7][k - 1]; if (wk < 0.5 || v[6] < gr[0] || v[6] > gr[1]) continue; const e = wk * Math.exp(9 * (v[3] * d[0] + v[4] * d[1] + v[5] * d[2] - mx)); sw += e; cx += e * v[0]; cy += e * v[1]; cz += e * v[2]; }
+      if (!sw) return null; cx /= sw; cy /= sw; cz /= sw;
+      let bd = 1e9, bv = null;
+      for (let t = 0; t < VW.length; t++) { const v = VW[t]; if (v[7][k - 1] < 0.5) continue; const dd = (v[0] - cx) ** 2 + (v[1] - cy) ** 2 + (v[2] - cz) ** 2 - 0.02 * (v[3] * (cx - cM.x) + v[4] * (cy - cM.y) + v[5] * (cz - cM.z)); if (dd < bd) { bd = dd; bv = v; } }
+      return bv;
+    };
+    ctx.leadA = {}; ctx.wallG = [null];
+    for (let k = 1; k <= 6; k++) {
+      const Wk = WALLS[k], gs = [], list = Wk.leads.map(nm => [nm, ldir(nm), nm]);
+      if (Wk.mir) { const d = ldir("V2"); list.push([TX.mir, [-d[0], -d[1], -d[2]], null]); }
+      list.forEach(([txt, d, nm]) => {
+        const v = anchor(k, d, (nm && GR[nm]) || [0.1, 0.92]); if (!v) return;
+        const a = new T.Vector3(v[0], v[1], v[2]), q = new T.Vector3(v[3], v[4], v[5]), dir = new T.Vector3(d[0], d[1], d[2]);
+        if (nm) ctx.leadA[nm] = { a, q, k };
+        const near = nm && gs.find(o => o.lead && o.a.distanceTo(a) * s < 1.4);
+        if (near) { near.txt += ", " + txt; near.dirs.push(dir); }
+        else gs.push({ txt, a, q, dirs: nm ? [dir] : [], lead: !!nm, mir: !nm });
+      });
+      ctx.wallG.push(gs);
+    }
     // коронарни артерии (тръби по браздите)
-    buildArteries(ctx, T, H, rvD);
+    buildArteries(ctx, T, H);
+    // точка на артерията, най-близка до центъра на всяка стена (за етикета ѝ)
+    ctx.artU = [0]; const tp = new T.Vector3();
+    for (let k = 1; k <= 6; k++) { const A = ctx.arts[WALLS[k].art]; let bu = 0.5, bd = 1e9; if (A) for (let t = 0; t <= 40; t++) { A.cur.getPointAt(t / 40, tp); const d = tp.distanceToSquared(ctx.wallC[k - 1]); if (d < bd) { bd = d; bu = t / 40; } } ctx.artU.push(bu); }
     ctx.ok.heart = true; done(ctx);
   }
   function placeHeart(ctx, dex) {
@@ -468,13 +538,13 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     const arc = 2 * ca; for (let k = 0; k <= 12; k++) { const f = fA - sLV * (0.42 + (arc - 0.42) * k / 12); RCA.push(pt(aTop(f) - dl, f)); }
     const aP = aTop(fP) - dl; for (let k = 1; k <= 6; k++) { const u = k / 6; RCA.push(pt(aP + (0.36 * H.Lp - aP) * u, fP + sLV * 0.06 * u)); }
     ctx.arts = {};
-    [["LAD", path(LAD), 0.34], ["LCx", path(LCX), 0.3], ["RCA", path(RCA), 0.36]].forEach(([nm, pts, rc]) => {
+    [["LAD", path(LAD), 0.21], ["LCx", path(LCX), 0.19], ["RCA", path(RCA), 0.22]].forEach(([nm, pts, rc]) => {
       if (pts.length < 4) return;
       const cur = new T.CatmullRomCurve3(pts, false, "centripetal"), ts = ctx.low ? 64 : 110, geo = new T.TubeGeometry(cur, ts, rc / s, ctx.low ? 6 : 8, false);
       const au = new Float32Array(geo.attributes.position.count), rs = (ctx.low ? 6 : 8) + 1; for (let i = 0; i < au.length; i++) au[i] = Math.floor(i / rs) / ts;
       geo.setAttribute("au", new T.BufferAttribute(au, 1));
       const U = { uOcc: { value: 2 } };
-      const m = new T.MeshPhysicalMaterial({ color: LIN(T, C.kv), roughness: 0.38, clearcoat: ctx.low ? 0 : 0.7, clearcoatRoughness: 0.2, transparent: true, opacity: 0, envMapIntensity: 0.8 });
+      const m = new T.MeshPhysicalMaterial({ color: LIN(T, C.art), roughness: 0.38, clearcoat: ctx.low ? 0 : 0.7, clearcoatRoughness: 0.2, transparent: true, opacity: 0, envMapIntensity: 0.8 });
       m.onBeforeCompile = sh => {
         sh.uniforms.uOcc = U.uOcc;
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float au;varying float vAu;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvAu=au;");
@@ -494,31 +564,49 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     // размер: правим го тук, за да не вика make3D собствената си камера
     const w = cv.clientWidth, h = cv.clientHeight; if (w && h && (ren._w !== w || ren._h !== h)) { ren.setSize(w, h, false); G.cam.aspect = w / h; G.cam.updateProjectionMatrix(); ren._w = w; ren._h = h; }
     const S = ctx.S = ctx.get() || {}, p = S.p || {};
-    if (i !== ctx.si) { ctx.si = i; ctx.t0 = tAbs; ctx.user = false; legend(ctx, i); }
-    const ts = tAbs - ctx.t0, dex = num(p.dex, 0) > 0.5 ? 1 : 0, lr = num(p.lr, 0) > 0.5 ? 1 : 0;
+    if (i !== ctx.si) { ctx.si = i; ctx.t0 = tAbs; ctx.user = false; }
+    ctx.tAbs = tAbs; const ts = tAbs - ctx.t0, dex = num(p.dex, 0) > 0.5 ? 1 : 0, lr = num(p.lr, 0) > 0.5 ? 1 : 0;
     if (ctx.heartG && dex !== ctx.dex) placeHeart(ctx, dex);
     const sx = dex ? -1 : 1, HR = num(p.HR, 72), RR = num(S.RR, 60 / HR), ph = num(S.ph, 0);
-    // възбуждане по фазата (makeRealHeart): P от началото на цикъла, QRS след PR = 0,16 s
-    if (ctx.Hh) { ctx.Hh.showAct({ pT: ph * RR, vT: ph * RR - 0.16, fib: false, now: tAbs }); }
+    // възбуждане по фазата (makeRealHeart): P от началото на цикъла, QRS след PR = 0,16 s; в етапи 4–5 е изключено (цветът е за стените)
+    const wallSt = i === 3 || i === 4;
+    if (ctx.Hh && (!wallSt || ctx.Hh.actOn)) { ctx.Hh.actOn = !wallSt; ctx.Hh.showAct({ pT: ph * RR, vT: ph * RR - 0.16, fib: false, now: tAbs }); }
     // група / стена
-    const grpP = Math.round(num(p.grp, 0)), wallP = Math.round(num(p.wall, 0));
-    // група: избраната; иначе тази на увредената стена; иначе обхождане през 2,5 s
-    const grp = i === 3 ? (grpP >= 1 && grpP <= 6 ? grpP : wallP >= 1 && wallP <= 6 ? wallP : 1 + (Math.floor(ts / 2.5) % 6)) : 0;
-    const STm = num(p.ST, 0), wall = i === 4 && STm > 0.02 ? (wallP >= 1 && wallP <= 6 ? wallP : 0) : 0, tour = i === 4 && !wall ? Math.floor(ts / 3.2) % 3 : -1;
+    const grpP = Math.round(num(p.grp, 0)), wallP = Math.round(num(p.wall, 0)), selK = grpP * 10 + wallP;
+    if (selK !== ctx.selK) { if (ctx.selK != null) ctx.user = false; ctx.selK = selK; }   // нов избор → камерата пак следва стената
+    // етап 4: избраната група; иначе тази на увредената стена; иначе обхождане на шестте стени през 4 s
+    const grp = i === 3 ? (grpP >= 1 && grpP <= 6 ? grpP : wallP >= 1 && wallP <= 6 ? wallP : 1 + (Math.floor(ts / 4) % 6)) : 0;
+    const STm = num(p.ST, 0), wall = i === 4 && STm > 0.02 ? (wallP >= 1 && wallP <= 6 ? wallP : 0) : 0, tour = i === 4 && !wall ? Math.floor(ts / 4) % 3 : -1;
     ctx.grp = grp; ctx.wall = wall; ctx.tour = tour;
-    // прозрачности по етап
+    const lk = i * 10 + (tour >= 0 ? 1 : 0); if (lk !== ctx.legK) { ctx.legK = lk; legend(ctx, i); }
+    // прозрачности по етап: в етапи 4–5 тялото, ребрата и електродите изчезват — остава само сърцето
     const op = ctx.op, w4 = 4;
-    spr(op.skin, [0.6, 0.4, 0.45, 0.09, 0.09, 0.07, 0.07][i], w4, dt); spr(op.bone, [0.3, 0.92, 0.6, 0.12, 0.12, 0, 0][i], w4, dt);
-    spr(op.hex, i >= 5 ? 1 : 0, w4, dt); spr(op.art, i === 3 || i === 4 ? 1 : 0, w4, dt);
+    const wF = wallSt ? 7 : w4;   // към етапи 4–5 тялото изчезва по-бързо
+    spr(op.skin, [0.6, 0.4, 0.45, 0, 0, 0.07, 0.07][i], wF, dt); spr(op.bone, [0.3, 0.92, 0.6, 0, 0, 0, 0][i], wF, dt);
+    spr(op.hex, i >= 5 ? 1 : 0, w4, dt); spr(op.art, wallSt ? 1 : 0, w4, dt);
+    const skOn = op.skin.x > 0.004;
     if (ctx.skinU) ctx.skinU.uOp.value = op.skin.x;
+    if (ctx.body) { ctx.body.visible = skOn; ctx.bodyPre.visible = skOn; }
     if (ctx.bones) ctx.bones.forEach(b => { b.material.opacity = op.bone.x; b.visible = op.bone.x > 0.01; });
-    // светене на стената: етап 4 — избраната група; етап 5 — увредената стена ∝ ST (пулсира)
-    const pulse = 0.68 + 0.32 * Math.sin(tAbs * 2 * Math.PI / 1.3);
+    // територии: етап 4 — всичките в своя цвят (приглушени), избраната ярко; етап 5 без увреждане — басейнът на артерията (виолетово)
+    const mode = i === 4 && tour >= 0 ? 2 : i === 3 ? 1 : 0;
+    let imax = 0; for (let k = 0; k < 6; k++) imax = Math.max(imax, (k < 3 ? ctx.wA[k] : ctx.wB[k - 3]).x);
+    if (ctx.hU && mode && mode !== ctx.tMode && imax < 0.03) { ctx.tMode = mode; ctx.hU.uC.value.forEach((c, k) => c.copy(mode === 2 ? ctx.col.vio : ctx.tcol[k + 1])); }
     for (let k = 0; k < 6; k++) {
-      const g = (i === 3 && grp === k + 1 ? 0.85 : 0) + (i === 4 && wall === k + 1 ? clamp(STm / 0.3, 0, 1.2) * pulse : 0) + (tour >= 0 && TERR[tour].w.indexOf(k + 1) >= 0 ? 0.7 : 0);
-      spr(k < 3 ? ctx.wA[k] : ctx.wB[k - 3], g, 6, dt);
+      const ok = mode && mode === ctx.tMode, g = !ok ? 0 : mode === 1 ? (grp === k + 1 ? 1 : 0.3) : TERR[tour].w.indexOf(k + 1) >= 0 ? 0.7 : 0;
+      spr(k < 3 ? ctx.wA[k] : ctx.wB[k - 3], g, 5, dt);
+      // етап 5 с увреждане: увредената стена (p.wall) — червено ∝ най-голямото ST↑ в отвежданията ѝ;
+      // всяка друга стена, чиито отвеждания показват ST↓, — синьо ∝ най-голямото ST↓ (реципрочно)
+      let v = 0; if (i === 4 && wall) { const Ls = WALLS[k + 1].leads, up = wall === k + 1; for (let m = 0; m < Ls.length; m++) { const x = num(S["ST_" + Ls[m]], 0); if (up ? x > v : x < v) v = x; } }
+      const av = sm((Math.abs(v) - 0.03) / 0.22);
+      spr(ctx.wS[k], v > 0 ? av * (0.72 + 0.28 * Math.sin(tAbs * 2 * Math.PI / 1.3)) : -av, 5, dt);
     }
-    if (ctx.hU) { const d = ctx.dbgW; if (d) { ctx.hU.uWa.value.set(d[0], d[1], d[2]); ctx.hU.uWb.value.set(d[3], d[4], d[5]); } else { ctx.hU.uWa.value.set(ctx.wA[0].x, ctx.wA[1].x, ctx.wA[2].x); ctx.hU.uWb.value.set(ctx.wB[0].x, ctx.wB[1].x, ctx.wB[2].x); } }
+    if (ctx.hU) {
+      const d = ctx.dbgW, U = ctx.hU;
+      if (d) { U.uIa.value.set(d[0], d[1], d[2]); U.uIb.value.set(d[3], d[4], d[5]); } else { U.uIa.value.set(ctx.wA[0].x, ctx.wA[1].x, ctx.wA[2].x); U.uIb.value.set(ctx.wB[0].x, ctx.wB[1].x, ctx.wB[2].x); }
+      U.uSa.value.set(ctx.wS[0].x, ctx.wS[1].x, ctx.wS[2].x); U.uSb.value.set(ctx.wS[3].x, ctx.wS[4].x, ctx.wS[5].x);
+      U.uDim.value = spr(ctx.dim, i === 4 && wall ? 1 : 0, 4, dt);   // етап 5: останалото сърце по-тъмно, за да се отличи увредената стена
+    }
     // артерия на групата/стената
     const aw = i === 3 ? grp : wall, artN = aw ? WALLS[aw].art : tour >= 0 ? ARTS[tour] : null;
     if (ctx.arts) ARTS.forEach(n => {
@@ -533,7 +621,7 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     // ---- пулове ----
     const P = ctx.P; for (const k in P) P[k].n = 0;
     const lab = ctx.labOut; lab.length = 0; ctx.nl = 0;
-    electrodes(ctx, i, u, lr, grp);
+    electrodes(ctx, i, u, lr);
     if (i === 0) stage1(ctx, u, lr, S);
     else if (i === 1) stage2(ctx, u);
     else if (i === 2) stage3(ctx, u);
@@ -579,17 +667,17 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     if (xt[n]) return i < 2 || i > 4 ? 0 : i === 2 ? win(u, xt[n][0], xt[n][1]) : 1;
     return 1;
   }
-  function electrodes(ctx, i, u, lr, grp) {
-    const col = ctx.col, gl = grp ? WALLS[grp].leads : null;
+  function electrodes(ctx, i, u, lr) {
+    if (i === 3 || i === 4) return;   // етапи 4–5: само сърцето
+    const col = ctx.col;
     NAMES.forEach(n => {
       const e = ctx.E[n], k = i >= 5 ? 0 : landU(i, u, n); if (k <= 0) return;
       const pos = ctx._a.copy(e.p).addScaledVector(e.n, 3 * (1 - k));
       let c = col.el;
-      if ((i === 2 && CHEST.indexOf(n) >= 0) || (i === 3 && !(gl && gl.indexOf(n) >= 0)) || i >= 5) c = col.gray;
+      if ((i === 2 && CHEST.indexOf(n) >= 0) || i >= 5) c = col.gray;
       const sc = i === 0 || n.charAt(0) !== "V" ? 1.15 : 1;
       put(ctx, n, "disc", pos, e.q, sc, c);
       ctx._b.copy(pos).addScaledVector(e.n, 0.2); put(ctx, n, "snap", ctx._b, e.q, sc, col.g2);
-      if (i === 3 && gl && gl.indexOf(n) >= 0) { ctx._b.copy(pos).addScaledVector(e.n, 0.1); put(ctx, n, "ring", ctx._b, e.qr, 1, col.red); }
       if (n === "RL" && i === 0 && k >= 1) {   // земя: пунктирен пръстен
         for (let d = 0; d < 7; d++) { ctx._q2.setFromAxisAngle(ctx._z, d * 2 * Math.PI / 7); ctx._q.copy(e.qr).multiply(ctx._q2); ctx._b.copy(pos).addScaledVector(e.n, 0.1); put(ctx, n, "dash", ctx._b, ctx._q, 1, col.gray); }
       }
@@ -632,45 +720,55 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     if (u > 0.5) polyD(ctx, Ln.hz, 0.14, col.lm, 1);
     XTRA.forEach(v => { if (landU(2, u, v) > 0.5) elLab(ctx, v); });
   }
-  // ---- етап 4: отвеждане → стена (лъчи от центъра на сърцето) ----
+  // ---- етапи 4–5: само сърцето; етикетите са върху стените ----
   function leadDir(ctx, nm, out) { const th = LTH[nm] * D2R; return out.set(Math.cos(th), -Math.sin(th), 0); }
+  // котва на сърцето → свят (_a), нормала → свят (_d); true, ако е към камерата
+  function anc(ctx, a, q, sx) {
+    ctx._a.copy(a).applyMatrix4(ctx.heartG.matrixWorld); ctx._d.copy(q); ctx._d.x *= sx;
+    return ctx.t1.subVectors(ctx.G.cam.position, ctx._a).normalize().dot(ctx._d) > 0.08;
+  }
+  // надпис над сърцето (по вертикалата на екрана)
+  function topLabel(ctx, txt) { ctx._e.setFromMatrixColumn(ctx.G.cam.matrixWorld, 1); ctx._b.copy(ctx.tgt || ctx.hc).addScaledVector(ctx._e, (ctx.narrow ? -0.98 : 0.95) * (ctx.rB || 8)); label(ctx, txt, ctx._b); }   // над сърцето; на телефон — под него (горе са надписите за авторство)
+  function artLabel(ctx, k, txt) {
+    const A = ctx.arts && ctx.arts[WALLS[k].art]; if (!A || !A.mesh.visible) return;
+    A.cur.getPointAt(ctx.artU[k], ctx._b).applyMatrix4(ctx.heartG.matrixWorld); label(ctx, txt || WALLS[k].art, ctx._b);
+  }
+  // етап 4: всички стени в своя цвят, избраната ярко; стрелка = посоката на положителния полюс → стената
   function stage4(ctx, grp, sx) {
-    if (!grp || !ctx.heartG) return;
-    const W = WALLS[grp], col = ctx.col, hc = ctx.hc;
-    W.leads.forEach(nm => {
-      if (ctx.E[nm]) { arrow(ctx, "D", hc, ctx._b.copy(ctx.E[nm].p).addScaledVector(ctx.E[nm].n, 0.4), 0.16, col.el); elLab(ctx, nm); }
-      else { leadDir(ctx, nm, ctx._f); ctx._b.copy(hc).addScaledVector(ctx._f, 12.5); arrow(ctx, "D", hc, ctx._b, 0.16, col.el); ctx._a.copy(hc).addScaledVector(ctx._f, 14); label(ctx, nm, ctx._a); }
-    });
-    if (W.mir) W.mir.forEach(nm => { const e = ctx.E[nm]; ctx._c.subVectors(hc, e.p).normalize(); ctx._b.copy(hc).addScaledVector(ctx._c, 13); dashed(ctx, "segD", hc, ctx._b, 0.13, col.gray, 1.4); });
-    if (W.mir) { ctx._a.copy(hc).add(ctx._c.set(0, 0, -15)); label(ctx, TT(TX.mir), ctx._a); }
-    wallLabel(ctx, grp);
+    if (!grp || !ctx.wallG) return;
+    const gs = ctx.wallG[grp], tc = ctx.tcol[grp];
+    topLabel(ctx, TT(WALLS[grp].bg)); artLabel(ctx, grp);
+    for (let n = 0; n < gs.length; n++) {
+      const g = gs[n], face = anc(ctx, g.a, g.q, sx);
+      for (let m = 0; m < g.dirs.length; m++) {
+        ctx._e.copy(g.dirs[m]); ctx._e.x *= sx;
+        ctx._b.copy(ctx._a).addScaledVector(ctx._e, 4.6); ctx._c.copy(ctx._a).addScaledVector(ctx._e, 0.45); arrow(ctx, "D", ctx._b, ctx._c, 0.12, tc);
+      }
+      if (face) { ctx._c.copy(ctx._a).addScaledVector(ctx._d, 0.5); label(ctx, g.mir ? TT(g.txt) : g.txt, ctx._c); }
+    }
   }
-  function wallLabel(ctx, k) {
-    if (!ctx.wallC) return; ctx._a.copy(ctx.wallC[k - 1]).applyMatrix4(ctx.heartG.matrixWorld);
-    label(ctx, TT(WALLS[k].bg) + " · " + WALLS[k].art, ctx._a);
-  }
-  // ---- етап 5: STEMI — ток на увреждане и ST над всеки електрод ----
+  // етап 5: ST↑ на стената (червено, пулсира), реципрочно ST↓ (синьо); ток на увреждане от центъра
   const ORDER5 = new Array(17).fill(0).map((_, k) => k);
   function stage5(ctx, wall, S, sx, dt) {
-    const col = ctx.col, hc = ctx.hc, kST = 10;   // 10 cm/mV (0,1 mV = 1 cm)
+    const col = ctx.col, hc = ctx.hc;
+    if (!wall) {
+      if (ctx.tour >= 0 && ctx.wallG) { const t = TERR[ctx.tour]; topLabel(ctx, TT(t.t)); artLabel(ctx, t.w[0], ARTS[ctx.tour]); }
+      return;
+    }
     const j = ctx.vInj; spr(j[0], sx * num(S.jx, 0) * 25, 5, dt); spr(j[1], -num(S.jy, 0) * 25, 5, dt); spr(j[2], -num(S.jz, 0) * 25, 5, dt);
-    ctx._b.set(j[0].x, j[1].x, j[2].x); const jl = ctx._b.length(); if (jl > 0.4) { if (jl > 12) ctx._b.multiplyScalar(12 / jl); ctx._b.add(hc); arrow(ctx, "T", hc, ctx._b, 0.34, col.red); }
-    // гръдни: стълбче вертикално до електрода; крайникови: в посоката на отвеждането (фронтално, r = 17 cm)
-    ALLST.forEach(nm => {
-      const v = num(S["ST_" + nm], 0); if (Math.abs(v) < 0.05) return;
-      const c = v > 0 ? col.red : col.blue;
-      if (ctx.E[nm]) { const e = ctx.E[nm]; if (XTRA.indexOf(nm) >= 0 && landU(4, 1, nm) <= 0) return; ctx._a.copy(e.p).addScaledVector(e.n, 1.6); ctx._c.copy(ctx._a); ctx._c.y += v * kST; seg(ctx, "segD", ctx._a, ctx._c, 0.32, c); }
-      else { leadDir(ctx, nm, ctx._d); ctx._a.copy(hc).addScaledVector(ctx._d, 13); ctx._c.copy(ctx._a); ctx._c.y += v * kST; seg(ctx, "segT", ctx._a, ctx._c, 0.32, c); seg(ctx, "segT", ctx._a, ctx._b.copy(ctx._a).addScaledVector(ctx._d, -1.2), 0.12, col.el); }
-    });
-    if (wall) wallLabel(ctx, wall);
-    else if (ctx.tour >= 0) { const A = ctx.arts && ctx.arts[ARTS[ctx.tour]]; if (A) { A.cur.getPointAt(0.55, ctx._a).applyMatrix4(ctx.heartG.matrixWorld); label(ctx, TT(TERR[ctx.tour].t), ctx._a); } return; }
-    // етикети: 4-те най-големи |ST|
-    ORDER5.sort((a, b) => Math.abs(num(S["ST_" + ALLST[b]], 0)) - Math.abs(num(S["ST_" + ALLST[a]], 0)));
-    for (let k = 0; k < 4; k++) {
-      const nm = ALLST[ORDER5[k]], v = num(S["ST_" + nm], 0); if (Math.abs(v) < 0.05) break;
-      const t = nm + (v > 0 ? " ↑" : " ↓") + fx(Math.abs(v), 2);
-      if (ctx.E[nm]) { const e = ctx.E[nm]; if (!faces(ctx, e)) continue; ctx._a.copy(e.p).addScaledVector(e.n, 1.6); ctx._a.y += v * kST + (v > 0 ? 1.6 : -1.6); label(ctx, t, ctx._a); }
-      else { leadDir(ctx, nm, ctx._d); ctx._a.copy(hc).addScaledVector(ctx._d, 13); ctx._a.y += v * kST + (v > 0 ? 1.6 : -1.6); label(ctx, t, ctx._a); }
+    ctx._b.set(j[0].x, j[1].x, j[2].x); const jl = ctx._b.length(); if (jl > 0.4) { if (jl > 8) ctx._b.multiplyScalar(8 / jl); ctx._b.add(hc); arrow(ctx, "T", hc, ctx._b, 0.26, col.red); }
+    topLabel(ctx, TT(WALLS[wall].bg)); artLabel(ctx, wall);
+    if (!ctx.leadA) return;
+    // етикети: до 2 най-големи ST↑ и до 2 най-големи ST↓, върху стената, която гледат (само откъм камерата)
+    ORDER5.sort((a, b) => num(S["ST_" + ALLST[b]], 0) - num(S["ST_" + ALLST[a]], 0));
+    for (let pass = 0; pass < 2; pass++) {
+      let c = 0;
+      for (let k = 0; k < ORDER5.length && c < 2; k++) {
+        const nm = ALLST[pass ? ORDER5[ORDER5.length - 1 - k] : ORDER5[k]], v = num(S["ST_" + nm], 0), A = ctx.leadA[nm];
+        if (pass ? v > -0.05 : v < 0.05) break;
+        if (!A || !anc(ctx, A.a, A.q, sx)) continue;
+        ctx._c.copy(ctx._a).addScaledVector(ctx._d, 0.5); label(ctx, nm + (v > 0 ? " ↑" : " ↓") + fx(Math.abs(v), 2), ctx._c); c++;
+      }
     }
   }
   // ---- етапи 6–7: хексаксиална система, вектор на QRS, проекции ----
@@ -732,20 +830,24 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     if (i === 0) { tx = 0; ty = -35; tz = 12; Hh = 76; Ww = 40; th = 0.32; phi = 1.5; }
     else if (i === 1) { tx = 6; ty = -8.5; tz = 0; Hh = 14; Ww = 17.5; th = 0.55; phi = 1.42; }
     else if (i === 2) { if (u < 0.45) { tx = -5; ty = -9; tz = 1; Hh = 12.5; Ww = 15; th = -0.55; phi = 1.45; } else { tx = 7; ty = -11; tz = -14; Hh = 14; Ww = 17; th = 2.3; phi = 1.5; } }
-    else if (i === 3 || i === 4) { const k = i === 3 ? grp : wall, cw = k ? WALLS[k].cam : ctx.tour >= 0 ? TERR[ctx.tour].cam : [0.35, 1.5]; tx = hc.x; ty = hc.y; tz = hc.z; Hh = 13.5; Ww = 15; th = sx * cw[0]; phi = cw[1]; }
+    else if (i === 3 || i === 4) {   // само сърцето, близо; камерата към центъра на стената (изчислен от територията), бавно люлеене ±11°
+      const k = i === 3 ? grp : wall, cw = k ? (ctx.wCam ? ctx.wCam[k] : WALLS[k].cam) : ctx.tour >= 0 ? (ctx.tCam ? ctx.tCam[ctx.tour] : TERR[ctx.tour].cam) : [0.35, 1.5];
+      const g0 = ctx.tgt ? ctx.tgt.copy(ctx.cB).applyMatrix4(ctx.heartG.matrixWorld) : hc, R0 = ctx.rB || 9;
+      tx = g0.x; ty = g0.y; tz = g0.z; Hh = R0 * 1.06; Ww = R0 * 1.04; th = sx * cw[0] + 0.2 * Math.sin((ctx.tAbs - ctx.t0) * 0.42); phi = cw[1];
+    }
     else { tx = hc.x; ty = hc.y; tz = hc.z; Hh = 17.5; Ww = 19.5; th = 0; phi = Math.PI / 2; }
     const t = Math.tan(cam.fov * D2R / 2), asp = cam.aspect || 1, r = Math.max(Hh / t, Ww / (t * asp));
     if (ctx.dbgCam) { const d = ctx.dbgCam; tx = d[0]; ty = d[1]; tz = d[2]; th = d[4]; phi = d[5]; }
     const rr = ctx.dbgCam ? ctx.dbgCam[3] : 0;
     if (!ctx.user) { spr(c[0], tx, camW, dt); spr(c[1], ty, camW, dt); spr(c[2], tz, camW, dt); spr(c[3], rr || r, camW, dt); spr(c[4], c[4].x + wrapR(th - c[4].x), camW, dt); spr(c[5], phi, camW, dt); }
     const R = c[3].x, s = Math.sin(c[5].x);
-    cam.position.set(c[0].x + R * s * Math.sin(c[4].x), c[1].x + R * Math.cos(c[5].x), c[2].x + R * s * Math.cos(c[4].x)); ctx._a.set(c[0].x, c[1].x, c[2].x); cam.lookAt(ctx._a);
+    cam.position.set(c[0].x + R * s * Math.sin(c[4].x), c[1].x + R * Math.cos(c[5].x), c[2].x + R * s * Math.cos(c[4].x)); ctx._a.set(c[0].x, c[1].x, c[2].x); cam.lookAt(ctx._a); cam.updateMatrixWorld();
   }
 
   // ---- легенда по етап ----
   function legend(ctx, i) {
     const el = ctx.G.cv.closest(".stage-card"), lg = el && el.querySelector(".legend"); if (!lg) return;
-    lg.innerHTML = legRows(i).map(([c, l, sh]) => `<span><i class="${sh || "dot"}" style="background:${c}"></i>${TT(l)}</span>`).join("");
+    lg.innerHTML = legRows(i, ctx.tour >= 0).map(([c, l, sh]) => `<span><i class="${sh || "dot"}" style="background:${c}"></i>${TT(l)}</span>`).join("");
   }
   // ---- статистики ----
   function stats(ctx, i) {
