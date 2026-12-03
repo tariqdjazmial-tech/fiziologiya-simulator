@@ -29,12 +29,13 @@
     V0_la: 4,      // mL
     PR: 0.10,      // s, механично закъснение: предсърдното съкращение започва PR преди камерното (електричният PR ≈ 0,16 s; механиката изостава)
     Tas: 0.08,     // s, полупродължителност на предсърдната систола
-    Pven: 5        // mmHg, налягане на изтичане на системния кръг
+    Pven: 5,       // mmHg, налягане на изтичане на системния кръг
+    Rlx: 1         // кратно на τ на изоволуметричната релаксация (1 = норма ≈ 35 ms; 2 = забавена релаксация ≈ 70 ms)
   };
   const fresh = () => ({ Vmax: -1e9, Vmin: 1e9, Pmax: -1e9, Pmin: 1e9, Plvmax: -1e9, Plamax: -1e9, sumP: 0, sumPla: 0, n: 0, qr: 0, qr_ao: 0, qf: 0, sw: 0, Pes: 0,
     // събития и индекси за тоновете и шумовете (spec_sounds.json: events, sounds, levine_mapping)
     mvo0: -1, dPla0: 0, tM1: -1, tAO: -1, tAC: -1, PaoAC: 0, tMO: -1, tS3: -1, dec: 0, tS4: -1, dPA: 0, tCl: -1, ph6: 0,
-    dPdt1: 0, Wej: 0, tWej: -1, Wmr: 0, War: 0, Wms: 0, WmsA: 0, WmsE: 0, gms: 0, nms: 0, Qmax: 0, qavm: 0, qmvm: 0 });
+    dPdt1: 0, Wej: 0, tWej: -1, Wmr: 0, War: 0, Wms: 0, WmsA: 0, WmsE: 0, gms: 0, nms: 0, Qmax: 0, qavm: 0, qmvm: 0, qE: 0, qA: 0 });
   const tACref = T => 0.202 + 0.154 * T; // s, нормално време на A2 при тази честота (права през модела, HR 40–180)
   const grade = (W, Wr) => (W > 0 ? Math.min(6, Math.max(0, 1 + 2.5 * Math.log10(W / Wr))) : 0); // Levine от мощността на струята
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -42,7 +43,9 @@
   function norm(s, p) { const T = 60 / p.HR; let em = 0, tp = 0; for (let t = 0; t < T; t += 1e-4) { const a = act(t, T); if (a > em) { em = a; tp = t; } } s.em = em; s.tpk = tp; s.HR = p.HR; }
   const W = {}; // работен обект (без заемане на памет във всяка стъпка)
   function inst(s, p, o) {
-    const T = 60 / p.HR, e = act(s.tc, T) / s.em, Pd = p.A * (Math.exp(p.k * (s.V_lv - p.V0)) - 1);
+    // забавена релаксация: спадът на еластанса след пика се разтяга Rlx пъти (τ ≈ 35 ms в норма, ≈ 70 ms при хипертрофия; Nagueh 2016)
+    const rl = p.Rlx || 1, te = rl === 1 || s.tc <= s.tpk ? s.tc : s.tpk + (s.tc - s.tpk) / rl;
+    const T = 60 / p.HR, e = act(te, T) / s.em, Pd = p.A * (Math.exp(p.k * (s.V_lv - p.V0)) - 1);
     const P_lv = e * p.Ees * (s.V_lv - p.V0) + (1 - e) * Pd;
     const PR = Math.min(p.PR, 0.2 * T), Tas = Math.min(p.Tas, 0.13 * T); // при тахикардия AV закъснението и предсърдната систола се скъсяват
     const x = ((s.tc - (T - PR)) % T + T) % T, ea = x < 2 * Tas ? Math.pow(Math.sin(Math.PI * x / (2 * Tas)), 2) : 0;
@@ -90,6 +93,7 @@
       if (i.Q_mv < 0) { const w = (i.P_lv - i.P_la) * -i.Q_mv; if (w > c.Wmr) c.Wmr = w; }
       else if (i.mv_open) { const w = (i.P_la - i.P_lv) * i.Q_mv; if (w > c.Wms) c.Wms = w; if (i.e_la > 0) { if (w > c.WmsA) c.WmsA = w; } else if (w > c.WmsE) c.WmsE = w; c.gms += i.P_la - i.P_lv; c.nms++; }
       if (i.Q_av > c.qavm) c.qavm = i.Q_av; if (i.Q_mv > c.qmvm) c.qmvm = i.Q_mv;
+      if (i.mv_open && i.Q_mv > 0) { if (i.e_la > 0) { if (i.Q_mv > c.qA) c.qA = i.Q_mv; } else if (i.Q_mv > c.qE) c.qE = i.Q_mv; } // пикове на E и A (mL/s)
       s.Plv1 = i.P_lv; s.Qmv1 = i.Q_mv;
       if (i.mv_open && !s.mv0) { s.tMO = s.tc; s.ej = 0; } s.mv0 = i.mv_open;
       if (i.av_open && !s.av0) s.tAO = s.tc;
@@ -107,7 +111,7 @@
           I_S3: gal ? clamp((c.dec - 15000) / 6000, 0, 1.5) : 0, I_S4: gal ? clamp((c.dPA - 90) / 100, 0, 1.5) : 0, I_OS: ms ? clamp(c.sumPla / c.n / 20, 0.3, 1.5) : 0,
           W_ej: c.Wej, W_mr: c.Wmr, W_ar: c.War, W_ms: ms ? c.Wms : 0,
           G_as: grade(c.Wej, 2000), G_mr: grade(c.Wmr, 2000), G_ar: grade(c.War, 2000), G_ms: ms ? grade(c.Wms, 4000) : 0,
-          as_peak_frac: c.tAC > c.tAO && c.tWej >= 0 ? (c.tWej - c.tAO) / (c.tAC - c.tAO) : 0, ms_AE: c.WmsE > 0 ? c.WmsA / c.WmsE : 0, ph6: c.ph6, Qav_max: c.qavm, Qmv_max: c.qmvm };
+          as_peak_frac: c.tAC > c.tAO && c.tWej >= 0 ? (c.tWej - c.tAO) / (c.tAC - c.tAO) : 0, ms_AE: c.WmsE > 0 ? c.WmsA / c.WmsE : 0, ph6: c.ph6, Qav_max: c.qavm, Qmv_max: c.qmvm, E_pk: c.qE, A_pk: c.qA, EA: c.qA > 0 ? c.qE / c.qA : NaN };
         s.sum = { EDV: c.Vmax, ESV: c.Vmin, SV, SVf: c.qf, RSV: c.qr, RF: (c.qr + c.qr_ao) / SV, EF: SV / c.Vmax, CO: c.qf * p.HR / 1000,
           SBP: c.Pmax, DBP: c.Pmin, PP: c.Pmax - c.Pmin, MAP: c.sumP / c.n, LVSP: c.Plvmax, LVEDP: i.P_lv,
           AVgrad: c.Plvmax - c.Pmax, Pla_max: c.Plamax, Pla_mean: c.sumPla / c.n, SW: c.sw, Ea: (c.Pes || c.Plvmax) / SV, Pes: c.Pes };
@@ -139,7 +143,7 @@
     ms: { n: L("Митрална стеноза", "Mitral stenosis"), set: {"Rmv": 0.08, "Pv": 22}, snd: 1, info: L("Стеснен митрален отвор: високо налягане в ЛП, силен S1, opening snap и нисък диастолен тътен с пресистолно усилване. Слушай с бел на върха.", "Narrowed mitral orifice: high LA pressure, loud S1, opening snap and a low diastolic rumble with presystolic accentuation. Listen with the bell at the apex.") },
     mvp: { n: L("Пролапс на митралната клапа", "Mitral valve prolapse"), set: {"Vmvp": 90, "Rmvp": 3}, snd: 1, info: L("Средносистолно щракане, последвано от късносистолен шум. Валсалва и изправяне приближават щракането към S1.", "Midsystolic click followed by a late systolic murmur. Valsalva and standing bring the click closer to S1.") },
     hf3: { n: L("Систолна СН (S3)", "Systolic heart failure (S3)"), set: {"Ees": 1.2, "Pv": 20}, snd: 1, info: L("Слаба, разширена камера с високо налягане на пълнене: ранното пълнене спира рязко и дава S3. S1 е тих.", "Weak, dilated ventricle with high filling pressure: early filling stops abruptly and produces S3. S1 is soft.") },
-    stiff4: { n: L("Скована камера (S4)", "Stiff ventricle (S4)"), set: {"k": 0.035, "Pv": 14}, snd: 1, info: L("Хипертрофирала, скована ЛК: предсърдното съкращение рязко вдига налягането в ЛК и дава S4 точно преди S1.", "Hypertrophied, stiff LV: atrial contraction raises LV pressure sharply and produces S4 just before S1.") }
+    stiff4: { n: L("Скована камера (S4)", "Stiff ventricle (S4)"), set: {"k": 0.032, "Pv": 10.5, "Rlx": 2.2, "Ela_max": 0.45}, snd: 1, info: L("Хипертрофирала ЛК с забавена релаксация (τ ≈ 2 пъти по-дълго): ранното пълнене (E) намалява, пълненето зависи от силното предсърдно съкращение (E/A < 1). То рязко вдига налягането в сковата камера и дава S4 точно преди S1.", "Hypertrophied LV with impaired relaxation (τ about twice as long): early filling (E) falls and filling depends on a strong atrial kick (E/A < 1). The kick raises pressure sharply in the stiff chamber and produces S4 just before S1.") }
   };
   const PH = [null,
     L("Изоволумично съкращение", "Isovolumic contraction"), L("Бързо изтласкване", "Rapid ejection"), L("Бавно изтласкване", "Reduced ejection"),
@@ -646,6 +650,7 @@
           ["EF", f(m.EF * 100, 0) + " %"], [L("Сърдечен дебит", "Cardiac output"), f(m.CO, 1) + " L/min"],
           [L("Аорта, mmHg", "Aorta, mmHg"), f(m.SBP, 0) + "/" + f(m.DBP, 0)], ["LVSP / LVEDP", f(m.LVSP, 0) + " / " + f(m.LVEDP, 0)],
           [L("Ударна работа", "Stroke work"), f(m.SW * 1.333e-4, 2) + " J"]];
+        if (Number.isFinite(m.EA) && P.Rmv <= 0.02) a.push([L("E/A (митрален приток)", "E/A (mitral inflow)"), f(m.EA, 1) + (m.EA < 1 ? " · " + T_(L("доминира A", "A dominant")) : "")]);
         if (P.Rav > 0.01) a.push([L("Градиент, mmHg", "Gradient, mmHg"), f(m.AVgrad, 0)]);
         const gm = topMur(); a.push([L("Шум (Levine)", "Murmur (Levine)"), gm ? gm[1] + "/6 · " + T_(CLN[gm[0].cl]) : T_(L("няма", "none"))]);
         if (P.Rmr < 1e6 || P.Rar < 1e6 || P.Vmvp > 0) a.push([L("Регургитация", "Regurgitation"), f(m.RF * 100, 0) + " %"], [L("P ЛП макс.", "Peak LA P"), f(m.Pla_max, 0) + " mmHg"]);
