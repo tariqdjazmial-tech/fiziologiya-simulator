@@ -447,3 +447,20 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
    sw.click()}catch(e){}};
  addEventListener("click",ev=>{if(sw&&(ev.target===sw||sw.contains(ev.target)))return;const t=ev.target.closest&&ev.target.closest(SEL);if(!t||t.disabled)return;tick()},{capture:true});
 })();
+// Посочване с мишка/тракпад (Apple): бутонът леко се повдига и уголемява, сянката става по-мека и по-дълбока, точките на слайдшоуто пазят своята анимация.
+(function(){const SEL=["button",".b","a.cont2",".lp-card",".nsh",".nsl a",".toggle","[role=button]","summary",".lp-ghost",".secchip",".opts button",".btns button","#langBtn",".quick a",".lp-psec a"];
+ const big=[".lp-card","a.cont2",".lp-psec a",".nsl a",".nsh"],small=SEL.filter(s=>!big.includes(s));
+ const H=a=>a.map(s=>`${s}:hover:not(:disabled)`).join(","),HH=a=>a.map(s=>`html:root body:not(#nb) ${s}:hover:not(:disabled)`).join(",");
+ const st=document.createElement("style");st.id="hover-css";
+ st.textContent=`@media (hover:hover) and (pointer:fine){
+ ${SEL.join(",")}{transition:scale .32s cubic-bezier(.2,.8,.2,1),translate .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,filter .25s ease,background-color .2s ease}
+ ${H(small)}{scale:1.04;translate:0 -1px;filter:brightness(1.04)}
+ ${HH([".b",".lp-ghost","#langBtn",".quick a",".secchip"])}{box-shadow:0 6px 18px rgba(20,24,32,.14),0 1px 3px rgba(20,24,32,.10)!important}
+ ${HH([".b.primary"])}{box-shadow:0 8px 22px rgba(200,16,46,.32),0 2px 6px rgba(200,16,46,.22)!important}
+ ${H([".lp-card","a.cont2"])}{scale:1.015;translate:0 -3px;box-shadow:0 18px 40px rgba(20,24,32,.16)!important}
+ ${H([".lp-psec a",".nsl a",".nsh"])}{translate:3px 0}
+ .lp-sl-dots button{transition:width .5s cubic-bezier(.2,.8,.2,1),background-color .3s ease,scale .25s ease!important}
+ ${SEL.map(s=>s+".pz-press").join(",")}{scale:.95!important;translate:0 0!important}
+ }
+ @media (prefers-reduced-motion:reduce){${SEL.join(",")}{transition:none!important;scale:none!important;translate:none!important}}`;document.head.appendChild(st);
+})();
