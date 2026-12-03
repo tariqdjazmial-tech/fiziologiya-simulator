@@ -1,6 +1,6 @@
 /* ===== coronary: Коронарно кръвообращение и O₂ баланс на миокарда — модел, изглед, урок, тест =====
    Спецификация: design/topics/coronary/spec.json. Източници: Guyton & Hall гл. 21; Boron гл. 24; Gould 1974; Pijls 1996.
-   Модел: три съдови легла (субендокард ЛК, субепикард ЛК, ДК) с метаболитно регулирана проводимост G (τ 6 s),
+   Модел: три съдови легла (субендокард ЛК, субепикард ЛК, ДК) с метаболитно регулирана проводимост G (τ 4 s),
    фазово притискане в систола, стеноза по Gould (ΔP = F·Q + S·Q², решава се с бисекция), FFR и коронарен резерв. */
 (function () {
   "use strict";
@@ -8,18 +8,18 @@
   // ---------- МОДЕЛ (чист JS; тест: node design/tools/spec-test.mjs coronary) ----------
   const M = (function () {
     const P0 = { HR: 72, SBP: 120, DBP: 80, LVEDP: 8, Inot: 1, Hb: 15, SaO2: 98, Sten: 0, RVSP: 25, Ado: 0 };
-    const K = { Gmax: [7.0, 4.75, 4.2], Gmin: 0.25, tau: 4, Estar: 0.72, Emax: 0.85, Pzf: 10, kf: 0.005, ks: 0.045, mvoShare: [1.1, 0.9, 0.45], Mh: 300 };
+    const K = { Gmax: [8.0, 6.0, 4.2], Gmin: 0.25, tau: 4, Estar: 0.72, Emax: 0.85, Pzf: 10, kf: 0.005, ks: 0.045, mvoShare: [1.1, 0.9, 0.45], Mh: 300 };
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
     // хемодинамика на цикъла
     function cyc(p) {
-      const T = 60 / p.HR, Ts = 0.33 * Math.pow(T, 0.4), DTF = 1 - Ts / T, PP = p.SBP - p.DBP;
+      const T = 60 / p.HR, Ts = 0.33 * Math.pow(T, 0.4) / Math.pow(p.Inot, 0.25), DTF = 1 - Ts / T, PP = p.SBP - p.DBP;
       return { T, Ts, DTF, Pdia: p.DBP + 0.15 * PP, Psys: p.DBP + 0.55 * PP, MAP: p.DBP + PP / 3 };
     }
     // движеща сила (mmHg, усреднена за цикъла) за всеки слой при дистално налягане, намалено с dP
     function drive(p, c, dP) {
       const Pd = Math.max(0, c.Pdia - dP), Ps = Math.max(0, c.Psys - dP);
       const endo = c.DTF * Math.max(0, Pd - (p.LVEDP + K.Pzf));                                         // субендокард: само в диастола
-      const epi = c.DTF * Math.max(0, Pd - K.Pzf) + (1 - c.DTF) * Math.max(0, Ps - (K.Pzf + 0.3 * p.SBP)); // субепикард: и в систола
+      const epi = c.DTF * Math.max(0, Pd - K.Pzf) + (1 - c.DTF) * Math.max(0, Ps - (K.Pzf + 0.5 * p.SBP)); // субепикард: и в систола
       const rv = c.DTF * Math.max(0, Pd - K.Pzf) + (1 - c.DTF) * Math.max(0, Ps - (K.Pzf + 0.5 * p.RVSP)); // ДК: ниско налягане → поток и в систола
       return [endo, epi, rv];
     }
@@ -36,7 +36,7 @@
       return { q, dP, endo: f[0], epi: f[1], rv: G[2] * drive(p, c, 0)[2] };
     }
     const CaO2 = p => (1.34 * p.Hb * p.SaO2 / 100 + 0.003 * 95) / 100; // mL O₂/mL кръв
-    const MVO2 = p => 1.5 + 8.5 * (p.HR * p.SBP / 8640) * (0.7 + 0.3 * p.Inot);
+    const MVO2 = p => 1.5 + 8.5 * Math.pow(p.HR * p.SBP / 8640, 0.85) * (0.7 + 0.3 * p.Inot);
     return {
       K,
       params0: () => Object.assign({}, P0),
@@ -62,14 +62,15 @@
         // мигновен поток (за 3D): ендо спира в систола, епи намалява, ДК тече и в двете фази
         const dP = r.dP, Pd = Math.max(0, c.Pdia - dP), Ps = Math.max(0, c.Psys - dP);
         const iEndo = sys ? 0 : s.G[0] * Math.max(0, Pd - p.LVEDP - K.Pzf);
-        const iEpi = sys ? s.G[1] * Math.max(0, Ps - K.Pzf - 0.3 * p.SBP) : s.G[1] * Math.max(0, Pd - K.Pzf);
+        const iEpi = sys ? s.G[1] * Math.max(0, Ps - K.Pzf - 0.5 * p.SBP) : s.G[1] * Math.max(0, Pd - K.Pzf);
         const iRV = s.G[2] * Math.max(0, (sys ? Ps - 0.5 * p.RVSP : Pd) - K.Pzf);
-        const ST = isch[1] > 0.05 ? 0.1 + 0.3 * Math.min(1, isch[1] * 2) : isch[0] > 0.03 ? -(0.05 + 0.2 * Math.min(1, isch[0] * 2)) : 0;
+        const occl = p.Sten >= 95 && isch[1] > 0.05;                          // ST↑ само при оклузия (трансмурална исхемия); иначе ST↓
+        const ST = occl ? 0.1 + 0.3 * Math.min(1, isch[1] * 2) : isch[0] > 0.03 ? -(0.05 + 0.2 * Math.min(1, isch[0] * 2)) : 0;
         return {
           T: c.T, Tsys: c.Ts, DTF: c.DTF, Tdia: c.T - c.Ts, CPP: p.DBP - p.LVEDP, MAP: c.MAP, RPP: p.HR * p.SBP,
           MVO2: mv, CaO2: Ca * 100, q: r.q, qEndo: r.endo, qEpi: r.epi, qRV: r.rv, EndoEpi: r.endo / Math.max(1e-6, r.epi), Qtot: r.q * K.Mh / 100,
           Pd: c.MAP - dP, dPst: dP, FFR: (c.MAP - hy.dP) / c.MAP, CFR: hy.q / Math.max(1e-6, r.q), qHyp: hy.q, CFRn: r0.q / Math.max(1e-6, r.q),
-          Ex: Eav, ExEndo: E[0], ExEpi: E[1], SvO2: Sv * 100, PcsO2: Pcs, IschEndo: isch[0], IschEpi: isch[1], Angina: isch[0] > 0.03 ? 1 : 0, ST,
+          Ex: Eav, ExEndo: E[0], ExEpi: E[1], SvO2: Sv * 100, PcsO2: Pcs, IschEndo: isch[0], IschEpi: isch[1], Angina: isch[0] > 0.03 ? 1 : 0, ST, Transmural: occl ? 1 : 0,
           GEndo: s.G[0] / K.Gmax[0], GEpi: s.G[1] / K.Gmax[1], Reserve: K.Gmax[0] / s.G[0],
           sys: sys ? 1 : 0, iEndo, iEpi, iRV, DO2: r.q * Ca
         };
@@ -88,11 +89,11 @@
   const PRE = {
     norm: { n: L("Покой", "Rest"), set: {}, info: L("Покой: MVO₂ ≈ 10 mL O₂/min/100 g, поток ≈ 70 mL/min/100 g, екстракция 72 %.", "Rest: MVO₂ ≈ 10 mL O₂/min/100 g, flow ≈ 70 mL/min/100 g, extraction 72 %.") },
     ex: { n: L("Натоварване", "Exercise"), set: { HR: 140, SBP: 170, DBP: 78, Inot: 1.5 }, info: L("MVO₂ расте ≈2,8 пъти; потокът расте почти толкова, екстракцията остава 72 %.", "MVO₂ rises ≈2.8-fold; flow rises almost as much and extraction stays at 72 %.") },
-    angina: { n: L("Стабилна стенокардия", "Stable angina"), set: { Sten: 75, HR: 140, SBP: 170, DBP: 78, Inot: 1.5 }, info: L("Стеноза 75 % на LAD + натоварване: резервът свършва, субендокардна исхемия, ST депресия.", "75 % LAD stenosis + exercise: the reserve runs out, subendocardial ischaemia, ST depression.") },
-    bb: { n: L("Стенокардия на β-блокер", "Angina on a β-blocker"), set: { Sten: 75, HR: 105, SBP: 145, DBP: 76, Inot: 1.1 }, info: L("Същото натоварване на β-блокер: по-ниски HR и контрактилитет → по-малка MVO₂ и по-дълга диастола.", "Same exercise on a β-blocker: lower HR and contractility → lower MVO₂ and a longer diastole.") },
-    tachy: { n: L("Тахикардия", "Tachycardia"), set: { HR: 170, SBP: 110, DBP: 70, LVEDP: 15 }, info: L("Диастолата се скъсява повече от систолата: субендокардът изразходва целия си резерв.", "Diastole shortens more than systole: the subendocardium uses up its whole reserve.") },
-    ar: { n: L("Аортна регургитация", "Aortic regurgitation"), set: { DBP: 40, SBP: 160, LVEDP: 18, HR: 80, Inot: 1.2 }, info: L("Ниско DBP и високо LVEDP → CPP ≈ 22 mmHg; почти целият резерв е изразходван.", "Low DBP and high LVEDP → CPP ≈ 22 mmHg; almost the whole reserve is used.") },
-    ffr: { n: L("Измерване на FFR", "FFR measurement"), set: { Sten: 70, Ado: 1 }, info: L("Аденозин i.v. разширява максимално артериолите; FFR = Pd/Pa. Под 0,80 стенозата е значима.", "IV adenosine dilates the arterioles maximally; FFR = Pd/Pa. Below 0.80 the stenosis is significant.") }
+    angina: { n: L("Стабилна стенокардия", "Stable angina"), set: { Sten: 80, HR: 140, SBP: 170, DBP: 78, Inot: 1.5 }, info: L("Стеноза 80 % на LAD + натоварване: резервът свършва, субендокардна исхемия, ST депресия.", "80 % LAD stenosis + exercise: the reserve runs out, subendocardial ischaemia, ST depression.") },
+    bb: { n: L("Стенокардия на β-блокер", "Angina on a β-blocker"), set: { Sten: 80, HR: 105, SBP: 145, DBP: 76, Inot: 1.1 }, info: L("Същото натоварване на β-блокер: по-ниски HR и контрактилитет → по-малка MVO₂ и по-дълга диастола.", "Same exercise on a β-blocker: lower HR and contractility → lower MVO₂ and a longer diastole.") },
+    tachy: { n: L("Тахикардия", "Tachycardia"), set: { HR: 170, SBP: 110, DBP: 70, LVEDP: 15 }, info: L("Диастолата се скъсява повече от систолата: субендокардът изразходва почти целия си резерв.", "Diastole shortens more than systole: the subendocardium uses up almost all of its reserve.") },
+    ar: { n: L("Аортна регургитация", "Aortic regurgitation"), set: { DBP: 40, SBP: 160, LVEDP: 18, HR: 80, Inot: 1.2 }, info: L("Ниско DBP и високо LVEDP (декомпенсация) → CPP = DBP − LVEDP ≈ 22 mmHg. DBP е най-ниската точка; средното диастолно налягане е малко по-високо. Голяма част от резерва е изразходвана.", "Low DBP and high LVEDP (decompensation) → CPP = DBP − LVEDP ≈ 22 mmHg. DBP is the lowest point; mean diastolic pressure is a little higher. Much of the reserve is used.") },
+    ffr: { n: L("Измерване на FFR", "FFR measurement"), set: { Sten: 70, Ado: 1 }, info: L("Аденозин i.v. разширява максимално артериолите; FFR = Pd/Pa. При FFR ≤ 0,80 стенозата е значима.", "IV adenosine dilates the arterioles maximally; FFR = Pd/Pa. With FFR ≤ 0.80 the stenosis is significant.") }
   };
   const full = p => {
     const o = Object.assign(M.params0(), (PRE[p.pre] || {}).set || {});
@@ -103,7 +104,7 @@
 
   // ---------- ИЗГЛЕД ----------
   const SL = [
-    { k: "HR", label: L("Сърдечна честота", "Heart rate"), min: 40, max: 200, step: 1, value: 72, unit: "/min", hint: L("по-къса диастола при тахикардия", "shorter diastole in tachycardia") },
+    { k: "HR", label: L("Сърдечна честота", "Heart rate"), min: 40, max: 190, step: 1, value: 72, unit: "/min", hint: L("по-къса диастола при тахикардия", "shorter diastole in tachycardia") },
     { k: "SBP", label: L("Систолно налягане", "Systolic pressure"), min: 70, max: 220, step: 1, value: 120, unit: "mmHg", hint: L("следнатоварване → MVO₂", "afterload → MVO₂") },
     { k: "DBP", label: L("Диастолно налягане", "Diastolic pressure"), min: 30, max: 120, step: 1, value: 80, unit: "mmHg", hint: L("движещо налягане за ЛК", "driving pressure for the LV") },
     { k: "Sten", label: L("Стеноза на LAD", "LAD stenosis"), min: 0, max: 95, step: 1, value: 0, unit: "%", hint: L("% от диаметъра", "% of diameter") },
@@ -112,7 +113,7 @@
   const TX = {
     lad: L("ЛК (LAD)", "LV (LAD)"), rca: L("ДК (ДКА)", "RV (RCA)"), sys: L("систола", "systole"), dia: L("диастола", "diastole"),
     flow: L("Фазов поток, mL/min/100 g", "Phasic flow, mL/min/100 g"), bal: L("O₂: нужда и доставка", "O₂: demand and supply"),
-    endo: L("субендокард", "subendocardium"), epi: L("субепикард", "subepicardium"), need: L("нужда", "demand"), sup: L("доставка", "supply"),
+    endo: L("субендокард", "subendocardium"), epi: L("субепикард", "subepicardium"), need: L("нужда", "demand"), sup: L("макс. доставка", "max supply"),
     res: L("използван резерв", "reserve used"), isch: L("ИСХЕМИЯ", "ISCHAEMIA"), press: L("Налягане преди и след стенозата", "Pressure before and after the stenosis")
   };
   // форма на фазовия поток за един цикъл (u = 0…1): в систола ЛК почти спира, в диастола пик и бавен спад
@@ -157,7 +158,7 @@
       const pm = 140, bw = v => Math.max(0, Math.min(1, v / pm)) * BW;
       g.fillStyle = c.red; g.fillRect(BX, y + 8, bw(d.MAP), 10); g.fillStyle = c.vio; g.fillRect(BX, y + 22, bw(d.Pd), 10);
       g.fillStyle = "rgba(255,255,255,.65)"; g.font = "10.5px Commissioner, sans-serif";
-      g.fillText("Pa " + f(d.MAP, 0), VX, y + 17); g.fillText("Pd " + f(d.Pd, 0), VX, y + 31); g.fillText("FFR " + f(d.FFR, 2), VX + 48, y + 31);
+      g.fillText("Pa " + f(d.MAP, 0), VX, y + 17); g.fillText("Pd " + f(d.Pd, 0) + (P.Ado ? "" : " " + T_(L("(покой)", "(rest)"))), VX, y + 31); g.fillText("FFR " + f(d.FFR, 2) + (P.Ado ? "" : " " + T_(L("(аденозин)", "(adenosine)"))), VX, y + 45);
     }
   }
   function stats() {
@@ -165,14 +166,14 @@
     const a = [[L("Поток, mL/min/100 g", "Flow, mL/min/100 g"), f(d.q, 0)], [L("Цяло сърце, mL/min", "Whole heart, mL/min"), f(d.Qtot, 0)],
       [L("MVO₂, mL/min/100 g", "MVO₂, mL/min/100 g"), f(d.MVO2, 1)], [L("HR × SBP", "HR × SBP"), f(d.RPP, 0)], [L("Екстракция на O₂", "O₂ extraction"), f(d.Ex * 100, 0) + " %"],
       [L("SO₂ в синуса", "Sinus SO₂"), f(d.SvO2, 0) + " %"], [L("PO₂ в синуса", "Sinus PO₂"), f(d.PcsO2, 0) + " mmHg"], [L("CPP = DBP − LVEDP", "CPP = DBP − LVEDP"), f(d.CPP, 0) + " mmHg"],
-      [L("Диастола", "Diastole"), f(d.DTF * 100, 0) + " %"], [L("Ендо/епи", "Endo/epi"), f(d.EndoEpi, 2)], [L("Коронарен резерв", "Coronary reserve"), f(d.CFR, 1) + "×"]];
-    if (P.Sten > 0 || P.Ado) a.push([d.FFR < 0.8 ? L("FFR — значима", "FFR — significant") : "FFR", f(d.FFR, 2)]);
-    if (d.IschEndo > 0.01 || d.IschEpi > 0.01) a.push([d.IschEpi > 0.05 ? L("ST — трансмурално", "ST — transmural") : L("ST — субендокард", "ST — subendocardial"), (d.ST > 0 ? "+" : "") + f(d.ST, 2) + " mV"]);
+      [L("Диастола", "Diastole"), f(d.DTF * 100, 0) + " %"], [L("Ендо/епи", "Endo/epi"), f(d.EndoEpi, 2)], [L("Коронарен резерв", "Coronary reserve"), P.Ado ? "—" : f(d.CFR, 1) + "×"]];
+    if (P.Sten > 0 || P.Ado) a.push([d.FFR <= 0.8 ? L("FFR (аденозин) — значима", "FFR (adenosine) — significant") : L("FFR (аденозин)", "FFR (adenosine)"), f(d.FFR, 2)]);
+    if (d.IschEndo > 0.01 || d.IschEpi > 0.01) a.push([d.Transmural ? L("ST — трансмурално", "ST — transmural") : L("ST — субендокард", "ST — subendocardial"), (d.ST > 0 ? "+" : "") + f(d.ST, 2) + " mV"]);
     return a.map(x => [T_(x[0]), x[1]]);
   }
   function note() {
     const P = S.p, d = M.derived(S.s, P);
-    if (d.IschEpi > 0.05) return T_(L("Трансмурална исхемия: доставката не стига дори в покой — ST елевация. Нужна е спешна реперфузия.", "Transmural ischaemia: supply is short even at rest — ST elevation. Urgent reperfusion is needed."));
+    if (d.Transmural) return T_(L("Оклузия: исхемията обхваща цялата стена — ST елевация. Ако продължи, настъпва инфаркт (STEMI); нужна е спешна реперфузия.", "Occlusion: ischaemia spans the whole wall — ST elevation. If it persists, infarction follows (STEMI); urgent reperfusion is needed."));
     if (d.IschEndo > 0.01) return T_(L("Субендокардна исхемия: артериолите са напълно разширени, екстракцията е на максимум (85 %), а нуждата е още по-голяма. Болка в гърдите и ST депресия.", "Subendocardial ischaemia: the arterioles are fully dilated, extraction is at its maximum (85 %), yet demand is higher still. Chest pain and ST depression."));
     if (P.Ado) return T_(L("Аденозин: всички артериоли са максимално разширени, потокът е максимален и екстракцията пада. Сега Pd/Pa = FFR.", "Adenosine: all arterioles are maximally dilated, flow is maximal and extraction falls. Now Pd/Pa = FFR."));
     if (d.GEndo > 0.95) return T_(L("Резервът на субендокарда е изчерпан: още малко натоварване или по-къса диастола ще доведе до исхемия.", "The subendocardial reserve is exhausted: a little more load or a shorter diastole will cause ischaemia."));
@@ -181,10 +182,10 @@
   }
   const EXP = [
     { q: L("Пусни натоварване. Как се покрива три пъти по-голямата MVO₂?", "Start exercise. How is a threefold MVO₂ met?"), opts: [L("С повече поток — екстракцията почти не расте", "With more flow — extraction barely rises"), L("С по-голяма екстракция при същия поток", "With higher extraction at the same flow"), L("С по-висок Hb", "With a higher Hb")], a: 0, pre: "ex", expl: L("Потокът расте ≈2,8 пъти, екстракцията остава ≈72 %, защото и в покой е близо до максимума.", "Flow rises ≈2.8-fold and extraction stays ≈72 %, because even at rest it is close to its maximum.") },
-    { q: L("Стабилна стенокардия: кой слой страда първи?", "Stable angina: which layer suffers first?"), opts: [L("Субепикардът", "The subepicardium"), L("Субендокардът", "The subendocardium"), L("Дясната камера", "The right ventricle")], a: 1, pre: "angina", expl: L("Субендокардът се храни само в диастола и вече използва повече от резерва си. Съотношението ендо/епи пада под 1 и се появява ST депресия.", "The subendocardium is perfused only in diastole and already uses more of its reserve. The endo/epi ratio falls below 1 and ST depression appears.") },
+    { q: L("Стабилна стенокардия: кой слой страда първи?", "Stable angina: which layer suffers first?"), opts: [L("Субепикардът", "The subepicardium"), L("Субендокардът", "The subendocardium"), L("Дясната камера", "The right ventricle")], a: 1, pre: "angina", expl: L("Субендокардът се храни само в диастола и вече използва повече от резерва си. Съотношението ендо/епи пада (от ≈1,2 към 1) и се появява ST депресия.", "The subendocardium is perfused only in diastole and already uses more of its reserve. The endo/epi ratio falls (from ≈1.2 towards 1) and ST depression appears.") },
     { q: L("Сега β-блокер при същата стеноза. Какво става с исхемията?", "Now a β-blocker with the same stenosis. What happens to the ischaemia?"), opts: [L("Изчезва", "It disappears"), L("Засилва се", "It worsens"), L("Не се променя", "It does not change")], a: 0, pre: "bb", expl: L("По-ниските HR и контрактилитет намаляват MVO₂ и удължават диастолата — нуждата отново е под доставката.", "Lower HR and contractility reduce MVO₂ and lengthen diastole — demand is again below supply.") },
-    { q: L("Тахикардия 170/min: кое се изчерпва?", "Tachycardia 170/min: what runs out?"), opts: [L("Вазодилататорният резерв на субендокарда", "The subendocardial vasodilator reserve"), L("Кислородът в артериалната кръв", "Oxygen in arterial blood"), L("Нищо", "Nothing")], a: 0, pre: "tachy", expl: L("Диастолата е само ≈38 % от цикъла. Артериолите на субендокарда са напълно разширени — няма резерв за още натоварване.", "Diastole is only ≈38 % of the cycle. The subendocardial arterioles are fully dilated — there is no reserve for more load.") },
-    { q: L("FFR при стеноза 70 %: значима ли е?", "FFR with a 70 % stenosis: is it significant?"), opts: [L("Да, FFR < 0,80", "Yes, FFR < 0.80"), L("Не, FFR > 0,90", "No, FFR > 0.90"), L("FFR не може да се измери", "FFR cannot be measured")], a: 0, pre: "ffr", expl: L("При аденозин потокът е максимален и градиентът през стенозата расте; Pd/Pa ≈ 0,76 — хемодинамично значима.", "Under adenosine flow is maximal and the gradient across the stenosis grows; Pd/Pa ≈ 0.76 — haemodynamically significant.") }
+    { q: L("Тахикардия 170/min: кое се изчерпва?", "Tachycardia 170/min: what runs out?"), opts: [L("Вазодилататорният резерв на субендокарда", "The subendocardial vasodilator reserve"), L("Кислородът в артериалната кръв", "Oxygen in arterial blood"), L("Нищо", "Nothing")], a: 0, pre: "tachy", expl: L("Диастолата е само ≈38 % от цикъла. Артериолите на субендокарда са почти напълно разширени — резервът е почти изчерпан.", "Diastole is only ≈38 % of the cycle. The subendocardial arterioles are almost fully dilated — the reserve is nearly used up.") },
+    { q: L("FFR при стеноза 70 %: значима ли е?", "FFR with a 70 % stenosis: is it significant?"), opts: [L("Да, FFR ≤ 0,80", "Yes, FFR ≤ 0.80"), L("Не, FFR > 0,90", "No, FFR > 0.90"), L("FFR не може да се измери", "FFR cannot be measured")], a: 0, pre: "ffr", expl: L("При аденозин потокът е максимален и градиентът през стенозата расте; Pd/Pa ≈ 0,75 — хемодинамично значима (≤ 0,80).", "Under adenosine flow is maximal and the gradient across the stenosis grows; Pd/Pa ≈ 0.75 — haemodynamically significant (≤ 0.80).") }
   ];
 
   function view(main) {
@@ -220,7 +221,7 @@
       { h: L("Норма", "Normal values"), html: li([
         L("Коронарен поток в покой ≈ 70–80 mL/min/100 g (≈ 225 mL/min, 4–5 % от МОС); при натоварване расте 3–4 пъти.", "Resting coronary flow ≈ 70–80 mL/min/100 g (≈ 225 mL/min, 4–5 % of cardiac output); on exercise it rises 3–4-fold."),
         L("MVO₂ в покой ≈ 8–10 mL O₂/min/100 g; екстракция 70–75 %; коронарен синус: SO₂ ≈ 25–30 %, PO₂ ≈ 20 mmHg.", "Resting MVO₂ ≈ 8–10 mL O₂/min/100 g; extraction 70–75 %; coronary sinus: SO₂ ≈ 25–30 %, PO₂ ≈ 20 mmHg."),
-        L("Коронарен резерв 4–5; ≈80 % от потока в ЛК тече в диастола.", "Coronary reserve 4–5; ≈80 % of LV flow occurs in diastole.")]) },
+        L("Коронарен резерв 4–5; ≈80 % от потока в ЛК тече в диастола (в ранна систола в LAD може да тече и назад).", "Coronary reserve 4–5; ≈80 % of LV flow occurs in diastole (in early systole LAD flow may even reverse).")]) },
       { h: L("Механизъм", "Mechanism"), html: li([
         L("ЛКА (LAD, циркумфлексна) и ДКА излизат от синусите на аортата. Венозната кръв се събира в коронарния синус и се влива в ДП.", "The left (LAD, circumflex) and right coronary arteries arise from the aortic sinuses. Venous blood collects in the coronary sinus and drains into the RA."),
         L("В систола миокардът на ЛК притиска интрамуралните съдове: налягането в субендокарда е почти равно на това в кухината и потокът спира. Субендокардът се храни само в диастола.", "In systole the LV myocardium compresses the intramural vessels: subendocardial pressure nearly equals cavity pressure and flow stops. The subendocardium is perfused only in diastole."),
@@ -233,10 +234,10 @@
         L("MVO₂ зависи от честотата, напрежението на стената (закон на Лаплас) и контрактилитета; клиничният показател е HR × SBP.", "MVO₂ depends on heart rate, wall tension (Laplace's law) and contractility; the clinical index is HR × SBP.")]) },
       { h: L("Клиника", "Clinical"), html: li([
         L("Стабилна стенокардия: фиксирана стеноза ≥ 70 % не пречи в покой, но ограничава резерва; при натоварване — субендокардна исхемия, ST депресия.", "Stable angina: a fixed stenosis ≥ 70 % causes no problem at rest but limits the reserve; on exercise — subendocardial ischaemia and ST depression."),
-        L("FFR = Pd/Pa при аденозин; под 0,80 стенозата е хемодинамично значима и обикновено се стентира.", "FFR = Pd/Pa under adenosine; below 0.80 the stenosis is haemodynamically significant and is usually stented."),
+        L("FFR = Pd/Pa при аденозин; при FFR ≤ 0,80 стенозата е хемодинамично значима и обикновено се стентира (FAME).", "FFR = Pd/Pa under adenosine; with FFR ≤ 0.80 the stenosis is haemodynamically significant and is usually stented (FAME)."),
         L("Лечение: β-блокери (HR↓, по-дълга диастола), нитрати (преднатоварване↓, по-малко напрежение на стената), реваскуларизация.", "Treatment: β-blockers (HR↓, longer diastole), nitrates (preload↓, lower wall tension), revascularisation."),
-        L("Без стеноза исхемия има при тахикардия, аортна регургитация или стеноза (ниско DBP, хипертрофия), тежка анемия и хипоксемия.", "Ischaemia without a stenosis occurs with tachycardia, aortic regurgitation or stenosis (low DBP, hypertrophy), severe anaemia and hypoxaemia."),
-        L("Трансмурална исхемия (оклузия) дава ST елевация — инфаркт.", "Transmural ischaemia (occlusion) gives ST elevation — infarction.")]) }
+        L("Без коронарна стеноза исхемия има при тахикардия, аортна регургитация (ниско DBP), аортна стеноза (хипертрофия, високо налягане в ЛК), тежка анемия и хипоксемия.", "Ischaemia without a coronary stenosis occurs with tachycardia, aortic regurgitation (low DBP), aortic stenosis (hypertrophy, high LV pressure), severe anaemia and hypoxaemia."),
+        L("Трансмурална исхемия (оклузия или спазъм) дава ST елевация; ако продължи — инфаркт (STEMI).", "Transmural ischaemia (occlusion or spasm) gives ST elevation; if it persists — infarction (STEMI).")]) }
     ],
     key: [
       L("Миокардът изважда 70–75 % от O₂ още в покой — повече O₂ идва само с повече поток.", "The myocardium extracts 70–75 % of O₂ even at rest — more O₂ comes only with more flow."),
@@ -253,17 +254,17 @@
     { q: L("Защо тахикардията е опасна за субендокарда?", "Why is tachycardia dangerous for the subendocardium?"), opts: [L("Повишава DBP", "It raises DBP"), L("Скъсява диастолата повече от систолата", "It shortens diastole more than systole"), L("Намалява MVO₂", "It lowers MVO₂"), L("Повишава CaO₂", "It raises CaO₂")], a: 1, expl: L("Систолата се скъсява малко, а диастолата — много. Времето за перфузия на субендокарда пада, а MVO₂ расте.", "Systole shortens a little and diastole a lot. Subendocardial perfusion time falls while MVO₂ rises.") },
     { q: L("Коронарното перфузионно налягане за ЛК е приблизително:", "Coronary perfusion pressure for the LV is approximately:"), opts: [L("SBP − LVEDP", "SBP − LVEDP"), L("DBP − LVEDP", "DBP − LVEDP"), L("MAP − ЦВН", "MAP − CVP"), L("SBP − DBP", "SBP − DBP")], a: 1, expl: L("ЛК се перфузира в диастола; движещото налягане е диастолното аортно налягане минус налягането в кухината (LVEDP).", "The LV is perfused in diastole; the driving pressure is diastolic aortic pressure minus cavity pressure (LVEDP).") },
     { q: L("Стеноза 70 % на LAD в покой обикновено:", "A 70 % LAD stenosis at rest usually:"), opts: [L("Намалява потока наполовина", "Halves the flow"), L("Не намалява потока в покой, но намалява резерва", "Does not reduce resting flow but reduces the reserve"), L("Причинява ST елевация", "Causes ST elevation"), L("Повишава FFR над 1", "Raises FFR above 1")], a: 1, expl: L("Артериолите дистално се разширяват и запазват потока в покой. Изразходван е част от резерва, затова при натоварване той не стига (стабилна стенокардия).", "The distal arterioles dilate and keep resting flow. Part of the reserve is used up, so on exercise it is not enough (stable angina).") },
-    { q: L("FFR 0,72 означава, че:", "An FFR of 0.72 means that:"), opts: [L("Стенозата е хемодинамично значима", "The stenosis is haemodynamically significant"), L("Стенозата е незначима", "The stenosis is insignificant"), L("Потокът в покой е 72 %", "Resting flow is 72 %"), L("Екстракцията е 72 %", "Extraction is 72 %")], a: 0, expl: L("FFR = Pd/Pa при максимална хиперемия (аденозин). Под 0,80 стенозата ограничава максималния поток и обикновено се лекува.", "FFR = Pd/Pa at maximal hyperaemia (adenosine). Below 0.80 the stenosis limits maximal flow and is usually treated.") },
+    { q: L("FFR 0,72 означава, че:", "An FFR of 0.72 means that:"), opts: [L("Стенозата е хемодинамично значима", "The stenosis is haemodynamically significant"), L("Стенозата е незначима", "The stenosis is insignificant"), L("Потокът в покой е 72 %", "Resting flow is 72 %"), L("Екстракцията е 72 %", "Extraction is 72 %")], a: 0, expl: L("FFR = Pd/Pa при максимална хиперемия (аденозин). При FFR ≤ 0,80 стенозата ограничава максималния поток и обикновено се лекува.", "FFR = Pd/Pa at maximal hyperaemia (adenosine). With FFR ≤ 0.80 the stenosis limits maximal flow and is usually treated.") },
     { q: L("Кой показател най-добре отразява MVO₂ клинично?", "Which index best reflects MVO₂ clinically?"), opts: [L("Двойното произведение HR × SBP", "The rate–pressure product HR × SBP"), L("Хематокритът", "The haematocrit"), L("Пулсовото налягане", "The pulse pressure"), L("Сатурацията", "The saturation")], a: 0, expl: L("Консумацията на O₂ зависи от честотата, напрежението на стената (налягане × радиус / дебелина) и контрактилитета. HR × SBP ги обобщава.", "O₂ consumption depends on heart rate, wall tension (pressure × radius / thickness) and contractility. HR × SBP summarises them.") },
     { q: L("Как β-блокерите облекчават стабилната стенокардия?", "How do β-blockers relieve stable angina?"), opts: [L("Разширяват стенозата", "They widen the stenosis"), L("Намаляват HR и контрактилитета → по-малка MVO₂ и по-дълга диастола", "They lower HR and contractility → lower MVO₂ and a longer diastole"), L("Повишават Hb", "They raise Hb"), L("Повишават DBP над 120", "They raise DBP above 120")], a: 1, expl: L("По-ниската честота намалява консумацията и удължава диастолата, така субендокардът получава повече време за перфузия.", "A lower heart rate reduces consumption and lengthens diastole, giving the subendocardium more time to be perfused.") },
     { q: L("При анемия с Hb 7 g/dL коронарният поток в покой:", "With anaemia (Hb 7 g/dL) resting coronary flow:"), opts: [L("Намалява", "Falls"), L("Остава същият", "Stays the same"), L("Се увеличава около 2 пъти", "Rises about 2-fold"), L("Спира", "Stops")], a: 2, expl: L("CaO₂ пада почти наполовина, а екстракцията вече е близо до максимума. Затова потокът се удвоява и резервът намалява.", "CaO₂ falls almost by half and extraction is already near its maximum. Flow therefore doubles and the reserve shrinks.") },
-    { q: L("Защо аортната регургитация може да предизвика стенокардия без стеноза?", "Why can aortic regurgitation cause angina without a stenosis?"), opts: [L("Ниско DBP и високо LVEDP → ниско CPP, а MVO₂ е повишена", "Low DBP and high LVEDP → low CPP, while MVO₂ is raised"), L("Високо DBP", "High DBP"), L("Ниска MVO₂", "Low MVO₂"), L("Висок CaO₂", "High CaO₂")], a: 0, expl: L("Диастолното налягане пада, LVEDP расте и CPP намалява; разширената хипертрофирана камера консумира повече O₂.", "Diastolic pressure falls, LVEDP rises and CPP drops; the dilated hypertrophied ventricle consumes more O₂.") },
+    { q: L("Защо аортната регургитация може да предизвика стенокардия без стеноза?", "Why can aortic regurgitation cause angina without a stenosis?"), opts: [L("Ниско DBP и високо LVEDP → ниско CPP, а MVO₂ е повишена", "Low DBP and high LVEDP → low CPP, while MVO₂ is raised"), L("Високо DBP", "High DBP"), L("Ниска MVO₂", "Low MVO₂"), L("Висок CaO₂", "High CaO₂")], a: 0, expl: L("Диастолното налягане пада, LVEDP расте (при декомпенсация) и CPP намалява; разширената хипертрофирана камера консумира повече O₂.", "Diastolic pressure falls, LVEDP rises (when decompensated) and CPP drops; the dilated hypertrophied ventricle consumes more O₂.") },
     { q: L("Субендокардна исхемия се отразява в ЕКГ като:", "Subendocardial ischaemia appears on the ECG as:"), opts: [L("ST депресия", "ST depression"), L("ST елевация", "ST elevation"), L("Удължен PR", "A prolonged PR"), L("Делта вълна", "A delta wave")], a: 0, expl: L("Токът на увреждане от вътрешния слой се насочва навътре — ST депресия в отвежданията над зоната. Трансмуралната исхемия дава ST елевация.", "The injury current from the inner layer points inwards — ST depression in the leads over the area. Transmural ischaemia gives ST elevation.") },
     { q: L("Каква е PO₂ в коронарния синус в покой?", "What is the PO₂ in the coronary sinus at rest?"), opts: [L("≈95 mmHg", "≈95 mmHg"), L("≈40 mmHg", "≈40 mmHg"), L("≈20 mmHg", "≈20 mmHg"), L("≈5 mmHg", "≈5 mmHg")], a: 2, expl: L("Поради високата екстракция кръвта в коронарния синус е с най-ниската венозна PO₂ в тялото (≈20 mmHg).", "Because extraction is so high, coronary sinus blood has the lowest venous PO₂ in the body (≈20 mmHg).") },
   ];
   const gl = [
     { t: L("Коронарен резерв", "Coronary flow reserve"), re: "коронарн[а-я]* резерв", d: L("Отношение на максималния (при вазодилатация) към покойния коронарен поток; норма 4–5.", "Ratio of maximal (vasodilated) to resting coronary flow; normally 4–5.") },
-    { t: L("FFR", "FFR"), re: "\\bFFR\\b", d: L("Фракционен резерв на кръвотока: Pd/Pa при максимална хиперемия (аденозин). Под 0,80 стенозата е хемодинамично значима.", "Fractional flow reserve: Pd/Pa at maximal hyperaemia (adenosine). Below 0.80 the stenosis is haemodynamically significant.") },
+    { t: L("FFR", "FFR"), re: "\\bFFR\\b", d: L("Фракционен резерв на кръвотока: Pd/Pa при максимална хиперемия (аденозин). При FFR ≤ 0,80 стенозата е хемодинамично значима.", "Fractional flow reserve: Pd/Pa at maximal hyperaemia (adenosine). With FFR ≤ 0.80 the stenosis is haemodynamically significant.") },
     { t: L("Субендокард", "Subendocardium"), re: "субендокард", d: L("Вътрешният слой на миокарда; притиска се най-силно в систола, храни се в диастола и е най-уязвим на исхемия.", "The inner layer of the myocardium; compressed most in systole, perfused in diastole and the most vulnerable to ischaemia.") },
     { t: L("Екстракция на O₂", "O₂ extraction"), re: "екстракци[яи]", d: L("Дял от доставения O₂, който тъканта изважда; миокард ≈70–75 % в покой.", "Fraction of delivered O₂ the tissue removes; myocardium ≈70–75 % at rest.") },
     { t: L("Коронарен синус", "Coronary sinus"), re: "коронарн[а-я]* синус", d: L("Голяма вена в задната AV бразда, която събира повечето венозна кръв на сърцето и се влива в ДП.", "Large vein in the posterior AV groove that collects most of the heart's venous blood and drains into the RA.") },
