@@ -159,6 +159,27 @@ $("#navlist").addEventListener("click",e=>{const b=e.target.closest(".nsh");if(!
 const tb=document.createElement("nav");tb.id="tabbar";tb.setAttribute("aria-label","Основна навигация");tb.innerHTML=`<a href="#home" data-v="home">${ic("home")}Начало</a><button type="button" data-v="nav">${ic("list")}Теми</button><a href="#test" data-v="test">${ic("test")}Тест</a><a href="#glossary" data-v="glossary">${ic("book")}Речник</a><a href="#me" data-v="me">${ic("user")}Профил</a>`;document.body.appendChild(tb);
 tb.querySelector("button").onclick=()=>setNav(!navIsOpen());
 // ---------- начален екран ----------
+// напредък на началната страница: решени въпроси, точност, теми, най-добър тест и по раздели
+function homeProg(LL,goId){const S=expStats(),pct=S.tot?Math.round(S.ans/S.tot*100):0,acc=S.ans?Math.round(S.ok/S.ans*100):null,best=store.get("best",null);
+  let done=0,part=0;READY.forEach(r=>{const x=status(r.id);if(x==="done")done++;else if(x==="part")part++});
+  if(!document.getElementById("lp-prog-css")){const st=document.createElement("style");st.id="lp-prog-css";st.textContent=`
+.lp-prog{margin:0 0 28px;padding:22px;border-radius:22px;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.8),0 8px 30px rgba(20,24,32,.08);color:var(--ink)}
+.lp-prog h2{margin:0 0 4px;font-size:22px}.lp-prog>p{margin:0 0 18px;color:var(--muted);font-size:15px}
+.lp-pg-top{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.lp-ring{position:relative;width:132px;height:132px}.lp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}.lp-ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:700;line-height:1}.lp-ring b small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
+.lp-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lp-kpi div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 .5px var(--line)}.lp-kpi b{display:block;font-size:22px;font-weight:700}.lp-kpi span{font-size:13.5px;color:var(--muted)}
+.lp-psec{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}.lp-psec a{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;text-decoration:none;color:var(--ink);min-height:44px;font-size:14.5px}.lp-psec a i{font-style:normal;font-weight:700;color:var(--muted);font-size:13px}.lp-psec a em{font-style:normal;color:var(--muted);font-size:13px}
+.lp-bar{grid-column:2/4;height:6px;border-radius:9px;background:rgba(29,29,31,.08);overflow:hidden;margin-top:-6px}.lp-bar span{display:block;height:100%;border-radius:9px;background:var(--pri,#C8102E)}
+@media (max-width:700px){.lp-prog{padding:18px 16px}.lp-pg-top{grid-template-columns:1fr;justify-items:center}.lp-kpi{width:100%}.lp-psec{grid-template-columns:1fr}}`;document.head.appendChild(st)}
+  const R=52,C=2*Math.PI*R,off=C*(1-pct/100);
+  const kpi=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
+  const secs=SYLLABUS.map(sec=>{const p=secProg(sec);if(!p.n)return"";const f=sec.items.find(x=>x.ready),w=Math.round(p.f*100);
+    return `<a href="#${f.id}"><i>${sec.id}</i><span>${T(sec.name)}</span><em>${w}%</em><span class="lp-bar"><span style="width:${w}%"></span></span></a>`}).join("");
+  return `<section class="lp-prog" aria-label="${LL("Напредък","Progress")}"><h2>${LL("Твоят напредък","Your progress")}</h2><p>${S.ans?LL("Пази се на това устройство.","Saved on this device."):LL("Още нямаш решени въпроси. Започни с първата тема.","No questions answered yet. Start with the first topic.")}</p>
+   <div class="lp-pg-top"><div class="lp-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(29,29,31,.09)" stroke-width="11"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--pri,#C8102E)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><b>${pct}%<small>${LL("решени","answered")}</small></b></div>
+   <div class="lp-kpi">${kpi(`${S.ans} / ${S.tot}`,LL("решени въпроса","questions answered"))}${kpi(acc==null?"—":acc+"%",LL("верни отговори","correct answers"))}${kpi(`${done} / ${READY.length}`,LL("завършени теми","topics completed"))}${kpi(best&&best.n?`${best.ok} / ${best.n}`:"—",LL("най-добър общ тест","best full test"))}</div></div>
+   ${part?`<p style="margin:14px 0 0;color:var(--muted);font-size:14px">${LL(`Започнати теми: ${part}`,`Topics in progress: ${part}`)}</p>`:""}
+   <div class="lp-psec">${secs}</div></section>`}
 VIEWS.home=function(main){const s=expStats(),last=store.get("lastTopic",null),it=(last&&READY.find(r=>r.id===last))||READY[0],[a,t]=topicProg(it.id);
   document.body.classList.add("lp");
   const EN=window.PHYS_LANG==="en",LL=(b,e)=>EN?e:b,st=buyStats(),full=!PREMIUM.lock||PREMIUM.unlocked,price=typeof PRICE==="function"?PRICE():"24 €",mail=(window.PHYS_CFG||{}).email||"tariqaljazmiuni@gmail.com";
@@ -197,41 +218,10 @@ VIEWS.home=function(main){const s=expStats(),last=store.get("lastTopic",null),it
     <p class="lp-note">${I("check",16)}${LL("Раздел I е безплатен. Не ти трябва карта.","Section I is free. No card needed.")}</p>
    </div>
   </section>
-  <div class="lp-w"><div class="lp-stats">
-   <div><b>${st.topics}</b><span>${LL("теми с теория","topics")}</span></div>
-   <div><b>${st.q}</b><span>${LL("въпроса с обяснения","questions")}</span></div>
-   <div><b>${st.secs}</b><span>${LL("раздела от конспекта","sections")}</span></div>
-   <div><b>${st.gl}</b><span>${LL("термина в речника","glossary terms")}</span></div>
-  </div>
+  <div class="lp-w lp-home">
   ${last?`<a class="cont2" href="#${it.id}" style="--sec:${SEC_COL[it.sec.id]}"><span class="cn">${it.sec.id}</span><span class="ct"><small>${T("Продължи оттам, докъдето стигна")}</small><b>${it.t}</b><em>${a} от ${t} въпроса решени</em></span><span class="cg">Продължи</span></a>`:""}
+  ${homeProg(LL,last?it.id:READY[0].id)}
   </div>
-
-  <div class="lp-tick" aria-hidden="true"><div class="lp-tick-in">${(()=>{const x=READY.map(r=>`<span>${r.t.replace(/\s*\(.*?\)\s*$/,"")}</span>`).join("");return x+x})()}</div></div>
-  <section class="lp-sect"><div class="lp-w">
-   <header class="lp-h"><h2>${LL("Всичко за изпита на едно място","Everything for the exam in one place")}</h2><p>${LL("Всяка тема е урок, симулация и тест. Учиш, пробваш и се проверяваш, без да сменяш учебник и сборник.","Each topic is a lesson, a simulation and a test. Learn, try and check yourself without switching between books.")}</p></header>
-   <ul class="lp-feat">
-    ${feat("#0D9488","book",LL("Теория по учебника","Textbook theory"),LL("Кратки уроци по Guyton с фигури, формули и клинични бележки.","Short lessons based on Guyton with figures, formulas and clinical notes."))}
-    ${feat("#0284C7","sliders",LL("Интерактивни симулации","Interactive simulations"),LL("Променяш параметрите и виждаш как реагира организмът.","Change the parameters and see how the body responds."))}
-    ${feat("#DC2626","box",LL("3D модели","3D models"),LL("Сърце, бели дробове и неврон, които въртиш и разглеждаш отблизо.","A heart, lungs and a neuron you can rotate and inspect up close."))}
-    ${feat("#7C3AED","checks",LL("Тестове с обяснения","Tests with explanations"),LL(`${st.q} въпроса. След всеки отговор виждаш защо е верен или грешен.`,`${st.q} questions. After each answer you see why it is right or wrong.`))}
-    ${feat("#D97706","star",LL("High-Yield обобщения","High-yield summaries"),LL("Най-важното за изпита, събрано в края на всяка тема.","The most important points for the exam at the end of each topic."))}
-    ${feat("#DB2777","search",LL(`Речник с ${st.gl} термина`,`Glossary of ${st.gl} terms`),LL("Докосваш подчертан термин в текста и виждаш обяснението му.","Tap an underlined term in the text to see what it means."))}
-   </ul>
-  </div></section>
-
-  ${gal.length?`<section class="lp-sect lp-dark"><div class="lp-w">
-   <header class="lp-h"><h2>${LL("Виж как изглежда отвътре","See what's inside")}</h2><p>${LL("Част от симулациите в разделите за сърце, дишане, кръв и мускули.","A few of the simulations from the heart, breathing, blood and muscle sections.")}</p></header>
-   <div class="lp-gal">${gal.map((r,i)=>`<a href="#${r.id}" class="${i===0?"big":""}" style="--sec:${SEC_COL[r.sec.id]}"><img src="img/${lang}_${r.id}.webp" alt="${String(r.t).replace(/"/g,"&quot;")}" loading="lazy"><span><small>${r.sec.name}</small>${r.t}</span></a>`).join("")}</div>
-  </div></section>`:""}
-
-  <section class="lp-sect"><div class="lp-w">
-   <header class="lp-h"><h2>${LL("Как се учи една тема","How each topic works")}</h2></header>
-   <ol class="steps">
-    <li style="--k:#0D9488"><i>${I("book")}</i><b>${LL("Прочети","Read")}</b><p>${LL("Кратък текст по учебника с фигури. Непознатите думи са в речника.","A short text with figures. Unknown words are in the glossary.")}</p></li>
-    <li style="--k:#0284C7"><i>${I("sliders")}</i><b>${LL("Пробвай","Try")}</b><p>${LL("Отвори симулацията и промени параметрите, за да видиш ефекта.","Open the simulation and change the parameters to see the effect.")}</p></li>
-    <li style="--k:#E11D48"><i>${I("checks")}</i><b>${LL("Провери се","Check")}</b><p>${LL("Реши теста и прочети обяснението след всеки отговор.","Take the test and read the explanation after every answer.")}</p></li>
-   </ol>
-  </div></section>
 
   <section class="lp-sect lp-tint"><div class="lp-w">
    <header class="lp-h"><h2>${LL("12 раздела от конспекта","12 syllabus sections")}</h2><p>${LL("Раздел I е безплатен. Останалите се отключват с пълния достъп.","Section I is free. The rest unlock with full access.")}</p></header>
@@ -255,31 +245,6 @@ VIEWS.home=function(main){const s=expStats(),last=store.get("lastTopic",null),it
      <li>${I("check",18)}${LL("На телефон, таблет и компютър","On phone, tablet and computer")}</li></ul>
      ${full?`<span class="lp-have">${I("check",18)}${LL("Имаш пълен достъп","You have full access")}</span>`:`<a class="b primary" href="#me">${LL("Отключи всичко","Unlock everything")}</a><small>${LL("Карта, Apple Pay или Google Pay през Stripe","Card, Apple Pay or Google Pay via Stripe")}</small>`}</div>
    </div>
-  </div></section>
-
-  <section class="lp-sect" id="lp-faq"><div class="lp-w lp-qa">
-   <aside class="lp-qa-side">
-    <h2>${LL("Въпроси и отговори","Questions and answers")}</h2>
-    <p>${LL("Най-важното за съдържанието, достъпа и плащането. Ако не намираш отговор, пиши ни.","The essentials about content, access and payment. If your question is not here, write to us.")}</p>
-    <div class="lp-qa-mail"><b>${LL("Пиши ни","Contact us")}</b><span>${LL("Въпроси, предложения и технически проблеми.","Questions, suggestions and technical issues.")}</span><a href="mailto:${mail}">${mail}</a></div>
-   </aside>
-   <div class="lp-qa-main">${[
-    [LL("Съдържание","Content"),[
-     [LL("Какво покрива платформата?","What does the platform cover?"),LL(`Целия конспект по нормална физиология за студенти по медицина: ${st.secs} раздела и ${st.topics} теми, от възбудимите тъкани до централната нервна система. Всяка тема съдържа теория, интерактивна симулация и тест с обяснения.`,`The full normal physiology syllabus for medical students: ${st.secs} sections and ${st.topics} topics, from excitable tissues to the central nervous system. Each topic has theory, an interactive simulation and a test with explanations.`)],
-     [LL("На какъв източник се основава съдържанието?","What is the content based on?"),LL("Теорията следва Guyton and Hall, Textbook of Medical Physiology. Текстовете са написани наново, на ясен език, и са подредени по университетския конспект. Източниците на 3D моделите и изображенията са посочени в раздел „За приложението“.","The theory follows Guyton and Hall, Textbook of Medical Physiology, rewritten in plain language and ordered by the university syllabus. Sources for 3D models and images are listed under About.")],
-     [LL("Достатъчна ли е за подготовка за изпит?","Is it enough to prepare for the exam?"),LL(`Платформата е създадена за подготовка за колоквиуми и изпит: ${st.q} тестови въпроса с обяснения и High-Yield обобщение във всяка тема. Тя допълва лекциите и учебника, но не ги замества.`,`It is built for colloquium and exam preparation: ${st.q} test questions with explanations and a high-yield summary in every topic. It complements lectures and the textbook but does not replace them.`)]
-    ]],
-    [LL("Достъп и плащане","Access and payment"),[
-     [LL("Какво мога да използвам безплатно?","What can I use for free?"),LL(`Целия Раздел I: ${READY.filter(r=>PREMIUM.free.includes(r.id)).length} теми с теория, симулации и тестове, както и пълния речник. Не е нужна регистрация.`,`All of Section I: ${READY.filter(r=>PREMIUM.free.includes(r.id)).length} topics with theory, simulations and tests, plus the full glossary. No account needed.`)],
-     [LL("Как се отключва пълният достъп?","How do I unlock full access?"),LL(`Създаваш безплатен профил и плащаш еднократно ${price} през Stripe с карта, Apple Pay или Google Pay. Достъпът се отключва автоматично веднага след плащането.`,`Create a free account and pay ${price} once via Stripe by card, Apple Pay or Google Pay. Access unlocks automatically right after payment.`)],
-     [LL("Абонамент ли е?","Is it a subscription?"),LL("Не. Плащането е еднократно, без автоматично подновяване и без скрити такси.","No. It is a one-time payment with no renewal and no hidden fees.")],
-     [LL("Имам код за достъп. Как да го използвам?","I have an access code. How do I use it?"),LL("Отвори „Профил“ и въведи кода в полето „Код за достъп“. Всички теми се отключват веднага, без плащане.","Open Profile and enter the code in the “Access code” field. Every topic unlocks right away, with no payment.")]
-    ]],
-    [LL("Устройства и профил","Devices and account"),[
-     [LL("На какви устройства работи?","Which devices does it work on?"),LL("В браузъра на телефон, таблет и компютър, без инсталиране. За 3D моделите използвай актуална версия на Safari, Chrome или Edge.","In the browser on phone, tablet and computer, nothing to install. For 3D models use a current version of Safari, Chrome or Edge.")],
-     [LL("Пази ли се напредъкът ми?","Is my progress saved?"),LL("Решените въпроси и отворените теми се пазят в браузъра на устройството, на което учиш. Пълният достъп е свързан с профила ти и работи на всяко устройство, на което влезеш.","Answered questions and opened topics are stored in the browser of the device you use. Full access is tied to your account and works on every device you sign in on.")]
-    ]]
-   ].map(([g,qs])=>`<div class="lp-qa-g"><h3>${g}</h3><div class="lp-faq">${qs.map(([q,a])=>`<details><summary><span>${q}</span><i aria-hidden="true"></i></summary><div class="lp-qa-a"><p>${a}</p></div></details>`).join("")}</div></div>`).join("")}</div>
   </div></section>
 
   ${full?"":`<div class="lp-w"><section class="hband"><div><h3>${LL("Отключи всички 12 раздела","Unlock all 12 sections")}</h3><p>${LL(`${st.locked} теми и ${st.lq} въпроса с обяснения. Плащаш веднъж, без абонамент.`,`${st.locked} topics and ${st.lq} questions with explanations. One payment, no subscription.`)}</p></div><a class="b primary" href="#me">${LL("Пълен достъп за ","Full access for ")+price}</a></section></div>`}
