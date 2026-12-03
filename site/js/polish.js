@@ -447,20 +447,25 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
    sw.click()}catch(e){}};
  addEventListener("click",ev=>{if(sw&&(ev.target===sw||sw.contains(ev.target)))return;const t=ev.target.closest&&ev.target.closest(SEL);if(!t||t.disabled)return;tick()},{capture:true});
 })();
-// Посочване с мишка/тракпад (Apple): бутонът леко се повдига и уголемява, сянката става по-мека и по-дълбока, точките на слайдшоуто пазят своята анимация.
-(function(){const SEL=["button",".b","a.cont2",".lp-card",".nsh",".nsl a",".toggle","[role=button]","summary",".lp-ghost",".secchip",".opts button",".btns button","#langBtn",".quick a",".lp-psec a"];
- const big=[".lp-card","a.cont2",".lp-psec a",".nsl a",".nsh"],small=SEL.filter(s=>!big.includes(s));
- const H=a=>a.map(s=>`${s}:hover:not(:disabled)`).join(","),HH=a=>a.map(s=>`html:root body:not(#nb) ${s}:hover:not(:disabled)`).join(",");
+// Посочване с мишка/тракпад (Apple): бутонът се повдига и уголемява с мека сянка. Следи се самият показалец (pointerType "mouse"),
+// не медийната заявка: на iPad с мишка/тракпад браузърът казва (hover:none), а :hover правилата са махнати за тъч устройства.
+(function(){const SEL=["button",".b","a.cont2",".nsh",".nsl a",".toggle","[role=button]","summary",".lp-ghost",".secchip",".opts button",".btns button","#langBtn",".quick a",".lp-psec a","#tabbar a"];
+ const big=["a.cont2"],side=[".lp-psec a",".nsl a",".nsh"],small=SEL.filter(s=>!big.includes(s)&&!side.includes(s));
+ const C=(a,c)=>a.map(s=>`html:root body ${s}.${c}`).join(",");
  const st=document.createElement("style");st.id="hover-css";
- st.textContent=`@media (hover:hover) and (pointer:fine){
- ${SEL.join(",")}{transition:scale .32s cubic-bezier(.2,.8,.2,1),translate .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,filter .25s ease,background-color .2s ease}
- ${H(small)}{scale:1.04;translate:0 -1px;filter:brightness(1.04)}
- ${HH([".b",".lp-ghost","#langBtn",".quick a",".secchip"])}{box-shadow:0 6px 18px rgba(20,24,32,.14),0 1px 3px rgba(20,24,32,.10)!important}
- ${HH([".b.primary"])}{box-shadow:0 8px 22px rgba(200,16,46,.32),0 2px 6px rgba(200,16,46,.22)!important}
- ${H([".lp-card","a.cont2"])}{scale:1.015;translate:0 -3px;box-shadow:0 18px 40px rgba(20,24,32,.16)!important}
- ${H([".lp-psec a",".nsl a",".nsh"])}{translate:3px 0}
- .lp-sl-dots button{transition:width .5s cubic-bezier(.2,.8,.2,1),background-color .3s ease,scale .25s ease!important}
- ${SEL.map(s=>s+".pz-press").join(",")}{scale:.95!important;translate:0 0!important}
- }
- @media (prefers-reduced-motion:reduce){${SEL.join(",")}{transition:none!important;scale:none!important;translate:none!important}}`;document.head.appendChild(st);
+ st.textContent=`
+ ${C(SEL,"pz-hv")},${C(SEL,"pz-hv-out")}{transition:scale .3s cubic-bezier(.2,.8,.2,1),translate .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,filter .25s ease!important}
+ ${C(small,"pz-hv")}{scale:1.06;translate:0 -2px;filter:brightness(1.05)}
+ ${C([".b",".lp-ghost","#langBtn",".quick a",".secchip",".btns button",".opts button"],"pz-hv")}{box-shadow:0 8px 22px rgba(20,24,32,.16),0 2px 5px rgba(20,24,32,.10)!important}
+ ${C([".b.primary"],"pz-hv")}{box-shadow:0 10px 26px rgba(200,16,46,.36),0 3px 8px rgba(200,16,46,.24)!important}
+ ${C(big,"pz-hv")}{scale:1.02;translate:0 -4px;box-shadow:0 20px 44px rgba(20,24,32,.18)!important}
+ ${C(side,"pz-hv")}{translate:4px 0}
+ .lp-sl-dots button.pz-hv{scale:1.4;transition:width .5s cubic-bezier(.2,.8,.2,1),scale .25s ease!important}
+ ${SEL.map(s=>`html:root body ${s}.pz-press`).join(",")}{scale:.95!important;translate:0 0!important}
+ @media (prefers-reduced-motion:reduce){${C(SEL,"pz-hv")}{scale:none!important;translate:none!important;transition:none!important}}`;
+ document.head.appendChild(st);
+ const Q=SEL.join(",");let cur=null;
+ const off=()=>{if(!cur)return;const e=cur;cur=null;e.classList.remove("pz-hv");e.classList.add("pz-hv-out");setTimeout(()=>e.classList.remove("pz-hv-out"),320)};
+ addEventListener("pointerover",ev=>{if(ev.pointerType!=="mouse")return;const t=ev.target.closest&&ev.target.closest(Q);if(t===cur)return;off();if(!t||t.disabled||t.closest(".z3d,canvas"))return;cur=t;t.classList.add("pz-hv")},{passive:true});
+ addEventListener("pointerout",ev=>{if(ev.pointerType!=="mouse"||!cur)return;const to=ev.relatedTarget;if(to&&cur.contains(to))return;off()},{passive:true});
 })();
