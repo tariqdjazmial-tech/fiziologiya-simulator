@@ -30,10 +30,13 @@ function setIcons(on){document.querySelectorAll(".fs-btn,.fs-tab").forEach(b=>{c
   const want=o?"off":"on";if(b.dataset.st===want)return;b.dataset.st=want;
   if(b.classList.contains("fs-tab"))b.innerHTML=(o?ICO_OFF:ICO_ON)+"<span>"+tr(o?"Изход от цял екран":"Цял екран")+"</span>";else b.innerHTML=o?ICO_OFF:ICO_ON;
   b.setAttribute("aria-label",tr(o?"Изход от цял екран":"Цял екран"));b.title=b.getAttribute("aria-label")})}
-function enter(el){if(cur)exit();cur=el;el.classList.add("fs-on");document.documentElement.classList.add("fs-lock");
+// темите (glass/brutal) дават на картите полупрозрачен фон с !important; вграденият !important винаги печели → нищо не прозира отзад
+const OPQ=[["background","#F5F5F7"],["background-image","none"],["backdrop-filter","none"],["-webkit-backdrop-filter","none"],["opacity","1"],["filter","none"],["transform","none"]];
+function opaque(el,on){if(on){el._fsPrev=OPQ.map(([k])=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]);OPQ.forEach(([k,v])=>el.style.setProperty(k,v,"important"))}else(el._fsPrev||[]).forEach(([k,v,pr])=>v?el.style.setProperty(k,v,pr):el.style.removeProperty(k))}
+function enter(el){if(cur)exit();cur=el;el.classList.add("fs-on");opaque(el,true);document.documentElement.classList.add("fs-lock");
   const f=native(el);if(f){try{const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   setIcons(true);resize()}
-function exit(){if(!cur)return;const el=cur;cur=null;el.classList.remove("fs-on");document.documentElement.classList.remove("fs-lock");
+function exit(){if(!cur)return;const el=cur;cur=null;el.classList.remove("fs-on");opaque(el,false);document.documentElement.classList.remove("fs-lock");
   if(fsEl()){const x=document.exitFullscreen||document.webkitExitFullscreen;try{const r=x.call(document);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   setIcons(false);resize();try{el.scrollIntoView({block:"start"})}catch(e){}}
 const toggle=el=>{cur===el?exit():enter(el)};
