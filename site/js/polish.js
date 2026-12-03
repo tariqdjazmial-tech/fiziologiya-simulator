@@ -394,3 +394,5 @@ addEventListener("hashchange",()=>{const h=location.hash;if(h===last)return;last
   st.textContent="html{overflow-x:hidden}html,body{max-width:100%;overscroll-behavior:none}@supports (overflow:clip){html,body{overflow-x:clip}}";
   document.head.appendChild(st);
 })();
+// Горна лента на тесен екран: само лого и език. На iPhone (WebKit) връзките „Тест / Речник / Профил“ оставаха видими, лентата излизаше от екрана и страницата мърдаше настрани. Те са в долната лента.
+{const st=document.createElement("style");st.id="hdr-fit";st.textContent="@media (max-width:900px){html body:not(#nb) header.bar .quick,html body:not(#nb) header.bar #menuBtn{display:none!important}html body:not(#nb) header.bar{max-width:100%;min-width:0;box-sizing:border-box}html body:not(#nb) header.bar>*{min-width:0}html body:not(#nb) header.bar .brand{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body:not(#nb) header.bar #langBtn{flex:none}}";document.head.appendChild(st)}
