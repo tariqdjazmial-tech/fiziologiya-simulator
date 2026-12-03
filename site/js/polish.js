@@ -399,3 +399,21 @@ addEventListener("hashchange",()=>{const h=location.hash;if(h===last)return;last
 {const st=document.createElement("style");st.id="hdr-fit";st.textContent="@media (max-width:900px){html body:not(#nb) header.bar .quick,html body:not(#nb) header.bar #menuBtn{display:none!important}html body:not(#nb) header.bar{max-width:100%;min-width:0;box-sizing:border-box}html body:not(#nb) header.bar>*{min-width:0}html body:not(#nb) header.bar .brand{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body:not(#nb) header.bar #langBtn{flex:none}html body #tabbar{z-index:61!important}html body:not(#nb) aside#nav{bottom:var(--tabH,60px)!important}}";document.head.appendChild(st)}
 // Таблет 901–1279 px (iPad легнал): чекмеджето започва под горната лента, а лентата е над него, за да може бутонът „Конспект“ да го затвори.
 {const st=document.createElement("style");st.id="nav-toggle-fit";st.textContent="@media (max-width:1279px){html body header.bar{z-index:62!important}html body:not(#nb) aside#nav{top:var(--barH,56px)!important;padding-top:0!important}}";document.head.appendChild(st)}
+// Достъпност и лесно ползване: по-големи цели за докосване, видим фокус, по-плътна долна лента, контраст, етикети за екранни четци.
+{const st=document.createElement("style");st.id="a11y-css";st.textContent=`
+:focus-visible{outline:2.5px solid var(--pri,#C8102E)!important;outline-offset:2px!important;border-radius:8px}
+html body:not(#nb) #langBtn{min-height:44px!important;min-width:44px!important}
+html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!important;align-items:center!important}
+.lp-sl-dots button{position:relative}.lp-sl-dots button::after{content:"";position:absolute;inset:-14px -6px}
+#main label:has(>input[type=checkbox]),#main label:has(>input[type=radio]){display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important;cursor:pointer}
+#main input[type=checkbox],#main input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--pri,#C8102E);margin:0}
+#main select{min-height:44px;font-size:16px}
+#main input[type=text],#main input[type=search],#main input:not([type]){font-size:16px}
+.pw-sec>span{color:#A50D26!important}
+@media (max-width:900px){html:root body:not(#nb):not(#nb2) #tabbar#tabbar{background:rgba(248,248,250,.96)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;box-shadow:0 -.5px 0 rgba(29,29,31,.14)!important}
+ html body #tabbar a,html body #tabbar button{font-size:12px!important;min-height:48px}}
+@media (prefers-reduced-motion:reduce){.lp-hero-img{transition:none!important}}`;document.head.appendChild(st);
+ // етикети за екранни четци: падащи менюта без етикет и навигации без име
+ const lab=()=>{document.querySelectorAll("#main select:not([aria-label])").forEach(s=>{if(s.labels&&s.labels.length)return;const p=s.previousElementSibling,t=(p&&p.textContent||"").trim();s.setAttribute("aria-label",t.slice(0,60)||(window.PHYS_LANG==="en"?"Choose":"Избери"))});
+  const nv=[...document.querySelectorAll("nav:not([aria-label])")];nv.forEach((n,i)=>{const h=n.querySelector("h4,h3,h2");n.setAttribute("aria-label",(h&&h.textContent.trim())||("nav "+(i+1)))})};
+ let tl=0;new MutationObserver(()=>{clearTimeout(tl);tl=setTimeout(lab,200)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(lab,500)}
