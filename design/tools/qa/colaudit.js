@@ -12,4 +12,4 @@ for(const el of document.querySelectorAll('body *')){const r=el.getBoundingClien
 return bad});
 const ks=Object.keys(r);if(ks.length)console.log(scheme,v,tab,JSON.stringify(r).slice(0,1500))}}
 await c.close()}
-await b.close()})();
+console.log("DONE",views.length);await b.close()})();
