@@ -376,3 +376,14 @@ const enter=()=>{const m=document.getElementById("main");if(!m||RM.matches)retur
  clearTimeout(enter.t);enter.t=setTimeout(()=>m.classList.remove("pz-in"),700)};
 addEventListener("hashchange",()=>{const h=location.hash;if(h===last)return;last=h;requestAnimationFrame(()=>requestAnimationFrame(enter))});
 })();
+
+/* --- докосване (iPad/телефон): :hover „залепва“ след тап → премахваме :hover селекторите, когато устройството няма истински hover --- */
+(function(){const MQ=matchMedia("(hover:none)");if(!MQ.matches)return;const seen=new WeakSet();
+ function strip(list){for(let i=list.length-1;i>=0;i--){const r=list[i];
+   if(r.cssRules&&!r.selectorText){strip(r.cssRules);continue}
+   if(!r.selectorText||r.selectorText.indexOf(":hover")<0)continue;
+   const keep=r.selectorText.split(/,(?![^(]*\))/).filter(x=>x.indexOf(":hover")<0);
+   try{if(keep.length)r.selectorText=keep.join(",");else r.parentStyleSheet?(r.parentRule?r.parentRule.deleteRule(i):r.parentStyleSheet.deleteRule(i)):0}catch(e){}}}
+ function run(){for(const sh of document.styleSheets){if(seen.has(sh))continue;let rl;try{rl=sh.cssRules}catch(e){continue}seen.add(sh);strip(rl)}}
+ run();let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,30)}).observe(document.head,{childList:true,subtree:true,characterData:true});
+ addEventListener("load",run)})();

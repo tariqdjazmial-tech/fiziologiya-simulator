@@ -19,6 +19,8 @@ html body .fs-on,html body #main .card.fs-on,html body #main .fs-on:fullscreen{b
 @media (orientation:landscape) and (max-height:560px){.fs-on .v3d{height:calc(100vh - 80px)!important;height:calc(100dvh - 80px)!important}.fs-on.card>h3,.fs-on.card>p.small{display:none!important}.fs-on .btns{margin-bottom:6px}}
 .fs-on .fs-exit{position:sticky;top:0;float:right;z-index:5;margin:0 0 6px 8px}
 html.fs-lock,html.fs-lock body{overflow:hidden!important}
+html.fs-lock #main>*{animation:none!important}
+html.fs-lock body>*:not(.fs-on):not(:has(.fs-on)),html.fs-lock header.bar:not(:has(.fs-on)),html.fs-lock #tabbar:not(:has(.fs-on)){visibility:hidden!important}
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 
@@ -33,7 +35,7 @@ function setIcons(on){document.querySelectorAll(".fs-btn,.fs-tab").forEach(b=>{c
 // темите (glass/brutal) дават на картите полупрозрачен фон с !important; вграденият !important винаги печели → нищо не прозира отзад
 const OPQ=[["background","#F5F5F7"],["background-image","none"],["backdrop-filter","none"],["-webkit-backdrop-filter","none"],["opacity","1"],["filter","none"],["transform","none"]];
 function opaque(el,on){if(on){el._fsPrev=OPQ.map(([k])=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]);OPQ.forEach(([k,v])=>el.style.setProperty(k,v,"important"))}else(el._fsPrev||[]).forEach(([k,v,pr])=>v?el.style.setProperty(k,v,pr):el.style.removeProperty(k))}
-function enter(el){if(cur)exit();cur=el;el.classList.add("fs-on");opaque(el,true);document.documentElement.classList.add("fs-lock");
+function enter(el){if(cur)exit();cur=el;const m=document.getElementById("main");if(m)m.classList.remove("pz-in");el.classList.add("fs-on");opaque(el,true);document.documentElement.classList.add("fs-lock");
   const f=native(el);if(f){try{const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   setIcons(true);resize()}
 function exit(){if(!cur)return;const el=cur;cur=null;el.classList.remove("fs-on");opaque(el,false);document.documentElement.classList.remove("fs-lock");
