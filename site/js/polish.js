@@ -469,3 +469,17 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
  addEventListener("pointerover",ev=>{if(ev.pointerType!=="mouse")return;const t=ev.target.closest&&ev.target.closest(Q);if(t===cur)return;off();if(!t||t.disabled||t.closest(".z3d,canvas"))return;cur=t;t.classList.add("pz-hv")},{passive:true});
  addEventListener("pointerout",ev=>{if(ev.pointerType!=="mouse"||!cur)return;const to=ev.relatedTarget;if(to&&cur.contains(to))return;off()},{passive:true});
 })();
+
+// Чекмеджето „Теми“ на тъч/тесен екран: докато се плъзга, е плътно (без blur); стъклото идва, щом спре (body.navsettled).
+// Докато покрива страницата, 3D сцените и анимираният фон не рисуват (window.__navCover) — иначе WebKit преизчислява размиването
+// на всеки кадър и менюто заяжда. Двойно докосване в рамките на 300 ms не превключва два пъти; без двойно-докосване-за-мащаб.
+(function(){const narrow=()=>!matchMedia("(min-width:1280px)").matches;
+ const st=document.createElement("style");st.id="nav-smooth";
+ st.textContent="@media (max-width:1279px){html:root body:not(#nb):not(.navsettled) aside#nav#nav::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(249,249,251,.97)!important}html body aside#nav{will-change:transform;overscroll-behavior:contain}}#tabbar,#tabbar *,header.bar,header.bar *,aside#nav,aside#nav *{touch-action:manipulation}";
+ document.head.appendChild(st);
+ let tmr=0,was=null;const sync=()=>{const b=document.body,open=b.classList.contains("navopen")&&narrow();if(open===was)return;was=open;clearTimeout(tmr);
+  if(open){window.__navCover=true;tmr=setTimeout(()=>b.classList.add("navsettled"),260)}else{window.__navCover=false;b.classList.remove("navsettled")}};
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("resize",()=>{was=null;sync()});sync();
+ const tb=document.querySelector('#tabbar button[data-v="nav"]');
+ if(tb){let t0=0;const h=tb.onclick;tb.onclick=ev=>{const n=performance.now();if(n-t0<300)return;t0=n;h&&h.call(tb,ev)}}
+})();
