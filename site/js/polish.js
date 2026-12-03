@@ -412,8 +412,38 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
 .pw-sec>span{color:#A50D26!important}
 @media (max-width:900px){html:root body:not(#nb):not(#nb2) #tabbar#tabbar{background:rgba(248,248,250,.96)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;box-shadow:0 -.5px 0 rgba(29,29,31,.14)!important}
  html body #tabbar a,html body #tabbar button{font-size:12px!important;min-height:48px}}
-@media (prefers-reduced-motion:reduce){.lp-hero-img{transition:none!important}}`;document.head.appendChild(st);
+@media (prefers-reduced-motion:reduce){.lp-hero-img{transition:none!important}}
+@media (max-width:700px){html body:not(#nb) .lp-kick{font-size:12.5px!important;white-space:nowrap;padding:6px 12px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}}`;document.head.appendChild(st);
  // етикети за екранни четци: падащи менюта без етикет и навигации без име
  const lab=()=>{document.querySelectorAll("#main select:not([aria-label])").forEach(s=>{if(s.labels&&s.labels.length)return;const p=s.previousElementSibling,t=(p&&p.textContent||"").trim();s.setAttribute("aria-label",t.slice(0,60)||(window.PHYS_LANG==="en"?"Choose":"Избери"))});
   const nv=[...document.querySelectorAll("nav:not([aria-label])")];nv.forEach((n,i)=>{const h=n.querySelector("h4,h3,h2");n.setAttribute("aria-label",(h&&h.textContent.trim())||("nav "+(i+1)))})};
  let tl=0;new MutationObserver(()=>{clearTimeout(tl);tl=setTimeout(lab,200)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(lab,500)}
+// Предварително зареждане на снимките: слайдшоуто и разделите веднага след старта, прегледите на темите — когато браузърът е свободен.
+(function(){const L=[],big=innerWidth*(devicePixelRatio||1)>900;
+ ["rbc","lungs","heart","kidney","muscle","clot"].forEach(f=>L.push(`img/sec-${f}-${big?1600:900}.webp`));
+ ["myelin","muscle","rbc","heart","lungs","kidney","tubule","gut","mito","thyroid","retina","neurons"].forEach(f=>L.push(`img/sec-${f}-900.webp`));
+ const keep=window.__imgKeep=[];const get=u=>{const i=new Image();i.decoding="async";i.src=u;keep.push(i)};
+ const idle=window.requestIdleCallback||(f=>setTimeout(f,400));
+ const go=()=>{[...new Set(L)].forEach(get);
+  setTimeout(()=>idle(()=>{try{const lg=window.PHYS_LANG==="en"?"en":"bg";(typeof READY!=="undefined"?READY:[]).forEach(r=>get(`img/${lg}_${r.id}.webp`))}catch(e){}}),2500)};
+ if(document.readyState==="complete")idle(go);else addEventListener("load",()=>idle(go),{once:true})})();
+
+// По-приятно натискане: бутонът се свива при докосване и отскача с лека пружина; на iPhone — кратка вибрация (iOS 18+), на Android — vibrate.
+(function(){const SEL="button,.b,a.cont2,.lp-card,#tabbar a,#tabbar button,.nsh,.nsl a,.toggle,[role=button],summary,.lp-ghost,.secchip,.opts button,.btns button,#langBtn,.quick a";
+ const st=document.createElement("style");st.id="press-css";
+ st.textContent=`${SEL.split(",").map(s=>s+".pz-press").join(",")}{scale:.95;transition:scale .08s ease-out!important}
+ ${SEL.split(",").map(s=>s+".pz-rel").join(",")}{transition:scale .42s cubic-bezier(.34,1.56,.64,1)!important}
+ #tabbar a.pz-press svg,#tabbar button.pz-press svg{scale:.88;transition:scale .08s}
+ @media (prefers-reduced-motion:reduce){${SEL.split(",").map(s=>s+".pz-press").join(",")}{scale:1}}
+ html{-webkit-tap-highlight-color:transparent}`;document.head.appendChild(st);
+ let cur=null;const rel=()=>{if(!cur)return;const e=cur;cur=null;e.classList.remove("pz-press");e.classList.add("pz-rel");setTimeout(()=>e.classList.remove("pz-rel"),450)};
+ addEventListener("pointerdown",ev=>{if(ev.button>0)return;const t=ev.target.closest&&ev.target.closest(SEL);if(!t||t.disabled||t.closest("canvas"))return;rel();cur=t;t.classList.add("pz-press")},{passive:true,capture:true});
+ ["pointerup","pointercancel","pointerleave","dragstart"].forEach(n=>addEventListener(n,rel,{passive:true,capture:true}));
+ addEventListener("scroll",rel,{passive:true,capture:true});
+ // хаптика
+ let sw=null;const tick=()=>{try{if(navigator.vibrate){navigator.vibrate(8);return}
+   if(!sw){const lb=document.createElement("label");lb.setAttribute("aria-hidden","true");lb.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+    const cb=document.createElement("input");cb.type="checkbox";cb.setAttribute("switch","");cb.tabIndex=-1;lb.appendChild(cb);lb.addEventListener("click",e=>e.stopPropagation());cb.addEventListener("click",e=>e.stopPropagation());document.body.appendChild(lb);sw=lb}
+   sw.click()}catch(e){}};
+ addEventListener("click",ev=>{if(sw&&(ev.target===sw||sw.contains(ev.target)))return;const t=ev.target.closest&&ev.target.closest(SEL);if(!t||t.disabled)return;tick()},{capture:true});
+})();
