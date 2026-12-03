@@ -435,7 +435,15 @@
     ctx: null, on: 0, w0: 0, t0: 0, last: -1, smp: null, err: null,
     start() {
       const AC = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext); if (!AC) return false;
-      const ctx = new AC(); this.ctx = ctx; const sr = ctx.sampleRate; this.smp = null; this.err = null;
+      // iOS/iPadOS: Web Audio е „ambient“ и мълчи при тих режим на телефона; сесия „playback“ + кратък <audio> в същото докосване го отключват
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* */ }
+      try { if (!this.unl) { const sr0 = 8000, n0 = 800, b0 = new ArrayBuffer(44 + n0 * 2), v = new DataView(b0), ws = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+        ws(0, "RIFF"); v.setUint32(4, 36 + n0 * 2, true); ws(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr0, true); v.setUint32(28, sr0 * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, n0 * 2, true);
+        const el = new Audio(URL.createObjectURL(new Blob([b0], { type: "audio/wav" }))); el.loop = true; el.setAttribute("playsinline", ""); this.unl = el; }
+        const pp = this.unl.play(); if (pp && pp.catch) pp.catch(() => { /* */ }); } catch (e) { /* */ }
+      const ctx = new AC(); this.ctx = ctx; try { const r0 = ctx.resume(); if (r0 && r0.catch) r0.catch(() => { /* */ }); } catch (e) { /* */ }
+      ctx.onstatechange = () => { if (this.ctx === ctx && this.on && ctx.state !== "running" && !document.hidden) this.need = 1; };
+      const sr = ctx.sampleRate; this.smp = null; this.err = null;
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
       const an = ctx.createAnalyser(); an.fftSize = 2048; this.an = an; this.buf = new Float32Array(an.fftSize);
       const master = ctx.createGain(); master.gain.value = 0.5 * SND.vol; this.master = master;
@@ -498,6 +506,7 @@
       try { this.ns.concat(this.src).forEach(s => s.stop()); if (this.lfo) this.lfo.stop(); } catch (e) { /* */ }
       this.src = []; this.ns = [];
       try { ctx.close(); } catch (e) { /* */ }
+      try { if (this.unl) this.unl.pause(); } catch (e) { /* */ }
     },
     chest() {
       if (!this.ctx) return; const f1 = this.f1, f2 = this.f2;
@@ -675,7 +684,7 @@
     xs.onchange = () => { SND.x = xs.value; const rc = REC[SND.x]; if (rc) setSite(SITES.findIndex(x => x.k === rc[0]), rc[1]); };
     vol.oninput = () => { SND.vol = +vol.value; if (AU.master) AU.master.gain.setTargetAtTime(0.5 * SND.vol, AU.ctx ? AU.ctx.currentTime : 0, 0.02); };
     const setLb = () => { lb.textContent = T_(AU.on ? L("Спри", "Stop") : L("Слушай", "Listen")); };
-    lb.onclick = () => { if (AU.on) AU.stop(); else if (!AU.start()) { lb.textContent = T_(L("Няма звук — пробвай пак", "No audio — tap again")); return; } setLb(); }; // не се заключва: на iOS звукът често тръгва чак при второ докосване
+    lb.onclick = () => { if (AU.on && AU.ctx && AU.ctx.state !== "running") { try { AU.ctx.resume(); if (AU.unl) AU.unl.play().catch(() => {}); } catch (e) { /* */ } return; } if (AU.on) AU.stop(); else if (!AU.start()) { lb.textContent = T_(L("Няма звук — пробвай пак", "No audio — tap again")); return; } setLb(); }; // не се заключва: на iOS звукът често тръгва чак при второ докосване
     const vis = () => { if (!AU.ctx) return; try { if (document.hidden) AU.ctx.suspend(); else AU.ctx.resume(); } catch (e) { /* */ } };
     document.addEventListener("visibilitychange", vis);
     (window.__cleanups = window.__cleanups || []).push(() => { AU.stop(); document.removeEventListener("visibilitychange", vis); });
