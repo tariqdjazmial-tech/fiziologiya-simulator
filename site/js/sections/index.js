@@ -11,6 +11,7 @@
 window.PHYS_SECTIONS = [
   "cardio-3d", "cardio",
   "ecg-3d", "ecg", "ecg-read",
+  "coronary-3d", "coronary",
 ].concat(window.__SECTIONS_EXTRA || []); // __SECTIONS_EXTRA: само за тест (addInitScript), преди темата да се включи за всички
 (function () {
   "use strict";

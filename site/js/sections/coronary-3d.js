@@ -233,7 +233,7 @@ vec3 gr=sign(fD)*(dFdx(bh)*R1+dFdy(bh)*R2);normal=normalize(abs(fD)*normal-gr*${
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 7,
       cam: { r: 27, th: 0.3, phi: 1.5, target: [0, 0.2, 0], min: 3, max: 150, fov: 38 },
       // телефон: микросцените са широки → по-далечна камера
-      foc: FOC.map((f, k) => (k >= 2 && k <= 5 && typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches ? [f[0], f[1], f[2], f[3] * 1.4, f[4], f[5]] : f)),
+      foc: FOC.map((f, k) => (k >= 2 && k <= 5 && typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches ? [f[0], f[1], f[2], f[3] * (k === 2 ? 1.35 : 1.85), f[4], f[5]] : f)),
       legend: legRows(0), stages: STG,
       build(G, T, ctx) { build(G, T, ctx, H); },
       update(ctx, i, u, dt, tAbs) { if (!ctx.dead && !H.dead) update(ctx, i, u, dt, tAbs); },
@@ -429,7 +429,7 @@ float a=clamp(vLad*(uIs.z+uIs.x*pat),0.,1.);diffuseColor.rgb=mix(diffuseColor.rg
     // етикети
     const lab = (txt, pl, u) => { if (!pl) return; at(pl, u, ctx._a); ctx._a.applyMatrix4(ctx.bM.matrixWorld); if (facing(ctx, ctx._a)) label(ctx, TT(txt), ctx._a); };
     if (i === 0) { lab(TX.lad, ctx.vLAD && ctx.vLAD.pl, 0.55); lab(TX.lcx, ctx.vLCx && ctx.vLCx.pl, 0.55); lab(TX.rca, ctx.vRCA && ctx.vRCA.pl, 0.4); lab(TX.cs, ctx.vCS && ctx.vCS.pl, 0.55); ctx._b.copy(ctx.aoP).applyMatrix4(ctx.bM.matrixWorld); label(ctx, TT(TX.ao), ctx._b); }
-    else if (i === 1) { lab(TX.lad, ctx.vLAD && ctx.vLAD.pl, 0.5); lab(TX.rca, ctx.vRCA && ctx.vRCA.pl, 0.35); ctx._b.copy(ctx.aoP).applyMatrix4(ctx.bM.matrixWorld); label(ctx, TT(num(S.sys, 0) > 0.5 ? TX.sys : TX.dia), ctx._b); }
+    else if (i === 1) { lab(TX.lad, ctx.vLAD && ctx.vLAD.pl, 0.5); lab(TX.rca, ctx.vRCA && ctx.vRCA.pl, 0.35); lab(num(S.sys, 0) > 0.5 ? TX.sys : TX.dia, ctx.vLAD && ctx.vLAD.pl, 0.9); } // фазата е при върха (горе пречи на надписа за авторството)
     else { lab(TX.lad, ctx.vLAD && ctx.vLAD.pl, 0.62); ctx._b.copy(ctx.terrC).applyMatrix4(ctx.bM.matrixWorld); if (facing(ctx, ctx._b)) label(ctx, TT(TX.terr), ctx._b); if (st > 0.05) { ctx._c.copy(ctx.plq.position).applyMatrix4(ctx.bM.matrixWorld); label(ctx, TT(TX.sten) + " " + Math.round(st * 100) + " %", ctx._c); } }
   }
   function facing(ctx, p) { const c = ctx.G.cam.position; return (p.x * c.x + p.y * c.y + p.z * c.z) / (Math.hypot(c.x, c.y, c.z) || 1) > -1.2; }
