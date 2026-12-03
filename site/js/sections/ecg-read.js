@@ -303,8 +303,8 @@ html body .ecgr-ovl .ecgr-box:focus,html body .ecgr-ovl .ecgr-box:focus-visible{
 
   // рисуване на ЕКГ листа: 3×4 отвеждания по 2,5 s + ритъмна лента II (10 s), 25 mm/s, 10 mm/mV
   const ROWS = [["I", "aVR", "V1", "V4"], ["II", "aVL", "V2", "V5"], ["III", "aVF", "V3", "V6"]];
-  const WMM = 262, HMM = 140, X0 = 9, RH = 32;
-  function draw(cv, S, ppm) {
+  const WMM = 262, HMM = 148, X0 = 9, RH = 32, TOP = 26;
+  function draw(cv, S, ppm, A) {
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(WMM * ppm), H = Math.round(HMM * ppm);
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
     const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -314,7 +314,7 @@ html body .ecgr-ovl .ecgr-box:focus,html body .ecgr-ovl .ecgr-box:focus-visible{
     c.strokeStyle = "rgba(200,16,46,.36)"; c.lineWidth = Math.max(1, ppm * 0.22) / (fine ? 1 : 1.3); c.beginPath();
     for (let x = 0; x <= WMM; x += 5) { const px = Math.round(x * ppm) + 0.5; c.moveTo(px, 0); c.lineTo(px, H); }
     for (let y = 0; y <= HMM; y += 5) { const py = Math.round(y * ppm) + 0.5; c.moveTo(0, py); c.lineTo(W, py); } c.stroke();
-    const sig = S.sig, mmS = 25, mmMV = 10, base = ri => (ri * RH + 18) * ppm;
+    const sig = S.sig, mmS = 25, mmMV = 10, base = ri => (ri * RH + TOP) * ppm;
     c.strokeStyle = "#16161A"; c.lineWidth = Math.max(1.1, ppm * 0.34); c.lineJoin = "round"; c.lineCap = "round";
     const fs = Math.max(11, Math.round(ppm * 3.4));
     c.font = `600 ${fs}px Commissioner, system-ui, sans-serif`; c.fillStyle = "#1D1D1F";
@@ -338,24 +338,115 @@ html body .ecgr-ovl .ecgr-box:focus,html body .ecgr-ovl .ecgr-box:focus-visible{
     const y3 = base(3); cal(y3); seg("II", 0, 10, X0, y3); c.fillText("II", (X0 + 1.2) * ppm, y3 - 10.5 * ppm);
     c.font = `500 ${Math.max(11, Math.round(ppm * 2.8))}px Commissioner, system-ui, sans-serif`; c.fillStyle = "#5E5E63";
     c.fillText("25 mm/s · 10 mm/mV", (X0 + 1) * ppm, (HMM - 2.2) * ppm);
+    if (A) annotate(c, S, ppm, A.m, A.d);
+  }
+
+  /* ---------- Бележки върху ЕКГ след отговора: засегнатите отвеждания, интервалите, ритъмът ---------- */
+  // норми: ЧСС 60–100/min, PR 120–200 ms, QRS < 120 ms, QTc 350–460 ms, ос −30°…+90°
+  const FLAG = m => ({ hr: m.hr == null ? 0 : m.hr < 60 ? -1 : m.hr > 100 ? 1 : 0, pr: m.pr == null ? 0 : m.pr < 120 ? -1 : m.pr > 200 ? 1 : 0, qrs: m.qrs != null && m.qrs >= 120 ? 1 : 0, qtc: m.qtc == null ? 0 : m.qtc < 350 ? -1 : m.qtc > 460 ? 1 : 0, axis: m.axis == null ? 0 : m.axis < -30 ? -1 : m.axis > 90 ? 1 : 0 });
+  const ARW = f => (f > 0 ? " ↑" : f < 0 ? " ↓" : "");
+  const LIMBS = ["I", "II", "III", "aVR", "aVL", "aVF"], CHEST = ["V1", "V2", "V3", "V4", "V5", "V6"];
+  const ANN = {
+    sbrady: { R: ["rr"] }, stachy: { R: ["rr"] }, sarr: { R: ["rr"] },
+    af: { R: ["rr", "noP"], L: [[["V1"], ["f вълни", "f waves"]]] },
+    afl: { R: ["F"], L: [[["II", "III", "aVF"], ["F вълни", "F waves"]]] },
+    svt: { R: ["noP", "rr"] }, pac: { R: ["ect", "P"] }, pvc: { R: ["ect"] },
+    vt: { R: ["diss"], L: [[["V1", "V6"], ["широк QRS", "broad QRS"]]] }, vf: { R: ["vf"] },
+    junct: { R: ["junct"] }, av1: { R: ["P"] }, mob1: { R: ["prs", "P"] }, mob2: { R: ["prs", "P"] }, av3: { R: ["diss"] },
+    rbbb: { L: [[["V1", "V2"], ["rSR'", "rSR'"]], [["I", "V6"], ["широк S", "broad S"]]] },
+    lbbb: { L: [[["V1"], ["QS / rS", "QS / rS"]], [["I", "aVL", "V6"], ["широк R", "broad R"]]] },
+    lafb: { L: [[["I", "aVL"], ["qR", "qR"]], [["II", "III", "aVF"], ["rS", "rS"]]] },
+    lvh: { L: [[["V1"], ["дълбок S", "deep S"]], [["V5"], ["висок R", "tall R"]], [["V6", "aVL"], ["strain", "strain"]]], sok: 1 },
+    rvh: { L: [[["V1"], ["висок R", "tall R"]], [["V5", "V6"], ["дълбок S", "deep S"]], [["I"], ["ос надясно", "right axis"]]] },
+    wpw: { L: [[["I", "V4", "V5"], ["делта", "delta"]]] },
+    stemiA: { L: [[["V1", "V2", "V3", "V4"], ["ST↑", "ST↑"]], [["III", "aVF"], ["ST↓", "ST↓"]]] },
+    stemiI: { L: [[["II", "III", "aVF"], ["ST↑", "ST↑"]], [["I", "aVL"], ["ST↓", "ST↓"]]] },
+    stemiL: { L: [[["I", "aVL", "V5", "V6"], ["ST↑", "ST↑"]], [["III", "aVF"], ["ST↓", "ST↓"]]] },
+    stemiP: { L: [[["V1", "V2", "V3"], ["ST↓ + висок R", "ST↓ + tall R"]]] },
+    oldInf: { L: [[["II", "III", "aVF"], ["патол. Q", "path. Q"]]] },
+    oldAnt: { L: [[["V1", "V2", "V3"], ["QS", "QS"]]] },
+    isch: { L: [[["I", "II", "V4", "V5", "V6"], ["ST↓", "ST↓"]], [["aVR"], ["ST↑", "ST↑"]]] },
+    peri: { L: [[["I", "II", "aVF", "V3", "V4", "V5", "V6"], ["ST↑ PR↓", "ST↑ PR↓"]], [["aVR"], ["ST↓ PR↑", "ST↓ PR↑"]]] },
+    hyperK: { L: [[["V2", "V3", "V4"], ["заострени T", "peaked T"]]] },
+    hypoK: { L: [[["V2", "V3"], ["U вълна", "U wave"]], [["II"], ["плоска T", "flat T"]]] },
+    hyperCa: { L: [[["II", "V3"], ["къс ST", "short ST"]]] }, hypoCa: { L: [[["II", "V3"], ["дълъг ST", "long ST"]]] },
+    lqt: { L: [[["II", "V3"], ["широка T", "broad T"]]] },
+    brugada: { L: [[["V1", "V2"], ["сводест ST↑", "coved ST↑"]]] },
+    pe: { L: [[["I"], ["S1", "S1"]], [["III"], ["Q3 T3", "Q3 T3"]], [["V1", "V2", "V3"], ["T↓", "T↓"]]] },
+    hypoth: { L: [[["II", "V4", "V5", "V6"], ["J вълна", "J wave"]]] },
+    dig: { L: [[["II", "V5", "V6"], ["ST↓ корито", "sagging ST↓"]]] },
+    paced: { R: ["spk"] },
+    lae: { L: [[["II"], ["широка P", "broad P"]], [["V1"], ["P −", "neg. P"]]] },
+    rae: { L: [[["II", "III", "aVF"], ["висока P", "tall P"]]] },
+    lowv: { L: [[LIMBS, ["< 5 mm", "< 5 mm"]], [CHEST, ["< 10 mm", "< 10 mm"]]] }
+  };
+  function annotate(c, S, ppm, m, d) {
+    const A = ANN[d.id] || {}, E = S.E, P = E.P, R = A.R || [], mm = v => v * ppm, fs = Math.max(11, Math.round(ppm * 2.6));
+    const BLUE = "#0A60D6", BAD = "#A50D26", F = FLAG(m), y3 = mm(3 * RH + TOP), xr = t => mm(X0 + t * 25);
+    c.save(); c.font = `600 ${fs}px Commissioner, system-ui, sans-serif`; c.textBaseline = "middle"; c.lineCap = "butt";
+    const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+    const chip = (t, x, y, bad, al) => {
+      const w = c.measureText(t).width + fs * 0.9, h = fs * 1.5; let x0 = al === "r" ? x - w : al === "c" ? x - w / 2 : x;
+      x0 = Math.max(1, Math.min(mm(WMM) - w - 1, x0));
+      c.fillStyle = "rgba(255,255,255,.95)"; c.strokeStyle = bad ? BAD : BLUE; c.lineWidth = bad ? 1.8 : 1.2; rr(x0, y - h / 2, w, h, h / 2); c.fill(); c.stroke();
+      c.fillStyle = bad ? BAD : BLUE; c.fillText(t, x0 + fs * 0.45, y + 0.5); return x0 + w;
+    };
+    const txt = (t, x, y, bad) => { c.fillStyle = bad ? BAD : BLUE; c.textAlign = "center"; c.fillText(t, x, y); c.textAlign = "left"; };
+    // 1. засегнатите отвеждания
+    (A.L || []).forEach(([leads, lab]) => leads.forEach(ld => {
+      let ri = -1, ci = -1; ROWS.forEach((row, r) => { const k = row.indexOf(ld); if (k >= 0) { ri = r; ci = k; } }); if (ri < 0) return;
+      const x = mm(X0 + ci * 62.5) + 2, y = mm(ri * RH + TOP - 14), w = mm(62.5) - 4, h = mm(26.5);
+      c.fillStyle = "rgba(10,96,214,.07)"; c.strokeStyle = BLUE; c.lineWidth = Math.max(1.5, ppm * 0.45); rr(x, y, w, h, mm(2)); c.fill(); c.stroke();
+      chip(isEN() ? lab[1] : lab[0], x + w - 3, y + fs * 0.95, false, "r");
+    }));
+    // 2. стойности в горната лента; отклоненията от нормата са тъмночервени със стрелка
+    let hx = mm(X0);
+    const hy = mm(4.2), hv = [[tx("ЧСС", "HR") + " " + (m.hr == null ? "—" : m.hr + "/min") + ARW(F.hr), F.hr], ["PR " + (m.pr == null ? "—" : m.pr + " ms") + ARW(F.pr), F.pr], ["QRS " + (m.qrs == null ? "—" : m.qrs + " ms") + ARW(F.qrs), F.qrs], ["QTc " + (m.qtc == null ? "—" : m.qtc + " ms") + ARW(F.qtc), F.qtc], [tx("ос ", "axis ") + fmtAx(m.axis) + (F.axis < 0 ? tx(" (наляво)", " (left)") : F.axis > 0 ? tx(" (надясно)", " (right)") : ""), F.axis]];
+    if (A.sok) { let mn = 0, mx = 0; S.sig.V1.forEach(v => { if (v < mn) mn = v; }); S.sig.V5.forEach(v => { if (v > mx) mx = v; }); const so = Math.round((mx - mn) * 10); hv.push([`S V1 + R V5 = ${so} mm` + (so > 35 ? " ↑" : ""), so > 35 ? 1 : 0]); }
+    if (P.rh !== "vf") hv.forEach(([t, f]) => { hx = chip(t, hx, hy, !!f) + fs * 0.5; });
+    // 3. интервали върху ритъмната лента (един удар)
+    const qs = E.Qs.filter(q => q.t > 0.05 && q.t < 9.85), ps = E.Ps.filter(p => p.t > 0.02 && p.t < 9.9);
+    const pOf = q => ps.find(p => p.t < q.t - 0.05 && p.t > q.t - 0.48 && p.k !== "retro");
+    const lw = Math.max(1.4, ppm * 0.4), bracket = (t0, t1, y, bad) => { const a = xr(t0), b = xr(t1); c.strokeStyle = bad ? BAD : BLUE; c.lineWidth = lw; c.beginPath(); c.moveTo(a, y - mm(1.3)); c.lineTo(a, y + mm(1.3)); c.moveTo(a, y); c.lineTo(b, y); c.moveTo(b, y - mm(1.3)); c.lineTo(b, y + mm(1.3)); c.stroke(); };
+    const cb = P.rh === "vf" ? null : qs.find(q => q.sv && q.t > 2.6 && q.t < 8) || qs.find(q => q.t > 2.6 && q.t < 8);
+    if (cb) {
+      const M = MORPH[cb.m], qd = M.qd * ((P.hk || 0) > 1 && cb.sv ? 1.45 : 1), qt = QTof(P, cb.rr, qd) + 0.03, pb = (P.rh === "sinus") ? pOf(cb) : null;
+      const yA = y3 + Math.max(mm(8), fs * 0.95), yB = yA + Math.max(mm(6), fs * 1.7);
+      if (pb) { const pr = Math.round((cb.t - pb.t) * 1000), f = pr > 200 ? 1 : pr < 120 ? -1 : 0; bracket(pb.t, cb.t, yA, f); chip("PR " + pr + " ms" + ARW(f), xr(pb.t) - 3, yA, !!f, "r"); }
+      bracket(cb.t, cb.t + qd, yA, F.qrs); chip("QRS " + m.qrs + " ms" + ARW(F.qrs), xr(cb.t + qd) + 4, yA, !!F.qrs);
+      if (!P.hypoK) { bracket(cb.t, cb.t + qt, yB, F.qtc); chip("QT " + Math.round(qt * 1000) + " ms · QTc " + m.qtc + ARW(F.qtc), xr(cb.t + qt) + 4, yB, !!F.qtc); }
+    }
+    // 4. ритъм
+    const yP = y3 - mm(5.5), yT = y3 - mm(15.5), yR = y3 + mm(19.5);
+    const conducted = p => qs.some(q => q.t > p.t + 0.06 && q.t < p.t + (p.pr || 0.2) + 0.12);
+    let note = null, nb = false;
+    if (R.includes("P") || R.includes("diss")) ps.forEach(p => { if (p.k === "retro") return; const bl = (P.rh === "sinus") && !conducted(p) && !qs.some(q => !q.sv && Math.abs(q.t - p.t) < 0.5); txt(bl ? "P!" : "P", xr(p.t + 0.05), yP, bl); if (bl) nb = true; });
+    if (nb) note = [tx("P! = непроведена P", "P! = non-conducted P"), 1];
+    if (R.includes("diss")) note = [tx("P и QRS независими (AV дисоциация)", "P and QRS independent (AV dissociation)"), 1];
+    if (R.includes("prs")) { let last = -1e9; qs.forEach(q => { const p = pOf(q); if (!p || !q.sv) return; const x = (xr(p.t) + xr(q.t)) / 2, t = String(Math.round((q.t - p.t) * 1000)); if (x - last < c.measureText(t).width + 6) return; txt(t, x, y3 - mm(9.5), q.t - p.t > 0.2); last = x; }); }
+    if (R.includes("rr")) { let last = -1e9; for (let i = 1; i < qs.length; i++) { const x = (xr(qs[i - 1].t) + xr(qs[i].t)) / 2, t = String(Math.round((qs[i].t - qs[i - 1].t) * 1000)); if (x - last < c.measureText(t).width + 8) continue; txt(t, x, yR, false); last = x; } chip(tx("RR, ms", "RR, ms"), mm(WMM - 2), yR, false, "r"); }
+    if (R.includes("ect")) { qs.forEach(q => { if (q.m === "PVC") chip(tx("КЕС", "PVC"), xr(q.t + 0.06), yT, true, "c"); }); ps.forEach(p => { if (p.k === "pac") chip(tx("ПЕС", "PAC"), xr(p.t + 0.04), yT, true, "c"); }); }
+    if (R.includes("noP")) note = [tx("няма P вълни", "no P waves") + (P.rh === "af" ? tx(" · RR абсолютно неравни", " · RR irregularly irregular") : ""), 1];
+    if (R.includes("F")) { for (let t = P.fph % P.fper; t < 4; t += P.fper) if (t > 0.1) txt("F", xr(t + P.fper * 0.78), yP, false); note = [tx("F вълни ≈ ", "F waves ≈ ") + Math.round(60 / P.fper) + "/min · " + P.cond + ":1", 1]; }
+    if (R.includes("junct")) { if (P.retro) ps.forEach(p => { if (p.k === "retro") txt("P'", xr(p.t + 0.03), y3 + mm(5.5), true); }); note = [P.retro ? tx("P' = ретроградна P след QRS", "P' = retrograde P after the QRS") : tx("няма P вълни", "no P waves"), 1]; }
+    if (R.includes("spk")) { const sp = spikes(E).filter(t => t > 0.1 && t < 9.8); sp.forEach(t => txt("▼", xr(t), y3 - mm(13), true)); note = [tx("▼ спайк на пейсмейкъра", "▼ pacemaker spike"), 1]; }
+    if (R.includes("vf")) note = [tx("хаотични вълни, няма P, QRS и T", "chaotic waves, no P, QRS or T"), 1];
+    if (note) chip(note[0], mm(WMM - 2), y3 - mm(19), !!note[1], "r");
+    c.restore();
   }
 
   const fmtAx = a => (a == null ? "—" : (a > 0 ? "+" : a < 0 ? "−" : "") + Math.abs(a) + "°");
   function msText(m) {
-    const p = [];
-    p.push(tx("ЧСС", "HR") + " " + (m.hr == null ? "—" : m.hr + "/min"));
-    p.push("PR " + (m.pr == null ? "—" : m.pr + " ms"));
-    p.push("QRS " + (m.qrs == null ? "—" : m.qrs + " ms"));
-    p.push("QTc " + (m.qtc == null ? "—" : m.qtc + " ms"));
-    p.push(tx("ос", "axis") + " " + fmtAx(m.axis));
-    return p.join(" · ");
+    const F = FLAG(m), b = (t, f) => (f ? `<b style="color:#A50D26">${t}${ARW(f)}</b>` : t);
+    return [b(tx("ЧСС", "HR") + " " + (m.hr == null ? "—" : m.hr + "/min"), F.hr), b("PR " + (m.pr == null ? "—" : m.pr + " ms"), F.pr), b("QRS " + (m.qrs == null ? "—" : m.qrs + " ms"), F.qrs), b("QTc " + (m.qtc == null ? "—" : m.qtc + " ms"), F.qtc), b(tx("ос", "axis") + " " + fmtAx(m.axis), F.axis)].join(" · ");
   }
+
 
   function score() { const r = st.get("ecgr_res", {}) || {}; let ok = 0, n = 0; Object.keys(r).forEach(k => { n++; if (r[k] === 2) ok++; }); return { ok, n, r }; }
 
   function open(startNo) {
     ensureCss();
-    let idx = Math.max(0, Math.min(CASES.length - 1, (startNo || st.get("ecgr_i", 1)) - 1)), zoom = false, S = null, answered = false;
+    let annOn = true, A = null, idx = Math.max(0, Math.min(CASES.length - 1, (startNo || st.get("ecgr_i", 1)) - 1)), zoom = false, S = null, answered = false;
     const prevFocus = document.activeElement, html = document.documentElement, prevOv = html.style.overflow;
     const ov = document.createElement("div"); ov.className = "ecgr-ovl";
     const dl = DX.map(d => `<option value="${esc(nm(d))}"></option>`).join("");
@@ -363,7 +454,7 @@ html body .ecgr-ovl .ecgr-box:focus,html body .ecgr-ovl .ecgr-box:focus-visible{
       <div class="ecgr-hd"><h2 id="ecgrT">${tx("Чети ЕКГ", "Read the ECG")}</h2><span class="ecgr-no" aria-live="polite"></span>
         <button class="b ecgr-x" type="button" aria-label="${tx("Затвори", "Close")}">×</button></div>
       <div class="ecgr-paper"><canvas role="img"></canvas></div>
-      <div class="ecgr-tools"><span class="ecgr-sc"></span><span class="sp"></span><button class="b ecgr-zm" type="button"></button></div>
+      <div class="ecgr-tools"><span class="ecgr-sc"></span><span class="sp"></span><button class="b ecgr-an" type="button" hidden></button><button class="b ecgr-zm" type="button"></button></div>
       <div class="ecgr-ans"><label for="ecgrIn">${tx("Какви патологични промени виждаш? Напиши диагнозата.", "What abnormalities do you see? Write the diagnosis.")}</label>
         <div class="ecgr-row"><input id="ecgrIn" list="ecgrDl" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${tx("напр. предсърдно мъждене", "e.g. atrial fibrillation")}">
           <button class="b primary ecgr-ck" type="button">${tx("Провери", "Check")}</button><button class="b ecgr-sh" type="button">${tx("Покажи отговора", "Show answer")}</button></div>
@@ -374,10 +465,10 @@ html body .ecgr-ovl .ecgr-box:focus,html body .ecgr-ovl .ecgr-box:focus-visible{
     document.body.appendChild(ov); html.style.overflow = "hidden";
     const $ = q => ov.querySelector(q), box = $(".ecgr-box"), cv = $("canvas"), paper = $(".ecgr-paper"), inp = $("#ecgrIn"), res = $(".ecgr-res");
     const ppmFit = () => Math.max(1, (paper.clientWidth - 2) / WMM);
-    const redraw = () => { if (!S) return; const f = ppmFit(); draw(cv, S, zoom ? Math.max(f, 3.8) : f); $(".ecgr-zm").textContent = zoom ? tx("Побери в екрана", "Fit to screen") : tx("Увеличи", "Zoom in"); $(".ecgr-zm").hidden = ppmFit() >= 3.6; };
+    const redraw = () => { if (!S) return; const f = ppmFit(); draw(cv, S, zoom ? Math.max(f, 3.8) : f, answered && annOn ? A : null); const an = $(".ecgr-an"); an.hidden = !answered; an.textContent = annOn ? tx("Скрий бележките", "Hide markings") : tx("Покажи бележките", "Show markings"); $(".ecgr-zm").textContent = zoom ? tx("Побери в екрана", "Fit to screen") : tx("Увеличи", "Zoom in"); $(".ecgr-zm").hidden = ppmFit() >= 3.6; };
     const upd = () => { const s = score(); $(".ecgr-sc").textContent = tx("Верни: ", "Correct: ") + s.ok + " / " + s.n + " " + tx("решени", "attempted") + " · " + CASES.length + " " + tx("ЕКГ общо", "ECGs in total"); };
     function load(i) {
-      idx = (i + CASES.length) % CASES.length; st.set("ecgr_i", idx + 1); answered = false;
+      idx = (i + CASES.length) % CASES.length; st.set("ecgr_i", idx + 1); answered = false; A = null;
       S = signals(CASES[idx]);
       $(".ecgr-no").textContent = tx("ЕКГ № ", "ECG no. ") + (idx + 1) + " / " + CASES.length;
       cv.setAttribute("aria-label", tx("12-канална ЕКГ № ", "12-lead ECG no. ") + (idx + 1));
@@ -385,10 +476,10 @@ html body .ecgr-ovl .ecgr-box:focus,html body .ecgr-ovl .ecgr-box:focus-visible{
       redraw(); upd(); paper.scrollLeft = 0; box.scrollTop = 0;
     }
     function reveal(grade_) {
-      answered = true; const cs = CASES[idx], d = DXI[cs.dx], m = measure(S.E);
+      answered = true; const cs = CASES[idx], d = DXI[cs.dx], m = measure(S.E); A = { m, d }; annOn = true; redraw();
       const r = st.get("ecgr_res", {}) || {}; if (r[cs.no] == null || grade_ > r[cs.no]) r[cs.no] = grade_; st.set("ecgr_res", r);
       const V = grade_ === 2 ? ["ok", tx("Вярно!", "Correct!")] : grade_ === 1 ? ["half", tx("Почти — уточни диагнозата.", "Close — be more specific.")] : grade_ === 0 && inp.value.trim() ? ["no", tx("Не е вярно.", "Not correct.")] : ["no", tx("Отговор", "Answer")];
-      res.innerHTML = `<div class="v ${V[0]}">${V[1]}</div><div><b>${esc(nm(d))}</b></div><div>${esc(isEN() ? d.c[1] : d.c[0])}</div><div class="ms">${tx("Измерено", "Measured")}: ${esc(msText(m))}</div>`;
+      res.innerHTML = `<div class="v ${V[0]}">${V[1]}</div><div><b>${esc(nm(d))}</b></div><div>${esc(isEN() ? d.c[1] : d.c[0])}</div><div class="ms">${tx("Измерено", "Measured")}: ${msText(m)} <span style="opacity:.8">(${tx("норма: ЧСС 60–100, PR 120–200, QRS < 120, QTc < 460 ms, ос −30…+90°", "normal: HR 60–100, PR 120–200, QRS < 120, QTc < 460 ms, axis −30…+90°")})</span></div>`;
       res.hidden = false; inp.disabled = true; $(".ecgr-ck").disabled = true; $(".ecgr-sh").disabled = true; upd();
       try { res.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) { /* */ }
       setTimeout(() => { try { $(".ecgr-nx").focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
@@ -401,6 +492,7 @@ html body .ecgr-ovl .ecgr-box:focus,html body .ecgr-ovl .ecgr-box:focus-visible{
     $(".ecgr-pv").onclick = () => load(idx - 1);
     $(".ecgr-rn").onclick = () => { const r = st.get("ecgr_res", {}) || {}, un = CASES.filter(c => r[c.no] !== 2 && c.no !== idx + 1); load(un.length ? un[Math.floor(Math.random() * un.length)].no - 1 : Math.floor(Math.random() * CASES.length)); };
     $(".ecgr-zm").onclick = () => { zoom = !zoom; redraw(); };
+    $(".ecgr-an").onclick = () => { annOn = !annOn; redraw(); };
     let rt = 0; const onRs = () => { clearTimeout(rt); rt = setTimeout(redraw, 120); }; addEventListener("resize", onRs);
     const close = () => { removeEventListener("resize", onRs); document.removeEventListener("keydown", onKey, true); ov.remove(); html.style.overflow = prevOv; refreshEntry(); try { prevFocus && prevFocus.focus({ preventScroll: true }); } catch (e) { /* */ } };
     const onKey = e => { if (e.key === "Escape") { e.preventDefault(); close(); } };
