@@ -10,7 +10,7 @@
    За тестове: window.__SECTIONS_EXTRA=[…] зарежда допълнителни файлове; window.__sectionsReady (Promise) се изпълнява, когато всички файлове са заредени. */
 window.PHYS_SECTIONS = [
   "cardio-3d", "cardio",
-  "ecg",
+  "ecg-3d", "ecg",
 ].concat(window.__SECTIONS_EXTRA || []); // __SECTIONS_EXTRA: само за тест (addInitScript), преди темата да се включи за всички
 (function () {
   "use strict";
