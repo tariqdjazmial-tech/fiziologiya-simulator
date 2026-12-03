@@ -387,16 +387,10 @@ addEventListener("hashchange",()=>{const h=location.hash;if(h===last)return;last
  function run(){for(const sh of document.styleSheets){if(seen.has(sh))continue;let rl;try{rl=sh.cssRules}catch(e){continue}seen.add(sh);strip(rl)}}
  run();let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,30)}).observe(document.head,{childList:true,subtree:true,characterData:true});
  addEventListener("load",run)})();
-// Прилягане към екрана на тъч устройства: без хоризонтално мърдане и без „гумено“ отскачане.
-// В приложението Claude на iPhone страницата е в рамка (iframe), която iOS разширява по съдържанието → цялата страница се мести настрани.
-// Ако прозорецът е по-широк от екрана на устройството, ширината на документа се заключва към ширината на екрана (и остава заключена, за да не трепти, когато рамката се свие).
+// Тъч устройства: без хоризонтално мърдане и без „гумено“ отскачане.
+// (Заключването на ширината към screen.width е махнато: на iPad в легнало положение и в рамката на приложението Claude смачкваше широката подредба наполовина.)
 (function(){if(!matchMedia("(hover:none)").matches)return;
   const st=document.createElement("style");st.id="fit-css";
-  st.textContent="html{overflow-x:hidden}html,body{max-width:100%;overscroll-behavior:none}@supports (overflow:clip){html,body{overflow-x:clip}}"
-   +"html.fitw,html.fitw body{width:var(--fitW)!important;max-width:var(--fitW)!important}html.fitw header.bar,html.fitw #tabbar,html.fitw #nav,html.fitw .subnav{max-width:var(--fitW)!important}html.fitw #tabbar{right:auto!important;width:var(--fitW)!important}";
+  st.textContent="html{overflow-x:hidden}html,body{max-width:100%;overscroll-behavior:none}@supports (overflow:clip){html,body{overflow-x:clip}}";
   document.head.appendChild(st);
-  const de=document.documentElement;
-  function fit(){const ang=Math.abs(+((screen.orientation&&screen.orientation.angle)??window.orientation??0)),land=ang===90,sw=Math.max(screen.width,screen.height),sh=Math.min(screen.width,screen.height),dev=land?sw:sh,w=window.innerWidth;
-    if(w>dev+8||de.classList.contains("fitw")){de.style.setProperty("--fitW",Math.min(w,dev)+"px");de.classList.add("fitw")}}
-  fit();addEventListener("resize",()=>requestAnimationFrame(fit));addEventListener("orientationchange",()=>setTimeout(fit,300));addEventListener("load",fit);
 })();
