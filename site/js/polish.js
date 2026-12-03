@@ -470,12 +470,13 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
  addEventListener("pointerout",ev=>{if(ev.pointerType!=="mouse"||!cur)return;const to=ev.relatedTarget;if(to&&cur.contains(to))return;off()},{passive:true});
 })();
 
-// Чекмеджето „Теми“ на тъч/тесен екран: докато се плъзга, е плътно (без blur); стъклото идва, щом спре (body.navsettled).
+// Чекмеджето „Теми“ на тъч/тесен екран: без backdrop-filter (фонът му е плътен, размиването не се вижда, а WebKit губи рисуването
+// на размит слой в плъзгащ се (transform) родител — менюто „не се отваря“). Стъклото идва от размиването на неподвижния #scrim отдолу. body.navsettled остава като знак, че е спряло.
 // Докато покрива страницата, 3D сцените и анимираният фон не рисуват (window.__navCover) — иначе WebKit преизчислява размиването
 // на всеки кадър и менюто заяжда. Двойно докосване в рамките на 300 ms не превключва два пъти; без двойно-докосване-за-мащаб.
 (function(){const narrow=()=>!matchMedia("(min-width:1280px)").matches;
  const st=document.createElement("style");st.id="nav-smooth";
- st.textContent="@media (max-width:1279px){html:root body:not(#nb):not(.navsettled) aside#nav#nav::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(249,249,251,.97)!important}html body aside#nav{will-change:transform;overscroll-behavior:contain}}#tabbar,#tabbar *,header.bar,header.bar *,aside#nav,aside#nav *{touch-action:manipulation}";
+ st.textContent="@media (max-width:1279px),(hover:none){html:root body:not(#nb) aside#nav#nav::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,rgba(252,252,253,.9),rgba(244,244,247,.88))!important}html body.navopen #scrim{-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}html body aside#nav{overscroll-behavior:contain}}#tabbar,#tabbar *,header.bar,header.bar *,aside#nav,aside#nav *{touch-action:manipulation}";
  document.head.appendChild(st);
  let tmr=0,was=null;const sync=()=>{const b=document.body,open=b.classList.contains("navopen")&&narrow();if(open===was)return;was=open;clearTimeout(tmr);
   if(open){window.__navCover=true;tmr=setTimeout(()=>b.classList.add("navsettled"),260)}else{window.__navCover=false;b.classList.remove("navsettled")}};
