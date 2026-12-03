@@ -471,16 +471,21 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
 })();
 
 // Чекмеджето „Теми“ на тъч/тесен екран: без backdrop-filter (фонът му е плътен, размиването не се вижда, а WebKit губи рисуването
-// на размит слой в плъзгащ се (transform) родител — менюто „не се отваря“). Стъклото идва от размиването на неподвижния #scrim отдолу. body.navsettled остава като знак, че е спряло.
+// на размит слой в плъзгащ се (transform) родител — менюто „не се отваря“). Без размиване и в #scrim. body.navsettled остава като знак, че е спряло.
 // Докато покрива страницата, 3D сцените и анимираният фон не рисуват (window.__navCover) — иначе WebKit преизчислява размиването
 // на всеки кадър и менюто заяжда. Двойно докосване в рамките на 300 ms не превключва два пъти; без двойно-докосване-за-мащаб.
 (function(){const narrow=()=>!matchMedia("(min-width:1280px)").matches;
  const st=document.createElement("style");st.id="nav-smooth";
- st.textContent="@media (max-width:1279px),(hover:none){html:root body:not(#nb) aside#nav#nav::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,rgba(252,252,253,.9),rgba(244,244,247,.88))!important}html body.navopen #scrim{-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}html body aside#nav{overscroll-behavior:contain}}#tabbar,#tabbar *,header.bar,header.bar *,aside#nav,aside#nav *{touch-action:manipulation}";
+ st.textContent="@media (max-width:1279px),(hover:none){html:root body:not(#nb) aside#nav#nav::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,rgba(252,252,253,.9),rgba(244,244,247,.88))!important}html body.navopen #scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,28,40,.30)!important}html body aside#nav{overscroll-behavior:contain}}#tabbar,#tabbar *,header.bar,header.bar *,aside#nav,aside#nav *{touch-action:manipulation}";
  document.head.appendChild(st);
  let tmr=0,was=null;const sync=()=>{const b=document.body,open=b.classList.contains("navopen")&&narrow();if(open===was)return;was=open;clearTimeout(tmr);
   if(open){window.__navCover=true;tmr=setTimeout(()=>b.classList.add("navsettled"),260)}else{window.__navCover=false;b.classList.remove("navsettled")}};
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("resize",()=>{was=null;sync()});sync();
+ // „Теми“: превключва при пускане на пръста (pointerup). На iPad под натоварване click закъснява/изчезва, а закъснял click
+ // затваряше менюто обратно; затова click след pointerup се пренебрегва винаги (click остава само за клавиатура).
  const tb=document.querySelector('#tabbar button[data-v="nav"]');
- if(tb){let t0=0;const h=tb.onclick;tb.onclick=ev=>{const n=performance.now();if(n-t0<300)return;t0=n;h&&h.call(tb,ev)}}
+ if(tb){let t0=0,viaPtr=false;const toggle=()=>{const n=performance.now();if(n-t0<250)return;t0=n;try{setNav(!navIsOpen())}catch(e){document.body.classList.toggle("navopen")}};
+  tb.addEventListener("pointerdown",()=>{viaPtr=false},{passive:true});
+  tb.addEventListener("pointerup",e=>{if(e.button>0)return;viaPtr=true;toggle()});
+  tb.onclick=e=>{if(e)e.preventDefault();if(viaPtr){viaPtr=false;return}toggle()}}
 })();
