@@ -912,7 +912,7 @@ vec3 defP(vec3 p0){
     const { A, ax, Lv, sL, e1, mvD, avD, yL } = ctx, t = ctx.tv2;
     const LVt = () => { t.copy(A).addScaledVector(ax, Lv * sL * 0.45); put(TT(TX.lv), t.x, t.y, -0.1); };
     const LAt = () => { t.copy(ctx.mv).addScaledVector(yL, 0.75 * clamp(ctx.sLa, 0.8, 1.3)).add(ctx.dMV); put(TT(TX.la), t.x, t.y, -0.1); };
-    const MVt = () => { t.copy(mvD).addScaledVector(e1, 0.55); put(TT(TX.mvl), t.x, t.y, 0); };
+    const MVt = () => { t.copy(mvD).addScaledVector(e1, num((S.p || {}).Rar, 1e9) < 1e6 ? -0.75 : 0.55); put(TT(TX.mvl), t.x, t.y, 0); }; // при АР етикетът минава от другата страна, за да не закрива струята
     const TVt = () => { const h = LMA.tv; put(TT(TX.tvl), h[0], h[1] - 0.3, 0); };
     const AOt = () => { put(TT(TX.aoF), avD.x, avD.y - 0.15, 0.3); };
     const PVt = () => { const q = PX.f(-0.4, -0.8, 0); put(TT(TX.pvl), q[0], q[1], 0.1); };
