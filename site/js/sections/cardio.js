@@ -675,7 +675,7 @@
     xs.onchange = () => { SND.x = xs.value; const rc = REC[SND.x]; if (rc) setSite(SITES.findIndex(x => x.k === rc[0]), rc[1]); };
     vol.oninput = () => { SND.vol = +vol.value; if (AU.master) AU.master.gain.setTargetAtTime(0.5 * SND.vol, AU.ctx ? AU.ctx.currentTime : 0, 0.02); };
     const setLb = () => { lb.textContent = T_(AU.on ? L("Спри", "Stop") : L("Слушай", "Listen")); };
-    lb.onclick = () => { if (AU.on) AU.stop(); else if (!AU.start()) lb.disabled = true; setLb(); };
+    lb.onclick = () => { if (AU.on) AU.stop(); else if (!AU.start()) { lb.textContent = T_(L("Няма звук — пробвай пак", "No audio — tap again")); return; } setLb(); }; // не се заключва: на iOS звукът често тръгва чак при второ докосване
     const vis = () => { if (!AU.ctx) return; try { if (document.hidden) AU.ctx.suspend(); else AU.ctx.resume(); } catch (e) { /* */ } };
     document.addEventListener("visibilitychange", vis);
     (window.__cleanups = window.__cleanups || []).push(() => { AU.stop(); document.removeEventListener("visibilitychange", vis); });
