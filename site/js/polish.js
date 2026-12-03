@@ -425,7 +425,7 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
  const keep=window.__imgKeep=[];const get=u=>{const i=new Image();i.decoding="async";i.src=u;keep.push(i)};
  const idle=window.requestIdleCallback||(f=>setTimeout(f,400));
  const go=()=>{[...new Set(L)].forEach(get);
-  setTimeout(()=>idle(()=>{try{const lg=window.PHYS_LANG==="en"?"en":"bg";(typeof READY!=="undefined"?READY:[]).forEach(r=>get(`img/${lg}_${r.id}.webp`))}catch(e){}}),2500)};
+  setTimeout(()=>idle(()=>{try{const lg=window.PHYS_LANG==="en"?"en":"bg";"acidbase ans baro bgroups calcium cardap cardio ecg eeg energy gasx gfr gimot gisec glucose hbcurve heart3d hemo hemost hpaxis lungmech receptor reflex respreg senses skeletal smooth starling thermo tubule volreg xb".split(" ").forEach(id=>get(`img/${lg}_${id}.webp`))}catch(e){}}),2500)};
  if(document.readyState==="complete")idle(go);else addEventListener("load",()=>idle(go),{once:true})})();
 
 // По-приятно натискане: бутонът се свива при докосване и отскача с лека пружина; на iPhone — кратка вибрация (iOS 18+), на Android — vibrate.
