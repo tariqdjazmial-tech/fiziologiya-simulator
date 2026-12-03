@@ -16,8 +16,8 @@ addEventListener("load",function(){setTimeout(function(){L.forEach(function(i){f
 
 :root{
   --bg:#edf0f4; --panel:#ffffff; --ink:#1a2533; --muted:#5d6a7b; --line:#d6dce4; --grid:#e8ecf1;
-  --accent:#c0283a; --accent2:#2456a4; --accent3:#2b8a5a; --accent4:#d9480f; --accent5:#6f4bb2;
-  --shade1:rgba(36,86,164,.08); --shade2:rgba(192,40,58,.08); --shade3:rgba(43,138,90,.09); --shade4:rgba(196,127,14,.10);
+  --accent:#c0283a; --accent2:#2456a4; --accent3:#a61e4d; --accent4:#d9480f; --accent5:#6f4bb2;
+  --shade1:rgba(36,86,164,.08); --shade2:rgba(192,40,58,.08); --shade3:rgba(166,30,77,.09); --shade4:rgba(217,72,15,.10);
   --ref:#a3abb7; --chip:#f1f3f6; --paper:#fbeef0; --paperline:#f1c9cf; --paperbold:#e6a3ae;
   --sans:"Sofia Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --cond:"Sofia Sans XC","Sofia Sans",-apple-system,"Segoe UI",Arial,sans-serif;
   --barH:56px;
@@ -25,8 +25,8 @@ addEventListener("load",function(){setTimeout(function(){L.forEach(function(i){f
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#13171d; --panel:#1b2029; --ink:#e6e9ee; --muted:#9ba5b3; --line:#2d3440; --grid:#242a34;
-    --accent:#ee6573; --accent2:#74a7f0; --accent3:#5cc68a; --accent4:#f0703a; --accent5:#b48cf0;
-    --shade1:rgba(116,167,240,.10); --shade2:rgba(238,101,115,.10); --shade3:rgba(92,198,138,.10); --shade4:rgba(232,178,74,.12);
+    --accent:#ee6573; --accent2:#74a7f0; --accent3:#f06595; --accent4:#f0703a; --accent5:#b48cf0;
+    --shade1:rgba(116,167,240,.10); --shade2:rgba(238,101,115,.10); --shade3:rgba(240,101,149,.10); --shade4:rgba(240,112,58,.12);
     --ref:#5d6573; --chip:#232934; --paper:#1d1a20; --paperline:#3a2a31; --paperbold:#5a3540;
   }
 }
@@ -714,7 +714,7 @@ function viewNeuron3D(main){
   </div>
   <div class="card" style="padding:10px">
     <h3 style="margin:4px 0 8px">Мембраната на мястото на сондата</h3>
-    <div id="w4" style="position:relative;width:100%;height:400px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,rgba(255,212,59,.10),rgba(255,212,59,.02) 45%,rgba(123,75,176,.03) 55%,rgba(123,75,176,.12))">
+    <div id="w4" style="position:relative;width:100%;height:400px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,rgba(247,103,7,.08),rgba(247,103,7,.02) 45%,rgba(123,75,176,.03) 55%,rgba(123,75,176,.12))">
       <canvas id="cM" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div id="lbM" style="position:absolute;inset:0;pointer-events:none"></div>
       <div id="myelMsg" style="display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;max-width:90%">Интернодий: под миелина почти няма йонни канали. Токът минава пасивно до следващия възел.</div>
     </div>
@@ -2588,7 +2588,7 @@ function viewHeartReal(main){
   });
   function drawEcg(cv,b,t,ph){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W)return;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
     const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.fillStyle="rgba(20,22,27,0.72)";g.fillRect(0,0,W,H);
-    const Tc=b.Tc,X=x=>8+(x/Tc)*(W-16),cols=["rgba(77,171,247,.22)","rgba(252,196,25,.25)","rgba(250,82,82,.25)","rgba(81,207,102,.22)"];
+    const Tc=b.Tc,X=x=>8+(x/Tc)*(W-16),cols=["rgba(77,171,247,.22)","rgba(247,103,7,.22)","rgba(250,82,82,.25)","rgba(81,207,102,.22)"];
     let s0=0;for(let k=1;k<=b.t.length;k++){if(k===b.t.length||b.ph[k]!==b.ph[s0]){g.fillStyle=cols[b.ph[s0]];g.fillRect(X(b.t[s0]),0,X(b.t[Math.min(k,b.t.length-1)])-X(b.t[s0]),H);s0=k}}
     g.strokeStyle="#b197fc";g.lineWidth=1.8;g.beginPath();for(let k=0;k<=200;k++){const x=k/200*Tc,y=H*0.62-ecg(x,Tc)*H*0.42;k?g.lineTo(X(x),y):g.moveTo(X(x),y)}g.stroke();
     g.fillStyle="#e9ecef";g.font="bold 11px -apple-system,Segoe UI,Arial";g.textAlign="center";
@@ -3022,7 +3022,7 @@ function viewCardiacAP(main){
   <div class="grid2" style="grid-template-columns:1fr 1fr"><div class="card"><h3 style="margin-top:0">Пейсмейкърна клетка (SA възел)</h3><canvas class="plot" id="pSA" style="height:200px"></canvas><canvas class="plot" id="iSA" style="height:150px"></canvas>
    <div class="legend"><span><i style="background:#e8590c"></i>I<sub>f</sub></span><span><i style="background:#ae3ec9"></i>I<sub>CaT</sub></span><span><i style="background:#e03131"></i>I<sub>CaL</sub></span><span><i style="background:#1c7ed6"></i>I<sub>K</sub></span><span><i style="background:#3b5bdb"></i>I<sub>K,ACh</sub></span><span>навътре &lt; 0 (пиковете на I<sub>CaL</sub> и I<sub>K</sub> са отрязани, за да се вижда фаза 4)</span></div><div class="stats" id="sSA"></div></div>
   <div class="card"><h3 style="margin-top:0">Работен кардиомиоцит (камера)</h3><canvas class="plot" id="pV" style="height:200px"></canvas><canvas class="plot" id="iV" style="height:150px"></canvas>
-   <div class="legend"><span><i style="background:#f76707"></i>I<sub>Na</sub> ÷ 100</span><span><i style="background:#e03131"></i>I<sub>CaL</sub></span><span><i style="background:#1c7ed6"></i>I<sub>K</sub></span><span><i style="background:#3b5bdb"></i>I<sub>K1</sub></span><span><i style="background:#7048e8"></i>I<sub>to</sub></span><span><i style="background:rgba(224,49,49,.35)"></i>абсолютен рефр. период</span><span><i style="background:rgba(245,159,0,.35)"></i>относителен</span></div><div class="stats" id="sV"></div></div></div>
+   <div class="legend"><span><i style="background:#f76707"></i>I<sub>Na</sub> ÷ 100</span><span><i style="background:#e03131"></i>I<sub>CaL</sub></span><span><i style="background:#1c7ed6"></i>I<sub>K</sub></span><span><i style="background:#3b5bdb"></i>I<sub>K1</sub></span><span><i style="background:#7048e8"></i>I<sub>to</sub></span><span><i style="background:rgba(224,49,49,.35)"></i>абсолютен рефр. период</span><span><i style="background:rgba(247,103,7,.35)"></i>относителен</span></div><div class="stats" id="sV"></div></div></div>
   <div class="card"><h3 style="margin-top:0">Фази на АП и йонни токове</h3><table class="t"><tr><th>Фаза</th><th>Работен миокард (камера, предсърдие, Пуркинье)</th><th>SA и AV възел</th></tr>
    <tr><td>0</td><td>Бърз I<sub>Na</sub> навътре; dV/dt 200–400 V/s</td><td>Бавен I<sub>CaL</sub> навътре; dV/dt ≈ 5–10 V/s</td></tr>
    <tr><td>1</td><td>Инактивация на Na⁺; I<sub>to</sub> (K⁺ навън)</td><td>—</td></tr>
@@ -3128,7 +3128,7 @@ function viewCardiacAP(main){
         g.fillStyle="#fff";g.font="600 10.5px -apple-system,Segoe UI,Arial";g.textAlign="left";g.fillText(fmt(off,2)+" s",X(ta)+3,y0+11)}});
     g.strokeStyle="rgba(116,192,252,.8)";g.lineWidth=1.5;g.beginPath();g.moveTo(X(tS),top);g.lineTo(X(tS),H-bot);g.stroke()}
   // ---- графики на клетките ----
-  const shades=()=>{if(!lastMeas)return [];const a=lastMeas.t0-tS,e=a+(lastMeas.erp||0.2),f=a+(lastMeas.t90||0.3)+0.03;return [{x0:a,x1:e,color:"rgba(224,49,49,.16)"},{x0:e,x1:f,color:"rgba(245,159,0,.18)"}]};
+  const shades=()=>{if(!lastMeas)return [];const a=lastMeas.t0-tS,e=a+(lastMeas.erp||0.2),f=a+(lastMeas.t90||0.3)+0.03;return [{x0:a,x1:e,color:"rgba(224,49,49,.16)"},{x0:e,x1:f,color:"rgba(247,103,7,.18)"}]};
   function drawCells(){const TW=2,n=Math.min(hb.k,HN),xs=[],sv=[],vv=[],si=[[],[],[],[],[]],vi=[[],[],[],[],[]];
     for(let q=hb.k-n;q<hb.k;q+=2){const i=q%HN,t=hb.t[i];if(t<tS-TW||t>tS)continue;xs.push(t-tS);sv.push(hb.sv[i]);vv.push(hb.vv[i]);for(let j=0;j<5;j++){si[j].push(Math.max(-1.6,Math.min(1.6,hb.si[i*5+j])));vi[j].push(Math.max(-4,Math.min(4,j===0?hb.vi[i*5]/100:hb.vi[i*5+j])))}}
     const xo={xmin:-TW,xmax:0,xlabel:"време, s (0 = сега)"};
@@ -3222,7 +3222,7 @@ function buildConduction(H,T){const {apex,ax,e1,e2,Lp,avC,avN}=H;
   // връзка с най-близкия връх
   const V=[];H.items.forEach((it,k)=>{for(let i=0;i<it.B.length;i+=9)V.push(k,i)});
   beads.forEach(b=>{let bd=1e9,bk=0,bi=0;for(let q=0;q<V.length;q+=2){const it=H.items[V[q]],i=V[q+1],B=it.B;const dx=B[i]-b.p.x,dy=B[i+1]-b.p.y,dz=B[i+2]-b.p.z,d=dx*dx+dy*dy+dz*dz;if(d<bd){bd=d;bk=V[q];bi=i}}b.k=bk;b.i=bi;const B=H.items[bk].B;b.o=[b.p.x-B[bi],b.p.y-B[bi+1],b.p.z-B[bi+2]]});
-  const base={sa:"#ff8787",avn:"#ff8787",av:"#ffc61a",in:"#dee2e6",bm:"#dee2e6",his:"#74c0fc",bb:"#74c0fc",pk:"#5c7cfa"};const BC={};for(const k in base)BC[k]=new T.Color(base[k]);
+  const base={sa:"#ff8787",avn:"#ff8787",av:"#ff922b",in:"#dee2e6",bm:"#dee2e6",his:"#74c0fc",bb:"#74c0fc",pk:"#5c7cfa"};const BC={};for(const k in base)BC[k]=new T.Color(base[k]);
   const OR=new T.Color("#ff922b"),WH=new T.Color("#ffffff");
   const im=new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true,opacity:0.95,toneMapped:false}),beads.length);im.renderOrder=20;im.frustumCulled=false;
   const M=new T.Matrix4(),c=new T.Color();beads.forEach((b,i)=>{im.setColorAt(i,BC[b.g])});
@@ -6957,10 +6957,10 @@ const BF=(()=>{
   b+=t(70,198,"2 K⁺ отвън",{fs:10.5,a:"end",c:K,w:600})+t(70,212,"Pᵢ излиза",{fs:10.5,a:"end",c:GOLD})+t(70,64,"2 K⁺ навътре",{fs:10.5,a:"end",c:K,w:600})+t(70,78,"(ATP помага)",{fs:10.5,a:"end",c:"var(--muted)"});
   return S(360,254,b,"Цикълът на Na⁺/K⁺ помпата в четири състояния")};
  // нервно-мускулен синапс
- F.nmj=()=>{let b="";const AXF="color-mix(in srgb,#f3d9a4 70%,var(--panel))",AXS="#b98a3e",MUF="color-mix(in srgb,#e8848f 34%,var(--panel))",MUS="#b5475a",VES="#8e5bc0";
+ F.nmj=()=>{let b="";const AXF="color-mix(in srgb,#efc9c0 70%,var(--panel))",AXS="#a8705e",MUF="color-mix(in srgb,#e8848f 34%,var(--panel))",MUS="#b5475a",VES="#8e5bc0";
   const lead=(x1,y1,x2,y2)=>ln(x1,y1,x2,y2,{c:"var(--muted)",w:0.8})+circ(x2,y2,1.6,"var(--muted)");
   b+=`<path d="M176,0 C172,10 172,22 180,30 L196,30 L196,0Z M264,0 C268,10 268,22 260,30 L244,30 L244,0Z" fill="color-mix(in srgb,#a9b8cc 60%,var(--panel))" stroke="#74859c" stroke-width="1"/>`;
-  b+=`<path d="M196,0 L196,30 C150,34 64,44 50,84 C46,98 54,106 62,110 L72,104 C64,96 62,90 66,82 C80,52 160,44 220,44 C280,44 360,52 374,82 C378,90 376,96 368,104 L378,110 C386,106 394,98 390,84 C376,44 290,34 244,30 L244,0Z" fill="color-mix(in srgb,#9ccfa8 55%,var(--panel))" stroke="#5a9a6a" stroke-width="1"/>`;
+  b+=`<path d="M196,0 L196,30 C150,34 64,44 50,84 C46,98 54,106 62,110 L72,104 C64,96 62,90 66,82 C80,52 160,44 220,44 C280,44 360,52 374,82 C378,90 376,96 368,104 L378,110 C386,106 394,98 390,84 C376,44 290,34 244,30 L244,0Z" fill="color-mix(in srgb,#c5cbe6 55%,var(--panel))" stroke="#6a74a8" stroke-width="1"/>`;
   b+=prot("M203,0 L203,36 C150,40 76,54 68,86 C64,104 92,114 220,114 C348,114 376,104 372,86 C364,54 290,40 237,36 L237,0Z",AXF,AXS,{v:1});
   [[128,66,-14],[220,56,0],[312,66,14]].forEach(([x,y,a])=>b+=`<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="22" ry="9" fill="#e9967a" stroke="#a8482c" stroke-width="1"/><path d="M${x-15},${y-5} v8 M${x-9},${y+6} v-9 M${x-3},${y-7} v9 M${x+3},${y+7} v-9 M${x+9},${y-6} v9 M${x+15},${y+5} v-8" stroke="#a8482c" stroke-width="1.1" fill="none" stroke-linecap="round"/><ellipse cx="${x}" cy="${y}" rx="22" ry="9" fill="url(#aShadeV)"/></g>`);
   const AZ=[150,220,290];AZ.forEach((x,k)=>{[[-13,-12],[0,-15],[13,-12],[-7,-2],[7,-2],[-18,0],[18,0]].forEach(([dx,dy],j)=>{if(k===1&&j===4)return;const vx=x+dx,vy=100+dy;b+=circ(vx,vy,5.6,"color-mix(in srgb,#d7bdf0 75%,var(--panel))",VES,1.1)+circ(vx-1.6,vy-1,1,VES)+circ(vx+1.5,vy-1.4,1,VES)+circ(vx,vy+1.8,1,VES)});
@@ -6976,7 +6976,7 @@ const BF=(()=>{
   FX.forEach(fx=>{[-16,16].forEach(dx=>b+=prot(`M${fx+dx-5},137 q-3,5 0,10 q3,2 3.6,0 v-10 q-1.6,-3 -3.6,0Z M${fx+dx+5},137 q3,5 0,10 q-3,2 -3.6,0 v-10 q1.6,-3 3.6,0Z`,"#e64980","#a61e4d",{sh:0}));b+=`<rect x="${fx-9}" y="174" width="4" height="9" rx="2" fill="${NA}" stroke="#b86e00" stroke-width=".6"/><rect x="${fx+5}" y="174" width="4" height="9" rx="2" fill="${NA}" stroke="#b86e00" stroke-width=".6"/>`});
   [[148,137],[292,138]].forEach(([x,y])=>b+=sph(x,y,1.9,"#1c7ed6",""));
   b+=t(300,12,"окончание на моторния аксон",{fs:11,w:700,a:"start"})+lead(298,9,240,14);
-  b+=t(4,40,"Шванова клетка",{fs:10,a:"start",c:"#3f7a4f",w:600})+lead(60,44,74,62);
+  b+=t(4,40,"Шванова клетка",{fs:10,a:"start",c:"#4a5390",w:600})+lead(60,44,74,62);
   b+=t(4,14,"миелин",{fs:10,a:"start",c:"#5b6b82",w:600})+lead(40,11,176,11);
   b+=t(436,56,"везикули с ACh",{fs:10,a:"end",c:VES,w:600})+lead(368,60,309,90);
   b+=t(4,122,"Ca²⁺ канал",{fs:10,a:"start",c:"#2a5f96",w:600})+lead(50,119,121,114);

@@ -102,7 +102,7 @@ function viewHemost(main){
     // съд: лумен, стена с ендотел, рана
     g.fillStyle="rgba(224,49,49,.10)";g.fillRect(0,30,330,130);g.fillStyle="#f1c7c7";g.fillRect(0,160,330,26);
     for(let x=0;x<330;x+=30){if(x>=120&&x<210)continue;g.fillStyle="#f8dada";g.strokeStyle="#d08a8a";g.lineWidth=1;g.beginPath();g.ellipse(x+15,164,14,5,0,0,7);g.fill();g.stroke()}
-    g.fillStyle="#ffe3e3";g.fillRect(120,160,90,26);g.strokeStyle="#e0a800";g.lineWidth=1.3;for(let i=0;i<7;i++){g.beginPath();g.moveTo(122+i*12,186);g.bezierCurveTo(128+i*12,176,118+i*12,170,128+i*12,161);g.stroke()}
+    g.fillStyle="#ffe3e3";g.fillRect(120,160,90,26);g.strokeStyle="#e8590c";g.lineWidth=1.3;for(let i=0;i<7;i++){g.beginPath();g.moveTo(122+i*12,186);g.bezierCurveTo(128+i*12,176,118+i*12,170,128+i*12,161);g.stroke()}
     g.fillStyle="#e9ecef";g.fillRect(0,186,330,40);g.fillStyle=css("--muted");g.font=RFONT(10.5,600);g.textAlign="left";g.fillText("лумен",6,44);g.fillText("ендотел",6,176);g.fillText("тъкан",6,214);g.textAlign="center";g.fillText("колаген + TF",165,200);
     // вазоконстрикция в първите минути
     const vc=Math.max(0,1-s.t/120)*0.5;if(vc>0.02){g.strokeStyle=css("--accent5");g.lineWidth=2;rArrow(g,60,22,60,34+vc*14,css("--accent5"),2);rArrow(g,270,22,270,34+vc*14,css("--accent5"),2);g.fillStyle=css("--accent5");g.font=RFONT(10.5,700);g.fillText("вазоконстрикция",165,20)}
@@ -114,7 +114,7 @@ function viewHemost(main){
     plts.forEach(q=>{q.a=Math.min(1,q.a+dt);g.fillStyle=`rgba(112,72,232,${0.5+0.4*q.a})`;g.beginPath();const r=4;for(let j=0;j<8;j++){const an=j/8*6.283,rr=j%2?r:r+2.2*Math.min(1,s.T/2+p.pf/200);g.lineTo(q.x+Math.cos(an)*rr,q.y+Math.sin(an)*rr)}g.closePath();g.fill()});
     // фибринови нишки
     const nF=Math.round(36*Math.min(1,s.Fn/Math.max(0.3,fb)));while(fib.length<nF){fib.push([118+Math.random()*94,108+Math.random()*52,118+Math.random()*94,108+Math.random()*52])}fib.length=Math.min(fib.length,nF);
-    g.strokeStyle="rgba(224,168,0,.9)";g.lineWidth=1.4;fib.forEach(f=>{g.beginPath();g.moveTo(f[0],f[1]);g.lineTo(f[2],f[3]);g.stroke()});
+    g.strokeStyle="rgba(232,89,12,.9)";g.lineWidth=1.4;fib.forEach(f=>{g.beginPath();g.moveTo(f[0],f[1]);g.lineTo(f[2],f[3]);g.stroke()});
     // кървене навън
     const bl=p.tf*Math.pow(1-cl,2);if(st.play&&Math.random()<bl*dt*25)drops.push({x:140+Math.random()*50,y:188,v:20});
     drops=drops.filter(d=>{d.y+=d.v*dt;d.v+=60*dt;g.fillStyle="#c92a2a";g.beginPath();g.arc(d.x,d.y,3.2,0,7);g.fill();return d.y<236});
@@ -129,12 +129,12 @@ function viewHemost(main){
     [[pos["тромбин"],pos.Va],[pos["тромбин"],pos.VIIIa],[pos["тромбин"],pos.XIa]].forEach(([a,b])=>{g.beginPath();g.moveTo(a[0]+30,a[1]);g.quadraticCurveTo(b[0]+70,(a[1]+b[1])/2,b[0]+30,b[1]+6);g.stroke()});g.setLineDash([]);g.globalAlpha=1;
     HS_NODES.forEach(([a,b,x,y,key])=>{const v=Math.max(0,Math.min(1,lev[b]||0)),low=key&&key!=="fbg"&&p[key]!=null&&p[key]<30,w=b.length>5?72:58;
       g.fillStyle=low?"rgba(224,49,49,.12)":css("--chip");g.strokeStyle=low?"#e03131":css("--line");g.lineWidth=1.2;g.beginPath();g.roundRect?g.roundRect(x-w/2,y-12,w,24,7):g.rect(x-w/2,y-12,w,24);g.fill();g.stroke();
-      g.fillStyle=`rgba(240,140,0,${v*0.85})`;g.beginPath();g.roundRect?g.roundRect(x-w/2,y-12,w*v,24,7):g.rect(x-w/2,y-12,w*v,24);g.fill();
+      g.fillStyle=`rgba(247,103,7,${v*0.85})`;g.beginPath();g.roundRect?g.roundRect(x-w/2,y-12,w*v,24,7):g.rect(x-w/2,y-12,w*v,24);g.fill();
       g.fillStyle=css("--ink");g.font=RFONT(11,700);g.textAlign="center";g.fillText(b,x,y+4)});
     g.fillStyle=css("--muted");g.font=RFONT(10,600);g.textAlign="center";g.fillText("вътрешен път",395,12);g.fillText("външен път",610,112);g.fillText("общ път",540,226);
     // инхибитори
     const inh=(x,y,l,a,col)=>{g.globalAlpha=0.35+0.65*Math.min(1,a);rTag(g,x,y,[l],{fs:10.5,c:col,st:col,op:0.95});g.globalAlpha=1};
-    inh(560,232,"антитромбин III"+(p.hep?" + хепарин":""),Math.min(1,p.at/100*(1+p.hep*2)),"#1c7ed6");inh(560,256,"протеин C → APC",Math.min(1,s.A*3),"#2b8a5a");inh(352,330,"плазмин → D-димер",Math.min(1,s.Pm*3),"#e03131");
+    inh(560,232,"антитромбин III"+(p.hep?" + хепарин":""),Math.min(1,p.at/100*(1+p.hep*2)),"#1c7ed6");inh(560,256,"протеин C → APC",Math.min(1,s.A*3),"#1971c2");inh(352,330,"плазмин → D-димер",Math.min(1,s.Pm*3),"#e03131");
     g.restore()}
   function stats(){const p=par();if(!labs)labs=hsLabs(p);const L=labs,fl=v=>v>150?"> 150":fmt(v,0);
     $("#hsS").innerHTML=statsHTML([["PT (норма 11–13 s)",fl(L.pt)+" s"],["INR",L.pt>150?"> 10":fmt(L.inr,2)],["aPTT (норма 25–35 s)",fl(L.aptt)+" s"],["Тромбиново време",fl(L.tt)+" s"],["Време на кървене",(L.bt>=30?"> 30":fmt(L.bt,0))+" min"],["Тромбоцити",fmt(p.plt,0)+" × 10⁹/L"],["Време на модела",fmt(s.t/60,1)+" min"],["Загуба на кръв",fmt(s.loss,0)+" отн. ед."]]);
@@ -329,7 +329,7 @@ function viewBloodGroups(main){
     g.fillStyle=css("--muted");g.font=RFONT(11,700);g.textAlign="center";g.fillText("право определяне: еритроцити на пациента + тест серум",230,24);g.fillText("обратно: серум на пациента + стандартни клетки",580,24);
     g.strokeStyle=css("--line");g.beginPath();g.moveTo(468,14);g.lineTo(468,236);g.stroke();
     wells.forEach((w,i)=>{const x=60+i*112+(i>=4?14:0),y=118;g.fillStyle="#fff";g.strokeStyle=css("--line");g.lineWidth=1.5;g.beginPath();g.arc(x,y,44,0,7);g.fill();g.stroke();
-      const tint=w.k==="A"?"rgba(28,126,214,.12)":w.k==="B"?"rgba(245,159,0,.15)":w.k==="D"?"rgba(134,142,150,.12)":"rgba(250,82,82,.06)";g.fillStyle=tint;g.beginPath();g.arc(x,y,42,0,7);g.fill();
+      const tint=w.k==="A"?"rgba(28,126,214,.12)":w.k==="B"?"rgba(247,103,7,.15)":w.k==="D"?"rgba(134,142,150,.12)":"rgba(250,82,82,.06)";g.fillStyle=tint;g.beginPath();g.arc(x,y,42,0,7);g.fill();
       w.cells.forEach(cc=>{const px=x+cc.x+(cc.cx-cc.x)*e,py=y+cc.y+(cc.cy-cc.y)*e;g.fillStyle="#c92a2a";g.beginPath();g.arc(px,py,w.pos?3.3:2.6,0,7);g.fill()});
       g.fillStyle=css("--ink");g.font=RFONT(12,700);g.fillText(w.l,x,y+62);g.font=RFONT(11);g.fillStyle=w.pos&&e>0.8?css("--accent"):css("--muted");g.fillText(e<0.8?"…":w.pos?"аглутинация":"няма",x,y+77)});
     g.restore()}
@@ -500,9 +500,9 @@ function viewGFR(main){
   function draw(dt){const c=rcv($("#gfC"));if(!c)return;const {g,W,H}=c,k=Math.min(W/700,H/340);g.save();g.translate((W-700*k)/2,(H-340*k)/2);g.scale(k,k);const p=par();
     const ra=R.Ra/GFR_RA0,re=p.Re/GFR_RE0,wA=Math.max(4,22/Math.pow(ra,0.25)),wE=Math.max(4,18/Math.pow(re,0.25));
     // капсула на Боуман
-    g.fillStyle="rgba(250,176,5,.08)";g.strokeStyle="#c47f0e";g.lineWidth=3;g.beginPath();g.arc(330,170,128,0.35*Math.PI,2.65*Math.PI);g.stroke();g.beginPath();g.arc(330,170,128,0,7);g.fill();
+    g.fillStyle="rgba(247,103,7,.08)";g.strokeStyle="#d9480f";g.lineWidth=3;g.beginPath();g.arc(330,170,128,0.35*Math.PI,2.65*Math.PI);g.stroke();g.beginPath();g.arc(330,170,128,0,7);g.fill();
     // тубул
-    g.strokeStyle="#c47f0e";g.lineWidth=3;g.beginPath();g.moveTo(330+128*Math.cos(0.35*Math.PI),170+128*Math.sin(0.35*Math.PI));g.lineTo(420,330);g.moveTo(330+128*Math.cos(2.65*Math.PI)+0,170+128*Math.sin(2.65*Math.PI));g.lineTo(520,320);g.stroke();
+    g.strokeStyle="#d9480f";g.lineWidth=3;g.beginPath();g.moveTo(330+128*Math.cos(0.35*Math.PI),170+128*Math.sin(0.35*Math.PI));g.lineTo(420,330);g.moveTo(330+128*Math.cos(2.65*Math.PI)+0,170+128*Math.sin(2.65*Math.PI));g.lineTo(520,320);g.stroke();
     g.fillStyle="#ffe3e3";g.beginPath();g.moveTo(330+128*Math.cos(0.35*Math.PI),170+128*Math.sin(0.35*Math.PI));g.lineTo(420,330);g.lineTo(520,320);g.lineTo(330+128*Math.cos(0.65*Math.PI-2*Math.PI),170+128*Math.sin(0.65*Math.PI));g.closePath();
     g.fillStyle=css("--muted");g.font=RFONT(11,700);g.textAlign="center";g.fillText("капсула на Боуман  P_B = "+fmt(p.pb,0)+" mmHg",330,28);g.fillText("→ проксимален тубул",520,336);
     // аферентна (отляво отгоре) и еферентна
@@ -511,12 +511,12 @@ function viewGFR(main){
     g.fillStyle=css("--ink");g.font=RFONT(12,700);g.textAlign="left";g.fillText("аферентна артериола",20,80);g.font=RFONT(11);g.fillStyle=css("--muted");g.fillText("съпротивление "+fmt(ra*100,0)+" %",20,94);
     g.fillStyle=css("--ink");g.font=RFONT(12,700);g.fillText("еферентна артериола",20,284);g.font=RFONT(11);g.fillStyle=css("--muted");g.fillText("съпротивление "+fmt(re*100,0)+" %",20,298);
     // macula densa
-    if(p.auto){g.fillStyle="#2b8a5a";g.beginPath();g.ellipse(240,128,12,7,0.4,0,7);g.fill();g.fillStyle="#2b8a5a";g.font=RFONT(10.5,700);g.textAlign="center";g.fillText("macula densa",210,66);g.strokeStyle="#2b8a5a";g.lineWidth=1;g.beginPath();g.moveTo(214,70);g.lineTo(236,120);g.stroke()}
+    if(p.auto){g.fillStyle="#1971c2";g.beginPath();g.ellipse(240,128,12,7,0.4,0,7);g.fill();g.fillStyle="#1971c2";g.font=RFONT(10.5,700);g.textAlign="center";g.fillText("macula densa",210,66);g.strokeStyle="#1971c2";g.lineWidth=1;g.beginPath();g.moveTo(214,70);g.lineTo(236,120);g.stroke()}
     // капилярно кълбо — бримки
     const loops=[[290,120],[350,105],[395,150],[380,215],[315,235],[270,185]];g.strokeStyle="#e03131";g.lineWidth=9;g.lineCap="round";g.beginPath();g.moveTo(250,150);loops.forEach(([x,y],i)=>{const nx=loops[i+1]||[250,190];g.quadraticCurveTo(x+(x-330)*0.5,y+(y-170)*0.5,(x+nx[0])/2,(y+nx[1])/2)});g.lineTo(250,190);g.stroke();
     g.fillStyle=css("--ink");g.font=RFONT(12,700);g.textAlign="center";g.fillText("P_GC = "+fmt(R.Pgc,0)+" mmHg",330,166);g.font=RFONT(11);g.fillStyle=css("--muted");g.fillText("π: "+fmt(piLP(p.prot),0)+" → "+fmt(R.piE,0)+" mmHg",330,182);
     // стрелки на филтрация, намаляващи по дължината
-    loops.forEach(([x,y],i)=>{const u=i/(loops.length-1),q=R.prof[Math.round(u*(R.prof.length-1))],net=Math.max(0,q[3]),L=4+net*2.2,ang=Math.atan2(y-170,x-330),x0=330+Math.cos(ang)*85,y0=170+Math.sin(ang)*85;if(net>0.3)rArrow(g,x0,y0,x0+Math.cos(ang)*L,y0+Math.sin(ang)*L,"#2b8a5a",2.2)});
+    loops.forEach(([x,y],i)=>{const u=i/(loops.length-1),q=R.prof[Math.round(u*(R.prof.length-1))],net=Math.max(0,q[3]),L=4+net*2.2,ang=Math.atan2(y-170,x-330),x0=330+Math.cos(ang)*85,y0=170+Math.sin(ang)*85;if(net>0.3)rArrow(g,x0,y0,x0+Math.cos(ang)*L,y0+Math.sin(ang)*L,"#1971c2",2.2)});
     // поток на филтрата
     if(Math.random()<dt*R.GFR/8)fil.push({u:0});fil=fil.filter(f=>{f.u+=dt*0.45;const x=330+(470-330)*f.u,y=260+(325-260)*f.u;g.fillStyle="#f76707";g.beginPath();g.arc(x,y,3,0,7);g.fill();return f.u<1});
     // кръв
@@ -631,7 +631,7 @@ function viewTubule(main){
     g.fillStyle=css("--muted");g.font=RFONT(11,700);g.textAlign="left";g.fillText("кора",96,36);g.fillText("външна медула",96,146);g.fillText("вътрешна медула",96,266);
     g.textAlign="right";g.fillText("300",496,36);g.fillText(fmt(300+(R.Mp-300)*0.48,0),496,256);g.fillText(fmt(R.Mp,0)+" mOsm/kg",430,394);
     // гломерул
-    g.fillStyle="#ffe3e3";g.strokeStyle="#c47f0e";g.lineWidth=2;g.beginPath();g.arc(104,58,18,0,7);g.fill();g.stroke();g.fillStyle="#e03131";g.beginPath();g.arc(104,58,10,0,7);g.fill();
+    g.fillStyle="#ffe3e3";g.strokeStyle="#d9480f";g.lineWidth=2;g.beginPath();g.arc(104,58,18,0,7);g.fill();g.stroke();g.fillStyle="#e03131";g.beginPath();g.arc(104,58,10,0,7);g.fill();
     // тубул
     for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.hypot(b.x-a.x,b.y-a.y)>30)continue;const w=b.k==="tal"?11:b.k==="pct"?11:b.k==="cd"?12:7;g.strokeStyle=seg===b.k?css("--ink"):"#8d6e63";g.lineWidth=w+3;g.lineCap="round";g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.strokeStyle=oc(osmAt(i));g.lineWidth=w;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
     // транспорт: стрелки
@@ -654,7 +654,7 @@ function viewTubule(main){
     $("#tbS").innerHTML=statsHTML([["Осмолалитет на урината",fmt(R.U,0)+" mOsm/kg"],["Обем на урината",fmt(R.V,2)+" mL/min ("+fmt(R.V*1.44,1)+" L/ден)"],["Връх на папилата",fmt(R.Mp,0)+" mOsm/kg"],["Осмоларен клирънс",fmt(R.Cosm,2)+" mL/min"],["Свободен воден клирънс",(R.CH2O>0?"+":"")+fmt(R.CH2O,2)+" mL/min"],["Na⁺ в урината",fmt(R.UNa*1440,0)+" mmol/ден"],["K⁺ в урината",fmt(R.UK*1440,0)+" mmol/ден"]]);
     const xs=[],u=[],v=[];for(let a=0;a<=100;a+=2){const q=tubCalc(Object.assign({},p,{adh:a/100}));xs.push(a/10);u.push(q.U);v.push(Math.min(1300,q.V*50))}
     plot($("#tbG"),{xmin:0,xmax:10,ymin:0,ymax:1300,xlabel:"ADH, pg/mL",ylabel:"mOsm/kg; mL/min × 50",hlines:[{y:290,color:css("--muted"),label:"плазма"}],series:[{x:xs,y:u,color:css("--accent"),width:2.4},{x:xs,y:v,color:css("--accent2"),width:2.2}],marks:[{x:p.adh*10,y:R.U,color:css("--ink"),label:"сега"}]});
-    const fr=[["Проксимален тубул",65,"#2b8a5a"],["Бримка на Хенле",25*p.tal,"#e8590c"],["Дистален тубул",5*p.dct,"#c47f0e"],["Събирателен канал",4*p.enac*Math.min(1.6,p.aldo),"#9c36b5"]],tot=fr.reduce((a,b)=>a+b[1],0);
+    const fr=[["Проксимален тубул",65,"#1971c2"],["Бримка на Хенле",25*p.tal,"#e8590c"],["Дистален тубул",5*p.dct,"#d9480f"],["Събирателен канал",4*p.enac*Math.min(1.6,p.aldo),"#9c36b5"]],tot=fr.reduce((a,b)=>a+b[1],0);
     $("#tbB").innerHTML=`<div class="small" style="font-weight:700;margin:4px 0 6px">Реабсорбция на филтрирания Na⁺ по сегменти</div>`+fr.map(([l,v,c])=>`<div style="display:grid;grid-template-columns:8.5em 1fr 3.4em;gap:6px;align-items:center;margin:4px 0" class="small"><span>${l}</span><div style="background:var(--chip);height:12px;border-radius:4px;overflow:hidden"><div style="width:${v/70*100}%;height:100%;background:${c}"></div></div><span>${fmt(v,1)} %</span></div>`).join("")+`<div class="small" style="margin-top:6px;color:var(--muted)">Общо ${fmt(Math.min(99.9,tot),1)} % · в урината ≈ ${fmt(Math.max(0.1,100-tot),1)} %</div>`}
   setPre("normal");showSeg(null);
   if(typeof k3Mount==="function")k3Mount("tubule",$("#tbC"),()=>({R,p:par(),seg,pick:k=>showSeg(k)}));
@@ -740,16 +740,16 @@ function viewVolReg(main){
     const ADHn=Math.min(1,s.ADH/6),An=Math.min(1,s.ang/ref.ang/2.5),Aln=Math.min(1,s.aldo/ref.aldo/2.5),ANn=Math.min(1,s.anp/ref.anp/2),Rn=Math.min(1,s.ren/ref.ren/2.5);
     node(300,16,"Хипоталамус",`осморецептори · ${fmt(D.Posm,0)} mOsm/kg`,Math.min(1,Math.abs(D.Posm-288)/8+0.4),"#7048e8");
     node(300,70,"Задна хипофиза",`ADH ${fmt(s.ADH,1)} pg/mL`,ADHn,"#7048e8");
-    node(560,16,"Сърце (предсърдия)",`ANP × ${fmt(s.anp/ref.anp,2)}`,ANn,"#2b8a5a");
+    node(560,16,"Сърце (предсърдия)",`ANP × ${fmt(s.anp/ref.anp,2)}`,ANn,"#1971c2");
     node(560,92,"Барорецептори",`САН ${fmt(D.MAP,0)} mmHg`,Math.min(1,Math.abs(D.MAP-92)/10+0.3),"#1c7ed6");
     node(440,190,"Бъбрек — ЮГА",`ренин × ${fmt(s.ren/ref.ren,2)}`,Rn,"#e8590c");
     node(260,190,"Черен дроб",`ангиотензиноген`,0.7,"#868e96");
     node(260,262,"Бели дробове (ACE)",o.ace?"блокиран ACE":`Ang I → Ang II × ${fmt(s.ang/ref.ang,2)}`,An,"#e03131");
-    node(600,262,"Надбъбрек",`алдостерон × ${fmt(s.aldo/ref.aldo,2)}`,Aln,"#c47f0e");
+    node(600,262,"Надбъбрек",`алдостерон × ${fmt(s.aldo/ref.aldo,2)}`,Aln,"#d9480f");
     node(440,320,"Събирателен канал",`урина ${fmt(s.V,2)} mL/min · ${fmt(s.U,0)} mOsm/kg`,0.9,"#1a2533");
     if(o.thirst&&(D.Posm>293||D.BV<4.55))node(300,128,"Жажда → пиене","",1,"#1c7ed6");
     // пътища с импулси
-    const paths=[[[300,48],[300,70],ADHn,"#7048e8"],[[330,96],[420,320],ADHn,"#7048e8"],[[600,48],[600,92],0.6,"#1c7ed6"],[[560,118],[470,190],Rn,"#e8590c"],[[440,216],[300,206],Rn,"#e8590c"],[[260,216],[260,262],An,"#e03131"],[[330,276],[560,276],An,"#e03131"],[[600,290],[480,322],Aln,"#c47f0e"],[[540,42],[470,320],ANn,"#2b8a5a"],[[220,262],[240,60],An*0.7,"#e03131"]];
+    const paths=[[[300,48],[300,70],ADHn,"#7048e8"],[[330,96],[420,320],ADHn,"#7048e8"],[[600,48],[600,92],0.6,"#1c7ed6"],[[560,118],[470,190],Rn,"#e8590c"],[[440,216],[300,206],Rn,"#e8590c"],[[260,216],[260,262],An,"#e03131"],[[330,276],[560,276],An,"#e03131"],[[600,290],[480,322],Aln,"#d9480f"],[[540,42],[470,320],ANn,"#1971c2"],[[220,262],[240,60],An*0.7,"#e03131"]];
     paths.forEach(([a,b,v,col])=>{g.strokeStyle=col;g.globalAlpha=0.25+0.5*v;g.lineWidth=1.5+2*v;g.setLineDash([5,4]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);g.globalAlpha=1});
     paths.forEach((p,i)=>{if(Math.random()<dt*8*p[2])pulses.push({i,u:0})});
     pulses=pulses.filter(q=>{q.u+=dt*0.7;const [a,b,,col]=paths[q.i];g.fillStyle=col;g.beginPath();g.arc(a[0]+(b[0]-a[0])*q.u,a[1]+(b[1]-a[1])*q.u,3.5,0,7);g.fill();return q.u<1});
@@ -798,7 +798,7 @@ function viewVolReg(main){
    b+=t(330,cy+4,ab,{fs:12})});
   return S(420,222,b,"Антигени и антитела в системата AB0")};
  // гломерулни сили
- F.glom=()=>{let b="";b+=`<circle cx="210" cy="120" r="96" fill="${tint(GOLD,10)}" stroke="#c47f0e" stroke-width="2.5"/>`;b+=pth(`M20,60 L140,104 C150,40 270,40 270,104 C330,110 330,170 270,170 C270,214 150,214 140,150 L20,190`,{c:RED,w:12});
+ F.glom=()=>{let b="";b+=`<circle cx="210" cy="120" r="96" fill="${tint(GOLD,10)}" stroke="#d9480f" stroke-width="2.5"/>`;b+=pth(`M20,60 L140,104 C150,40 270,40 270,104 C330,110 330,170 270,170 C270,214 150,214 140,150 L20,190`,{c:RED,w:12});
   b+=t(30,46,"аферентна",{fs:11.5,w:700,a:"start"})+t(30,214,"еферентна",{fs:11.5,w:700,a:"start"});
   b+=ar([[300,72],[340,48]],{c:GRN,w:2.4})+t(350,44,"P_GC 60",{fs:12,w:700,c:GRN,a:"start"});b+=ar([[340,120],[306,120]],{c:VIO,w:2.4})+t(350,124,"π_GC 32",{fs:12,w:700,c:VIO,a:"start"});b+=ar([[340,190],[300,170]],{c:BLUE,w:2.4})+t(350,196,"P_B 18",{fs:12,w:700,c:BLUE,a:"start"});
   b+=t(210,124,"60 − 18 − 32 = 10 mmHg",{fs:12.5,w:700})+t(210,142,"× K_f 12,5 → GFR 125 mL/min",{fs:11.5,c:"var(--muted)"});

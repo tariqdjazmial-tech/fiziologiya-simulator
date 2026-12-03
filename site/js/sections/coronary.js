@@ -8,7 +8,7 @@
   // ---------- МОДЕЛ (чист JS; тест: node design/tools/spec-test.mjs coronary) ----------
   const M = (function () {
     const P0 = { HR: 72, SBP: 120, DBP: 80, LVEDP: 8, Inot: 1, Hb: 15, SaO2: 98, Sten: 0, RVSP: 25, Ado: 0 };
-    const K = { Gmax: [8.0, 6.0, 4.2], Gmin: 0.25, tau: 4, Estar: 0.72, Emax: 0.85, Pzf: 10, kf: 0.005, ks: 0.045, mvoShare: [1.1, 0.9, 0.45], Mh: 300 };
+    const K = { Gmax: [8.0, 6.0, 4.2], Gmin: 0.25, tau: 4, Estar: 0.72, Emax: 0.85, Pzf: 10, kf: 0.005, ks: 0.045, mvoShare: [1.1, 0.9, 0.45], Mh: 300, Pim: 0.4 };
     const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
     // хемодинамика на цикъла
     function cyc(p) {
@@ -19,7 +19,7 @@
     function drive(p, c, dP) {
       const Pd = Math.max(0, c.Pdia - dP), Ps = Math.max(0, c.Psys - dP);
       const endo = c.DTF * Math.max(0, Pd - (p.LVEDP + K.Pzf));                                         // субендокард: само в диастола
-      const epi = c.DTF * Math.max(0, Pd - K.Pzf) + (1 - c.DTF) * Math.max(0, Ps - (K.Pzf + 0.5 * p.SBP)); // субепикард: и в систола
+      const epi = c.DTF * Math.max(0, Pd - K.Pzf) + (1 - c.DTF) * Math.max(0, Ps - (K.Pzf + K.Pim * p.SBP)); // субепикард: и в систола
       const rv = c.DTF * Math.max(0, Pd - K.Pzf) + (1 - c.DTF) * Math.max(0, Ps - (K.Pzf + 0.5 * p.RVSP)); // ДК: ниско налягане → поток и в систола
       return [endo, epi, rv];
     }
@@ -62,7 +62,7 @@
         // мигновен поток (за 3D): ендо спира в систола, епи намалява, ДК тече и в двете фази
         const dP = r.dP, Pd = Math.max(0, c.Pdia - dP), Ps = Math.max(0, c.Psys - dP);
         const iEndo = sys ? 0 : s.G[0] * Math.max(0, Pd - p.LVEDP - K.Pzf);
-        const iEpi = sys ? s.G[1] * Math.max(0, Ps - K.Pzf - 0.5 * p.SBP) : s.G[1] * Math.max(0, Pd - K.Pzf);
+        const iEpi = sys ? s.G[1] * Math.max(0, Ps - K.Pzf - K.Pim * p.SBP) : s.G[1] * Math.max(0, Pd - K.Pzf);
         const iRV = s.G[2] * Math.max(0, (sys ? Ps - 0.5 * p.RVSP : Pd) - K.Pzf);
         const occl = p.Sten >= 95 && isch[1] > 0.05;                          // ST↑ само при оклузия (трансмурална исхемия); иначе ST↓
         const ST = occl ? 0.1 + 0.3 * Math.min(1, isch[1] * 2) : isch[0] > 0.03 ? -(0.05 + 0.2 * Math.min(1, isch[0] * 2)) : 0;

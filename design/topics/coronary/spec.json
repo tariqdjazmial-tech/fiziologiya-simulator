@@ -190,7 +190,7 @@
     {
       "name": "q, qEndo, qEpi, qRV",
       "unit": "mL/min/100 g",
-      "expr": "G·движещо налягане; субендокард: DTF·(Pd_dia − LVEDP − Pzf); субепикард: + (1−DTF)·(Pd_sys − Pzf − 0,5·SBP); ДК: + (1−DTF)·(Pd_sys − Pzf − 0,5·RVSP); Pd_dia = DBP + 0,15·PP − ΔP, Pd_sys = DBP + 0,55·PP − ΔP (средно диастолно/систолно аортно налягане)",
+      "expr": "G·движещо налягане; субендокард: DTF·(Pd_dia − LVEDP − Pzf); субепикард: + (1−DTF)·(Pd_sys − Pzf − 0,4·SBP); ДК: + (1−DTF)·(Pd_sys − Pzf − 0,5·RVSP); Pd_dia = DBP + 0,15·PP − ΔP, Pd_sys = DBP + 0,55·PP − ΔP (средно диастолно/систолно аортно налягане)",
       "desc": "среден поток ЛК (ендо+епи)/2, слоеве и ДК"
     },
     {
@@ -478,6 +478,10 @@
         "GEndo": [
           0.99,
           1.01
+        ],
+        "IschEpi": [
+          0,
+          0.03
         ]
       }
     },
