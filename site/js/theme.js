@@ -243,6 +243,9 @@ function decorate(){
   document.querySelectorAll(".navfoot .pm svg").forEach(s=>{if(s.dataset.ic)return;s.outerHTML=ico("shield",18).replace('class="lc"','class="lc" data-ic="1"')});
 }
 // debounce с гарантиран максимум: при вървяща симулация DOM се мени всеки ~130 ms и чистият debounce никога не стига до decorate() → иконките на менюто изчезваха
+// иконите се слагат веднага след buildNav (не чакат наблюдателя), а чекмеджето е без backdrop-filter на тъч устройства: WebKit губи рисуването на SVG в преместен слой с blur
+if(window.buildNav&&!window.buildNav.__dec){const ob=window.buildNav;window.buildNav=function(){const r=ob.apply(this,arguments);try{decorate()}catch(e){}return r};window.buildNav.__dec=1}
+{const st=document.createElement("style");st.id="nav-webkit-fix";st.textContent="@media (hover:none),(max-width:1279px){html body:not(#nb) aside#nav#nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel,#FFFFFF)!important}html body:not(#nb) aside#nav#nav .nsh .n svg{transform:translateZ(0)}}";document.head.appendChild(st)}
 let tm=0,tFirst=0;const mo=new MutationObserver(()=>{const now=Date.now();if(!tFirst)tFirst=now;clearTimeout(tm);const run=()=>{tFirst=0;decorate();prog()};if(now-tFirst>300)run();else tm=setTimeout(run,150)});
 function start(){addBar();decorate();prog();mo.observe(document.body,{childList:true,subtree:true});addEventListener("hashchange",()=>setTimeout(prog,300));setInterval(prog,4000)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();

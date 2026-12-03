@@ -6,9 +6,12 @@ window.PHYS_LANG=LANG;
 // смяна на езика: веднага видима обратна връзка (бутоните се заключват, слой „Зареждане…“), после презареждане; двойно натискане не прави нищо
 window.setLang=l=>{if(window.__langBusy)return;window.__langBusy=1;try{localStorage.setItem("fizsim_lang",JSON.stringify(l))}catch(e){}
   try{document.querySelectorAll("#langBtn,.seg.lang button").forEach(b=>{b.disabled=true;b.style.opacity=".55"});
-    const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(245,245,247,.82);display:grid;place-items:center;font:600 16px Commissioner,system-ui,sans-serif;color:#1D1D1F";
+    const o=document.createElement("div");o.className="lang-ovl";o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(245,245,247,.82);display:grid;place-items:center;font:600 16px Commissioner,system-ui,sans-serif;color:#1D1D1F";
     o.textContent=l==="en"?"Loading English…":"Зареждане на български…";document.body.appendChild(o)}catch(e){}
-  requestAnimationFrame(()=>setTimeout(()=>location.reload(),30))};
+  requestAnimationFrame(()=>setTimeout(()=>location.reload(),30));
+  // предпазител: ако презареждането не стане (iPad, bfcache), бутоните се отключват след 4 s
+  setTimeout(()=>{window.__langBusy=0;document.querySelectorAll("#langBtn,.seg.lang button").forEach(b=>{b.disabled=false;b.style.opacity=""});document.querySelectorAll(".lang-ovl").forEach(x=>x.remove())},4000)};
+addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 const D=window.__EN||{},HAS=/[А-Яа-яЁё]/,MISS=window.__miss=new Set(),CACHE=new Map();
 const norm=s=>s.replace(/\s+/g," ").trim();
 const dec=s=>s.replace(/(\d),(\d)(?!\d*[–-]?(?:BPG|DPG|bisphospho|diphospho))/g,"$1.$2");
