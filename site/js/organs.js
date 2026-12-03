@@ -1,0 +1,105 @@
+/* ===== ORG: реалистични текстурирани органи (Sketchfab, CC BY) — зареждане, материал, осветление, кадър, кредит =====
+   Сърце (цяло): НЕ е тук — ползвай сърцето от ЕКГ (loadHeartGLB()/makeRealHeart, m/hglb3.txt), по желание на потребителя.
+   Разрези на сърце (фотограметрия на препарати, UMCG): heart_plax (надлъжен, през ЛК, МК, АК), heart_a4c (4 кухини).
+   Модели: site/m/org_<id>.txt (base64 GLB, текстури JPEG ≤1024, без зелено/жълто — design/tools/organs/). Мярка: design/reference/realism/RUBRIC.md.
+   Употреба:  ORG.env(G)                         — RoomEnvironment + ACES в сцена от make3D (или {ren,scene})
+              ORG.load("lungs").then(o=>{…})     — THREE.Group с „органичен“ материал; o.userData.org = мета
+              ORG.fit(o, 3)                      — центрира и мащабира до най-голям размер 3
+              ORG.credit(wrapEl, ["lungs"])      — ред с автор и лиценз (задължително по CC BY) */
+(function () {
+  "use strict";
+  const M = {
+    lungs: { f: "org_lungs", n: "Respiratory System", a: "vikrama1998", u: "https://sketchfab.com/3d-models/none-a7ac43a140644662a9b896b8a8a10f57" },
+    liver: { f: "org_liver", n: "Liver", a: "errinroy", u: "https://sketchfab.com/3d-models/none-d0bce1a8e16a4b69b5b235e4248b2d19" },
+    kidney: { f: "org_kidney", n: "Medicine: Organ - The human kidney", a: "thepersonS", u: "https://sketchfab.com/3d-models/none-54bd93f545064617bbef79013efd2192" },
+    brain: { f: "org_brain", n: "Human brain, Cerebrum & Brainstem", a: "pranktoy", u: "https://sketchfab.com/3d-models/none-0aa0e33c5c854d1bab7bac9e1c7acaec" },
+    heart_plax: { f: "org_heart_plax", n: "Cardiac Anatomy: Parasternal Long Axis", a: "eLearningUMCG", u: "https://sketchfab.com/3d-models/381456fe61d04fa49984f38acfca3fd6", lic: "CC BY-SA 4.0", lu: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    heart_a4c: { f: "org_heart_a4c", n: "Cardiac Anatomy: Other Half Apical 4 Chamber", a: "eLearningUMCG", u: "https://sketchfab.com/3d-models/b5cb86ff51504e95a7ed6b4f6cb78700" }
+  };
+  const GLTF = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
+  const ROOM = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js";
+  const ld = u => (typeof loadScript === "function" ? loadScript(u) : new Promise((res, rej) => { if ([...document.scripts].some(s => s.src === u)) return res(); const s = document.createElement("script"); s.src = u; s.onload = res; s.onerror = rej; document.head.appendChild(s); }));
+  const cache = {};
+  const LOW = () => (typeof LOWGPU !== "undefined" && LOWGPU) || /iPhone|Android/.test(navigator.userAgent);
+
+  // „органичен“ материал: пази PBR картите на модела; по-матов от еталона на ЕКГ (Codex: по-малко восък),
+  // фина нискочестотна вариация на цвета (петна/кръвоснабдяване) в обектно пространство
+  function organMat(om, o) {
+    o = o || {}; const T = THREE;
+    const m = new T.MeshPhysicalMaterial({
+      map: om.map || null, normalMap: om.normalMap || null, roughnessMap: om.roughnessMap || null, aoMap: om.aoMap || null,
+      color: om.color ? om.color.clone() : new T.Color(1, 1, 1), metalness: 0, roughness: o.roughness != null ? o.roughness : 0.74,
+      clearcoat: LOW() ? 0 : (o.clearcoat != null ? o.clearcoat : 0.7), clearcoatRoughness: 0.24, envMapIntensity: o.env != null ? o.env : 0.85,
+      side: T.DoubleSide, transparent: !!o.transparent, opacity: o.opacity != null ? o.opacity : 1
+    });
+    if (m.normalMap) m.normalScale = new T.Vector2(1.15, 1.15);
+    const VAR = o.variation != null ? o.variation : 0.14, DEEP = o.deepen != null ? o.deepen : 0.04;
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOP=position;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vOP;
+float oh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(oh(i),oh(i+vec3(1,0,0)),f.x),mix(oh(i+vec3(0,1,0)),oh(i+vec3(1,1,0)),f.x),f.y),mix(mix(oh(i+vec3(0,0,1)),oh(i+vec3(1,0,1)),f.x),mix(oh(i+vec3(0,1,1)),oh(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+        .replace("#include <color_fragment>", o.vc ? "#include <color_fragment>\n diffuseColor.rgb = pow(diffuseColor.rgb, vec3(2.2)); /* цветовете по върхове са sRGB */" : "#include <color_fragment>")
+        .replace("#include <map_fragment>", `#include <map_fragment>
+ {vec3 q=vOP*${(o.scale || 3.0).toFixed(2)};float n=on(q)*0.6+on(q*2.3)*0.4;
+  float lum=dot(diffuseColor.rgb,vec3(0.299,0.587,0.114));
+  diffuseColor.rgb=mix(vec3(lum),diffuseColor.rgb,1.0+${DEEP.toFixed(2)});         /* малко по-наситено (влажна тъкан) */
+  diffuseColor.rgb*=vec3(${(o.tint || [0.96, 0.78, 0.81]).map(x => x.toFixed(3)).join(',')});   /* „кръвен“ оттенък на тъканта */
+  diffuseColor.rgb*=1.0-${VAR.toFixed(2)}*(n-0.5)*2.0;                             /* петна */
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(0.92,0.80,0.82),${(o.dark || 0.25).toFixed(2)}*smoothstep(0.55,0.9,n));}`);
+    };
+    return m;
+  }
+
+  function parse(id) {
+    const meta = M[id]; if (!meta) return Promise.reject(new Error("ORG: няма " + id));
+    if (!cache[id]) cache[id] = ld(GLTF).then(() => fetch("m/" + meta.f + ".txt")).then(r => { if (!r.ok) throw new Error("ORG: " + meta.f); return r.text(); }).then(b64 => {
+      const bin = atob(b64.trim()), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return new Promise((res, rej) => new THREE.GLTFLoader().parse(u8.buffer, "", res, rej));
+    });
+    return cache[id];
+  }
+
+  window.ORG = {
+    meta: M,
+    material: organMat,
+    load(id, opt) {
+      return parse(id).then(gl => {
+        const g = gl.scene.clone(true);
+        g.traverse(o => { if (o.isMesh) { const old = o.material; const vc = !!o.geometry.attributes.color; o.material = organMat(old, Object.assign({ vc }, (opt || {})[o.name] || {}, opt)); if (vc) o.material.vertexColors = true; o.castShadow = o.receiveShadow = false; } });
+        g.userData.org = Object.assign({ id }, M[id]);
+        g.userData.dispose = () => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); const mt = o.material; ["map", "normalMap", "roughnessMap", "aoMap"].forEach(k => mt[k] && mt[k].dispose()); mt.dispose(); } });
+        return g;
+      });
+    },
+    fit(o, size) {
+      const T = THREE, bb = new T.Box3().setFromObject(o), c = bb.getCenter(new T.Vector3()), s = bb.getSize(new T.Vector3()), k = (size || 3) / Math.max(s.x, s.y, s.z);
+      o.scale.multiplyScalar(k); o.position.sub(c.multiplyScalar(k)); return o;
+    },
+    // камера: обектът заема fill (0–1) от по-тясната страна на кадъра (проекция на 8-те ъгъла на кутията)
+    frame(cam, o, fill) {
+      const T = THREE, P = [], v = new T.Vector3(); o.updateMatrixWorld(true);
+      o.traverse(m => { if (!m.isMesh) return; const a = m.geometry.attributes.position, st = Math.max(1, Math.floor(a.count / 1500));
+        for (let i = 0; i < a.count; i += st) P.push(v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).clone()); });
+      const bb = new T.Box3().setFromPoints(P), c = bb.getCenter(new T.Vector3()), dir = cam.position.clone().sub(c).normalize();
+      let lo = 0.05, hi = 500; fill = fill || 0.8;
+      for (let k = 0; k < 40; k++) { const d = (lo + hi) / 2; cam.position.copy(c).addScaledVector(dir, d); cam.lookAt(c); cam.updateMatrixWorld(); let mx = 0;
+        for (const p of P) { v.copy(p).project(cam); const q = Math.max(Math.abs(v.x), Math.abs(v.y)); if (q > mx) mx = q; } if (mx > fill) lo = d; else hi = d; }
+      return cam;
+    },
+    env(G) {
+      const T = THREE, ren = G.ren || G.renderer, sc = G.scene;
+      ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 0.98;
+      return ld(ROOM).catch(() => null).then(() => {
+        if (T.RoomEnvironment && !sc.environment) { const pm = new T.PMREMGenerator(ren); sc.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture; pm.dispose(); }
+        if (!sc.userData.orgLights) { const k = new T.DirectionalLight(0xffffff, 1.6); k.position.set(3, 5, 4); const r = new T.DirectionalLight(0xffe4e4, 0.9); r.position.set(-4, 2, -5); sc.add(k, r); sc.userData.orgLights = [k, r]; }
+      });
+    },
+    credit(wrap, ids) {
+      if (!wrap) return; let c = wrap.querySelector(".credit3d.org"); if (!c) { c = document.createElement("div"); c.className = "credit3d org"; wrap.appendChild(c); }
+      c.innerHTML = "3D: " + ids.map(i => M[i]).filter(Boolean).map(m => `<a href="${m.u}" target="_blank" rel="noopener">„${m.n}“</a> — ${m.a}, <a href="${m.lu || "https://creativecommons.org/licenses/by/4.0/"}" target="_blank" rel="noopener">${m.lic || "CC BY 4.0"}</a>`).join("; ");
+    }
+  };
+})();

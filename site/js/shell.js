@@ -1,6 +1,6 @@
 /* ===== Обвивка на приложението: визия, меню, начален екран, профил и абонамент ===== */
 (function(){"use strict";
-const SEC_COL={I:"#0D9488",II:"#EA580C",III:"#DC2626",IV:"#DB2777",V:"#0284C7",VI:"#4F46E5",VII:"#65A30D",VIII:"#D97706",IX:"#C026D3",X:"#7C3AED",XI:"#0891B2",XII:"#2563EB"};
+const SEC_COL={I:"#64748B",II:"#EA580C",III:"#DC2626",IV:"#DB2777",V:"#0284C7",VI:"#4F46E5",VII:"#9D174D",VIII:"#C2410C",IX:"#C026D3",X:"#7C3AED",XI:"#0891B2",XII:"#2563EB"};
 const PREMIUM=window.PHYS_PREMIUM=Object.assign({lock:false,unlocked:false,free:SYLLABUS[0].items.filter(i=>i.ready).map(i=>i.id)},window.PHYS_PREMIUM||{});
 const isFree=id=>!PREMIUM.lock||PREMIUM.unlocked||PREMIUM.free.includes(id);
 const I={home:'<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/>',list:'<path d="M4 6h16M4 12h16M4 18h10"/>',test:'<path d="M9 11.5l2.2 2.2L15.5 9.5"/><rect x="4" y="3.5" width="16" height="17" rx="3"/>',book:'<path d="M5 4.5h10.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10.5"/>',user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c1-4 4-5.6 7.5-5.6s6.5 1.6 7.5 5.6"/>',chev:'<path d="M6 9l6 6 6-6"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.7l5.9-.8z"/>',play:'<path d="M8 5.5v13l10.500-6.5z"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/>'};
@@ -109,7 +109,7 @@ h2{font-size:clamp(30px,5.2vw,42px)}
 .fresh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--chip);border-radius:12px;padding:10px 12px;margin:8px 0 12px}.fresh b{width:100%;font-size:13.5px}
 .atw{overflow-x:auto;margin:10px -4px 0}.atab{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}.atab th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:650;padding:7px 10px;border-bottom:1px solid var(--line)}.atab td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.atab tr.off td{color:var(--muted)}.atab tr.off code{text-decoration:line-through}
 .atab code,.fresh code{font:600 13.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}.atab .act{text-align:right}.b.sm{padding:6px 10px;font-size:13px;margin-left:6px}
-.tagf,.tagu,.tagx{display:inline-block;font-size:12px;font-weight:650;border-radius:99px;padding:3px 9px;background:var(--chip)}.tagu{background:color-mix(in srgb,#2b8a5a 16%,transparent);color:#1f7a4c}.tagx{color:var(--muted)}
+.tagf,.tagu,.tagx{display:inline-block;font-size:12px;font-weight:650;border-radius:99px;padding:3px 9px;background:var(--chip)}.tagu{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.tagx{color:var(--muted)}
 .acopy{width:100%;height:120px;margin-top:10px;font:12.5px ui-monospace,monospace}
 .fld em,#e_code2{display:block;font-style:normal;font-size:13px;color:var(--accent);min-height:0;margin-top:4px}.fld.bad input{border-color:var(--accent)}
 .sub{width:100%;border:0;border-radius:12px;padding:14px;margin-top:6px;font:inherit;font-weight:650;font-size:16px;background:var(--accent);color:#fff;cursor:pointer}.sub:disabled{opacity:.6}
@@ -159,6 +159,27 @@ $("#navlist").addEventListener("click",e=>{const b=e.target.closest(".nsh");if(!
 const tb=document.createElement("nav");tb.id="tabbar";tb.setAttribute("aria-label","Основна навигация");tb.innerHTML=`<a href="#home" data-v="home">${ic("home")}Начало</a><button type="button" data-v="nav">${ic("list")}Теми</button><a href="#test" data-v="test">${ic("test")}Тест</a><a href="#glossary" data-v="glossary">${ic("book")}Речник</a><a href="#me" data-v="me">${ic("user")}Профил</a>`;document.body.appendChild(tb);
 tb.querySelector("button").onclick=()=>setNav(!navIsOpen());
 // ---------- начален екран ----------
+// напредък на началната страница: решени въпроси, точност, теми, най-добър тест и по раздели
+function homeProg(LL,goId){const S=expStats(),pct=S.tot?Math.round(S.ans/S.tot*100):0,acc=S.ans?Math.round(S.ok/S.ans*100):null,best=store.get("best",null);
+  let done=0,part=0;READY.forEach(r=>{const x=status(r.id);if(x==="done")done++;else if(x==="part")part++});
+  if(!document.getElementById("lp-prog-css")){const st=document.createElement("style");st.id="lp-prog-css";st.textContent=`
+.lp-prog{margin:0 0 28px;padding:22px;border-radius:22px;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.8),0 8px 30px rgba(20,24,32,.08);color:var(--ink)}
+.lp-prog h2{margin:0 0 4px;font-size:22px}.lp-prog>p{margin:0 0 18px;color:var(--muted);font-size:15px}
+.lp-pg-top{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.lp-ring{position:relative;width:132px;height:132px}.lp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}.lp-ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:700;line-height:1}.lp-ring b small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
+.lp-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lp-kpi div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 .5px var(--line)}.lp-kpi b{display:block;font-size:22px;font-weight:700}.lp-kpi span{font-size:13.5px;color:var(--muted)}
+.lp-psec{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}.lp-psec a{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;text-decoration:none;color:var(--ink);min-height:44px;font-size:14.5px}.lp-psec a i{font-style:normal;font-weight:700;color:var(--muted);font-size:13px}.lp-psec a em{font-style:normal;color:var(--muted);font-size:13px}
+.lp-bar{grid-column:2/4;height:6px;border-radius:9px;background:rgba(29,29,31,.08);overflow:hidden;margin-top:-6px}.lp-bar span{display:block;height:100%;border-radius:9px;background:var(--pri,#C8102E)}
+@media (max-width:700px){.lp-prog{padding:18px 16px}.lp-pg-top{grid-template-columns:1fr;justify-items:center}.lp-kpi{width:100%}.lp-psec{grid-template-columns:1fr}}`;document.head.appendChild(st)}
+  const R=52,C=2*Math.PI*R,off=C*(1-pct/100);
+  const kpi=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
+  const secs=SYLLABUS.map(sec=>{const p=secProg(sec);if(!p.n)return"";const f=sec.items.find(x=>x.ready),w=Math.round(p.f*100);
+    return `<a href="#${f.id}"><i>${sec.id}</i><span>${T(sec.name)}</span><em>${w}%</em><span class="lp-bar"><span style="width:${w}%"></span></span></a>`}).join("");
+  return `<section class="lp-prog" aria-label="${LL("Напредък","Progress")}"><h2>${LL("Твоят напредък","Your progress")}</h2><p>${S.ans?LL("Пази се на това устройство.","Saved on this device."):LL("Още нямаш решени въпроси. Започни с първата тема.","No questions answered yet. Start with the first topic.")}</p>
+   <div class="lp-pg-top"><div class="lp-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(29,29,31,.09)" stroke-width="11"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--pri,#C8102E)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><b>${pct}%<small>${LL("решени","answered")}</small></b></div>
+   <div class="lp-kpi">${kpi(`${S.ans} / ${S.tot}`,LL("решени въпроса","questions answered"))}${kpi(acc==null?"—":acc+"%",LL("верни отговори","correct answers"))}${kpi(`${done} / ${READY.length}`,LL("завършени теми","topics completed"))}${kpi(best&&best.n?`${best.ok} / ${best.n}`:"—",LL("най-добър общ тест","best full test"))}</div></div>
+   ${part?`<p style="margin:14px 0 0;color:var(--muted);font-size:14px">${LL(`Започнати теми: ${part}`,`Topics in progress: ${part}`)}</p>`:""}
+   <div class="lp-psec">${secs}</div></section>`}
 VIEWS.home=function(main){const s=expStats(),last=store.get("lastTopic",null),it=(last&&READY.find(r=>r.id===last))||READY[0],[a,t]=topicProg(it.id);
   document.body.classList.add("lp");
   const EN=window.PHYS_LANG==="en",LL=(b,e)=>EN?e:b,st=buyStats(),full=!PREMIUM.lock||PREMIUM.unlocked,price=typeof PRICE==="function"?PRICE():"24 €",mail=(window.PHYS_CFG||{}).email||"tariqaljazmiuni@gmail.com";
@@ -186,56 +207,25 @@ VIEWS.home=function(main){const s=expStats(),last=store.get("lastTopic",null),it
      ["sec-kidney",LL("Бъбречен гломерул, сканиращ електронен микроскоп · D. Gregory & D. Marshall, Wellcome Collection, CC BY 4.0","Renal glomerulus, scanning electron micrograph · D. Gregory & D. Marshall, Wellcome Collection, CC BY 4.0"),"50% 45%"],
      ["sec-muscle",LL("Скелетен мускул в напречен разрез, сканиращ електронен микроскоп · D. Gregory & D. Marshall, Wellcome Collection, CC BY 4.0","Skeletal muscle in cross-section, scanning electron micrograph · D. Gregory & D. Marshall, Wellcome Collection, CC BY 4.0"),"50% 40%"],
      ["sec-clot",LL("Кръвен съсирек с фибринова мрежа, сканиращ електронен микроскоп · D. Gregory & D. Marshall, Wellcome Collection, CC BY 4.0","Blood clot with fibrin mesh, scanning electron micrograph · D. Gregory & D. Marshall, Wellcome Collection, CC BY 4.0"),"50% 40%"]
-    ].map(([f,c,pos],i)=>`<img class="lp-hero-img${i?"":" on"}" src="img/${f}-1600.webp" srcset="img/${f}-900.webp 900w, img/${f}-1600.webp 1600w" sizes="100vw" alt="${c}" data-cap="${c}" style="object-position:${pos}" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join("")}</div>
+    ].map(([f,c,pos],i)=>`<img class="lp-hero-img${i?"":" on"}" src="img/${f}-1600.webp" srcset="img/${f}-900.webp 900w, img/${f}-1600.webp 1600w" sizes="100vw" alt="${c}" data-cap="${c}" style="object-position:${pos}" ${i?'decoding="async"':'fetchpriority="high"'}>`).join("")}</div>
    <svg class="lp-ecg" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 50 H140 l12 -6 l12 6 H200 l8 8 l14 -52 l14 62 l10 -18 H300 q20 -14 40 0 H520 l12 -6 l12 6 H580 l8 8 l14 -52 l14 62 l10 -18 H680 q20 -14 40 0 H900 l12 -6 l12 6 H960 l8 8 l14 -52 l14 62 l10 -18 H1060 q20 -14 40 0 H1200"/></svg>
-   <div class="lp-sl-ui"><span class="lp-sl-cap" aria-live="polite"></span><span class="lp-sl-dots">${[0,1,2,3,4,5].map(i=>`<button type="button" aria-label="${LL("Снимка","Image")} ${i+1}"></button>`).join("")}</span></div>
+   <div class="lp-sl-ui"><span class="lp-sl-dots">${[0,1,2,3,4,5].map(i=>`<button type="button" aria-label="${LL("Снимка","Image")} ${i+1}"></button>`).join("")}</span></div>
    <div class="lp-w lp-hero-in">
-    <p class="lp-kick">${LL("Конспект по физиология за студенти по медицина","Physiology syllabus for medical students")}</p>
+    <p class="lp-kick">${LL("Физиология за студенти по медицина","Physiology for medical students")}</p>
     <h1>${LL("Разбери физиологията, вместо да я зубриш","Understand physiology instead of memorizing it")}</h1>
     <p class="lp-lead">${LL(`Теория по Guyton, интерактивни симулации, 3D модели и ${st.q} въпроса с обяснения. По целия конспект, на телефон, таблет и компютър.`,`Theory based on Guyton, interactive simulations, 3D models and ${st.q} questions with explanations. The whole syllabus, on phone, tablet and computer.`)}</p>
     <div class="lp-cta"><a class="b primary" href="#${it.id}">${last?LL("Продължи ученето","Continue learning"):LL("Започни безплатно","Start for free")}</a><button type="button" class="lp-ghost" data-go="lp-price">${LL("Виж цената","See pricing")}</button></div>
     <p class="lp-note">${I("check",16)}${LL("Раздел I е безплатен. Не ти трябва карта.","Section I is free. No card needed.")}</p>
    </div>
   </section>
-  <div class="lp-w"><div class="lp-stats">
-   <div><b>${st.topics}</b><span>${LL("теми с теория","topics")}</span></div>
-   <div><b>${st.q}</b><span>${LL("въпроса с обяснения","questions")}</span></div>
-   <div><b>${st.secs}</b><span>${LL("раздела от конспекта","sections")}</span></div>
-   <div><b>${st.gl}</b><span>${LL("термина в речника","glossary terms")}</span></div>
-  </div>
+  <div class="lp-w lp-home">
   ${last?`<a class="cont2" href="#${it.id}" style="--sec:${SEC_COL[it.sec.id]}"><span class="cn">${it.sec.id}</span><span class="ct"><small>${T("Продължи оттам, докъдето стигна")}</small><b>${it.t}</b><em>${a} от ${t} въпроса решени</em></span><span class="cg">Продължи</span></a>`:""}
+  ${homeProg(LL,last?it.id:READY[0].id)}
   </div>
-
-  <div class="lp-tick" aria-hidden="true"><div class="lp-tick-in">${(()=>{const x=READY.map(r=>`<span>${r.t.replace(/\s*\(.*?\)\s*$/,"")}</span>`).join("");return x+x})()}</div></div>
-  <section class="lp-sect"><div class="lp-w">
-   <header class="lp-h"><h2>${LL("Всичко за изпита на едно място","Everything for the exam in one place")}</h2><p>${LL("Всяка тема е урок, симулация и тест. Учиш, пробваш и се проверяваш, без да сменяш учебник и сборник.","Each topic is a lesson, a simulation and a test. Learn, try and check yourself without switching between books.")}</p></header>
-   <ul class="lp-feat">
-    ${feat("#0D9488","book",LL("Теория по учебника","Textbook theory"),LL("Кратки уроци по Guyton с фигури, формули и клинични бележки.","Short lessons based on Guyton with figures, formulas and clinical notes."))}
-    ${feat("#0284C7","sliders",LL("Интерактивни симулации","Interactive simulations"),LL("Променяш параметрите и виждаш как реагира организмът.","Change the parameters and see how the body responds."))}
-    ${feat("#DC2626","box",LL("3D модели","3D models"),LL("Сърце, бели дробове и неврон, които въртиш и разглеждаш отблизо.","A heart, lungs and a neuron you can rotate and inspect up close."))}
-    ${feat("#7C3AED","checks",LL("Тестове с обяснения","Tests with explanations"),LL(`${st.q} въпроса. След всеки отговор виждаш защо е верен или грешен.`,`${st.q} questions. After each answer you see why it is right or wrong.`))}
-    ${feat("#D97706","star",LL("High-Yield обобщения","High-yield summaries"),LL("Най-важното за изпита, събрано в края на всяка тема.","The most important points for the exam at the end of each topic."))}
-    ${feat("#DB2777","search",LL(`Речник с ${st.gl} термина`,`Glossary of ${st.gl} terms`),LL("Докосваш подчертан термин в текста и виждаш обяснението му.","Tap an underlined term in the text to see what it means."))}
-   </ul>
-  </div></section>
-
-  ${gal.length?`<section class="lp-sect lp-dark"><div class="lp-w">
-   <header class="lp-h"><h2>${LL("Виж как изглежда отвътре","See what's inside")}</h2><p>${LL("Част от симулациите в разделите за сърце, дишане, кръв и мускули.","A few of the simulations from the heart, breathing, blood and muscle sections.")}</p></header>
-   <div class="lp-gal">${gal.map((r,i)=>`<a href="#${r.id}" class="${i===0?"big":""}" style="--sec:${SEC_COL[r.sec.id]}"><img src="img/${lang}_${r.id}.webp" alt="${String(r.t).replace(/"/g,"&quot;")}" loading="lazy"><span><small>${r.sec.name}</small>${r.t}</span></a>`).join("")}</div>
-  </div></section>`:""}
-
-  <section class="lp-sect"><div class="lp-w">
-   <header class="lp-h"><h2>${LL("Как се учи една тема","How each topic works")}</h2></header>
-   <ol class="steps">
-    <li style="--k:#0D9488"><i>${I("book")}</i><b>${LL("Прочети","Read")}</b><p>${LL("Кратък текст по учебника с фигури. Непознатите думи са в речника.","A short text with figures. Unknown words are in the glossary.")}</p></li>
-    <li style="--k:#0284C7"><i>${I("sliders")}</i><b>${LL("Пробвай","Try")}</b><p>${LL("Отвори симулацията и промени параметрите, за да видиш ефекта.","Open the simulation and change the parameters to see the effect.")}</p></li>
-    <li style="--k:#E11D48"><i>${I("checks")}</i><b>${LL("Провери се","Check")}</b><p>${LL("Реши теста и прочети обяснението след всеки отговор.","Take the test and read the explanation after every answer.")}</p></li>
-   </ol>
-  </div></section>
 
   <section class="lp-sect lp-tint"><div class="lp-w">
    <header class="lp-h"><h2>${LL("12 раздела от конспекта","12 syllabus sections")}</h2><p>${LL("Раздел I е безплатен. Останалите се отключват с пълния достъп.","Section I is free. The rest unlock with full access.")}</p></header>
-   <div class="lp-secs">${SYLLABUS.map(sec=>{const p=secProg(sec),f=first(sec),fr=f&&isFree(f.id);const tps=sec.items.filter(x=>x.ready);const IMG={I:"sec-myelin",II:"sec-muscle",III:"sec-rbc",IV:"sec-heart",V:"sec-lungs",VI:"sec-kidney",VII:"sec-tubule",VIII:"sec-gut",IX:"sec-mito",X:"sec-thyroid",XI:"sec-retina",XII:"sec-neurons"};return `<a class="lp-card" href="#${f?f.id:"home"}">${IMG[sec.id]?`<img class="lp-card-img" src="img/${IMG[sec.id]}-900.webp" alt="" loading="lazy" decoding="async">`:""}<span class="lp-card-top"><span class="n">${sec.id}</span><b class="lp-card-no">${sec.id}</b>${fr?`<em class="fr">${LL("безплатно","free")}</em>`:`<em class="lk">${ic("lock",14)}</em>`}</span>
+   <div class="lp-secs">${SYLLABUS.map(sec=>{const p=secProg(sec),f=first(sec),fr=f&&isFree(f.id);const tps=sec.items.filter(x=>x.ready);const IMG={I:"sec-myelin",II:"sec-muscle",III:"sec-rbc",IV:"sec-heart",V:"sec-lungs",VI:"sec-kidney",VII:"sec-tubule",VIII:"sec-gut",IX:"sec-mito",X:"sec-thyroid",XI:"sec-retina",XII:"sec-neurons"};return `<a class="lp-card" href="#${f?f.id:"home"}">${IMG[sec.id]?`<img class="lp-card-img" src="img/${IMG[sec.id]}-900.webp" alt="" decoding="async">`:""}<span class="lp-card-top"><span class="n">${sec.id}</span><b class="lp-card-no">${sec.id}</b>${fr?`<em class="fr">${LL("безплатно","free")}</em>`:`<em class="lk">${ic("lock",14)}</em>`}</span>
      <span class="lp-card-b"><b>${sec.name}</b><small>${p.n} ${p.n===1?LL("тема","topic"):LL("теми","topics")}, ${p.t} ${LL("въпроса","questions")}</small>
      <span class="lp-card-tp">${tps.slice(0,4).map(x=>`<i>${x.t}</i>`).join("")}${tps.length>4?`<i class="more">+${tps.length-4} ${LL("още","more")}</i>`:""}</span></span></a>`}).join("")}</div>
   </div></section>
@@ -257,31 +247,6 @@ VIEWS.home=function(main){const s=expStats(),last=store.get("lastTopic",null),it
    </div>
   </div></section>
 
-  <section class="lp-sect" id="lp-faq"><div class="lp-w lp-qa">
-   <aside class="lp-qa-side">
-    <h2>${LL("Въпроси и отговори","Questions and answers")}</h2>
-    <p>${LL("Най-важното за съдържанието, достъпа и плащането. Ако не намираш отговор, пиши ни.","The essentials about content, access and payment. If your question is not here, write to us.")}</p>
-    <div class="lp-qa-mail"><b>${LL("Пиши ни","Contact us")}</b><span>${LL("Въпроси, предложения и технически проблеми.","Questions, suggestions and technical issues.")}</span><a href="mailto:${mail}">${mail}</a></div>
-   </aside>
-   <div class="lp-qa-main">${[
-    [LL("Съдържание","Content"),[
-     [LL("Какво покрива платформата?","What does the platform cover?"),LL(`Целия конспект по нормална физиология за студенти по медицина: ${st.secs} раздела и ${st.topics} теми, от възбудимите тъкани до централната нервна система. Всяка тема съдържа теория, интерактивна симулация и тест с обяснения.`,`The full normal physiology syllabus for medical students: ${st.secs} sections and ${st.topics} topics, from excitable tissues to the central nervous system. Each topic has theory, an interactive simulation and a test with explanations.`)],
-     [LL("На какъв източник се основава съдържанието?","What is the content based on?"),LL("Теорията следва Guyton and Hall, Textbook of Medical Physiology. Текстовете са написани наново, на ясен език, и са подредени по университетския конспект. Източниците на 3D моделите и изображенията са посочени в раздел „За приложението“.","The theory follows Guyton and Hall, Textbook of Medical Physiology, rewritten in plain language and ordered by the university syllabus. Sources for 3D models and images are listed under About.")],
-     [LL("Достатъчна ли е за подготовка за изпит?","Is it enough to prepare for the exam?"),LL(`Платформата е създадена за подготовка за колоквиуми и изпит: ${st.q} тестови въпроса с обяснения и High-Yield обобщение във всяка тема. Тя допълва лекциите и учебника, но не ги замества.`,`It is built for colloquium and exam preparation: ${st.q} test questions with explanations and a high-yield summary in every topic. It complements lectures and the textbook but does not replace them.`)]
-    ]],
-    [LL("Достъп и плащане","Access and payment"),[
-     [LL("Какво мога да използвам безплатно?","What can I use for free?"),LL(`Целия Раздел I: ${READY.filter(r=>PREMIUM.free.includes(r.id)).length} теми с теория, симулации и тестове, както и пълния речник. Не е нужна регистрация.`,`All of Section I: ${READY.filter(r=>PREMIUM.free.includes(r.id)).length} topics with theory, simulations and tests, plus the full glossary. No account needed.`)],
-     [LL("Как се отключва пълният достъп?","How do I unlock full access?"),LL(`Създаваш безплатен профил и плащаш еднократно ${price} през Stripe с карта, Apple Pay или Google Pay. Достъпът се отключва автоматично веднага след плащането.`,`Create a free account and pay ${price} once via Stripe by card, Apple Pay or Google Pay. Access unlocks automatically right after payment.`)],
-     [LL("Абонамент ли е?","Is it a subscription?"),LL("Не. Плащането е еднократно, без автоматично подновяване и без скрити такси.","No. It is a one-time payment with no renewal and no hidden fees.")],
-     [LL("Имам код за достъп. Как да го използвам?","I have an access code. How do I use it?"),LL("Отвори „Профил“ и въведи кода в полето „Код за достъп“. Всички теми се отключват веднага, без плащане.","Open Profile and enter the code in the “Access code” field. Every topic unlocks right away, with no payment.")]
-    ]],
-    [LL("Устройства и профил","Devices and account"),[
-     [LL("На какви устройства работи?","Which devices does it work on?"),LL("В браузъра на телефон, таблет и компютър, без инсталиране. За 3D моделите използвай актуална версия на Safari, Chrome или Edge.","In the browser on phone, tablet and computer, nothing to install. For 3D models use a current version of Safari, Chrome or Edge.")],
-     [LL("Пази ли се напредъкът ми?","Is my progress saved?"),LL("Решените въпроси и отворените теми се пазят в браузъра на устройството, на което учиш. Пълният достъп е свързан с профила ти и работи на всяко устройство, на което влезеш.","Answered questions and opened topics are stored in the browser of the device you use. Full access is tied to your account and works on every device you sign in on.")]
-    ]]
-   ].map(([g,qs])=>`<div class="lp-qa-g"><h3>${g}</h3><div class="lp-faq">${qs.map(([q,a])=>`<details><summary><span>${q}</span><i aria-hidden="true"></i></summary><div class="lp-qa-a"><p>${a}</p></div></details>`).join("")}</div></div>`).join("")}</div>
-  </div></section>
-
   ${full?"":`<div class="lp-w"><section class="hband"><div><h3>${LL("Отключи всички 12 раздела","Unlock all 12 sections")}</h3><p>${LL(`${st.locked} теми и ${st.lq} въпроса с обяснения. Плащаш веднъж, без абонамент.`,`${st.locked} topics and ${st.lq} questions with explanations. One payment, no subscription.`)}</p></div><a class="b primary" href="#me">${LL("Пълен достъп за ","Full access for ")+price}</a></section></div>`}
 
   <footer class="lp-foot"><div class="lp-w">
@@ -289,7 +254,7 @@ VIEWS.home=function(main){const s=expStats(),last=store.get("lastTopic",null),it
    <nav><h4>${LL("Учене","Learn")}</h4><a href="#${READY[0].id}">${LL("Първа тема","First topic")}</a><a href="#test">${LL("Тест по всички теми","Test on all topics")}</a><a href="#glossary">${LL("Речник","Glossary")}</a><a href="#me">${LL("Профил","Profile")}</a></nav>
    <nav><h4>${LL("Информация","Info")}</h4><a href="#about">${LL("За приложението и лицензи","About and licences")}</a><a href="#privacy">${LL("Поверителност","Privacy")}</a><a href="#terms">${LL("Условия","Terms")}</a></nav>
    <nav><h4>${LL("Контакт","Contact")}</h4><a href="mailto:${mail}">${mail}</a></nav>
-  </div><p class="lp-copy">© ${new Date().getFullYear()} ${"PhysioNova"}</p></footer>`;
+  </div><p class="lp-copy">© ${new Date().getFullYear()} ${"PhysioNova"} · ${LL("Снимки","Photos")}: D. Gregory & D. Marshall, Prof G. Gabella, Wellcome Collection, CC BY 4.0</p></footer>`;
   main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
   // числата се отброяват, когато лентата се покаже
   {const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const el=e.target,to=+el.dataset.to;if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=to;return}const t0=performance.now(),d=1100;const f=t=>{const k=Math.min(1,(t-t0)/d),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=v;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.4});

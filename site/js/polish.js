@@ -131,7 +131,7 @@ body.lp .layout{display:block}
 .lp-ghost{font:inherit;font-weight:650;font-size:16px;padding:14px 24px;border:0;border-radius:999px;cursor:pointer;color:#fff!important;background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)!important;transition:transform .18s var(--pz-ease),background-color .18s!important}
 .lp-ghost:hover{background:rgba(255,255,255,.22)!important;transform:translateY(-2px)}
 .lp-note{display:flex;align-items:center;gap:8px;margin:20px 0 0;font-size:14px;color:rgba(255,255,255,.75)}
-.lp-note .lc{color:#6EE7B7}
+.lp-note .lc{color:#93B8F0}
 .lp-stats{position:relative;z-index:2;margin:-56px 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-radius:20px;box-shadow:0 0 0 1px rgba(15,23,42,.05),0 24px 50px -24px rgba(15,23,42,.35)}
 .lp-stats>div{padding:22px 24px;text-align:center}
 .lp-stats>div+div{box-shadow:-1px 0 0 var(--line)}
@@ -170,7 +170,7 @@ body.lp .layout{display:block}
 .lp-sec-t b{display:block;font-size:15.5px;font-weight:700;line-height:1.3}
 .lp-sec-t small{color:var(--muted);font-size:13px}
 .lp-sec em{flex:none;font-style:normal;color:var(--muted)}
-.lp-sec em.fr{font-size:12.5px;font-weight:700;color:var(--ok,#10B981);background:color-mix(in srgb,var(--ok,#10B981) 12%,var(--panel));padding:4px 10px;border-radius:999px}
+.lp-sec em.fr{font-size:12.5px;font-weight:700;color:var(--ok,#0A60D6);background:color-mix(in srgb,var(--ok,#0A60D6) 12%,var(--panel));padding:4px 10px;border-radius:999px}
 .lp-price{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:880px}
 .lp-plan{position:relative;display:flex;flex-direction:column;gap:14px;padding:30px 28px;border-radius:22px;background:var(--panel);box-shadow:var(--pz-card)}
 .lp-plan h3{margin:0!important;font-size:19px!important;font-weight:750!important}
@@ -375,4 +375,117 @@ const enter=()=>{const m=document.getElementById("main");if(!m||RM.matches)retur
  m.classList.remove("pz-in");void m.offsetWidth;m.classList.add("pz-in");
  clearTimeout(enter.t);enter.t=setTimeout(()=>m.classList.remove("pz-in"),700)};
 addEventListener("hashchange",()=>{const h=location.hash;if(h===last)return;last=h;requestAnimationFrame(()=>requestAnimationFrame(enter))});
+})();
+
+/* --- докосване (iPad/телефон): :hover „залепва“ след тап → премахваме :hover селекторите, когато устройството няма истински hover --- */
+(function(){const MQ=matchMedia("(hover:none)");if(!MQ.matches)return;const seen=new WeakSet();
+ function strip(list){for(let i=list.length-1;i>=0;i--){const r=list[i];
+   if(r.cssRules&&!r.selectorText){strip(r.cssRules);continue}
+   if(!r.selectorText||r.selectorText.indexOf(":hover")<0)continue;
+   const keep=r.selectorText.split(/,(?![^(]*\))/).filter(x=>x.indexOf(":hover")<0);
+   try{if(keep.length)r.selectorText=keep.join(",");else r.parentStyleSheet?(r.parentRule?r.parentRule.deleteRule(i):r.parentStyleSheet.deleteRule(i)):0}catch(e){}}}
+ function run(){for(const sh of document.styleSheets){if(seen.has(sh))continue;let rl;try{rl=sh.cssRules}catch(e){continue}seen.add(sh);strip(rl)}}
+ run();let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,30)}).observe(document.head,{childList:true,subtree:true,characterData:true});
+ addEventListener("load",run)})();
+// Тъч устройства: без хоризонтално мърдане и без „гумено“ отскачане.
+// (Заключването на ширината към screen.width е махнато: на iPad в легнало положение и в рамката на приложението Claude смачкваше широката подредба наполовина.)
+(function(){if(!matchMedia("(hover:none)").matches)return;
+  const st=document.createElement("style");st.id="fit-css";
+  st.textContent="html{overflow-x:hidden}html,body{max-width:100%;overscroll-behavior:none}@supports (overflow:clip){html,body{overflow-x:clip}}";
+  document.head.appendChild(st);
+})();
+// Тесен екран: долната лента е над чекмеджето, за да може „Теми“ да го затвори; чекмеджето свършва над нея.
+// Горна лента на тесен екран: само лого и език. На iPhone (WebKit) връзките „Тест / Речник / Профил“ оставаха видими, лентата излизаше от екрана и страницата мърдаше настрани. Те са в долната лента.
+{const st=document.createElement("style");st.id="hdr-fit";st.textContent="@media (max-width:900px){html body:not(#nb) header.bar .quick,html body:not(#nb) header.bar #menuBtn{display:none!important}html body:not(#nb) header.bar{max-width:100%;min-width:0;box-sizing:border-box}html body:not(#nb) header.bar>*{min-width:0}html body:not(#nb) header.bar .brand{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body:not(#nb) header.bar #langBtn{flex:none}html body #tabbar{z-index:61!important}html body:not(#nb) aside#nav{bottom:var(--tabH,60px)!important}}";document.head.appendChild(st)}
+// Таблет 901–1279 px (iPad легнал): чекмеджето започва под горната лента, а лентата е над него, за да може бутонът „Конспект“ да го затвори.
+{const st=document.createElement("style");st.id="nav-toggle-fit";st.textContent="@media (max-width:1279px){html body header.bar{z-index:62!important}html body:not(#nb) aside#nav{top:var(--barH,56px)!important;padding-top:0!important}}";document.head.appendChild(st)}
+// Достъпност и лесно ползване: по-големи цели за докосване, видим фокус, по-плътна долна лента, контраст, етикети за екранни четци.
+{const st=document.createElement("style");st.id="a11y-css";st.textContent=`
+:focus-visible{outline:2.5px solid var(--pri,#C8102E)!important;outline-offset:2px!important;border-radius:8px}
+html body:not(#nb) #langBtn{min-height:44px!important;min-width:44px!important}
+html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!important;align-items:center!important}
+.lp-sl-dots button{position:relative}.lp-sl-dots button::after{content:"";position:absolute;inset:-14px -6px}
+#main label:has(>input[type=checkbox]),#main label:has(>input[type=radio]){display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important;cursor:pointer}
+#main input[type=checkbox],#main input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--pri,#C8102E);margin:0}
+#main select{min-height:44px;font-size:16px}
+#main input[type=text],#main input[type=search],#main input:not([type]){font-size:16px}
+.pw-sec>span{color:#A50D26!important}
+@media (max-width:900px){html:root body:not(#nb):not(#nb2) #tabbar#tabbar{background:rgba(248,248,250,.96)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;box-shadow:0 -.5px 0 rgba(29,29,31,.14)!important}
+ html body #tabbar a,html body #tabbar button{font-size:12px!important;min-height:48px}}
+@media (prefers-reduced-motion:reduce){.lp-hero-img{transition:none!important}}
+@media (max-width:700px){html body:not(#nb) .lp-kick{font-size:12.5px!important;white-space:nowrap;padding:6px 12px!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}}`;document.head.appendChild(st);
+ // етикети за екранни четци: падащи менюта без етикет и навигации без име
+ const lab=()=>{document.querySelectorAll("#main select:not([aria-label])").forEach(s=>{if(s.labels&&s.labels.length)return;const p=s.previousElementSibling,t=(p&&p.textContent||"").trim();s.setAttribute("aria-label",t.slice(0,60)||(window.PHYS_LANG==="en"?"Choose":"Избери"))});
+  const nv=[...document.querySelectorAll("nav:not([aria-label])")];nv.forEach((n,i)=>{const h=n.querySelector("h4,h3,h2");n.setAttribute("aria-label",(h&&h.textContent.trim())||("nav "+(i+1)))})};
+ let tl=0;new MutationObserver(()=>{clearTimeout(tl);tl=setTimeout(lab,200)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(lab,500)}
+// Предварително зареждане на снимките: слайдшоуто и разделите веднага след старта, прегледите на темите — когато браузърът е свободен.
+(function(){const L=[],big=innerWidth*(devicePixelRatio||1)>900;
+ ["rbc","lungs","heart","kidney","muscle","clot"].forEach(f=>L.push(`img/sec-${f}-${big?1600:900}.webp`));
+ ["myelin","muscle","rbc","heart","lungs","kidney","tubule","gut","mito","thyroid","retina","neurons"].forEach(f=>L.push(`img/sec-${f}-900.webp`));
+ const keep=window.__imgKeep=[];const get=u=>{const i=new Image();i.decoding="async";i.src=u;keep.push(i)};
+ const idle=window.requestIdleCallback||(f=>setTimeout(f,400));
+ const go=()=>{[...new Set(L)].forEach(get);
+  setTimeout(()=>idle(()=>{try{const lg=window.PHYS_LANG==="en"?"en":"bg";"acidbase ans baro bgroups calcium cardap cardio ecg eeg energy gasx gfr gimot gisec glucose hbcurve heart3d hemo hemost hpaxis lungmech receptor reflex respreg senses skeletal smooth starling thermo tubule volreg xb".split(" ").forEach(id=>get(`img/${lg}_${id}.webp`))}catch(e){}}),2500)};
+ if(document.readyState==="complete")idle(go);else addEventListener("load",()=>idle(go),{once:true})})();
+
+// По-приятно натискане: бутонът се свива при докосване и отскача с лека пружина; на iPhone — кратка вибрация (iOS 18+), на Android — vibrate.
+(function(){const SEL="button,.b,a.cont2,.lp-card,#tabbar a,#tabbar button,.nsh,.nsl a,.toggle,[role=button],summary,.lp-ghost,.secchip,.opts button,.btns button,#langBtn,.quick a";
+ const st=document.createElement("style");st.id="press-css";
+ st.textContent=`${SEL.split(",").map(s=>s+".pz-press").join(",")}{scale:.95;transition:scale .08s ease-out!important}
+ ${SEL.split(",").map(s=>s+".pz-rel").join(",")}{transition:scale .42s cubic-bezier(.34,1.56,.64,1)!important}
+ #tabbar a.pz-press svg,#tabbar button.pz-press svg{scale:.88;transition:scale .08s}
+ @media (prefers-reduced-motion:reduce){${SEL.split(",").map(s=>s+".pz-press").join(",")}{scale:1}}
+ html{-webkit-tap-highlight-color:transparent}`;document.head.appendChild(st);
+ let cur=null;const rel=()=>{if(!cur)return;const e=cur;cur=null;e.classList.remove("pz-press");e.classList.add("pz-rel");setTimeout(()=>e.classList.remove("pz-rel"),450)};
+ addEventListener("pointerdown",ev=>{if(ev.button>0)return;const t=ev.target.closest&&ev.target.closest(SEL);if(!t||t.disabled||t.closest("canvas"))return;rel();cur=t;t.classList.add("pz-press")},{passive:true,capture:true});
+ ["pointerup","pointercancel","pointerleave","dragstart"].forEach(n=>addEventListener(n,rel,{passive:true,capture:true}));
+ addEventListener("scroll",rel,{passive:true,capture:true});
+ // хаптика
+ let sw=null;const tick=()=>{try{if(navigator.vibrate){navigator.vibrate(8);return}
+   if(!sw){const lb=document.createElement("label");lb.setAttribute("aria-hidden","true");lb.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+    const cb=document.createElement("input");cb.type="checkbox";cb.setAttribute("switch","");cb.tabIndex=-1;lb.appendChild(cb);lb.addEventListener("click",e=>e.stopPropagation());cb.addEventListener("click",e=>e.stopPropagation());document.body.appendChild(lb);sw=lb}
+   sw.click()}catch(e){}};
+ addEventListener("click",ev=>{if(sw&&(ev.target===sw||sw.contains(ev.target)))return;const t=ev.target.closest&&ev.target.closest(SEL);if(!t||t.disabled)return;tick()},{capture:true});
+})();
+// Посочване с мишка/тракпад (Apple): бутонът се повдига и уголемява с мека сянка. Следи се самият показалец (pointerType "mouse"),
+// не медийната заявка: на iPad с мишка/тракпад браузърът казва (hover:none), а :hover правилата са махнати за тъч устройства.
+(function(){const SEL=["button",".b","a.cont2",".nsh",".nsl a",".toggle","[role=button]","summary",".lp-ghost",".secchip",".opts button",".btns button","#langBtn",".quick a",".lp-psec a","#tabbar a"];
+ const big=["a.cont2"],side=[".lp-psec a",".nsl a",".nsh"],small=SEL.filter(s=>!big.includes(s)&&!side.includes(s));
+ const C=(a,c)=>a.map(s=>`html:root body ${s}.${c}`).join(",");
+ const st=document.createElement("style");st.id="hover-css";
+ st.textContent=`
+ ${C(SEL,"pz-hv")},${C(SEL,"pz-hv-out")}{transition:scale .3s cubic-bezier(.2,.8,.2,1),translate .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,filter .25s ease!important}
+ ${C(small,"pz-hv")}{scale:1.06;translate:0 -2px;filter:brightness(1.05)}
+ ${C([".b",".lp-ghost","#langBtn",".quick a",".secchip",".btns button",".opts button"],"pz-hv")}{box-shadow:0 8px 22px rgba(20,24,32,.16),0 2px 5px rgba(20,24,32,.10)!important}
+ ${C([".b.primary"],"pz-hv")}{box-shadow:0 10px 26px rgba(200,16,46,.36),0 3px 8px rgba(200,16,46,.24)!important}
+ ${C(big,"pz-hv")}{scale:1.02;translate:0 -4px;box-shadow:0 20px 44px rgba(20,24,32,.18)!important}
+ ${C(side,"pz-hv")}{translate:4px 0}
+ .lp-sl-dots button.pz-hv{scale:1.4;transition:width .5s cubic-bezier(.2,.8,.2,1),scale .25s ease!important}
+ ${SEL.map(s=>`html:root body ${s}.pz-press`).join(",")}{scale:.95!important;translate:0 0!important}
+ @media (prefers-reduced-motion:reduce){${C(SEL,"pz-hv")}{scale:none!important;translate:none!important;transition:none!important}}`;
+ document.head.appendChild(st);
+ const Q=SEL.join(",");let cur=null;
+ const off=()=>{if(!cur)return;const e=cur;cur=null;e.classList.remove("pz-hv");e.classList.add("pz-hv-out");setTimeout(()=>e.classList.remove("pz-hv-out"),320)};
+ addEventListener("pointerover",ev=>{if(ev.pointerType!=="mouse")return;const t=ev.target.closest&&ev.target.closest(Q);if(t===cur)return;off();if(!t||t.disabled||t.closest(".z3d,canvas"))return;cur=t;t.classList.add("pz-hv")},{passive:true});
+ addEventListener("pointerout",ev=>{if(ev.pointerType!=="mouse"||!cur)return;const to=ev.relatedTarget;if(to&&cur.contains(to))return;off()},{passive:true});
+})();
+
+// Чекмеджето „Теми“ на тъч/тесен екран: без backdrop-filter (фонът му е плътен, размиването не се вижда, а WebKit губи рисуването
+// на размит слой в плъзгащ се (transform) родител — менюто „не се отваря“). Без размиване и в #scrim. body.navsettled остава като знак, че е спряло.
+// Докато покрива страницата, 3D сцените и анимираният фон не рисуват (window.__navCover) — иначе WebKit преизчислява размиването
+// на всеки кадър и менюто заяжда. Двойно докосване в рамките на 300 ms не превключва два пъти; без двойно-докосване-за-мащаб.
+(function(){const narrow=()=>!matchMedia("(min-width:1280px)").matches;
+ const st=document.createElement("style");st.id="nav-smooth";
+ st.textContent="@media (max-width:1279px),(hover:none){html:root body:not(#nb) aside#nav#nav::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,rgba(252,252,253,.9),rgba(244,244,247,.88))!important}html body.navopen #scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,28,40,.30)!important}html body aside#nav{overscroll-behavior:contain}}#tabbar,#tabbar *,header.bar,header.bar *,aside#nav,aside#nav *{touch-action:manipulation}";
+ document.head.appendChild(st);
+ let tmr=0,was=null;const sync=()=>{const b=document.body,open=b.classList.contains("navopen")&&narrow();if(open===was)return;was=open;clearTimeout(tmr);
+  if(open){window.__navCover=true;tmr=setTimeout(()=>b.classList.add("navsettled"),260)}else{window.__navCover=false;b.classList.remove("navsettled")}};
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("resize",()=>{was=null;sync()});sync();
+ // „Теми“: превключва при пускане на пръста (pointerup). На iPad под натоварване click закъснява/изчезва, а закъснял click
+ // затваряше менюто обратно; затова click след pointerup се пренебрегва винаги (click остава само за клавиатура).
+ const tb=document.querySelector('#tabbar button[data-v="nav"]');
+ if(tb){let t0=0,viaPtr=false;const toggle=()=>{const n=performance.now();if(n-t0<250)return;t0=n;try{setNav(!navIsOpen())}catch(e){document.body.classList.toggle("navopen")}};
+  tb.addEventListener("pointerdown",()=>{viaPtr=false},{passive:true});
+  tb.addEventListener("pointerup",e=>{if(e.button>0)return;viaPtr=true;toggle()});
+  tb.onclick=e=>{if(e)e.preventDefault();if(viaPtr){viaPtr=false;return}toggle()}}
 })();
