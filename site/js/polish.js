@@ -567,6 +567,7 @@ html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!i
  nl.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||e.button>0){el=null;return}el=e.target.closest(".nsh,.nsl a");sx=e.clientX;sy=e.clientY},{passive:true});
  nl.addEventListener("pointermove",e=>{if(el&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)el=null},{passive:true});
  nl.addEventListener("pointercancel",()=>{el=null},{passive:true});
+ nl.addEventListener("click",e=>{const a=e.target.closest(".nsl a");if(a&&a.getAttribute("href")===location.hash&&!matchMedia("(min-width:1280px)").matches)try{setNav(false)}catch(_){}}); // вече отворената тема: само затваря менюто
  nl.addEventListener("pointerup",e=>{const t=el;el=null;if(!t||!t.isConnected||Math.hypot(e.clientX-sx,e.clientY-sy)>10)return;eat=performance.now()+800;t.click()});
  addEventListener("click",e=>{if(e.isTrusted&&performance.now()<eat&&nl.contains(e.target)){eat=0;e.preventDefault();e.stopImmediatePropagation()}},{capture:true});
 })();

@@ -7803,7 +7803,7 @@ function route(){
   if(window.__cleanups){window.__cleanups.forEach(f=>{try{f()}catch(e){}});window.__cleanups=[]}
   window.__subScroll=null;
   const pp=$("#pop");if(pp)pp.style.display="none";
-  store.set("last",v);curView=v;buildNav(v);
+  const sameV=curView===v;store.set("last",v);curView=v;buildNav(v);
   const it=READY.find(i=>i.id===v);
   $("#crumb").style.visibility=v==="home"?"hidden":"";$("#crumb .s").textContent=it?`${it.sec.id}. ${it.sec.name}`:"PhysioNova";$("#crumb .t").textContent=it?it.t:v==="test"?"Тест по всички теми":v==="glossary"?"Речник на термините":v==="about"?"За приложението":"Всички теми";
   document.querySelectorAll(".quick a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
@@ -7815,7 +7815,8 @@ function route(){
   if(it){if(!isBook)try{buildSubnav(mn)}catch(e){console.error(e)}buildPager(mn,v)}
   if(showTab)showTab(store.get("tab_"+v,"th"));
   }catch(e){/* страницата на темата не се изгради: показваме причината вместо празен екран */console.error(e);mn.insertAdjacentHTML("afterbegin",`<div class="card" style="border-left:4px solid var(--accent)"><b>Тази тема не успя да се зареди.</b><p class="small">${String(e&&e.message||e).replace(/[<>&]/g,"").slice(0,200)}</p><button class="b" type="button" onclick="location.reload()">Презареди страницата</button></div>`)}
-  if(!wideNav())setNav(false);window.scrollTo(0,0);
+  /* повторно изграждане на същата тема (напр. zRegister при зареждане) не затваря менюто и не връща нагоре */
+  if(!sameV){if(!wideNav())setNav(false);window.scrollTo(0,0)}
 }
 $("#menuBtn").onclick=()=>setNav(!navIsOpen());
 $("#scrim").onclick=()=>setNav(false);
