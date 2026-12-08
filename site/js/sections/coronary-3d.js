@@ -276,6 +276,20 @@ vec3 n=floor(x),f=fract(x);float d1=8.,d2=8.,id=0.;for(int k=-1;k<=1;k++)for(int
   }
 
   // ================= СЪРЦЕ =================
+  // Текстурата на модела има нарисувани (неанатомични) съдове → само тук ги заменяме с почистена версия,
+  // за да се виждат единствено нашите анатомични коронарни тръби. При грешка остават оригиналите.
+  function swapTex(ctx, T, H) {
+    const ld = new T.TextureLoader();
+    [["map", "m/cor_heart_alb.jpg"], ["normalMap", "m/cor_heart_nrm.jpg"]].forEach(([k, url]) => ld.load(url, tx => {
+      if (ctx.dead) { tx.dispose(); return; }
+      H.items.forEach(it => {
+        const m = it.mesh.material, o = m[k]; if (!o) return;
+        tx.flipY = o.flipY; tx.encoding = o.encoding; tx.wrapS = o.wrapS; tx.wrapT = o.wrapT; tx.anisotropy = o.anisotropy;
+        tx.offset.copy(o.offset); tx.repeat.copy(o.repeat); tx.needsUpdate = true;
+        m[k] = tx; m.needsUpdate = true; o.dispose();
+      });
+    }, undefined, () => {}));
+  }
   function loadHeart(ctx, T, H) {
     const sc = ctx.G.scene; ctx.Hh = H; H.actOn = false;
     if (!ctx.real && sc.environment) { sc.environment.dispose(); sc.environment = null; }
@@ -325,7 +339,7 @@ float a=clamp(vLad*(uIs.z+uIs.x*pat),0.,1.);diffuseColor.rgb=mix(diffuseColor.rg
     });
     ctx.terrC = tc[3] ? new T.Vector3(tc[0] / tc[3], tc[1] / tc[3], tc[2] / tc[3]) : apex.clone();
     ctx.aoP = H.anch && H.anch[0] && H.anch[0][1] ? (() => { const p = H.anch[0][1], it = H.items[p[0]]; return new T.Vector3(it.B[p[1]], it.B[p[1] + 1], it.B[p[1] + 2]); })() : avC.clone();
-    buildVessels(ctx, T, H);
+    buildVessels(ctx, T, H); swapTex(ctx, T, H); if (window.__COR_DBG) window.__corDbg = { ctx, H, T };
     if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; }
     ctx.heartOk = true;
   }
