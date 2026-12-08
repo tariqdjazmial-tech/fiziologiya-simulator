@@ -360,7 +360,7 @@
       grp.add(mesh); ctx.items.push(mesh);
     });
     cavity(ctx, T);
-    try { vessels(ctx, T, grp); } catch (e) { console.warn("cardio-3d: vessels", e && e.message); }
+    try { vessels(ctx, T, grp); raWall(ctx, T, grp); } catch (e) { console.warn("cardio-3d: vessels", e && e.message); }
     try { buildFlow(ctx, T, sc); } catch (e) { console.warn("cardio-3d: flow", e && e.message); }
     ctx.real = true;
   }
@@ -382,7 +382,7 @@
   // vq = (номер на съда, вид: 0 външна, 1 лумен, 2…3 срез — от лумена към адвентицията); vr = радиален вектор от оста (пулсиране).
   // Цветове по върхове в пространството на цветовете на препарата (минават през същия ORG.material и същото тониране).
   const VCOL = [[[0.2, 0.04, 0.048], [0.19, 0.042, 0.05], [0.28, 0.085, 0.08]], [[0.25, 0.055, 0.06], [0.28, 0.09, 0.09], [0.4, 0.15, 0.135]]];   // [вена, артерия] × [външна, лумен, срез]
-  function vessels(ctx, T, grp) {
+  function vessels(ctx, T, grp, ghost) {
     const low = ctx.low, K = low ? 18 : 30, s = PX.s;
     const P = [], NR = [], VR = [], VQ = [], CL = [], DV = [], WR = [], IDX = [];
     const push = (p, n, r, vid, ty, col) => {
@@ -398,6 +398,7 @@
     };
     const V3 = a => new T.Vector3(a[0], a[1], a[2]), q = new T.Vector3(), rr = new T.Vector3(), nn = new T.Vector3(), zN = new T.Vector3(0, 0, 1);
     VES.forEach((V, vid) => {
+      if (!V.gh !== !ghost) return;   // полупрозрачните (предни) съдове — отделна мрежа
       const cu = new T.CatmullRomCurve3(V.p.map(V3), false, "centripetal"), len = cu.getLength(), nS0 = Math.max(8, Math.round(len * (low ? 9 : 16))), SUB = V.zs != null ? 4 : 1, nS = nS0 * SUB, fr = cu.computeFrenetFrames(nS, false);   // при среза: 4× по-гъсти пръстени в зоната на пресичане (гладък контур)
       const col = VCOL[V.a], tE = cu.getTangentAt(1), pE = cu.getPointAt(1);
       let nE = null; if (V.e1) { let lam = 1; do { nE = tE.clone().addScaledVector(V3(V.e1), lam).normalize(); lam *= 0.7; } while (nE.dot(tE) < 0.55 && lam > 0.05); }   // наклонът не бива да е почти успореден на оста
@@ -433,9 +434,9 @@
           for (let j = 0; j <= K; j++) {
             const th = a0 + (a1 - a0) * j / K, cs = Math.cos(th), sn = Math.sin(th), el = V.el || 1;
             // сечение: вените — сплеснати (елипса, el), леко неравна стена (бучки по обиколката, бавно по дължината) — не „тръба от каталог“
-            const lump = 1 + 0.045 * Math.sin(3 * th + 5.1 * g.u + vid) + 0.025 * Math.sin(5 * th - 3.3 * g.u + 2 * vid);
+            const lump = 1;
             nn.copy(g.n).multiplyScalar(cs * el).addScaledVector(g.b, sn).normalize(); rr.copy(g.n).multiplyScalar(cs * Ru * lump).addScaledVector(g.b, sn * Ru * el * lump); q.copy(g.c).add(rr);
-            if (nE && (1 - g.u) * len < 2.5 * V.ro) { const d = q.clone().sub(pE).dot(nE) + 0.022 * Math.sin(7 * th + vid) + 0.012 * Math.sin(13 * th + 2 * vid); if (d > 0) q.addScaledVector(g.t, -d / Math.max(g.t.dot(nE), 0.2)); }   // косият, леко неравен срез в края (само близо до края)
+            if (nE && (1 - g.u) * len < 2.5 * V.ro) { const d = q.clone().sub(pE).dot(nE); if (d > 0) q.addScaledVector(g.t, -d / Math.max(g.t.dot(nE), 0.2)); }   // косият, леко неравен срез в края (само близо до края)
             (surf ? inn : o).push(push(q, surf ? nn.clone().negate() : nn, rr, vid, surf, col[surf]));
           }
           if (V.zs != null) { const e0 = (surf ? inn : o)[0], e1 = (surf ? inn : o)[K];   // ръбове на среза (отделни върхове, нормала към зрителя)
@@ -459,7 +460,8 @@
     geo.setAttribute("dv", F(DV, 4)); geo.setAttribute("wra", F(WR, 1)); geo.setAttribute("lf", new T.BufferAttribute(new Float32Array(WR.length), 1));
     geo.setIndex(new T.BufferAttribute(P.length / 3 > 65535 ? new Uint32Array(IDX) : new Uint16Array(IDX), 1)); geo.computeBoundingSphere();
     const m = ORG.material({ color: new T.Color(1, 1, 1) }, Object.assign({ vc: true }, ctx.orgOpt || {})); m.vertexColors = true; m.side = T.DoubleSide; if (m.clearcoat > 0) m.clearcoat = 0.15;
-    const NV = VES.length, uK = { value: new Float32Array(NV) }, ob = m.onBeforeCompile;
+    if (ghost) { m.transparent = true; m.opacity = 0.4; m.depthWrite = false; m.side = T.FrontSide; }
+    const NV = VES.length, uK = ctx.vesK || (ctx.vesK = { value: new Float32Array(NV) }), ob = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => { if (ob) ob(sh, r); Object.assign(sh.uniforms, ctx.U); sh.uniforms.uVK = uK;
       sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nattribute vec3 vr; attribute vec2 vq; uniform float uVK[${NV}]; varying float vTy;\n` + DEF_GLSL)
         .replace("#include <begin_vertex>", "#include <begin_vertex>\n{ int k = int(vq.x + 0.5); transformed = defP(position) + vr * uVK[k]; } vTy = vq.y;");
@@ -469,22 +471,29 @@
           "\n { float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, 0.8) * vec3(0.74, 0.56, 0.54); }" +
           "\n if (vCt > 0.5) { float la = 0.5 + 0.5 * sin(vWf * 24.0 + on(vOP * 38.0) * 2.4); diffuseColor.rgb *= 0.82 + 0.3 * la; }" +
           // адвентиция: петна (неравномерно кръвонапълване), бледорозова мастна тъкан на петна, тънки тъмни vasa vasorum
-          "\n if (vTy < 0.5) { float n1 = on(vOP * 6.0) * 0.55 + on(vOP * 15.0) * 0.3 + on(vOP * 37.0) * 0.15; diffuseColor.rgb *= 0.72 + 0.56 * n1;" +
-          " float fa = smoothstep(0.58, 0.78, on(vOP * 3.6 + 2.7)) * (0.6 + 0.4 * on(vOP * 21.0)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.1, 0.095), 0.4 * fa);" +
-          " float vv = 1.0 - smoothstep(0.0, 0.028, abs(on(vOP * vec3(5.0, 9.0, 5.0)) - 0.5)); diffuseColor.rgb *= 1.0 - 0.4 * vv * (1.0 - fa); roughnessFactor = mix(roughnessFactor, 0.55, 0.5 * fa); }" +
+          "\n if (vTy < 0.5) diffuseColor.rgb *= 0.94 + 0.12 * on(vOP * 2.5);" +
           "\n roughnessFactor = mix(roughnessFactor, 0.66, vLu); roughnessFactor = mix(roughnessFactor, 0.85, vCt);")
         .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef CLEARCOAT\n material.clearcoat *= (1.0 - vCt) * (1.0 - 0.7 * vLu);\n#endif")
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + (low ? "" :
           " { vec3 qp = vOP * mix(16.0, 30.0, vCt); float e = 0.3, n0 = on(qp); vec3 gr = vec3(on(qp + vec3(e, 0.0, 0.0)) - n0, on(qp + vec3(0.0, e, 0.0)) - n0, on(qp + vec3(0.0, 0.0, e)) - n0) / e;" +
-          " vec3 gv = (viewMatrix * vec4(gr, 0.0)).xyz; normal = normalize(normal - mix(0.16, 0.05, vLu) * (gv - dot(gv, normal) * normal)); }"))   // фин релеф (адвентиция), по-гладка интима
+          " vec3 gv = (viewMatrix * vec4(gr, 0.0)).xyz; normal = normalize(normal - mix(0.05, 0.03, vLu) * (gv - dot(gv, normal) * normal)); }"))   // фин релеф (адвентиция), по-гладка интима
         .replace("#include <aomap_fragment>", "#include <aomap_fragment>\n reflectedLight.indirectDiffuse *= mix(1.0, 0.5, vLu); reflectedLight.indirectSpecular *= mix(mix(0.5, 0.15, vLu), 0.12, vCt); reflectedLight.directSpecular *= mix(mix(0.7, 0.35, vLu), 0.25, vCt);"); };
-    const ck = "cardioVes" + (low ? 1 : 0) + (isReal() ? "r" : "s"); m.customProgramCacheKey = () => ck;
-    const mesh = new T.Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = 1; grp.add(mesh);
-    ctx.ves = { mesh, K: uK.value, sp: {} };
+    const ck = "cardioVes" + (low ? 1 : 0) + (isReal() ? "r" : "s") + (ghost ? "g" : ""); m.customProgramCacheKey = () => ck;
+    const mesh = new T.Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = ghost ? 3 : 1; grp.add(mesh);
+    if (ghost) ctx.vesG = mesh; else ctx.ves = { mesh, K: uK.value, sp: {} };
   }
   // кадър: радиално пулсиране (само рендериране): аорта — по spec.visual_map, r·(1 + 0,08·(P_ao − 80)/40); белодробният ствол и клоновете —
   // по изтласкването на ДК (видимостта на дясната лента, пружина); кухите вени — леко при предсърдната систола (e_la, a-вълна);
   // белодробните вени — леко по P_ЛП (v-вълна). Без заемане на памет.
+  // задната стена на ДП между устията на кухите вени: в препарата там има дупка (фон) → тъмна, влажна стена (като ендокарда)
+  function raWall(ctx, T, grp) {
+    const g = new T.SphereGeometry(0.62, ctx.low ? 16 : 28, ctx.low ? 10 : 16, 0, Math.PI * 2, 0, Math.PI * 0.42);
+    g.rotateX(-Math.PI / 2); g.scale(1, 0.85, 0.45);   // плитка купа, отворена към зрителя
+    const n = g.attributes.position.count, cl = new Float32Array(n * 3); for (let i = 0; i < n; i++) cl.set(VCOL[0][1], 3 * i);   // цветът на лумена на вените
+    g.setAttribute("color", new T.BufferAttribute(cl, 3));
+    const m = ORG.material({ color: new T.Color(1, 1, 1) }, Object.assign({ vc: true }, ctx.orgOpt || {})); m.vertexColors = true; m.side = T.DoubleSide; if (m.clearcoat > 0) m.clearcoat = 0.1;
+    const w = new T.Mesh(g, m); w.position.set(-1.3, 0.46, -1.45); w.lookAt(w.position.x + 0.17, w.position.y, w.position.z + 0.985); grp.add(w);
+  }
   function vesUpd(ctx, S) {
     const V = ctx.ves; if (!V) return; const k = V.K, I = ctx.flow ? ctx.flow.U.uI.value : null;
     const ao = clamp(0.08 * (num(S.P_ao, 80) - 80) / 40, -0.05, 0.1), pa = 0.055 * clamp(I ? I[1].z : 0, 0, 1.2);
@@ -597,10 +606,10 @@ void capTissue(vec3 p, inout vec3 col, inout float rough, out float w, out vec2 
     { id: "ripv", a: 0, ri: 0.165, ro: 0.2, fl: 0.25, e1: [0, 0, 1.1], el: 0.75, p: [[-0.4, 0.92, -0.55], [-0.6, 0.9, -1.2], [-0.92, 0.88, -1.9], [-1.4, 0.86, -2.1]] },
     { id: "lspv", a: 0, ri: 0.165, ro: 0.2, fl: 0.25, e1: [0, 0, 1.1], el: 0.75, p: [[0.45, 1.2, -0.52], [0.85, 1.25, -0.82], [1.3, 1.29, -1.03], [1.72, 1.31, -1.16]] },
     { id: "lipv", a: 0, ri: 0.165, ro: 0.2, fl: 0.25, e1: [0, 0, 1.1], el: 0.75, p: [[0.4, 0.85, -0.55], [0.85, 0.8, -0.85], [1.3, 0.76, -1.08], [1.72, 0.73, -1.2]] },
-    { id: "ao", a: 1, ri: 0.35, ro: 0.43, zs: VZS, e1: [0, 1, 0], p: [[-0.25, 0.45, 0.6], [-0.5, 1.15, 1.05], [-0.66, 1.75, 0.75], [-0.7, 2.2, 0.22], [-0.68, 2.5, -0.06]] },
+    { id: "ao", a: 1, ri: 0.35, ro: 0.43, e1: [0, 1, 0], p: [[-0.62, 1.0, -0.68], [-0.7, 1.3, -0.63], [-0.8, 1.75, -0.55], [-0.8, 2.2, -0.45], [-0.75, 2.5, -0.4]] },
     // белодробният ствол продължава в лявата бел. артерия (rs: радиус по дължината); дясната излиза от него (fl < 0: устие, конус от оста)
-    { id: "pt", a: 1, ri: 0.32, ro: 0.38, zs: VZS, e1: [0.3, 0, 1.2], rs: [[0, 1], [0.72, 1], [0.87, 0.73], [1, 0.73]], p: [[-0.45, 0.3, 0.7], [-0.1, 1.1, 1.05], [0.12, 1.85, 0.55], [0.15, 2.2, -0.1], [0.35, 2.45, -0.6], [0.75, 2.6, -0.98], [1.1, 2.62, -1.15]] },
-    { id: "rpa", a: 1, ri: 0.23, ro: 0.28, fl: -0.55, e1: [-0.3, 0, 1.2], p: [[0.16, 2.3, -0.3], [-0.4, 2.26, -0.95], [-0.95, 2.18, -1.5], [-1.3, 2.13, -1.72]] }
+    { id: "pt", a: 1, ri: 0.32, ro: 0.38, e1: [0.3, 0, 1.2], rs: [[0, 1], [0.72, 1], [0.87, 0.73], [1, 0.73]], p: [[0.05, 0.95, -0.3], [0.15, 1.3, -0.3], [0.25, 1.85, -0.3], [0.25, 2.2, -0.35], [0.4, 2.45, -0.6], [0.75, 2.6, -0.98], [1.1, 2.62, -1.15]] },
+    { id: "rpa", a: 1, ri: 0.23, ro: 0.28, fl: -0.55, e1: [-0.3, 0, 1.2], p: [[0.25, 2.3, -0.4], [-0.4, 2.22, -1.25], [-0.95, 2.16, -1.6], [-1.3, 2.13, -1.8]] }
   ];
   const VI = {}; VES.forEach((v, i) => { VI[v.id] = i; });
   // сцена → M (за пътищата на потока): обратното на PX.f
