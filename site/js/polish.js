@@ -503,9 +503,9 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
 @keyframes mo-drop{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
 @media (max-width:1279px){
  html body aside#nav{transition:transform .34s var(--mo-out),box-shadow .34s var(--mo-out)!important;box-shadow:0 0 0 rgba(10,16,26,0)!important}
- html body.navopen aside#nav{transition:transform .52s var(--mo-in),box-shadow .52s var(--mo-in)!important;box-shadow:18px 0 50px rgba(10,16,26,.24)!important}
+ html body.navopen aside#nav{transition:transform .52s var(--mo-in),box-shadow .52s var(--mo-in)!important;box-shadow:10px 0 36px rgba(10,16,26,.16),1px 0 0 rgba(10,16,26,.06)!important}
  html:root body #scrim{display:block!important;position:fixed!important;inset:0!important;z-index:55!important;opacity:0;visibility:hidden;pointer-events:none;
-  background:rgba(14,20,30,.34)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:opacity .32s var(--mo-out),visibility 0s linear .32s}
+  background:rgba(14,20,30,.10)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:opacity .32s var(--mo-out),visibility 0s linear .32s}
  html:root body.navopen #scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .46s var(--mo-in),visibility 0s}
  html body.navopen aside#nav #navlist>.ns{animation:mo-item .52s var(--mo-in) both}
  ${ST("html body.navopen aside#nav #navlist>.ns",14,0.028,0.05)}
@@ -528,4 +528,36 @@ html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!i
 @media (prefers-reduced-motion:reduce){html body aside#nav,html:root body #scrim{transition:none!important}
  html body aside#nav *,#main [role=tabpanel],.ft-pan,.fs-on,#main details>*{animation:none!important}}`;
  document.head.appendChild(st);
+})();
+// Плавно зареждане (08.12): изход от зареждащия екран, поява на съдържанието след него, 3D сцената изплува, когато е готова
+// (зареждащият надпис избледнява), картите се появяват при превъртане, картинките — когато се заредят. Само transform/opacity.
+(function(){const RM=matchMedia("(prefers-reduced-motion:reduce)");if(RM.matches)return;
+ const st=document.createElement("style");st.id="pz-load";
+ st.textContent=`
+#boot{transition:opacity .7s var(--mo-in),visibility .7s,transform .7s var(--mo-in)!important}
+#boot.done{transform:scale(1.035)}
+#main.pz-in>*{animation:mo-rise .6s var(--mo-in) both!important}
+#main.pz-in>*:nth-child(2){animation-delay:.05s!important}#main.pz-in>*:nth-child(3){animation-delay:.1s!important}#main.pz-in>*:nth-child(n+4){animation-delay:.15s!important}
+#main .mo-pre{opacity:0;transform:translate3d(0,22px,0)}
+#main .mo-show{opacity:1;transform:none;transition:opacity .7s var(--mo-in),transform .7s var(--mo-in)}
+.mo-ghost{pointer-events:none!important;animation:mo-ghost .45s var(--mo-out) both}
+@keyframes mo-ghost{to{opacity:0;transform:scale(.98)}}
+.mo-3din{animation:mo-3din .8s var(--mo-in) both}
+@keyframes mo-3din{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:none}}
+#main img.mo-img{opacity:0}#main img.mo-img.mo-ok{opacity:1;transition:opacity .5s var(--mo-in)}`;
+ document.head.appendChild(st);
+ const again=()=>{const m=document.getElementById("main");if(!m)return;m.classList.remove("pz-in");void m.offsetWidth;m.classList.add("pz-in");setTimeout(()=>m.classList.remove("pz-in"),900)};
+ // след зареждащия екран съдържанието влиза наново (иначе анимацията му минава, докато още е скрито)
+ const bt=document.getElementById("boot");if(bt)new MutationObserver((r,o)=>{if(bt.classList.contains("done")){o.disconnect();again()}}).observe(bt,{attributes:true,attributeFilter:["class"]});
+ // карти при превъртане
+ const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;io.unobserve(t);t.classList.add("mo-show");t.classList.remove("mo-pre");setTimeout(()=>t.classList.remove("mo-show"),800)}}),{rootMargin:"0px 0px -6% 0px",threshold:0.04}):null;
+ const scan=()=>{const m=document.getElementById("main");if(!m||!io)return;const H=innerHeight;
+  m.querySelectorAll(".card:not([data-mo]),section.book:not([data-mo])").forEach(c=>{c.dataset.mo=1;if(c.closest("[hidden]"))return;const r=c.getBoundingClientRect();if(r.top>H*0.92&&r.height<H*1.6){c.classList.add("mo-pre");io.observe(c)}});
+  m.querySelectorAll("img:not([data-mo])").forEach(i=>{i.dataset.mo=1;if(i.complete&&i.naturalWidth)return;i.classList.add("mo-img");const ok=()=>i.classList.add("mo-ok");i.addEventListener("load",ok,{once:true});i.addEventListener("error",ok,{once:true});setTimeout(ok,4000)})};
+ // 3D: когато надписът „Зареждане“ изчезне, сцената изплува, а надписът избледнява
+ let pend=0;new MutationObserver(ms=>{let el=false;for(const m of ms){for(const a of m.addedNodes)if(a.nodeType===1){el=true;break}for(const n of m.removedNodes){if(n.nodeType===1&&n.classList&&n.classList.contains("load3")&&m.target.isConnected){
+   const w=m.target;const g=n.cloneNode(true);g.classList.add("mo-ghost");g.classList.remove("load3");w.appendChild(g);setTimeout(()=>g.remove(),480);
+   w.querySelectorAll("canvas").forEach(c=>{c.classList.remove("mo-3din");void c.offsetWidth;c.classList.add("mo-3din");setTimeout(()=>c.classList.remove("mo-3din"),900)})}}}
+  if(el&&!pend)pend=requestAnimationFrame(()=>{pend=0;scan()})}).observe(document.body,{childList:true,subtree:true});
+ addEventListener("hashchange",()=>setTimeout(scan,60));setTimeout(scan,300);
 })();
