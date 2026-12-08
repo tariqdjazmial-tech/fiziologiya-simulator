@@ -571,3 +571,9 @@ html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!i
  nl.addEventListener("pointerup",e=>{const t=el;el=null;if(!t||!t.isConnected||Math.hypot(e.clientX-sx,e.clientY-sy)>10)return;eat=performance.now()+800;t.click()});
  addEventListener("click",e=>{if(e.isTrusted&&performance.now()<eat&&nl.contains(e.target)){eat=0;e.preventDefault();e.stopImmediatePropagation()}},{capture:true});
 })();
+// Слоят зад менюто (#scrim) не застъпва самото меню: започва от десния му край. На iPhone докосване в менюто стигаше до #scrim
+// и го затваряше. Освен това клик в #scrim, който е в областта на менюто, не затваря.
+(function(){const s=document.getElementById("scrim"),n=document.getElementById("nav");if(!s||!n)return;
+ const st=document.createElement("style");st.id="pz-scrim";st.textContent="@media (max-width:1279px){html:root body #scrim{left:min(400px,92vw)!important}}";document.head.appendChild(st);
+ const o=s.onclick;s.onclick=e=>{const r=n.getBoundingClientRect();if(e&&r.right>0&&e.clientX<=r.right+2)return;if(o)o.call(s,e)};
+})();
