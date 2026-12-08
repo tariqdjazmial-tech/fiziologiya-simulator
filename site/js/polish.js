@@ -476,10 +476,10 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
 // на всеки кадър и менюто заяжда. Двойно докосване в рамките на 300 ms не превключва два пъти; без двойно-докосване-за-мащаб.
 (function(){const narrow=()=>!matchMedia("(min-width:1280px)").matches;
  const st=document.createElement("style");st.id="nav-smooth";
- st.textContent="@media (max-width:1279px),(hover:none){html:root body:not(#nb) aside#nav#nav::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,rgba(252,252,253,.9),rgba(244,244,247,.88))!important}html body.navopen #scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,28,40,.30)!important}html body aside#nav{overscroll-behavior:contain}}#tabbar,#tabbar *,header.bar,header.bar *,aside#nav,aside#nav *{touch-action:manipulation}";
+ st.textContent="@media (max-width:1279px),(hover:none){html:root body:not(#nb) aside#nav#nav::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel,#fff)!important}html body.navopen #scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,28,40,.30)!important}html body aside#nav{overscroll-behavior:contain}}#tabbar,#tabbar *,header.bar,header.bar *,aside#nav,aside#nav *{touch-action:manipulation}";
  document.head.appendChild(st);
  let tmr=0,was=null;const sync=()=>{const b=document.body,open=b.classList.contains("navopen")&&narrow();if(open===was)return;was=open;clearTimeout(tmr);
-  if(open){window.__navCover=true;tmr=setTimeout(()=>b.classList.add("navsettled"),260)}else{window.__navCover=false;b.classList.remove("navsettled")}};
+  if(open){window.__navCover=true;tmr=setTimeout(()=>b.classList.add("navsettled"),260)}else{b.classList.remove("navsettled");tmr=setTimeout(()=>{window.__navCover=false},420)}};
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("resize",()=>{was=null;sync()});sync();
  // „Теми“: превключва при пускане на пръста (pointerup). На iPad под натоварване click закъснява/изчезва, а закъснял click
  // затваряше менюто обратно; затова click след pointerup се пренебрегва винаги (click остава само за клавиатура).
@@ -488,4 +488,44 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
   tb.addEventListener("pointerdown",()=>{viaPtr=false},{passive:true});
   tb.addEventListener("pointerup",e=>{if(e.button>0)return;viaPtr=true;toggle()});
   tb.onclick=e=>{if(e)e.preventDefault();if(viaPtr){viaPtr=false;return}toggle()}}
+})();
+// Движение (08.12): плавно чекмедже „Теми“ (крива като в iOS), затъмняване с избледняване, поява на темите една след друга,
+// разгъване на раздел, табове, панел „Aa“, цял екран и <details>. Само transform/opacity — леко за iPad. Изключено при reduced-motion.
+(function(){const st=document.createElement("style");st.id="pz-motion";
+ const ST=(sel,n,step,d0)=>Array.from({length:n},(_,i)=>`${sel}:nth-child(${i+1}){animation-delay:${(d0+i*step).toFixed(3)}s}`).join("");
+ st.textContent=`
+:root{--mo-in:cubic-bezier(.32,.72,0,1);--mo-out:cubic-bezier(.4,0,.6,1)}
+@keyframes mo-item{from{opacity:0;transform:translate3d(-16px,0,0)}to{opacity:1;transform:none}}
+@keyframes mo-rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+@keyframes mo-fade{from{opacity:0}to{opacity:1}}
+@keyframes mo-pop{from{opacity:0;transform:translate3d(0,10px,0) scale(.94)}to{opacity:1;transform:none}}
+@keyframes mo-zoom{from{opacity:0;transform:scale(.965)}to{opacity:1;transform:none}}
+@keyframes mo-drop{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
+@media (max-width:1279px){
+ html body aside#nav{transition:transform .34s var(--mo-out),box-shadow .34s var(--mo-out)!important;box-shadow:0 0 0 rgba(10,16,26,0)!important}
+ html body.navopen aside#nav{transition:transform .52s var(--mo-in),box-shadow .52s var(--mo-in)!important;box-shadow:18px 0 50px rgba(10,16,26,.24)!important}
+ html:root body #scrim{display:block!important;position:fixed!important;inset:0!important;z-index:55!important;opacity:0;visibility:hidden;pointer-events:none;
+  background:rgba(14,20,30,.34)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:opacity .32s var(--mo-out),visibility 0s linear .32s}
+ html:root body.navopen #scrim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .46s var(--mo-in),visibility 0s}
+ html body.navopen aside#nav #navlist>.ns{animation:mo-item .52s var(--mo-in) both}
+ ${ST("html body.navopen aside#nav #navlist>.ns",14,0.028,0.05)}
+ html body.navopen aside#nav .navfoot{animation:mo-rise .5s var(--mo-in) .16s both}
+}
+/* разгъване на раздел в менюто */
+html body aside#nav .ns.open .nsl a{animation:mo-item .42s var(--mo-in) both}
+${ST("html body aside#nav .ns.open .nsl a",12,0.022,0)}
+html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!important}
+/* табове Теория / Симулация / Тест / Речник */
+#main [role=tabpanel]:not([hidden]){animation:mo-rise .42s var(--mo-in) both}
+.booktabs [role=tab]{transition:background-color .3s var(--mo-in),color .3s var(--mo-in),box-shadow .3s var(--mo-in)}
+/* панел „Aa“ */
+.ft-pan:not([hidden]){animation:mo-pop .38s var(--mo-in) both;transform-origin:100% 100%}
+/* 3D на цял екран */
+.fs-on{animation:mo-zoom .4s var(--mo-in) both}
+/* разгъващи се блокове */
+#main details[open]>:not(summary){animation:mo-drop .36s var(--mo-in) both}
+#main details>summary::marker{transition:transform .3s}
+@media (prefers-reduced-motion:reduce){html body aside#nav,html:root body #scrim{transition:none!important}
+ html body aside#nav *,#main [role=tabpanel],.ft-pan,.fs-on,#main details>*{animation:none!important}}`;
+ document.head.appendChild(st);
 })();
