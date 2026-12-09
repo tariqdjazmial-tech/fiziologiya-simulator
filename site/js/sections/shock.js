@@ -166,6 +166,21 @@ function shStep(s,p,dt){const pre=p.pre||"norm";
     const el = box.firstElementChild;
     const get = () => { const r = getRaw() || {}; if (r.s) { S.s = r.s; S.p = r.p || S.p; } if (!S.s) S.s = M.init(S.p);
       let d = {}; try { d = M.derived(S.s, S.p); } catch (e) { d = {}; } return Object.assign({}, S.s, d, { p: S.p }); };
-    return { el, start() { try { const stop = SEC3D[ID].mount(el, get); return typeof stop === "function" ? stop : () => {}; } catch (e) { console.error(e); return () => {}; } } };
+    // сценарият „Златният час“: етап 1 = норма; от етап 2 тече кръвозагуба клас III, а от 30-ата min — кръв (пресет h3bld).
+    // Само ако потребителят не е избрал друг пресет; връщане на етап 1 пак дава норма.
+    const story = () => {
+      const g = window.__stg || {}, k = Object.keys(g).find(x => /shock/.test(x) && document.getElementById(x)), st = k && g[k].st, sel = document.getElementById("zPre");
+      if (!st || !sel) return;
+      if (st.i >= 1 && sel.value === "norm" && !story.user) { story.auto = 1; sel.value = "h3bld"; sel.dispatchEvent(new Event("change")); }
+      else if (st.i === 0 && story.auto && sel.value === "h3bld") { story.auto = 0; sel.value = "norm"; sel.dispatchEvent(new Event("change")); }
+      if (story.auto && !story.user && sel.value === "h3bld" && S.s) S.s.warp = S.s.t < 30 ? 1 : 10;   // 1 s = 1 min до 30-ата min, после 1 s = 10 min
+    };
+    const onSel = e => { if (e.isTrusted) story.user = e.target.value !== "norm"; };
+    return { el, start() {
+      const iv = setInterval(story, 400); document.addEventListener("change", onSel, true);
+      let stop = () => {};
+      try { const r = SEC3D[ID].mount(el, get); if (typeof r === "function") stop = r; } catch (e) { console.error(e); }
+      return () => { clearInterval(iv); document.removeEventListener("change", onSel, true); stop(); };
+    } };
   };
 })();
