@@ -157,6 +157,7 @@ function shStep(s,p,dt){const pre=p.pre||"norm";
 
   // ---------- 3D: старият изглед (js/mod-shock.js view) вика sh3D(getRaw) → {el, start}; getRaw() = {s, p} на живата симулация ----------
   const S = (window.__S = window.__S || {})[ID] = { p: M.params0(), s: null };
+  Object.assign(window.__EN = window.__EN || {}, { "Шок и кръвозагуба": "Shock and blood loss", "Шок и кръвозагуба — PhysioNova": "Shock and blood loss — PhysioNova" });
   window.sh3D = function (getRaw) {
     if (!(window.SEC3D && SEC3D[ID])) return null;
     const box = document.createElement("div");

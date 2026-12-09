@@ -18,6 +18,7 @@ const dec=s=>s.replace(/(\d),(\d)(?!\d*[–-]?(?:BPG|DPG|bisphospho|diphospho))/
 function lookup(k){if(CACHE.has(k))return CACHE.get(k);let v=D[k];
   if(v==null){const nums=[];const pk=k.replace(/\d+(?:[.,]\d+)?/g,m=>{nums.push(m);return "#"});
     if(nums.length&&D[pk]!=null){let i=0;v=D[pk].replace(/#/g,()=>dec(nums[i++]||"#"))}}
+  if(v==null&&/&(?:gt|lt|amp);/.test(k)){const u=k.replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&amp;/g,"&");if(u!==k&&D[u]!=null)v=D[u].replace(/&(?![a-z#]\w*;)/g,"&amp;").replace(/<(?=[\s\d=])/g,"&lt;")} // ключ от innerHTML: „&gt;“ в DOM, „>“ в речника
   if(v==null){v=null;if(MISS.size<60000)MISS.add(k)}
   if(CACHE.size<20000)CACHE.set(k,v);return v}
 window.T=s=>{if(LANG!=="en"||typeof s!=="string"||!HAS.test(s))return s;const v=lookup(norm(s));return v==null?s:v};
