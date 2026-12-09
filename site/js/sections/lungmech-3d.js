@@ -31,7 +31,7 @@
 
   // ---------- цветове (ZC / 3D_API.md; без зелено, жълто, златисто, кремаво) ----------
   const C = {
-    lung: "#c4566a", aw: "#a27c86", muc: "#a4505e", memb: "#94606b", emph: "#d2aab3", fib: "#c4a3ab", atel: "#6e1f2a", bulla: "#c9aab9", pleu: "#4dabf7", dia: "#8f3a33", tendon: "#c9bcc3", heart: "#8e2f35", bone: "#8c868c", cart: "#99a6b4",
+    lung: "#c4566a", aw: "#a27c86", muc: "#a4505e", memb: "#94606b", emph: "#d2aab3", fib: "#c4a3ab", atel: "#6e1f2a", bulla: "#d3aebb", pleu: "#4dabf7", dia: "#8f3a33", tendon: "#c9bcc3", heart: "#8e2f35", bone: "#8c868c", cart: "#99a6b4",
     airIn: "#74c0fc", airOut: "#adb5bd", cav: "#d0ebff",
     tis: "#b46a76", tisD: "#3b1820", meso: "#c48a94", fluid: "#99e9f2", lymph: "#9d86b5", conn: "#b9868f", mus: "#94404a",
     recL: "#c2566b", recW: "#1c7ed6", alv: "#bf7c86", capil: "#a3202c", elast: "#9c36b5", bron: "#c08890",
@@ -259,13 +259,18 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
         .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (pat ? "vR=rest;transformed+=normal*uEmph*.8*smoothstep(.66,.82,e3n(rest*.3))*clamp(1.2-1.4*(uTop-rest.y)/uH,0.,1.);" : "") + "transformed=lmDef(transformed);");
       if (pat) sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vR;uniform float uEmph,uFib,uAtel,uXr,uObs,uTop,uH;uniform vec3 uPale,uRet,uHilL,uHilR;\n" + NOISE + VOR)
         .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+float lmMat=.35;
 {float wb=clamp((uTop-vR.y)/uH,0.,1.),n1=e3n(vR*.35);
+ // естествена петнистост (по-тъмно в зависимите задно-базални и медиални части), за да не е еднотонно розово
+ {float mo=e3f(vR*.55+1.3),dpd=clamp(wb*.6+(1.-smoothstep(-8.,4.,vR.z))*.5,0.,1.);diffuseColor.rgb*=.8+.32*mo;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,.55,.6),dpd*.35);}
  if(uEmph>.01){float up=clamp(1.15-1.3*wb,0.,1.),bl=smoothstep(.66,.82,e3n(vR*.3))*up,pa=smoothstep(.55,.78,e3f(vR*1.1+3.1))*(.35+.65*up);
   float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lm),diffuseColor.rgb,.6)*1.08+.03,uEmph*.45);diffuseColor.rgb=mix(diffuseColor.rgb,uPale,uEmph*clamp(pa*.4+bl*.85,0.,.75));}
  if(uFib>.01){vec3 v=vor(vR*1.1);float rt=1.-smoothstep(.02,.07,v.x),cy=smoothstep(.12,.4,v.z),bs=.2+.8*smoothstep(.3,.9,wb),hc=smoothstep(.55,.85,wb);
   float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lm),diffuseColor.rgb,.55)*vec3(.92,.84,.88),uFib*.5);
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.62,.68),uFib*hc*cy*.55);diffuseColor.rgb=mix(diffuseColor.rgb,uRet,uFib*bs*rt*.85);}
- if(uAtel>.01){float at=uAtel*smoothstep(.2,.5,wb+.35*(e3f(vR*.45+5.)-.45)+.1*(1.-smoothstep(-6.,2.,vR.z)));at=clamp(at/.45,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.06,.09)*(.85+.3*n1),at*.88);}}`)
+ float atl=clamp(uAtel*smoothstep(.2,.5,wb+.35*(e3f(vR*.45+5.)-.45)+.1*(1.-smoothstep(-6.,2.,vR.z)))/.45,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.007,.013)*(.75+.5*n1),atl*.92);
+ lmMat=max(lmMat,max(atl,uFib*.6));roughnessFactor=mix(roughnessFactor,.85,lmMat);}`)
+        .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef CLEARCOAT\nmaterial.clearcoat*=1.-.9*lmMat;\n#endif")
         .replace(OUTF, "{float fr=1.-abs(dot(normal,normalize(vViewPosition)));float hm=max(1.-smoothstep(4.,8.5,distance(vR.xy,uHilL.xy)),1.-smoothstep(4.,8.5,distance(vR.xy,uHilR.xy)));diffuseColor.a*=mix(1.,.3+.7*pow(fr,1.6),max(uXr,uObs*.85*hm));}\n" + OUTF);
     };
     m.customProgramCacheKey = () => "lmDef" + key + (pat ? "P" : "") + (ctx.real ? 1 : 0) + (ctx.low ? 1 : 0);
@@ -471,7 +476,7 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
   function bullaeUpd(ctx) {
     const B = ctx.bul; if (!B) return; const e = ctx.LU.uEmph.value; if (e < 0.03) { B.im.count = 0; return; }
     const M = ctx._m, Q = ctx._q.identity();
-    B.pts.forEach((o, k) => { B.q.set(o[0], o[1], o[2]); defCPU(ctx, B.q, o[6], B.p); const r = o[7] * e; B.p.x += o[3] * r * 0.35; B.p.y += o[4] * r * 0.35; B.p.z += o[5] * r * 0.35; M.compose(B.p, Q, ctx._s.set(r, r * 0.8, r)); B.im.setMatrixAt(k, M); });
+    B.pts.forEach((o, k) => { B.q.set(o[0], o[1], o[2]); defCPU(ctx, B.q, o[6], B.p); const r = o[7] * e; B.p.x += o[3] * r * 0.12; B.p.y += o[4] * r * 0.12; B.p.z += o[5] * r * 0.12; M.compose(B.p, Q, ctx._s.set(r, r * 0.8, r)); B.im.setMatrixAt(k, M); });
     B.im.count = B.pts.length; B.im.instanceMatrix.needsUpdate = true;
   }
   function onHeart(ctx, T, H) {
@@ -520,7 +525,7 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
     const fit = (g0, br) => { const g = g0.clone(), P = g.attributes.position;
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const dx = (v.x - cxA) * 100, sx = sxT + (kx - sxT) * sm((Math.abs(dx) - 1.6) / 2.9);
         v.set(mx + (v.x - cxA) * sx, lc.y + (v.y - bc.y) * ky, lc.z + (v.z - bc.z) * kz);
-        if (br && Math.abs(v.x - mx) > 2.2) { const h = v.x > mx ? hil.L : hil.R, d = v.distanceTo(h), f = 1 - 0.28 * clamp((d - 2.5) / 6, 0, 1); v.sub(h).multiplyScalar(f).add(h); }   // периферните клонове остават в паренхима
+        if (br && Math.abs(v.x - mx) > 2.2) { const h = v.x > mx ? hil.L : hil.R, d = v.distanceTo(h), f = 1 - 0.36 * clamp((d - 2.5) / 6.5, 0, 1); v.sub(h).multiplyScalar(f).add(h); }   // периферните клонове остават в паренхима
         P.setXYZ(i, v.x, v.y, v.z); }
       g.computeVertexNormals(); g.computeBoundingSphere(); return g; };
     const gA = fit(gA0, false), gB = fit(gB0, true);
