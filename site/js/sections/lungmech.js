@@ -49,7 +49,14 @@
         PplL: p.ptx ? 0 : P.Ppl, PplR: P.Ppl, insp: s.flow > 0 ? 1 : 0, Vabs,
         ratio: 100 * D.FEV1 / D.FVC, VE: p.VT * p.RR, VA: Math.max(0, p.VT - p.VD) * p.RR,
         WOB: (Wel + Wres) * 0.098 * p.RR, rAlv, Tsurf, Plap, collapse, rAw: Math.pow(2.5 / p.R, 0.25),
-        surf: p.surf, ptx: p.ptx, RR: p.RR, VT: p.VT, R: p.R, C: p.C
+        surf: p.surf, ptx: p.ptx, RR: p.RR, VT: p.VT, R: p.R, C: p.C,
+        // за 3D: колко е изразена всяка патология (0–1) и размерът на белия дроб спрямо нормата
+        fibK: cl((0.2 - p.C) / 0.13, 0, 1),                 // фиброза: твърд, малък, ретикуларен
+        emphK: cl((p.C - 0.2) / 0.16, 0, 1),                // емфизем: голям, плоска диафрагма, були
+        obsK: cl((p.R - 2.5) / 9.5, 0, 1),                  // обструкция: тесни бронхи, слуз
+        sizeK: Math.cbrt(Vabs / 2.554),                     // линеен размер спрямо нормата в средата на вдишването
+        hyperK: cl((D.FRC - 2.304) / 1.2, 0, 1),            // хиперинфлация (FRC над нормата)
+        pre: p.pre || ""
       });
     }
   };
@@ -89,7 +96,7 @@
       };
       const get = () => {
         const R = window.__R3;
-        if (R && R.p) { S.p = Object.assign({}, R.p); S.s.V = R.V; S.s.flow = R.flow; }
+        if (R && R.p) { S.p = Object.assign({}, R.p, { pre: sel ? sel.value : "" }); S.s.V = R.V; S.s.flow = R.flow; }
         let d = {}; try { d = M.derived(S.s, S.p); } catch (e) { d = {}; }
         return Object.assign({}, S.s, d, { p: S.p });
       };
