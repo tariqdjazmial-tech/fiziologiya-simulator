@@ -1,5 +1,5 @@
 /* ===== lungmech: 3D „Механика на дишането“ — макро → микро. САМО рендерира getState() (= {...s, ...derived, p}). =====
-   Модели (истински мащаб, cm): бели дробове и дихателни пътища — „Respiratory System“ (vikrama1998, CC BY 4.0) през lungRaw()
+   Модели (истински мащаб, cm): бели дробове — HuBMAP HRA (CC BY 4.0, lglb1) през hraLungRaw() (резерва: lungRaw())
    от index.html (вписани в кутията на HRA: височина ≈ 23 cm); сърце — сърцето от ЕКГ (makeRealHeart, m/hglb3.txt, neshallads,
    CC BY 4.0) с материала от ЕКГ, ос връх–аортна клапа 9,5 cm; ребра и ребрени хрущяли — BodyParts3D (© DBCLS, CC BY-SA 2.1 JP,
    m/bp_bone.txt, m/bp_cart.txt), вписани по белите дробове на атласа (m/bp_lungs.txt); диафрагмата — процедурен купол под
@@ -31,7 +31,7 @@
 
   // ---------- цветове (ZC / 3D_API.md; без зелено, жълто, златисто, кремаво) ----------
   const C = {
-    lung: "#c4566a", aw: "#a27c86", muc: "#a4505e", memb: "#94606b", emph: "#d2aab3", fib: "#c4a3ab", atel: "#6e1f2a", pleu: "#4dabf7", dia: "#8f3a33", tendon: "#c9bcc3", heart: "#8e2f35", bone: "#8c868c", cart: "#99a6b4",
+    lung: "#c4566a", aw: "#a27c86", muc: "#a4505e", memb: "#94606b", emph: "#d2aab3", fib: "#c4a3ab", atel: "#6e1f2a", bulla: "#c9aab9", pleu: "#4dabf7", dia: "#8f3a33", tendon: "#c9bcc3", heart: "#8e2f35", bone: "#8c868c", cart: "#99a6b4",
     airIn: "#74c0fc", airOut: "#adb5bd", cav: "#d0ebff",
     tis: "#b46a76", tisD: "#3b1820", meso: "#c48a94", fluid: "#99e9f2", lymph: "#9d86b5", conn: "#b9868f", mus: "#94404a",
     recL: "#c2566b", recW: "#1c7ed6", alv: "#bf7c86", capil: "#a3202c", elast: "#9c36b5", bron: "#c08890",
@@ -46,8 +46,8 @@
       "The lungs, heart, ribs and diaphragm are at true scale (lungs ≈ 23 cm). Each stage first shows the chest, then zooms to the microscopic level. Air particles show the direction of flow (not to scale)."),
     introS: L("Опростен изглед: същите модели без отражения от среда и с матови материали.", "Simplified view: the same models without environment reflections and with matte materials."),
     load: L("Зареждане на белите дробове…", "Loading the lungs…"),
-    credit: L("3D: бели дробове — vikrama1998, сърце — neshallads (CC BY 4.0); ребра, бронхи — BodyParts3D © DBCLS (CC BY-SA 2.1 JP)",
-      "3D: lungs — vikrama1998, heart — neshallads (CC BY 4.0); ribs, bronchi — BodyParts3D © DBCLS (CC BY-SA 2.1 JP)"),
+    credit: L("3D: бели дробове — HuBMAP HRA (CC BY 4.0), сърце — neshallads (CC BY 4.0); ребра, бронхи — BodyParts3D © DBCLS (CC BY-SA 2.1 JP)",
+      "3D: lungs — HuBMAP HRA (CC BY 4.0), heart — neshallads (CC BY 4.0); ribs, bronchi — BodyParts3D © DBCLS (CC BY-SA 2.1 JP)"),
     zMa: L("Макро", "Macro"), zMi: L("Микро", "Micro"),
     dia: L("Диафрагма", "Diaphragm"), trach: L("Трахея", "Trachea"), heart: L("Сърце", "Heart"), ribs: L("Ребра", "Ribs"), pleura: L("Плевра", "Pleura"),
     lungL: L("Ляв бял дроб", "Left lung"), lungR: L("Десен бял дроб", "Right lung"), lungs: L("Бели дробове", "Lungs"), bron: L("Бронхи", "Bronchi"),
@@ -237,12 +237,13 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
       uHilY: { value: 0 }, uHilL: { value: V(5, 0, 0) }, uHilR: { value: V(-5, 0, 0) }, uFlat: { value: 0 }, uHw: { value: 13 },
       uEmph: { value: 0 }, uFib: { value: 0 }, uAtel: { value: 0 }, uObs: { value: 0 }, uXr: { value: 0 } };
     if (REAL && window.ORG && ORG.env) ORG.env(G).catch(() => {});
-    buildTog(ctx); buildHud(ctx);
+    buildTog(ctx); buildHud(ctx); buildChip(ctx);
     const wrapEl = G.cv.parentNode;
     { const c = document.createElement("div"); c.className = "credit3d lmc"; c.style.cssText = "max-width:62%;font-size:9.5px;line-height:1.3;text-align:right"; c.textContent = TT(TX.credit); wrapEl.appendChild(c); ctx.credit = c; }   // преди makeRealHeart → той не добавя втори ред
     const msg = document.createElement("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1"; msg.textContent = TT(TX.load); wrapEl.appendChild(msg); ctx.msg = msg;
     const fail = e => { if (!ctx.dead) { console.warn("lungmech-3d: lungs", e && e.message); ctx.ok.lungs = true; if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; } } };
-    if (typeof lungRaw === "function") lungRaw().then(raw => { if (ctx.dead) return; try { onLungs(ctx, T, raw); } catch (e) { console.error(e); } ctx.ok.lungs = true; if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; } }).catch(fail);
+    const src = typeof hraLungRaw === "function" ? hraLungRaw().catch(() => typeof lungRaw === "function" ? lungRaw() : Promise.reject(new Error("no lungs"))) : typeof lungRaw === "function" ? lungRaw() : null;
+    if (src) src.then(raw => { if (ctx.dead) return; try { onLungs(ctx, T, raw); } catch (e) { console.error(e); } ctx.ok.lungs = true; if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; } }).catch(fail);
     else fail(new Error("no lungRaw"));
   }
 
@@ -253,16 +254,18 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
     if (pat) Object.assign(U, { uPale: { value: lin(ctx.T, C.emph) }, uRet: { value: lin(ctx.T, C.fib) } });
     m.onBeforeCompile = (sh, r) => {
       if (f0) f0.call(m, sh, r); Object.assign(sh.uniforms, U);
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + DEF + (pat ? "\nattribute vec3 rest;varying vec3 vR;uniform float uEmph;\n" + NOISE : ""))
+      const hasRest = /attribute vec3 rest;/.test(sh.vertexShader);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + DEF + (pat ? "\n" + (hasRest ? "" : "attribute vec3 rest;") + "varying vec3 vR;uniform float uEmph;\n" + NOISE : ""))
         .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (pat ? "vR=rest;transformed+=normal*uEmph*.8*smoothstep(.66,.82,e3n(rest*.3))*clamp(1.2-1.4*(uTop-rest.y)/uH,0.,1.);" : "") + "transformed=lmDef(transformed);");
       if (pat) sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vR;uniform float uEmph,uFib,uAtel,uXr,uObs,uTop,uH;uniform vec3 uPale,uRet,uHilL,uHilR;\n" + NOISE + VOR)
-        .replace("#include <color_fragment>", `#include <color_fragment>
+        .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 {float wb=clamp((uTop-vR.y)/uH,0.,1.),n1=e3n(vR*.35);
  if(uEmph>.01){float up=clamp(1.15-1.3*wb,0.,1.),bl=smoothstep(.66,.82,e3n(vR*.3))*up,pa=smoothstep(.55,.78,e3f(vR*1.1+3.1))*(.35+.65*up);
-  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.08,1.,1.02)+.035,uEmph*.45);diffuseColor.rgb=mix(diffuseColor.rgb,uPale,uEmph*clamp(pa*.45+bl*.85,0.,.75));}
- if(uFib>.01){vec3 v=vor(vR*.8);float rt=1.-smoothstep(.012,.045,v.x),bs=.25+.75*smoothstep(.35,.95,wb),md=smoothstep(.3,.6,e3n(vR*.45+1.7));
-  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.93,.84,.89)+.03,uFib*bs*.45);diffuseColor.rgb=mix(diffuseColor.rgb,uRet,uFib*bs*rt*(.25+.5*md));}
- if(uAtel>.01){float dp=smoothstep(.4,1.,wb)*.35+(1.-smoothstep(-6.,2.,vR.z))*.35;float at=uAtel*smoothstep(.4,.58,e3f(vR*.45+5.)+dp);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.15,.21),at*.9);}}`)
+  float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lm),diffuseColor.rgb,.6)*1.08+.03,uEmph*.45);diffuseColor.rgb=mix(diffuseColor.rgb,uPale,uEmph*clamp(pa*.4+bl*.85,0.,.75));}
+ if(uFib>.01){vec3 v=vor(vR*1.1);float rt=1.-smoothstep(.02,.07,v.x),cy=smoothstep(.12,.4,v.z),bs=.2+.8*smoothstep(.3,.9,wb),hc=smoothstep(.55,.85,wb);
+  float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lm),diffuseColor.rgb,.55)*vec3(.92,.84,.88),uFib*.5);
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.62,.68),uFib*hc*cy*.55);diffuseColor.rgb=mix(diffuseColor.rgb,uRet,uFib*bs*rt*.85);}
+ if(uAtel>.01){float at=uAtel*smoothstep(.2,.5,wb+.35*(e3f(vR*.45+5.)-.45)+.1*(1.-smoothstep(-6.,2.,vR.z)));at=clamp(at/.45,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.06,.09)*(.85+.3*n1),at*.88);}}`)
         .replace(OUTF, "{float fr=1.-abs(dot(normal,normalize(vViewPosition)));float hm=max(1.-smoothstep(4.,8.5,distance(vR.xy,uHilL.xy)),1.-smoothstep(4.,8.5,distance(vR.xy,uHilR.xy)));diffuseColor.a*=mix(1.,.3+.7*pow(fr,1.6),max(uXr,uObs*.85*hm));}\n" + OUTF);
     };
     m.customProgramCacheKey = () => "lmDef" + key + (pat ? "P" : "") + (ctx.real ? 1 : 0) + (ctx.low ? 1 : 0);
@@ -296,16 +299,22 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
     const raw = raw0.map(r => Object.assign({}, r, { P: r.P.slice() }));
     const isLung = r => r.lb !== "AW" && r.lb !== "CA";
     const bb = new T.Box3(), v = new T.Vector3();
-    raw.forEach(r => { for (let i = 0; i < r.P.length; i++) r.P[i] *= 100; if (isLung(r)) for (let i = 0; i < r.P.length; i += 3) bb.expandByPoint(v.set(r.P[i], r.P[i + 1], r.P[i + 2])); });
+    // единици на модела → cm (HRA е в метри; ако височината не е 15–40 cm, мащабира се до 24 cm)
+    { const b0 = new T.Box3(); raw.forEach(r => { if (isLung(r)) for (let i = 0; i < r.P.length; i += 3) b0.expandByPoint(v.set(r.P[i], r.P[i + 1], r.P[i + 2])); });
+      const h0 = Math.max(1e-6, b0.max.y - b0.min.y), k = h0 * 100 >= 15 && h0 * 100 <= 40 ? 100 : 24 / h0; ctx.unitK = k;
+      raw.forEach(r => { for (let i = 0; i < r.P.length; i++) r.P[i] *= k; if (isLung(r)) for (let i = 0; i < r.P.length; i += 3) bb.expandByPoint(v.set(r.P[i], r.P[i + 1], r.P[i + 2])); }); }
     const c0 = bb.getCenter(new T.Vector3());
     raw.forEach(r => { for (let i = 0; i < r.P.length; i += 3) { r.P[i] -= c0.x; r.P[i + 1] -= c0.y; r.P[i + 2] -= c0.z; } });
     const lb = ctx.lb = bb.clone().translate(c0.clone().negate()), Hh = lb.max.y - lb.min.y, u = Hh / 7;   // u = старата единица (височина 7)
     // хилус: средата на медиалната повърхност на всеки бял дроб (вътрешните 18 % по x, средната трета по височина)
     const hil = { L: new T.Vector3(3.5, -1, 0), R: new T.Vector3(-3.5, -1, 0) };
-    ["L", "R"].forEach(s => { const r = raw.find(q => isLung(q) && q.lb[0] === s); if (!r) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const P = r.P;
-      for (let i = 0; i < P.length; i += 3) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); }
-      const m = [0, 0, 0, 0]; for (let i = 0; i < P.length; i += 3) { const q = s === "L" ? (P[i] - x0) / (x1 - x0) : (x1 - P[i]) / (x1 - x0), h = (P[i + 1] - y0) / (y1 - y0); if (q < 0.18 && h > 0.33 && h < 0.66) { m[0] += P[i]; m[1] += P[i + 1]; m[2] += P[i + 2]; m[3]++; } }
+    const sideOfR = r => r.lb[0] === "L" ? "L" : "R";
+    ["L", "R"].forEach(s => { const rs = raw.filter(q => isLung(q) && sideOfR(q) === s); if (!rs.length) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      rs.forEach(r => { const P = r.P; for (let i = 0; i < P.length; i += 3) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); } });
+      const m = [0, 0, 0, 0]; rs.forEach(r => { const P = r.P; for (let i = 0; i < P.length; i += 3) { const q = s === "L" ? (P[i] - x0) / (x1 - x0) : (x1 - P[i]) / (x1 - x0), h = (P[i + 1] - y0) / (y1 - y0); if (q < 0.18 && h > 0.33 && h < 0.66) { m[0] += P[i]; m[1] += P[i + 1]; m[2] += P[i + 2]; m[3]++; } } });
       if (m[3]) hil[s].set(m[0] / m[3], m[1] / m[3], m[2] / m[3]); });
+    // HRA: отделни мрежи на хилусите → центърът им е по-точен от медиалната повърхност
+    ["L", "R"].forEach(s => { const m = [0, 0, 0, 0]; raw.forEach(r => { if (!/hilum/i.test(r.nm || "") || sideOfR(r) !== s) return; for (let i = 0; i < r.P.length; i += 3) { m[0] += r.P[i]; m[1] += r.P[i + 1]; m[2] += r.P[i + 2]; m[3]++; } }); if (m[3] > 20) hil[s].set(m[0] / m[3], m[1] / m[3], m[2] / m[3]); });
     ctx.hil = hil;
     const LU = ctx.LU; LU.uTop.value = lb.max.y; LU.uH.value = Hh; LU.uMx.value = (hil.L.x + hil.R.x) / 2; LU.uZb.value = lb.min.z; LU.uHilY.value = hil.R.y; LU.uHilL.value.copy(hil.L); LU.uHilR.value.copy(hil.R); LU.uHw.value = Math.max(4, lb.max.x - LU.uMx.value);
     // ---- мрежи ----
@@ -313,12 +322,12 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
     raw.forEach(r => {
       const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(r.P, 3)); if (r.uv) g.setAttribute("uv", new T.BufferAttribute(r.uv, 2)); if (r.idx) g.setIndex(new T.BufferAttribute(r.idx, 1));
       if (r.N) g.setAttribute("normal", new T.BufferAttribute(r.N.slice(), 3)); else g.computeVertexNormals();
-      const aw = !isLung(r), side = aw ? 0 : r.lb[0] === "L" ? 1 : -1;
+      const aw = !isLung(r), side = aw ? 0 : sideOfR(r) === "L" ? 1 : -1;
       if (!aw) g.setAttribute("rest", new T.BufferAttribute(r.P.slice(), 3));
       let m;
       if (r.om && window.ORG && ORG.material) m = lungMatOrg(T, r.om, aw, 21 / Hh);
       else if (r.om && typeof orgLungMat === "function") m = orgLungMat(T, r.om, aw ? { aw: true } : {});
-      else if (aw && typeof airwayMaterial === "function") m = airwayMaterial(T, r.lb === "CA");
+      else if (aw && typeof airwayMaterial === "function") { m = airwayMaterial(T, r.lb === "CA"); m.color.copy(lin(T, r.lb === "CA" ? C.aw : C.memb)); }   // без кремаво
       else if (typeof lungMaterial === "function") m = lungMaterial(T, { sc: 7 / Hh, y0: lb.min.y, y1: lb.max.y });
       else m = new T.MeshPhysicalMaterial({ color: lin(T, aw ? C.aw : C.lung), roughness: 0.6, transparent: !aw });
       if (!aw) { m.transparent = false; m.depthWrite = true; m.opacity = 1; }
@@ -343,6 +352,7 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
     ctx.trach = tr.length > 2 ? tr.map(p => new T.Vector3(p[0], p[1], p[2])) : [new T.Vector3(LU.uMx.value, lb.max.y + 6, -1), new T.Vector3(LU.uMx.value, hil.R.y + 2, -1)];
     buildPaths(ctx, T);
     buildDia(ctx, T, u);
+    buildBullae(ctx, T);
     buildAir(ctx, T);
     // ---- сърце (от ЕКГ) ----
     if (typeof makeRealHeart === "function") makeRealHeart(ctx.G).then(Hh2 => { if (!ctx.dead) onHeart(ctx, T, Hh2); }).catch(e => { if (!(e && e.dead) && !ctx.dead) console.warn("lungmech-3d: heart", e && e.message); });
@@ -354,7 +364,7 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
       Promise.all([pL, MK.loadMesh(T, "m/bp_airway.txt"), MK.loadMesh(T, "m/bp_bronch.txt")]).then(([gL, gA, gB]) => { if (!ctx.dead) try { onAirways(ctx, T, gL, gA, gB); } catch (e) { console.warn("lungmech-3d: airways", e && e.message); } }).catch(e => { if (!ctx.dead) console.warn("lungmech-3d: airways", e && e.message); });
     }
     // ---- места на микросцените (от мрежата): плевра вдясно латерално, алвеоли вляво базално, бронх вдясно долу, лява кухина ----
-    const pick = (side, sc) => { const r = raw.find(q => isLung(q) && q.lb[0] === side); let best = -1e9, bi = 0; if (!r) return new T.Vector3(); for (let i = 0; i < r.P.length; i += 3) { const s = sc(r.P[i], r.P[i + 1], r.P[i + 2]); if (s > best) { best = s; bi = i; } } return new T.Vector3(r.P[bi], r.P[bi + 1], r.P[bi + 2]); };
+    const pick = (side, sc) => { let best = -1e9; const o = new T.Vector3(); raw.forEach(r => { if (!isLung(r) || sideOfR(r) !== side) return; for (let i = 0; i < r.P.length; i += 3) { const s = sc(r.P[i], r.P[i + 1], r.P[i + 2]); if (s > best) { best = s; o.set(r.P[i], r.P[i + 1], r.P[i + 2]); } } }); return o; };
     const y35 = lb.min.y + 0.35 * Hh, y5 = lb.min.y + 0.5 * Hh, y3 = lb.min.y + 0.28 * Hh;
     const sPl = pick("R", (x, y, z) => -x - 0.6 * Math.abs(y - y35) - 0.3 * Math.abs(z)), sAl = pick("L", (x, y, z) => 0.7 * x + 0.5 * z - 0.8 * Math.abs(y - y3)), sCv = pick("L", (x, y, z) => x - 0.6 * Math.abs(y - y5) - 0.3 * Math.abs(z));
     const sBr = hil.R.clone().add(new T.Vector3(-2.2, -3.2, -0.6)), sBr2 = hil.R.clone().add(new T.Vector3(-4.5, -5, 0.4));
@@ -377,10 +387,9 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
   function buildPaths(ctx, T) {
     const tr = ctx.trach, car = tr[tr.length - 1], R = RNG(7); ctx.paths = [];
     ["R", "L"].forEach(s => {
-      const h = ctx.hil[s], meshes = ctx.lungM[s]; if (!meshes.length) return; const P = meshes[0].geometry.attributes.rest.array, n = P.length / 3;
+      const h = ctx.hil[s], meshes = ctx.lungM[s]; if (!meshes.length) return;
       for (let k = 0; k < 6; k++) {
-        let best = null; for (let t = 0; t < 40; t++) { const i = Math.floor(R() * n) * 3, y = P[i + 1]; const want = k < 3 ? (y < h.y) : (y > h.y - 1); if (want) { best = i; break; } }
-        if (best == null) best = Math.floor(R() * n) * 3;
+        let best = null, P = null; for (let t = 0; t < 60; t++) { const A = meshes[Math.floor(R() * meshes.length)].geometry.attributes.rest.array, i = Math.floor(R() * A.length / 3) * 3, y = A[i + 1]; const want = k < 3 ? (y < h.y) : (y > h.y - 1); if (want || t === 59) { best = i; P = A; break; } }
         const tg = new T.Vector3(P[best], P[best + 1], P[best + 2]).sub(h).multiplyScalar(0.62).add(h);
         const pts = tr.filter((p, j) => j % 2 === 0 || j === tr.length - 1).map(p => p.clone());
         pts.push(car.clone().lerp(h, 0.5).add(new T.Vector3(0, -0.6, 0)), h.clone(), h.clone().lerp(tg, 0.5), tg);
@@ -448,6 +457,23 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
     defMat(ctx, m, 2, 0, "dia");   // същата деформация като основите на белите дробове → куполът следва основите без пресичане
     const dia = new T.Mesh(dg, m); dia.renderOrder = 2; ctx.gM.add(dia); ctx.dia = dia; ctx.diaTop = lb.min.y + 0.3 * (lb.max.y - lb.min.y);
   }
+  // ---- були (емфизем): полупрозрачни субплеврални мехури по върховете, следват деформацията ----
+  function buildBullae(ctx, T) {
+    const lb = ctx.lb, H = lb.max.y - lb.min.y, cand = [], R = RNG(11), c = lb.getCenter(new T.Vector3());
+    ["L", "R"].forEach(s => ctx.lungM[s].forEach(m => { const B = m.geometry.attributes.rest.array, N = m.geometry.attributes.normal.array;
+      for (let i = 0; i < B.length; i += 3) { if (B[i + 1] < lb.max.y - 0.33 * H) continue; const dx = B[i] - c.x, dz = B[i + 2] - c.z; if (N[i] * dx + N[i + 2] * dz + N[i + 1] * 3 <= 0.5) continue; cand.push([B[i], B[i + 1], B[i + 2], N[i], N[i + 1], N[i + 2], s === "L" ? 1 : -1]); } }));
+    const pts = [], NB = ctx.low ? 6 : 9;
+    for (let t = 0; t < 400 && pts.length < NB && cand.length; t++) { const q = cand[Math.floor(R() * cand.length)]; if (pts.every(o => Math.hypot(o[0] - q[0], o[1] - q[1], o[2] - q[2]) > 3.2)) pts.push(q.concat([1.5 + R() * 1.6])); }
+    const mat = mMat(ctx, C.bulla, { tr: 1, op: 0.75, ro: 0.15, sss: 0.25, bump: 0, cc: 1, env: 1, fr: 1, a0: 0.18, ns: 0.3, na: 0.2 });
+    const im = mInst(ctx, new T.SphereGeometry(1, 20, 14), mat, pts.length, ctx.gM); im.renderOrder = 5;
+    ctx.bul = { im, pts, p: new T.Vector3(), q: new T.Vector3() };
+  }
+  function bullaeUpd(ctx) {
+    const B = ctx.bul; if (!B) return; const e = ctx.LU.uEmph.value; if (e < 0.03) { B.im.count = 0; return; }
+    const M = ctx._m, Q = ctx._q.identity();
+    B.pts.forEach((o, k) => { B.q.set(o[0], o[1], o[2]); defCPU(ctx, B.q, o[6], B.p); const r = o[7] * e; B.p.x += o[3] * r * 0.35; B.p.y += o[4] * r * 0.35; B.p.z += o[5] * r * 0.35; M.compose(B.p, Q, ctx._s.set(r, r * 0.8, r)); B.im.setMatrixAt(k, M); });
+    B.im.count = B.pts.length; B.im.instanceMatrix.needsUpdate = true;
+  }
   function onHeart(ctx, T, H) {
     ctx.Hh = H; H.actOn = false; ctx.gM.add(H.root);
     if (!ctx.real && ctx.G.scene.environment) { ctx.G.scene.environment.dispose(); ctx.G.scene.environment = null; }   // опростен: без отражения от среда
@@ -494,7 +520,7 @@ vec3 lmDef(vec3 p){float md=uSide,aw=step(abs(md),.5);float sL=md>2.5?smoothstep
     const fit = (g0, br) => { const g = g0.clone(), P = g.attributes.position;
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const dx = (v.x - cxA) * 100, sx = sxT + (kx - sxT) * sm((Math.abs(dx) - 1.6) / 2.9);
         v.set(mx + (v.x - cxA) * sx, lc.y + (v.y - bc.y) * ky, lc.z + (v.z - bc.z) * kz);
-        if (br && Math.abs(v.x - mx) > 2.2) { const h = v.x > mx ? hil.L : hil.R, d = v.distanceTo(h), f = 1 - 0.2 * clamp((d - 3) / 6, 0, 1); v.sub(h).multiplyScalar(f).add(h); }   // периферните клонове остават в паренхима
+        if (br && Math.abs(v.x - mx) > 2.2) { const h = v.x > mx ? hil.L : hil.R, d = v.distanceTo(h), f = 1 - 0.28 * clamp((d - 2.5) / 6, 0, 1); v.sub(h).multiplyScalar(f).add(h); }   // периферните клонове остават в паренхима
         P.setXYZ(i, v.x, v.y, v.z); }
       g.computeVertexNormals(); g.computeBoundingSphere(); return g; };
     const gA = fit(gA0, false), gB = fit(gB0, true);
@@ -560,9 +586,10 @@ if(gl_FrontFacing){float s=rS(),k=rMask(),e=.04;float db=(rg(s+e)-rg(s-e))/(2.*e
     const pS = spr(ctx.op.ptx, ptx, 2.2, dt);
     // патология (плавно, пружини): размер от FRC, хиперинфлация → плоска диафрагма, емфизем/фиброза/ателектази → вид на паренхима, обструкция → бронхи
     const O = ctx.op, hyp = spr(O.hyp, clamp(num(S.hyperK, 0), 0, 1), 2.5, dt), glob = spr(O.glob, clamp(Math.cbrt(FRC / 2.3), 0.8, 1.2), 2.5, dt);
-    const pk = S.pre && S.pre !== "normal" ? String(S.pre) : ""; if (pk !== ctx.preL) { ctx.preL = pk; legend(ctx, i); }
+    const pk = S.pre && S.pre !== "normal" ? String(S.pre) : ""; if (pk !== ctx.preL) { if (ctx.preL != null && ctx.chip) ctx.chip.t = 6; ctx.preL = pk; legend(ctx, i); }
     const LU = ctx.LU; LU.uDd.value = 2.6 * Vr; LU.uEx.value = 0.016 * Vr; LU.uGlob.value = glob; LU.uColL.value = clamp(pS, 0, 1); LU.uAmpL.value = 1 - 0.92 * clamp(pS, 0, 1);
-    LU.uFlat.value = 2.4 * hyp; LU.uEmph.value = spr(O.emph, clamp(num(S.emphK, 0), 0, 1), 2.5, dt); LU.uFib.value = spr(O.fib, clamp(num(S.fibK, 0), 0, 1), 2.5, dt);
+    LU.uEmph.value = spr(O.emph, clamp(num(S.emphK, 0), 0, 1), 2.5, dt); LU.uFib.value = spr(O.fib, clamp(num(S.fibK, 0), 0, 1), 2.5, dt);
+    LU.uFlat.value = 3.4 * hyp - 1.4 * LU.uFib.value;   // хиперинфлация: ниска плоска диафрагма; фиброза: по-високо стояща
     LU.uAtel.value = spr(O.atel, collapse, 2.5, dt); LU.uObs.value = spr(O.obs, clamp(num(S.obsK, 0), 0, 1), 2.5, dt);
     if (!micro && ctx.ok.lungs && ctx.lb) {
       // видимост по етап (пружини)
@@ -575,9 +602,9 @@ if(gl_FrontFacing){float s=rS(),k=rMask(),e=.04;float db=(rg(s+e)-rg(s-e))/(2.*e
       if (ctx.ribs) { const al = 0.024 * Vr; ctx.ribs.rotation.x = -al * 0.5 - 0.05 * hyp; ctx.ribs.scale.set(glob * (1 + al * 0.14 + 0.05 * hyp), glob, glob * (1 + al * 0.2 + 0.2 * hyp)); ctx.ribU.uOp.value = rop; ctx.ribs.visible = rop > 0.02; }   // „бъчвовиден“ кош при хиперинфлация
       const hop = spr(ctx.op.heart, i === 4 || i === 6 ? 0 : 1, 6, dt);
       if (ctx.Hh) { ctx.Hh.root.visible = hop > 0.5; ctx.Hh.root.position.y = ctx.heartY - 2.6 * Vr * 0.35; heartUpd(ctx, dt); }
-      airUpd(ctx, flow, dt, pS > 0.5);
+      airUpd(ctx, flow, dt, pS > 0.5); bullaeUpd(ctx);
     } else if (micro && ctx.mcur && ctx.mcur.i === i) ctx.mcur.upd(ctx, S, dt, Vr, flow);
-    if (i === 5) hudUpd(ctx, S);
+    if (i === 5) hudUpd(ctx, S); chipUpd(ctx, S, i, dt, micro);
     ctx.labOut.length = 0; ctx.nl = 0; ctx.maxL = ctx.G.cv.clientWidth < 520 ? 4 : 6; labels(ctx, i, S, Vr);
   }
   function labels(ctx, i, S, Vr) {
@@ -620,6 +647,20 @@ if(gl_FrontFacing){float s=rS(),k=rMask(),e=.04;float db=(rg(s+e)-rg(s-e))/(2.*e
     d.innerHTML = `<div data-k="t"></div><div style="position:relative;height:8px;border-radius:4px;background:var(--chip);margin-top:5px;overflow:visible"><div data-k="f" style="position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:${C.hud}"></div><i data-k="m" style="position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></i></div><div data-k="s" style="font-weight:500;color:var(--muted);margin-top:3px"></div>`;
     w.appendChild(d); ctx.hud = { d, t: d.querySelector("[data-k=t]"), f: d.querySelector("[data-k=f]"), m: d.querySelector("[data-k=m]"), s: d.querySelector("[data-k=s]"), key: "" };
   }
+  // ---- лента при смяна на пресета (≈6 s): име · VT · RR · FEV₁/FVC ----
+  const PN = { "": L("Норма", "Normal"), asthma: L("Астма", "Asthma"), emph: L("Емфизем", "Emphysema"), fib: L("Фиброза", "Fibrosis"), rds: L("Без сурфактант", "No surfactant"), ptx: L("Пневмоторакс", "Pneumothorax"), exer: L("Натоварване", "Exercise"), shallow: L("Плитко дишане", "Shallow breathing") };
+  function buildChip(ctx) {
+    const w = ctx.G.cv.parentNode, d = document.createElement("div");
+    d.style.cssText = "position:absolute;left:10px;top:54px;z-index:2;pointer-events:none;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:5px 9px;max-width:min(330px,70%);font-variant-numeric:tabular-nums;display:none;transition:opacity .4s";
+    w.appendChild(d); ctx.chip = { d, t: 0, key: "", on: false };
+  }
+  function chipUpd(ctx, S, i, dt, micro) {
+    const c = ctx.chip; if (!c) return; c.t = Math.max(0, c.t - dt); const on = c.t > 0 && i !== 5 && !micro;
+    if (on !== c.on) { c.on = on; c.d.style.display = on ? "" : "none"; c.d.style.top = ctx.G.cv.clientWidth < 520 ? "104px" : "54px"; }
+    if (!on) return;
+    const VT = num(S.VT, 0.5), RR = num(S.RR, 12), ra = num(S.ratio, 80), key = (ctx.preL || "") + "|" + VT.toFixed(2) + "|" + Math.round(RR) + "|" + Math.round(ra);
+    if (key !== c.key) { c.key = key; c.d.textContent = TT(PN[ctx.preL || ""] || PN[""]) + " · VT " + fx(VT, 2) + " L · RR " + Math.round(RR) + "/min · FEV₁/FVC " + Math.round(ra) + " %"; }
+  }
   function hudShow(ctx, on) { if (!ctx.hud) return; const d = ctx.hud.d, nar = ctx.G.cv.clientWidth < 520; d.style.display = on ? "" : "none"; d.style.bottom = nar ? "60px" : "10px"; d.style.fontSize = nar ? "11.5px" : "12.5px"; d.style.width = nar ? "min(230px,62%)" : "min(250px,52%)"; }
   function hudUpd(ctx, S) {
     const H = ctx.hud, m = ctx.man; if (!H || ctx.fr % 4) return;
@@ -636,7 +677,7 @@ if(gl_FrontFacing){float s=rS(),k=rMask(),e=.04;float db=(rg(s+e)-rg(s-e))/(2.*e
       G.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap"].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); }); });
       if (G.scene.environment) { G.scene.environment.dispose(); G.scene.environment = null; }
       if (ctx.envTex) { ctx.envTex.dispose(); ctx.envTex = null; }
-      [ctx.msg, ctx.credit, ctx.tog, ctx.hud && ctx.hud.d].forEach(el => { if (el) el.remove(); });
+      [ctx.msg, ctx.credit, ctx.tog, ctx.hud && ctx.hud.d, ctx.chip && ctx.chip.d].forEach(el => { if (el) el.remove(); });
     } catch (e) { /* вече изчистено */ }
   }
 
