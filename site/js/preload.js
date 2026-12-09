@@ -40,6 +40,10 @@
   // панелът „Симулация“, построен предварително: извън екрана, невидим, без влияние върху страницата (index.html → renderBook)
   { const st = document.createElement("style"); st.id = "pz-pre"; st.textContent = "#tab_sim.pz-pre{position:fixed!important;left:-400vw!important;top:0!important;visibility:hidden!important;pointer-events:none!important;animation:none!important}"; document.head.appendChild(st); }
   addEventListener("hashchange", forView);
-  const start = () => { idle(loadLibs); forView(); };
+  // 4) Сърцето за „Сърдечен цикъл“ (≈ 2,9 MB) — най-тежкият модел: изтегля се и се разчита
+  //    във фонов режим скоро след отварянето на сайта, каквато и да е темата (без при „пести данни“ и бавна мрежа).
+  const slow = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ""))); };
+  const bg = () => { if (window.__noPre3d || slow()) return; idle(() => warm("org:heart_a4c")); };   // сърцето от ЕКГ (hglb3) вече се изтегля от зареждащия код в index.html
+  const start = () => { idle(loadLibs); forView(); setTimeout(bg, 3000); };
   if (document.readyState === "complete") start(); else addEventListener("load", start);
 })();

@@ -303,13 +303,15 @@
     const meshes = []; g.traverse(o => { if (o.isMesh) meshes.push(o); });
     ctx.items = [];
     meshes.forEach(o => {
-      const nm = o.name || "", src = o.geometry, n = src.attributes.position.count;
+      const nm = o.name || (o.parent && o.parent.name) || "", src = o.geometry, n = src.attributes.position.count;
       if (n < 20) { o.material.dispose(); return; }
       if (/^Object_11$/.test(nm)) return;   // собственото пънче на аортата в препарата стърчи хоризонтално назад → махнато; дъгата продължава в процедурна низходяща аорта (VES ao)
       // собствено копие с обикновени Float32 масиви (кешът на ORG не се пипа)
       const geo = new T.BufferGeometry();
-      ["position", "normal", "color"].forEach(kk => { const at = src.attributes[kk]; if (!at) return; const is = at.itemSize, ar = new Float32Array(at.count * is);
-        for (let i = 0; i < at.count; i++) { ar[i * is] = at.getX(i); if (is > 1) ar[i * is + 1] = at.getY(i); if (is > 2) ar[i * is + 2] = at.getZ(i); if (is > 3) ar[i * is + 3] = at.getW(i); }
+      ["position", "normal", "color"].forEach(kk => { const at = src.attributes[kk]; if (!at) return; const is = at.itemSize, ar = new Float32Array(at.count * is), A = at.array,
+          q = at.normalized ? (A instanceof Uint8Array ? 1 / 255 : A instanceof Int8Array ? 1 / 127 : A instanceof Uint16Array ? 1 / 65535 : A instanceof Int16Array ? 1 / 32767 : 1) : 1;   // квантован GLB → float
+        for (let i = 0; i < at.count; i++) { ar[i * is] = at.getX(i) * q; if (is > 1) ar[i * is + 1] = at.getY(i) * q; if (is > 2) ar[i * is + 2] = at.getZ(i) * q; if (is > 3) ar[i * is + 3] = at.getW(i) * q; }
+        if (q !== 1 && kk === "normal") for (let i = 0; i < at.count; i++) { const x = ar[3 * i], y = ar[3 * i + 1], z = ar[3 * i + 2], l = Math.hypot(x, y, z) || 1; ar[3 * i] = x / l; ar[3 * i + 1] = y / l; ar[3 * i + 2] = z / l; }
         geo.setAttribute(kk, new T.BufferAttribute(ar, is)); });
       if (src.index) geo.setIndex(new T.BufferAttribute(Uint32Array.from(src.index.array), 1));
       if (!geo.attributes.normal) geo.computeVertexNormals();
@@ -373,7 +375,7 @@
       grp.add(mesh); ctx.items.push(mesh);
     });
     cavity(ctx, T);
-    try { vessels(ctx, T, grp); semilunar(ctx, T, grp); } catch (e) { console.warn("cardio-3d: vessels", e && e.message); }
+    try { vessels(ctx, T, grp); raWall(ctx, T, grp); semilunar(ctx, T, grp); } catch (e) { console.warn("cardio-3d: vessels", e && e.message); }
     try { buildFlow(ctx, T, sc); } catch (e) { console.warn("cardio-3d: flow", e && e.message); }
     ctx.real = true;
   }
@@ -508,7 +510,16 @@
   // белодробните вени — леко по P_ЛП (v-вълна). Без заемане на памет.
   // задната стена на ДП между устията на кухите вени: в препарата там има дупка (фон) → тъмна, влажна стена (като ендокарда)
 
-  // ---------- полулунни клапи (аортна, белодробна): по 3 платна в корена, видими през прозореца ----------
+  // задна стена на ДП: в препарата между застъпените части на стената има процеп (отпред през него се вижда фонът)
+  function raWall(ctx, T, grp) {
+    const g = new T.SphereGeometry(0.3, ctx.low ? 16 : 28, ctx.low ? 10 : 16, 0, Math.PI * 2, 0, Math.PI * 0.42);
+    g.rotateX(-Math.PI / 2); g.scale(1, 0.95, 0.35);   // плитка купа, отворена към зрителя
+    const n = g.attributes.position.count, cl = new Float32Array(n * 3); for (let i = 0; i < n; i++) cl.set(VCOL[0][1], 3 * i);   // цветът на лумена на вените
+    g.setAttribute("color", new T.BufferAttribute(cl, 3));
+    const m = ORG.material({ color: new T.Color(1, 1, 1) }, Object.assign({ vc: true }, ctx.orgOpt || {})); m.vertexColors = true; m.side = T.BackSide; if (m.clearcoat > 0) m.clearcoat = 0.1;   // само вътрешната (вдлъбнатата) страна: отпред затваря процепа в задната стена на ДП, отзад е невидима (не стърчи)
+    const w = new T.Mesh(g, m); w.position.set(-1.16, 0.47, -0.52);   // в дебелината на стената (вътрешна повърхност z ≈ −0,45, външна ≈ −0,6); процепът е ≈ 0,35 ед.
+     w.lookAt(w.position.x + 0.17, w.position.y, w.position.z + 0.985); grp.add(w);
+  }  // ---------- полулунни клапи (аортна, белодробна): по 3 платна в корена, видими през прозореца ----------
   // Платно k: шарнир (прикрепване) — U-образна линия по стената (най-ниско в средата, комисурите горе), свободен ръб:
   // затворена — от комисурата до оста (три ръба = „Y“, коаптация), тялото провиснало към камерата (под налягане отгоре);
   // отворена — ръбът е до стената (синусите), отворът е заоблен триъгълник. o = 0…1 (пружина по av_open / дясното време).
