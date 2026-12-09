@@ -166,21 +166,33 @@ function shStep(s,p,dt){const pre=p.pre||"norm";
     const el = box.firstElementChild;
     const get = () => { const r = getRaw() || {}; if (r.s) { S.s = r.s; S.p = r.p || S.p; } if (!S.s) S.s = M.init(S.p);
       let d = {}; try { d = M.derived(S.s, S.p); } catch (e) { d = {}; } return Object.assign({}, S.s, d, { p: S.p }); };
-    // сценарият „Златният час“: етап 1 = норма; от етап 2 тече кръвозагуба клас III, а от 30-ата min — кръв (пресет h3bld).
-    // Само ако потребителят не е избрал друг пресет; връщане на етап 1 пак дава норма.
+    // сценарият „Златният час“ (само ако потребителят не е избрал друг пресет):
+    // етап 1 = норма преди раната; етапи 2–6 = кръвозагуба клас III без лечение (пресет h3), хронологично;
+    // етап 7 = кръвопреливане 1,5 L от 90-ата min. Всеки етап е прозорец от моделното време [от, до] (min).
+    const WIN = [[0, 0], [0, 5], [5, 12], [12, 20], [20, 35], [35, 90], [90, 130]], SPAN = 10;   // ≈10 s реално на етап
+    const bldCtl = () => { const c = document.querySelectorAll("#zc1 .ctrl")[2], i = c && c.querySelector("input"); return i && +i.max === 3000 && +i.step === 250 ? i : null; };
+    const setBld = v => { const i = bldCtl(); if (i && +i.value !== v) { i.value = v; i.dispatchEvent(new Event("input")); } };
+    const pick = (sel, k) => { sel.value = k; sel.dispatchEvent(new Event("change")); };
     const story = () => {
       const g = window.__stg || {}, k = Object.keys(g).find(x => /shock/.test(x) && document.getElementById(x)), st = k && g[k].st, sel = document.getElementById("zPre");
-      if (!st || !sel) return;
-      if (st.i >= 1 && sel.value === "norm" && !story.user) { story.auto = 1; sel.value = "h3bld"; sel.dispatchEvent(new Event("change")); }
-      else if (st.i === 0 && story.auto && sel.value === "h3bld") { story.auto = 0; sel.value = "norm"; sel.dispatchEvent(new Event("change")); }
-      if (story.auto && !story.user && sel.value === "h3bld" && S.s) S.s.warp = S.s.t < 30 ? 1 : 10;   // 1 s = 1 min до 30-ата min, после 1 s = 10 min
+      if (!st || !sel || story.user) return;
+      const i = st.i;
+      if (i === 0) { if (story.auto && sel.value !== "norm") pick(sel, "norm"); story.auto = 0; story.last = 0; return; }
+      if (sel.value === "norm" || (story.auto && sel.value !== "h3")) { story.auto = 1; pick(sel, "h3"); }
+      if (sel.value !== "h3" || !S.s) return;
+      const [a, b] = WIN[i], t = S.s.t;
+      if (t > b + 0.5 && i < (story.last || 0)) { pick(sel, "h3"); story.last = i; return; }    // назад по етапите → отначало и бързо напред
+      story.last = i;
+      setBld(i === 6 && t >= a - 0.05 ? 1500 : 0);   // кръвта тръгва едва след превъртането до 90-ата min
+      if (!story.warpUser) S.s.warp = t < a - 0.05 ? Math.max(2, a - t) : t < b ? (b - a) / SPAN : 0.005;
     };
-    const onSel = e => { if (e.isTrusted) story.user = e.target.value !== "norm"; };
+    const onSel = e => { if (e.isTrusted && e.target && e.target.id === "zPre") story.user = e.target.value !== "norm"; };
+    const onClk = e => { const b = e.target && e.target.closest && e.target.closest("button"); if (e.isTrusted && b && /1 s =|Авто|Auto/.test(b.textContent)) story.warpUser = 1; };
     return { el, start() {
-      const iv = setInterval(story, 400); document.addEventListener("change", onSel, true);
+      const iv = setInterval(story, 300); document.addEventListener("change", onSel, true); document.addEventListener("click", onClk, true);
       let stop = () => {};
       try { const r = SEC3D[ID].mount(el, get); if (typeof r === "function") stop = r; } catch (e) { console.error(e); }
-      return () => { clearInterval(iv); document.removeEventListener("change", onSel, true); stop(); };
+      return () => { clearInterval(iv); document.removeEventListener("change", onSel, true); document.removeEventListener("click", onClk, true); stop(); };
     } };
   };
 })();

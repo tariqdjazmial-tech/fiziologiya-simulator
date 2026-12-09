@@ -21,7 +21,7 @@ function lookup(k){if(CACHE.has(k))return CACHE.get(k);let v=D[k];
   if(v==null&&/&(?:gt|lt|amp);/.test(k)){const u=k.replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&amp;/g,"&");if(u!==k&&D[u]!=null)v=D[u].replace(/&(?![a-z#]\w*;)/g,"&amp;").replace(/<(?=[\s\d=])/g,"&lt;")} // ключ от innerHTML: „&gt;“ в DOM, „>“ в речника
   if(v==null){v=null;if(MISS.size<60000)MISS.add(k)}
   if(CACHE.size<20000)CACHE.set(k,v);return v}
-window.T=s=>{if(LANG!=="en"||typeof s!=="string"||!HAS.test(s))return s;const v=lookup(norm(s));return v==null?s:v};
+window.T=s=>{if(LANG!=="en"||typeof s!=="string"||!HAS.test(s))return s;const k=norm(s),v=lookup(k);if(v!=null)return v;const r=D[s];if(r!=null){MISS.delete(k);CACHE.set(k,null);return r}return s};   // ключ с водещ/краен интервал (парче от изречение) — точно съвпадение
 if(LANG!=="en")return;
 document.documentElement.lang="en";
 // ---------- платна (2D графики и надписи в 3D) ----------

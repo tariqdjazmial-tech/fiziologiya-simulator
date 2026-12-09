@@ -43,8 +43,8 @@
   // ---------- текстове ----------
   const TX = {
     title: L("Златният час: шок и кръвозагуба в 3D", "The golden hour: shock and haemorrhage in 3D"),
-    intro: L("Пациент ≈70 kg лежи по гръб и кърви от дясната бедрена артерия. Тялото е полупрозрачно; сърцето, мозъкът, бъбреците, черният дроб и съдовете са в истински мащаб и място. Частиците в съдовете показват потока (не са в мащаб); капилярното легло е увеличено.",
-      "A ≈70 kg patient lies supine, bleeding from the right femoral artery. The body is translucent; the heart, brain, kidneys, liver and vessels are at true scale and position. Particles in the vessels show flow (not to scale); the capillary bed is magnified."),
+    intro: L("Сценарий: мъж на 35 години (≈70 kg) с прободна рана в дясното бедро — разкъсана е бедрената артерия. Кърви ≈100 mL/min, докато загуби 1,75 L (35 % от кръвта, клас III). Етапите следват времето след раната: кървене 0–5 min, барорефлекс 5–12, хормони 12–20, пълнене от тъканите 20–35, кислороден дълг 35–90 и кръвопреливане от 90-ата min. Времето е ускорено; часовникът е долу вляво. Ако отдолу избереш друг пресет (сепсис, кардиогенен…), сцената показва него.",
+      "Scenario: a 35-year-old man (≈70 kg) with a stab wound to the right thigh — the femoral artery is torn. He bleeds ≈100 mL/min until he has lost 1.75 L (35 % of his blood, class III). The stages follow the time since the injury: bleeding 0–5 min, baroreflex 5–12, hormones 12–20, refill from the tissues 20–35, oxygen debt 35–90 and transfusion from minute 90. Time is accelerated; the clock is at the bottom left. If you pick another preset below (sepsis, cardiogenic…), the scene shows that one."),
     introS: L("Опростен изглед: същите модели без отражения от среда и с матови материали.", "Simplified view: the same models without environment reflections and with matte materials."),
     load: L("Зареждане на модела…", "Loading the model…"),
     credit: L("3D: тяло MakeHuman (CC0); сърце — neshallads, мозък — pranktoy, бъбрек — thePersonS (CC BY 4.0); органи BodyParts3D © DBCLS (CC BY-SA 2.1 JP)",
@@ -55,7 +55,7 @@
     cap: L("Капиляр", "Capillary"), rbcL: L("Еритроцити", "Red cells"), isf: L("Тъканна течност", "Tissue fluid"), fib: L("Мускулно влакно", "Muscle fibre"),
     mus: L("Мускули", "Muscles"), chest: L("Гръден кош", "Chest"), bagB: L("Кръв", "Blood"), bagC: L("Кристалоид", "Crystalloid"), ivl: L("Венозен път", "IV line"),
     ph: [L("Норма", "Normal"), L("Компенсиран шок", "Compensated shock"), L("Прогресивен шок", "Progressive shock"), L("Необратим шок", "Irreversible shock"), L("Смърт", "Death")],
-    debt: L("O₂ дълг", "O₂ debt"),
+    debt: L("O₂ дълг", "O₂ debt"), after: L("след раната", "after the injury"),
     zMa: L("Макро", "Macro"), zMi: L("Микро", "Micro"),
     mArt: L("Артериола", "Arteriole"), mSmc: L("Гладка мускулатура", "Smooth muscle"), mSph: L("Прекапилярен сфинктер", "Precapillary sphincter"),
     mEndo: L("Ендотел", "Endothelium"), mMed: L("Медия", "Media"), mAdv: L("Адвентиция", "Adventitia"), mPlt: L("Тромбоцитна тапа", "Platelet plug"), mFib: L("Фибрин", "Fibrin"),
@@ -730,8 +730,8 @@ float shM=0.,wC=0.,wS=0.;
   }
   const tfmt = t => { t = Math.round(Math.max(0, num(t, 0))); if (t < 60) return Math.round(t) + " min"; const h = Math.floor(t / 60), m = Math.round(t - h * 60); return h + " h " + (m < 10 ? "0" : "") + m; };
   function hud(ctx, i, S) {
-    const H = ctx.hud, k = clamp(Math.round(num(S.phase, 0)), 0, 4), key = k + "|" + tfmt(S.t) + "|" + (window.PHYS_LANG || "");
-    if (key !== H.key) { H.key = key; H.dot.style.background = PH_C[k]; H.ph.textContent = TT(TX.ph[k]) + " · t = " + tfmt(S.t); }
+    const H = ctx.hud, k = clamp(Math.round(num(S.phase, 0)), 0, 4), key = k + "|" + tfmt(S.t) + "|" + Math.round(num(S.bled, 0) / 10) + "|" + (window.PHYS_LANG || "");
+    if (key !== H.key) { H.key = key; H.dot.style.background = PH_C[k]; const bl = num(S.bled, 0); const lo = num(S.p && S.p.loss, 0) > 0; H.ph.textContent = (lo ? tfmt(S.t) + " " + TT(TX.after) : "t = " + tfmt(S.t)) + (bl > 5 ? " · −" + fx(bl / 1000, 2) + " L (" + Math.round(bl / 50) + " %)" : "") + " · " + TT(TX.ph[k]); }
     const on = i === 5; if (on !== H.dbOn) { H.dbOn = on; H.db.style.display = on ? "" : "none"; }
     if (on && (ctx.fr % 8) === 0) { const D = num(S.D, 0); H.dl.textContent = TT(TX.debt) + ": " + fx(D / 1000, 1) + " / 7 L"; H.bar.style.width = clamp(D / 7000 * 100, 0, 100).toFixed(1) + "%"; }
   }
