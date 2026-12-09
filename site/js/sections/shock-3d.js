@@ -380,7 +380,7 @@ float shM=0.,wC=0.,wS=0.;
   const MPOS = [20, 15, 13];                      // микросцената (етап 5): на мястото на дясното бедро
   const FOC = [[-22, 16, 0, 152, 0.45, 0.88], [-4, 18, 6, 84, 0.55, 0.85], [-60, 16, 0, 60, 0.45, 0.78], [-50, 15, 0, 96, 0.4, 0.75], [MPOS[0], MPOS[1], MPOS[2], 92, 0.42, 1.2], [-15, 16, 0, 114, 0.5, 0.85], [-50, 66, -45, 200, 3.6, 1.15]];
   // телефон (портрет): тялото се гледа откъм краката, по диагонал на кадъра, за да влезе цялото
-  const FOCP = [[-6, 16, 2, 250, 1.18, 0.9], [-4, 15, 6, 140, 1.02, 0.85], [-60, 16, 0, 72, 0.6, 0.75], [-50, 15, 0, 118, 0.75, 0.68], [MPOS[0], MPOS[1], MPOS[2], 80, 0.32, 1.22], [-6, 15, 2, 225, 1.18, 0.86], [-50, 66, -45, 250, 3.6, 1.15]];
+  const FOCP = [[-6, 16, 2, 205, 1.18, 0.9], [-4, 15, 6, 140, 1.02, 0.85], [-60, 16, 0, 72, 0.6, 0.75], [-50, 15, 0, 118, 0.75, 0.68], [MPOS[0], MPOS[1], MPOS[2], 80, 0.32, 1.22], [-6, 15, 2, 190, 1.18, 0.86], [-50, 66, -45, 222, 3.6, 1.15]];
   // „прозорци“ в кожата по етап (рамка на тялото, cm): център и полуоси; извън тях кожата е почти плътна
   const WIN = [
     [[0, 30, 4], [17, 26, 40], [0, 73, 3], [11, 12, 30]],      // 1 норма: торс + глава
@@ -725,7 +725,7 @@ float shM=0.,wC=0.,wS=0.;
     if (SU.uC1) { const w = WIN[i] || WIN[0], k = 1 - Math.exp(-4 * dt), U4 = [SU.uC1.value, SU.uR1.value, SU.uC2.value, SU.uR2.value];
       for (let j = 0; j < 4; j++) { const v = U4[j], t = w[j]; v.x += (t[0] - v.x) * k; v.y += (t[1] - v.y) * k; v.z += (t[2] - v.z) * k; }
       SU.uOut.value = op.skin.x > 0.01 ? 0.9 : 0; }
-    SU.uBr.value = brA * (0.5 - 0.5 * Math.cos(2 * Math.PI * ctx.bph)); SU.uWo.value = 1; SU.uWb.value = clamp(num(S.bled, 0) / 1200, 0, 1);
+    SU.uBr.value = brA * (0.5 - 0.5 * Math.cos(2 * Math.PI * ctx.bph)); SU.uWo.value = (num(S.bled, 0) > 1 || num(S.Q_bleed, 0) > 0 || num(S.p && S.p.loss, 0) > 0) ? 1 : 0;   // рана само при кръвозагуба (не при септичен/кардиогенен/анафилактичен/неврогенен) SU.uWb.value = clamp(num(S.bled, 0) / 1200, 0, 1);
     // ---- съдове: пулсова вълна, синус ∝ PP, вени ∝ √(V/5000) (+ застой при висок RAP) ----
     const UA = ctx.UA, UV = ctx.UV; UA.uPh.value = ph; UA.uTb.value = Tb; UA.uAmp.value = dead ? 0 : 0.05 * clamp(PP / 41, 0, 2); UA.uPul.value = dead ? 0 : 0.32 * clamp(PP / 41, 0, 1.8);
     UA.uS.value = 1 + 0.12 * clamp(Ir, 0, 1); UA.uOp.value = 0.58;
@@ -850,12 +850,12 @@ float shM=0.,wC=0.,wS=0.;
   }
   // етикети по етап (точките са в рамката на тялото → свят)
   function labels(ctx, i, S) {
-    if (i === 0) { lh(ctx); labB(ctx, TX.brain, [0, 80.5, 3]); labB(ctx, TX.kid, [-6.5, 20, 6]); labB(ctx, TX.gut, [2, 13, 12.5]); labB(ctx, TX.liver, [-7.5, 29, 10]); labB(ctx, TX.skin, [-16, -30, 6]); }
-    else if (i === 1) { if (ctx.woundB) label(ctx, TX.wound, ctx._d.copy(ctx.woundB).add(ctx._c.set(0, 0, 2.2)).applyMatrix4(ctx.gB.matrixWorld)); labB(ctx, TX.ivc, [-2.2, 22, 5.2]); labB(ctx, TX.fv, [-12.3, -32, 4]); lh(ctx); }
+    if (i === 0) { const nar = ctx.G.cv.clientWidth < 520; lh(ctx); labB(ctx, TX.brain, [0, 80.5, 3]); if (!nar) { labB(ctx, TX.kid, [6.5, 20, 6]); labB(ctx, TX.gut, [2, 13, 12.5]); } labB(ctx, TX.liver, [-7.5, 29, 10]); labB(ctx, TX.skin, [-16, -30, 6]); }
+    else if (i === 1) { if (ctx.woundB && ctx.skinU && ctx.skinU.uWo.value > 0) label(ctx, TX.wound, ctx._d.copy(ctx.woundB).add(ctx._c.set(0, 0, 2.2)).applyMatrix4(ctx.gB.matrixWorld)); labB(ctx, TX.ivc, [-2.2, 22, 5.2]); labB(ctx, TX.fv, [-12.3, -32, 4]); lh(ctx); }
     else if (i === 2) { labB(ctx, TX.sinus, [-2.8, 61.2, 2.2]); labB(ctx, TX.vag, [-3.0, 54, 4.5]); labB(ctx, TX.symc, [-3.2, 38, 0.0]); lh(ctx); labB(ctx, TX.skin, [-24, 26, -3]); }
     else if (i === 3) { labB(ctx, TX.kid, [-6.6, 18.5, 2.5]); labB(ctx, TX.adr, [-4.5, 26.8, 2]); labB(ctx, TX.pit, [0, 70.3, 5]); labB(ctx, TX.ure, [-3.6, 10, 3.2]); }
     else if (i === 4) { const m = ctx.gM.matrixWorld; label(ctx, TX.cap, ctx._d.set(-30, 6, 4).applyMatrix4(m)); label(ctx, TX.fib, ctx._d.set(10, 29.5, 20).applyMatrix4(m)); label(ctx, TX.isf, ctx._d.set(28, 10, 10).applyMatrix4(m)); label(ctx, TX.rbcL, ctx._d.set(-55, -7, 3).applyMatrix4(m)); }
-    else if (i === 5) { labB(ctx, TX.mus, [-14, -25, 8]); labB(ctx, TX.gut, [2, 13, 12.5]); labB(ctx, TX.chest, [0, 38, 13.5]); lh(ctx); }
+    else if (i === 5) { labB(ctx, TX.mus, [-14, -25, 8]); labB(ctx, TX.gut, [6, 10, 12]); labB(ctx, TX.chest, [-9, 44, 11]); lh(ctx); }
     else { if (ctx.ivBags) { const b0 = ctx.ivBags[0].fl.position, b1 = ctx.ivBags[1].fl.position; label(ctx, TX.bagB, ctx._d.set(b0.x, 112, b0.z)); label(ctx, TX.bagC, ctx._d.set(b1.x, 112, b1.z)); } if (ctx.ivSiteW) label(ctx, TX.ivl, ctx._d.copy(ctx.ivSiteW).add(ctx._c.set(0, 3, 0))); lh(ctx); }
   }
   function lh(ctx) { if (ctx.heartW) label(ctx, TX.heart, ctx._d.copy(ctx.heartW)); else labB(ctx, TX.heart, [3, 37, 6]); }
