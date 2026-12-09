@@ -5995,7 +5995,7 @@ function viewLungMech(main){
   $("#lmPl").onclick=()=>{st.play^=1;$("#lmPl").textContent=st.play?"⏸︎ Пауза":"▶︎ Пусни"};$("#lmSp").onchange=e=>st.sp=+e.target.value;
   // ---- дишане ----
   const step=dt=>{const p=par(),T=60/p.RR,Ti=T/3,n=6,h=dt/n;for(let i=0;i<n;i++){ph+=h;if(ph>=T)ph-=T;insp=ph<Ti;
-      flow=insp?p.VT*Math.PI/(2*Ti)*Math.sin(Math.PI*ph/Ti):-V/Math.max(D.tauE,0.6)*(1-Math.exp(-(ph-Ti)/0.25));V=Math.max(0,Math.min(D.TLC-D.FRC,V+flow*h))}tt+=dt};
+      flow=insp?p.VT*Math.PI/(2*Ti)*Math.sin(Math.PI*ph/Ti):-V/Math.max(D.tauE,Math.min(0.6,(T-Ti)/5))*(1-Math.exp(-(ph-Ti)/0.25));V=Math.max(0,Math.min(D.TLC-D.FRC,V+flow*h))}tt+=dt};
   const pr=()=>{const p=par(),Palv=-p.R*flow,Ptp=5+V/(D.CL/(p.ptx?0.5:1)),Ppl=Palv-Ptp;return {Palv,Ptp,Ppl}};
   // ---- спирометър ----
   let sp={buf:[],t:0,mode:"tid",m0:0,v:0,last:null,fv:null};
