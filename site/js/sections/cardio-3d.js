@@ -67,8 +67,8 @@
   // ---------- текстове (BG → EN) ----------
   const TX = {
     title: L("Сърдечен цикъл в 3D: фазите и клапите", "Cardiac cycle in 3D: phases and valves"),
-    intro: L("Фронтален (4-кухинен) разрез на истинско човешко сърце — фотограметрия на препарат, истински мащаб. Всяка от 7-те фази е отделен етап: камерата приближава клапите, които се отварят или затварят, а панелът вляво показва МК, ТК, АК и БК (отворена/затворена; S1 и S2 при затваряне). Стените се движат по модела: основата слиза към върха, стената се удебелява, лека торзия. Пътят на кръвта е начертан с ленти като при 4D flow ЯМР (червено — ляво сърце, синьо — дясно, розово — регургитация; ширината ∝ дебита). Аортата и белодробният ствол са с отворена предна стена на корена, за да се виждат трите полулунни платна; дъгата на аортата (с брахиоцефалния ствол, лявата обща каротидна и лявата подключична артерия) продължава в низходящата част на препарата. Опростено: корените са малко над истинското си място (то е в отстранената предна половина), а дясното сърце следва нормален профил по времето на лявото.",
-      "Frontal (four-chamber) cut through a real human heart — photogrammetry of a specimen, true scale. Each of the 7 phases is a separate stage: the camera zooms in on the valves that open or close, and the panel on the left shows the MV, TV, AV and PV (open/closed; S1 and S2 on closure). The walls move according to the model: the base descends towards the apex, the wall thickens, with slight twist. The path of blood is traced with ribbons as in 4D flow MRI (red — left heart, blue — right heart, pink — regurgitation; width ∝ flow rate). The aorta and pulmonary trunk have the front wall of the root opened so the three semilunar cusps are visible; the aortic arch (with the brachiocephalic trunk, left common carotid and left subclavian arteries) continues into the descending part of the specimen. Simplified: the roots sit slightly above their true position (which lies in the removed front half), and the right heart follows a normal profile timed by the left."),
+    intro: L("Фронтален (4-кухинен) разрез на истинско човешко сърце — фотограметрия на препарат, истински мащаб. Всяка от 7-те фази е отделен етап: камерата приближава клапите, които се отварят или затварят, а панелът вляво показва МК, ТК, АК и БК (отворена/затворена; S1 и S2 при затваряне). Стените се движат по модела: основата слиза към върха, стената се удебелява, лека торзия. Пътят на кръвта е начертан с ленти като при 4D flow ЯМР (червено — ляво сърце, синьо — дясно, розово — регургитация; ширината ∝ дебита). Аортата и белодробният ствол са с отворена предна стена на корена, за да се виждат трите полулунни платна; дъгата на аортата (с брахиоцефалния ствол, лявата обща каротидна и лявата подключична артерия) минава назад и слиза зад лявото предсърдие като низходяща аорта. Опростено: корените са малко над истинското си място (то е в отстранената предна половина), а дясното сърце следва нормален профил по времето на лявото.",
+      "Frontal (four-chamber) cut through a real human heart — photogrammetry of a specimen, true scale. Each of the 7 phases is a separate stage: the camera zooms in on the valves that open or close, and the panel on the left shows the MV, TV, AV and PV (open/closed; S1 and S2 on closure). The walls move according to the model: the base descends towards the apex, the wall thickens, with slight twist. The path of blood is traced with ribbons as in 4D flow MRI (red — left heart, blue — right heart, pink — regurgitation; width ∝ flow rate). The aorta and pulmonary trunk have the front wall of the root opened so the three semilunar cusps are visible; the aortic arch (with the brachiocephalic trunk, left common carotid and left subclavian arteries) passes backwards and descends behind the left atrium as the descending aorta. Simplified: the roots sit slightly above their true position (which lies in the removed front half), and the right heart follows a normal profile timed by the left."),
     introS: L("Същият 4-кухинен препарат с по-проста светлина (без отражения от среда). Всяка фаза е отделен етап; клапите (МК, ТК и трите полулунни платна на АК и БК) се отварят и затварят по модела, а панелът вляво показва кои са отворени. Пътят на кръвта е показан с ленти (4D flow) — от кухите и белодробните вени до аортата и белодробния ствол. Всяка фаза се пуска забавено от последния цикъл.",
       "The same four-chamber specimen with simpler lighting (no environment reflections). Each phase is a separate stage; the valves (MV, TV and the three semilunar cusps of the AV and PV) open and close according to the model, and the panel on the left shows which are open. The path of blood is shown with ribbons (4D flow) — from the venae cavae and pulmonary veins to the aorta and pulmonary trunk. Each phase is replayed in slow motion from the last cycle."),
     mA: L("Фазите", "The phases"), mB: L("Криви и клапи", "Curves and valves"), cA: L("Един удар", "One beat"), cB: L("Wiggers, PV, патология", "Wiggers, PV, pathology"),
@@ -305,6 +305,7 @@
     meshes.forEach(o => {
       const nm = o.name || "", src = o.geometry, n = src.attributes.position.count;
       if (n < 20) { o.material.dispose(); return; }
+      if (/^Object_11$/.test(nm)) return;   // собственото пънче на аортата в препарата стърчи хоризонтално назад → махнато; дъгата продължава в процедурна низходяща аорта (VES ao)
       // собствено копие с обикновени Float32 масиви (кешът на ORG не се пипа)
       const geo = new T.BufferGeometry();
       ["position", "normal", "color"].forEach(kk => { const at = src.attributes[kk]; if (!at) return; const is = at.itemSize, ar = new Float32Array(at.count * is);
@@ -679,8 +680,8 @@ void capTissue(vec3 p, inout vec3 col, inout float rough, out float w, out vec2 
   // Сцена: +y основа (горе), +x лява страна на пациента (ЛК), +z напред (към зрителя), −z назад; 1 ед. ≈ 3,7 cm.
   // Аорта: коренът (синусите на Валсалва) стъпва върху покрива на предсърдията, предната му стена е изрязана („прозорец“ — win:
   // [y0, y1, q, мекота]: дъгата z > q·r по пръстена е отстранена) и вътре се виждат трите платна на аортната клапа. Възходящата аорта
-  // върви нагоре и вдясно (за пациента), дъгата минава отпред-назад и наляво и се свързва с тръбата на препарата горе вдясно
-  // (низходящата част на дъгата, срязана от равнината). От дъгата — късо отрязани брахиоцефален ствол, лява обща каротидна и лява
+  // върви нагоре и вдясно (за пациента), дъгата минава отпред-назад и наляво и слиза зад ЛП като низходяща аорта
+  // (собственото пънче на препарата е махнато). От дъгата — късо отрязани брахиоцефален ствол, лява обща каротидна и лява
   // подключична артерия. Белодробният ствол е пред и вляво от аортата, по-тесен; с прозорец и трите платна на белодробната клапа;
   // минава назад под дъгата и се дели на дясна (зад възходящата аорта и ГКВ) и лява бел. артерия.
   // Опростено: корените са показани малко над истинското им ниво (истинските са пред среза, в отстранената половина).
@@ -694,14 +695,14 @@ void capTissue(vec3 p, inout vec3 col, inout float rough, out float w, out vec2 
     { id: "ripv", a: 0, ri: 0.165, ro: 0.2, fl: 0.25, e1: [0, 0, 1.1], el: 0.75, p: [[-0.4, 0.92, -0.55], [-0.6, 0.9, -1.2], [-0.92, 0.88, -1.9], [-1.4, 0.86, -2.1]] },
     { id: "lspv", a: 0, ri: 0.165, ro: 0.2, fl: 0.25, e1: [0, 0, 1.1], el: 0.75, p: [[0.45, 1.2, -0.52], [0.85, 1.25, -0.82], [1.3, 1.29, -1.03], [1.72, 1.31, -1.16]] },
     { id: "lipv", a: 0, ri: 0.165, ro: 0.2, fl: 0.25, e1: [0, 0, 1.1], el: 0.75, p: [[0.4, 0.85, -0.55], [0.85, 0.8, -0.85], [1.3, 0.76, -1.08], [1.72, 0.73, -1.2]] },
-    { id: "ao", a: 1, ri: 0.285, ro: 0.335, fl: 0.08, win: [1.2, 2.16, 0.15, 0.08, 0.4], rs: [[0, 1.06], [0.08, 1.14], [0.16, 1.1], [0.23, 1.0], [0.8, 1.02], [1, 1.16]],
-      p: [[-0.5, 1.3, -0.1], [-0.52, 1.75, -0.05], [-0.55, 2.1, 0.02], [-0.45, 2.36, 0.1], [-0.18, 2.52, 0.18], [0.2, 2.55, 0.24], [0.55, 2.45, 0.3], [0.8, 2.27, 0.35], [0.92, 2.07, 0.33], [0.87, 1.9, 0.17]] },
-    { id: "bct", a: 1, ri: 0.14, ro: 0.17, fl: 0.4, e1: [-0.25, 1, 0.3], p: [[-0.36, 2.36, 0.12], [-0.46, 2.66, 0.14], [-0.55, 2.84, 0.15]] },
-    { id: "lcca", a: 1, ri: 0.095, ro: 0.12, fl: 0.45, e1: [0, 1, 0.3], p: [[0.06, 2.54, 0.22], [0.08, 2.8, 0.22], [0.1, 2.93, 0.22]] },
-    { id: "lsa", a: 1, ri: 0.11, ro: 0.14, fl: 0.45, e1: [0.3, 1, 0.2], p: [[0.42, 2.47, 0.28], [0.5, 2.74, 0.26], [0.58, 2.89, 0.24]] },
+    { id: "ao", a: 1, ri: 0.285, ro: 0.335, fl: 0.08, win: [1.2, 2.16, 0.15, 0.08, 0.4], rs: [[0, 1.06], [0.045, 1.14], [0.09, 1.1], [0.13, 1.0], [0.55, 1.0], [1, 0.9]],
+      p: [[-0.5, 1.3, -0.1], [-0.52, 1.75, -0.05], [-0.55, 2.1, 0.02], [-0.45, 2.4, 0.05], [-0.18, 2.62, 0.0], [0.15, 2.7, -0.3], [0.42, 2.66, -0.72], [0.55, 2.42, -1.18], [0.52, 2.0, -1.6], [0.46, 1.45, -1.85], [0.42, 0.85, -1.92], [0.4, 0.3, -1.92]] },   // дъгата отива назад и наляво → низходяща аорта зад ЛП
+    { id: "bct", a: 1, ri: 0.14, ro: 0.17, fl: 0.4, e1: [-0.25, 1, 0.3], p: [[-0.3, 2.55, 0.03], [-0.42, 2.9, 0.05], [-0.5, 3.08, 0.06]] },
+    { id: "lcca", a: 1, ri: 0.095, ro: 0.12, fl: 0.45, e1: [0, 1, 0.3], p: [[0.0, 2.68, -0.15], [0.03, 2.98, -0.17], [0.05, 3.12, -0.18]] },
+    { id: "lsa", a: 1, ri: 0.11, ro: 0.14, fl: 0.45, e1: [0.3, 1, 0.2], p: [[0.3, 2.69, -0.52], [0.38, 2.98, -0.6], [0.44, 3.13, -0.64]] },
     // белодробният ствол продължава в лявата бел. артерия (rs: радиус по дължината); дясната излиза от него (fl < 0: устие, конус от оста)
     { id: "pt", a: 1, ri: 0.28, ro: 0.32, fl: 0.06, win: [1.1, 1.92, 0.15, 0.07, 0.45], e1: [0.3, 0, 1.2], rs: [[0, 1.04], [0.1, 1.1], [0.2, 1.0], [0.4, 1.0], [0.5, 0.82], [1, 0.78]],
-      p: [[0.14, 1.15, 0.04], [0.14, 1.5, 0.08], [0.16, 1.84, 0.02], [0.22, 1.98, -0.25], [0.32, 2.02, -0.58], [0.6, 2.06, -0.92], [0.95, 2.05, -1.18], [1.2, 2.03, -1.32]] },
+      p: [[0.14, 1.15, 0.04], [0.14, 1.5, 0.08], [0.16, 1.84, 0.02], [0.22, 1.98, -0.25], [0.32, 2.02, -0.58], [0.6, 2.04, -0.92], [0.98, 1.98, -1.12], [1.25, 1.95, -1.22]] },
     { id: "rpa", a: 1, ri: 0.2, ro: 0.235, fl: -0.3, e1: [-0.3, 0, 1.2], p: [[0.42, 2.03, -0.72], [-0.3, 2.02, -1.02], [-0.9, 2.0, -1.38], [-1.25, 1.98, -1.62]] }
   ];
   const VI = {}; VES.forEach((v, i) => { VI[v.id] = i; });
@@ -726,7 +727,7 @@ void capTissue(vec3 p, inout vec3 col, inout float rough, out float w, out vec2 
     L.push({ k: 1, a: 1, b: 1, p: vesM("svc", 0, true).concat([[0.42, -0.78, null, 0], [0.55, -0.56, null, 0.55], [0.56, -0.3, null, 1], [0.58, 0.0, null, 1], [0.58, 0.36, null, 1], [0.5, 0.7, null, 1.25], [0.38, 0.76, null, 1.6], [0.29, 0.5, null, 2], [0.23, 0.2, null, 2], [0.2, 0.0, null, 2]]).concat(PT) });
     L.push({ k: 1, a: 1, b: 1, p: vesM("ivc", 0, true).concat([[0.56, -0.38, null, 0.6], [0.42, -0.3, null, 1], [0.38, -0.04, null, 1], [0.4, 0.3, null, 1], [0.37, 0.56, null, 1.3], [0.3, 0.46, null, 1.7], [0.25, 0.22, null, 2], [0.22, 0.02, null, 2]]).concat(PA2) });
     // по оста на съда от корена до свободния край (стената ги скрива; виждат се в прозореца на корена, над платната)
-    L.push({ k: 0, a: 1, b: 1, p: vesM("ao", 2) });                                       // корен → възходяща аорта → дъга → низходяща (препаратът)
+    L.push({ k: 0, a: 1, b: 1, p: vesM("ao", 2) });                                       // корен → възходяща аорта → дъга → низходяща аорта
     L.push({ k: 1, a: 1, b: 1, p: vesM("pt", 2) });                                       // корен → ствол → лява бел. артерия
     L.push({ k: 1, a: 1, b: 1, hq: true, p: vesM("pt", 2, false, 0, 4).concat(vesM("rpa", 2, false, 1)) });   // → дясна бел. артерия
     fan.forEach(o => L.push({ k: 2, a: 0, b: 1, p: [[-0.32, -0.04, null, 0], [-0.33, -0.3, null, 0], [-0.34 + 0.05 * o, -0.5, null, 0], [-0.35 + 0.13 * o, -0.72, null, 0], [-0.36 + 0.2 * o, -0.88, null, 0]] }));
