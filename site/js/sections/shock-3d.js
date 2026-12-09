@@ -436,7 +436,7 @@ float shM=0.,wC=0.,wS=0.;
       foc: ph ? FOCP : FOC,
       legend: legRows(0), stages: STG,
       build(G, T, ctx) { build(G, T, ctx, H); },
-      update(ctx, i, u, dt, tAbs) { if (!ctx.dead && !H.dead) update(ctx, i, u, dt, tAbs); },
+      update(ctx, i, u, dt, tAbs) { if (ctx.dead || H.dead) return; try { update(ctx, i, u, dt, tAbs); } catch (e) { if (!ctx.errLogged) { ctx.errLogged = 1; console.error("shock-3d update:", e); } } },   // грешка в един кадър не спира анимацията
       labels(ctx) { return ctx.dead || !ctx.labOut ? [] : ctx.labOut; },
       stats(ctx, i) { return ctx.dead || !ctx.S ? [] : stats(ctx, i); }
     };
@@ -741,7 +741,7 @@ float shM=0.,wC=0.,wS=0.;
   function labB(ctx, txt, p) { label(ctx, txt, ctx.wv(p, ctx._d)); }
   function update(ctx, i, u, dt, tAbs) {
     const T = ctx.T, S = ctx.S = ctx.get() || {}, low = ctx.low; dt = Math.min(0.05, Math.max(0, dt)); ctx.fr++;
-    ctx.ready = ctx.ok.body; if (i !== ctx.si) { ctx.si = i; mzEnter(ctx, i); legend(ctx, i); }
+    if (i !== ctx.si) { ctx.si = i; mzEnter(ctx, i); legend(ctx, i); }
     const dead = num(S.dead, 0) > 0.5 || num(S.phase, 0) >= 4;
     const HR = clamp(num(S.HR, 72), 20, 220), SV = num(S.SV, 69), CO = clamp(num(S.CO, 5), 0, 15), V = clamp(num(S.V, 5000), 1500, 7500), Ir = clamp(num(S.Ir, 0), 0, 1.2);
     const PP = clamp(num(S.PP, 41), 0, 90), RAP = num(S.RAP, 0), SBP = clamp(num(S.SBP, 120), 0, 220), co5 = CO / 5;
@@ -960,7 +960,7 @@ float shM=0.,wC=0.,wS=0.;
   }
   function mzUpd(ctx, i) {
     const z = ctx.mz, t = now() - z.t0;
-    if (z.st === "macro") { if (z.auto && ctx.ready && t > (window.__SHOCK_HOLD || MZ.hold)) mzGo(ctx, i); }
+    if (z.st === "macro") { if (z.auto && ctx.ok.body && t > (window.__SHOCK_HOLD || MZ.hold)) mzGo(ctx, i); }
     else if (z.st === "fly") { if (t > MZ.fly && (ctx.G.cam.position.distanceTo(ctx.mzF.p) < MZ.rC * 1.6 || t > 6)) { z.st = "out"; z.t0 = now(); const f = ctx.mzF; ctx.G.flyTo(f.p.x, f.p.y, f.p.z, MZ.rC * 0.55, f.th, f.phi); } }
     else if (z.st === "out") { mzOp(ctx, 1 - clamp(t / MZ.out, 0, 1)); if (t >= MZ.out) mzSwap(ctx, i, true); }
     else if (z.st === "in" || z.st === "bin") { mzOp(ctx, clamp(t / MZ.inn, 0, 1)); if (t >= MZ.inn) z.st = z.st === "in" ? "micro" : "macro"; }
