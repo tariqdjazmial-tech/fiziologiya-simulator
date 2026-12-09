@@ -373,7 +373,7 @@
       grp.add(mesh); ctx.items.push(mesh);
     });
     cavity(ctx, T);
-    try { vessels(ctx, T, grp); raWall(ctx, T, grp); semilunar(ctx, T, grp); } catch (e) { console.warn("cardio-3d: vessels", e && e.message); }
+    try { vessels(ctx, T, grp); semilunar(ctx, T, grp); } catch (e) { console.warn("cardio-3d: vessels", e && e.message); }
     try { buildFlow(ctx, T, sc); } catch (e) { console.warn("cardio-3d: flow", e && e.message); }
     ctx.real = true;
   }
@@ -507,14 +507,7 @@
   // по изтласкването на ДК (видимостта на дясната лента, пружина); кухите вени — леко при предсърдната систола (e_la, a-вълна);
   // белодробните вени — леко по P_ЛП (v-вълна). Без заемане на памет.
   // задната стена на ДП между устията на кухите вени: в препарата там има дупка (фон) → тъмна, влажна стена (като ендокарда)
-  function raWall(ctx, T, grp) {
-    const g = new T.SphereGeometry(0.62, ctx.low ? 16 : 28, ctx.low ? 10 : 16, 0, Math.PI * 2, 0, Math.PI * 0.42);
-    g.rotateX(-Math.PI / 2); g.scale(1, 0.85, 0.45);   // плитка купа, отворена към зрителя
-    const n = g.attributes.position.count, cl = new Float32Array(n * 3); for (let i = 0; i < n; i++) cl.set(VCOL[0][1], 3 * i);   // цветът на лумена на вените
-    g.setAttribute("color", new T.BufferAttribute(cl, 3));
-    const m = ORG.material({ color: new T.Color(1, 1, 1) }, Object.assign({ vc: true }, ctx.orgOpt || {})); m.vertexColors = true; m.side = T.DoubleSide; if (m.clearcoat > 0) m.clearcoat = 0.1;
-    const w = new T.Mesh(g, m); w.position.set(-1.3, 0.46, -1.45); w.lookAt(w.position.x + 0.17, w.position.y, w.position.z + 0.985); grp.add(w);
-  }
+
   // ---------- полулунни клапи (аортна, белодробна): по 3 платна в корена, видими през прозореца ----------
   // Платно k: шарнир (прикрепване) — U-образна линия по стената (най-ниско в средата, комисурите горе), свободен ръб:
   // затворена — от комисурата до оста (три ръба = „Y“, коаптация), тялото провиснало към камерата (под налягане отгоре);
