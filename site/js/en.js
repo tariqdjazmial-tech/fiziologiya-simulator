@@ -17,3 +17,5 @@ Object.assign(window.__EN,{"Шок и кръвозагуба":"Shock and blood l
 Object.assign(window.__EN,{"Механика на дишането: обеми, комплайънс, спирометрия — PhysioNova":"Mechanics of breathing: volumes, compliance, spirometry — PhysioNova"});
 Object.assign(window.__EN,{"Газообмен, V/Q и транспорт на O₂ и CO₂ — PhysioNova":"Gas exchange, V/Q and transport of O₂ and CO₂ — PhysioNova"});
 Object.assign(window.__EN,{"Регулация на дишането: център и хеморецептори — PhysioNova":"Control of breathing: respiratory centre and chemoreceptors — PhysioNova","спокойно дишане":"quiet breathing","хиперпнея":"hyperpnoea","хиперпнея (задържан CO₂)":"hyperpnoea (CO₂ retention)"});
+Object.assign(window.__EN,{"Гломерулна филтрация, клирънс — PhysioNova":"Glomerular filtration, clearance — PhysioNova","нетно филтрационно налягане":"net filtration pressure","Macula densa":"Macula densa"});
+Object.assign(window.__EN,{"<i class=\"box\" style=\"background:rgba(28,126,214,.2)\"></i>нетно филтрационно налягане":"<i class=\"box\" style=\"background:rgba(28,126,214,.2)\"></i>net filtration pressure"});
