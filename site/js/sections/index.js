@@ -15,6 +15,7 @@ window.PHYS_SECTIONS = [
   "shock-3d", "shock",
   "lungmech-3d", "lungmech",
   "gasx-3d", "gasx",
+  "respreg-3d", "respreg",
 ].concat(window.__SECTIONS_EXTRA || []); // __SECTIONS_EXTRA: само за тест (addInitScript), преди темата да се включи за всички
 (function () {
   "use strict";
