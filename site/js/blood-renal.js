@@ -340,7 +340,7 @@ function viewBloodGroups(main){
     $("#bgTN").innerHTML=C.ok?`<b>Съвместимо.</b> ${prod==="rbc"?`Еритроцитите на донора (${nm(d)}) нямат антиген, срещу който реципиентът има антитела.`:`Плазмата на донора (${nm(d)}) няма антитела срещу еритроцитите на реципиента.`}`:
       `<b>Несъвместимо!</b> ${prod==="rbc"?(!C.abo?`Анти-${!bgAnt(r).A&&bgAnt(d).A?"A":"B"} антителата (IgM) на реципиента свързват еритроцитите на донора, активират комплемента → остра интраваскуларна хемолиза: треска, болка в кръста, хемоглобинурия, шок, ДИК, бъбречна недостатъчност.`:`Rh+ еритроцити в Rh− реципиент: първия път антитела още няма, но се образуват анти-D (IgG) — при следващо преливане или бременност следва хемолиза.`):`Антителата в плазмата на донора реагират с еритроцитите на реципиента.`}`;
     const ab=g=>g.replace(/[+-]/,"");let h=`<table class="small" style="border-collapse:collapse;margin-top:8px"><tr><td style="padding:3px 6px">донор ↓ / реципиент →</td>${BG_ALL.map(x=>`<td style="padding:3px 6px;font-weight:700">${x.replace("-","−")}</td>`).join("")}</tr>`;
-    BG_ALL.forEach(dd=>{h+=`<tr><td style="padding:3px 6px;font-weight:700">${dd.replace("-","−")}</td>`+BG_ALL.map(rr=>{const c=bgCompat(dd,rr,prod),cur=dd===d&&rr===r;return `<td style="padding:3px 6px;text-align:center;background:${c.ok?"rgba(43,138,90,.16)":"rgba(192,40,58,.10)"};${cur?"outline:2px solid var(--ink)":""}">${c.ok?"✓":"✗"}</td>`}).join("")+"</tr>"});
+    BG_ALL.forEach(dd=>{h+=`<tr><td style="padding:3px 6px;font-weight:700">${dd.replace("-","−")}</td>`+BG_ALL.map(rr=>{const c=bgCompat(dd,rr,prod),cur=dd===d&&rr===r;return `<td style="padding:3px 6px;text-align:center;background:${c.ok?"rgba(10,96,214,.14)":"rgba(192,40,58,.10)"};${cur?"outline:2px solid var(--ink)":""}">${c.ok?"✓":"✗"}</td>`}).join("")+"</tr>"});
     $("#bgM").innerHTML=h+"</table>"}
   ["#bgD","#bgR"].forEach(s=>$(s).onchange=trans);
   function drawTrans(){const c=rcv($("#bgT"));if(!c)return;const {g,W,H}=c,k=Math.min(W/700,H/150);g.save();g.translate((W-700*k)/2,(H-150*k)/2);g.scale(k,k);
@@ -452,7 +452,7 @@ function viewGFR(main){
    <div class="stats" id="gfS" style="margin-top:8px"></div>
    <div class="note" id="gfN" style="min-height:4.6em"></div>
    <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px"><canvas class="plot" id="gfA" style="height:220px"></canvas><canvas class="plot" id="gfP" style="height:220px"></canvas></div>
-   <div class="legend"><span><i style="background:var(--accent)"></i>GFR</span><span><i style="background:var(--accent2)"></i>бъбречен кръвоток / 10</span><span><i class="dash" style="border-color:var(--muted)"></i>без авторегулация</span><span><i style="background:var(--accent4)"></i>P<sub>GC</sub></span><span><i style="background:var(--accent5)"></i>P<sub>B</sub> + π<sub>GC</sub></span><span><i class="box" style="background:rgba(43,138,90,.2)"></i>нетно филтрационно налягане</span></div>
+   <div class="legend"><span><i style="background:var(--accent)"></i>GFR</span><span><i style="background:var(--accent2)"></i>бъбречен кръвоток / 10</span><span><i class="dash" style="border-color:var(--muted)"></i>без авторегулация</span><span><i style="background:var(--accent4)"></i>P<sub>GC</sub></span><span><i style="background:var(--accent5)"></i>P<sub>B</sub> + π<sub>GC</sub></span><span><i class="box" style="background:rgba(28,126,214,.2)"></i>нетно филтрационно налягане</span></div>
    <div class="grid2" style="grid-template-columns:1fr 1fr"><div id="gfc1"></div><div id="gfc2"></div></div></div>
   <div class="card" style="padding:10px"><h3 style="margin-top:0">Клирънс: какво става с веществото</h3>
    <div class="btns"><div class="toggle" id="clT">${Object.entries(CL_SUB).map(([k,v])=>`<button data-s="${k}">${v.n}</button>`).join("")}</div></div>
@@ -494,7 +494,7 @@ function viewGFR(main){
   function upd(){R=gfrSolve(par());const p=par();
     $("#gfS").innerHTML=statsHTML([["GFR",fmt(R.GFR,0)+" mL/min"],["Бъбречен кръвоток",fmt(R.RBF,0)+" mL/min"],["Плазмен кръвоток",fmt(R.RPF,0)+" mL/min"],["Филтрационна фракция",fmt(R.FF,2)],["P<sub>GC</sub>",fmt(R.Pgc,0)+" mmHg"],["π<sub>GC</sub> в началото / края",fmt(piLP(p.prot),0)+" / "+fmt(R.piE,0)+" mmHg"],["Аферентно съпротивление",fmt(R.Ra/GFR_RA0*100,0)+" %"],["Филтрат за денонощие",fmt(R.GFR*1.44,0)+" L"]]);
     const xs=[],g1=[],r1=[],g0=[];for(let m=40;m<=200;m+=4){const a=gfrSolve(Object.assign({},p,{map:m,auto:true})),b=gfrSolve(Object.assign({},p,{map:m,auto:false}));xs.push(m);g1.push(a.GFR);r1.push(a.RBF/10);g0.push(b.GFR)}
-    plot($("#gfA"),{xmin:40,xmax:200,ymin:0,ymax:Math.max(200,Math.ceil(Math.max(...g1,...r1,R.GFR)/50)*50),xlabel:"САН, mmHg",ylabel:"mL/min",shade:[{x0:75,x1:160,color:"rgba(43,138,90,.08)"}],series:[{x:xs,y:g0,color:css("--muted"),width:1.4,dash:[5,4]},{x:xs,y:r1,color:css("--accent2"),width:2},{x:xs,y:g1,color:css("--accent"),width:2.4}],marks:[{x:p.map,y:R.GFR,color:css("--ink"),label:"сега"}]});
+    plot($("#gfA"),{xmin:40,xmax:200,ymin:0,ymax:Math.max(200,Math.ceil(Math.max(...g1,...r1,R.GFR)/50)*50),xlabel:"САН, mmHg",ylabel:"mL/min",shade:[{x0:75,x1:160,color:"rgba(28,126,214,.08)"}],series:[{x:xs,y:g0,color:css("--muted"),width:1.4,dash:[5,4]},{x:xs,y:r1,color:css("--accent2"),width:2},{x:xs,y:g1,color:css("--accent"),width:2.4}],marks:[{x:p.map,y:R.GFR,color:css("--ink"),label:"сега"}]});
     const px=R.prof.map(q=>q[0]*100);plot($("#gfP"),{xmin:0,xmax:100,ymin:0,ymax:Math.max(80,Math.ceil(R.Pgc/10)*10+10),xlabel:"по дължината на капиляра, %",ylabel:"mmHg",series:[{x:px,y:R.prof.map(q=>q[1]),color:css("--accent4"),width:2.4},{x:px,y:R.prof.map(q=>q[2]),color:css("--accent5"),width:2.4}],shade:[]});
     clUpd()}
   function draw(dt){const c=rcv($("#gfC"));if(!c)return;const {g,W,H}=c,k=Math.min(W/700,H/340);g.save();g.translate((W-700*k)/2,(H-340*k)/2);g.scale(k,k);const p=par();
@@ -732,7 +732,7 @@ function viewVolReg(main){
     const o=opts();
     // отделения на телесната вода
     const sc=5.2,bx=20,by=360,bar=(x,v,col,l1,l2,hh)=>{const h=v*sc;g.fillStyle=col;g.fillRect(x,by-h,46,h);g.strokeStyle=css("--line");g.strokeRect(x,by-h,46,h);g.fillStyle=css("--ink");g.font=RFONT(11,700);g.textAlign="center";g.fillText(l1,x+23,by-h-18);g.font=RFONT(10.5);g.fillStyle=css("--muted");g.fillText(l2,x+23,by-h-5)};
-    bar(bx,D.ICF,"rgba(28,126,214,.25)","в клетките",fmt(D.ICF,1)+" L");bar(bx+56,D.ECF-D.PV,"rgba(43,138,90,.25)","интерстиций",fmt(D.ECF-D.PV,1)+" L");bar(bx+112,D.PV,"rgba(224,49,49,.3)","плазма",fmt(D.PV,1)+" L");
+    bar(bx,D.ICF,"rgba(28,126,214,.25)","в клетките",fmt(D.ICF,1)+" L");bar(bx+56,D.ECF-D.PV,"rgba(116,143,252,.25)","интерстиций",fmt(D.ECF-D.PV,1)+" L");bar(bx+112,D.PV,"rgba(224,49,49,.3)","плазма",fmt(D.PV,1)+" L");
     g.strokeStyle=css("--muted");g.setLineDash([3,3]);g.beginPath();g.moveTo(bx,by-28*sc);g.lineTo(bx+46,by-28*sc);g.moveTo(bx+56,by-10.5*sc);g.lineTo(bx+102,by-10.5*sc);g.moveTo(bx+112,by-3*sc);g.lineTo(bx+158,by-3*sc);g.stroke();g.setLineDash([]);
     g.fillStyle=css("--muted");g.font=RFONT(10.5,600);g.textAlign="left";g.fillText("пунктир — норма",bx,by+14);
     // органи
