@@ -40,7 +40,12 @@
     deox: "#2e0810", ven: "#4e0d19", ox: "#c22a30", eq: "#9c36b5",
     hA: "#e8590c", hA2: "#d9480f", hB: "#4263eb", hB2: "#5c7cfa", heme: "#7a1f1f", fe: "#d9480f", coG: "#868e96",
     prot: "#9c36b5", cyto: "#6e1220", hbG: "#8a1a22", rbc: "#9a1b24",
-    mus: "#94404a", mito: "#5a2238", back: "#2a1519", backH: "#22121a"
+    mus: "#94404a", mito: "#5a2238", back: "#2a1519", backH: "#22121a",
+    // етап 2 (срез на преградата): естествени, неутрални тонове; въздухът е тъмен синьо-сив
+    air0: "#141920", air1: "#37414e", airW: "#5f5560", fog: "#2f3845", ep2: "#b8918e", ep2b: "#9c7a7e", lum: "#6f4f5a", int2: "#6b5b7d", bm2: "#4c3d5e", en2: "#d4bfc4", en2b: "#b39ca5",
+    nuc2: "#4a3a63", film: "#e6e0ee", lam: "#efe7f0", col: "#bdb2cc",
+    // етап 6: консолидация, венозна кръв, вложка
+    cons: "#4f2440", vv: "#5a1238", alvI: "#d08a96", o2h: "#ffc9c9", plate: "#15171c", plateL: "#5c636e"
   };
 
   // ---------- текстове ----------
@@ -58,7 +63,7 @@
     heme: L("хем + Fe²⁺", "haem + Fe²⁺"),
     ca: L("Карбоанхидраза", "Carbonic anhydrase"), band3: L("Лента 3", "Band 3"), plasma: L("Плазма", "Plasma"), cyto: L("Цитоплазма с Hb", "Cytoplasm with Hb"),
     fromTis: L("CO₂ от тъканта", "CO₂ from tissue"), toAlv: L("CO₂ към алвеолата", "CO₂ to alveolus"),
-    apex: L("Връх", "Apex"), base: L("Основа", "Base"), shunt: L("Шънт", "Shunt"), pa: L("Белодробна артерия", "Pulmonary artery"), pv: L("Белодробни вени", "Pulmonary veins"),
+    apex: L("Връх", "Apex"), base: L("Основа", "Base"), shunt: L("Шънт", "Shunt"), dead: L("Мъртво пр.", "Dead space"), norm: L("Норма", "Normal"), cons: L("Консолидация", "Consolidation"), pa: L("Белодробна артерия", "Pulmonary artery"), pv: L("Белодробни вени", "Pulmonary veins"),
     mito: L("Митохондрии", "Mitochondria"), mus: L("Мускулно влакно", "Muscle fibre"), artEnd: L("Артериален край", "Arterial end"), venEnd: L("Венозен край", "Venous end"),
     // HUD
     hAir: L("сух въздух → трахея → алвеола", "dry air → trachea → alveolus"),
@@ -106,16 +111,16 @@
   const MZD = [
     L("В 3D: молекулите O₂ влизат по трахеята; гъстотата им ∝ PO₂ (сух въздух → трахея → алвеола). В трахеята се добавят водни пари, в алвеолите — CO₂. N₂ не е показан; молекулите не са в мащаб; скоростта ∝ VA.",
       "In 3D: O₂ molecules enter along the trachea; their density ∝ PO₂ (dry air → trachea → alveolus). Water vapour joins in the trachea, CO₂ in the alveoli. N₂ is not shown; molecules are not to scale; speed ∝ VA."),
-    L("В 3D: срез на мембраната; слоевете са увеличени 4×, а еритроцитът (7,5 µm) и капилярът (8 µm) са в истински мащаб. При D↓ мембраната се удебелява (главно интерстициумът); O₂ ∝ PAO₂ отива към кръвта, CO₂ — към алвеолата.",
-      "In 3D: a section of the membrane; the layers are magnified 4×, while the red cell (7.5 µm) and the capillary (8 µm) are at true scale. When D falls the membrane thickens (mainly the interstitium); O₂ ∝ PAO₂ moves to the blood, CO₂ to the alveolus."),
+    L("В 3D: срез през алвеоларната преграда (като на ТЕМ): алвеола отгоре и отдолу, капиляр с еритроцит между тях. Тънката страна (≈0,3 µm: пневмоцит I, слята базална мембрана, ендотел) е увеличена 3×; дебелата има колаген. При D↓ интерстициумът се удебелява, а O₂ минава по-бавно и по-рядко (поток ∝ D·ΔP). Молекулите не са в мащаб.",
+      "In 3D: a section through the alveolar septum (as in TEM): an alveolus above and below, a capillary with a red cell between them. The thin side (≈0.3 µm: type I cell, fused basement membrane, endothelium) is magnified 3×; the thick side has collagen. When D falls the interstitium thickens and O₂ crosses more slowly and less often (flux ∝ D·ΔP). Molecules are not to scale."),
     L("В 3D: еритроцитите вървят в редица (транзитът е забавен 4×, броят им ∝ Hb); цветът им следва PO₂ по дължината на капиляра. O₂ навлиза там, където градиентът още е голям; маркерът е мястото на изравняване (tEq).",
       "In 3D: red cells move in single file (transit slowed 4×, their number ∝ Hb); their colour follows PO₂ along the capillary. O₂ enters where the gradient is still large; the ring marks the equilibration point (tEq)."),
     L("В 3D: истинската структура на HbA (PDB 1GZX). Цикъл бял дроб ↔ тъкан: свързаните O₂ = SaO₂ или SvO₂ (по 25 % на хем), свободните O₂ ∝ PO₂; CO заема хема (сиво); при насищане α₂β₂ се завърта спрямо α₁β₁ (T → R).",
       "In 3D: the real structure of HbA (PDB 1GZX). Lung ↔ tissue cycle: bound O₂ = SaO₂ or SvO₂ (25 % per haem), free O₂ ∝ PO₂; CO occupies haem (grey); on saturation α₂β₂ rotates relative to α₁β₁ (T → R)."),
     L("В 3D: срязан еритроцит в капиляр; молекулите са силно увеличени. Цикъл: в тъканта CO₂ влиза и излиза като HCO₃⁻ срещу Cl⁻ (1:1), в белия дроб — обратно. Потоците са в пропорция HCO₃⁻ / карбамино / разтворен; броят ∝ PvCO₂.",
       "In 3D: a cut-open red cell in a capillary; molecules are greatly enlarged. Cycle: in the tissue CO₂ enters and leaves as HCO₃⁻ in exchange for Cl⁻ (1:1), in the lung the reverse. Fluxes are in the ratio HCO₃⁻ / carbamino / dissolved; their number ∝ PvCO₂."),
-    L("В 3D: оттенъкът на белия дроб ∝ PO₂ на звеното (върхът е по-светъл). Еритроцитите (не в мащаб) минават през алвеолите и почервеняват; шънтовата част заобикаля алвеолите и остава тъмна, дори при 100 % O₂.",
-      "In 3D: the lung tint ∝ PO₂ of the unit (the apex is lighter). Red cells (not to scale) pass the alveoli and turn bright; the shunted fraction bypasses the alveoli and stays dark, even on 100 % O₂."),
+    L("В 3D: белият дроб е по-светъл там, където PO₂ на звеното е по-висок (върхът). При шънт основата на десния дроб е консолидирана (без въздух, V/Q = 0): кръвта ѝ остава венозна и влиза тъмна в белодробните вени. Вложката: мъртво пространство, норма, шънт; при 100 % O₂ вентилираните алвеоли се пълнят с O₂, а шънтът остава тъмен.",
+      "In 3D: the lung is lighter where the unit PO₂ is higher (the apex). With a shunt the base of the right lung is consolidated (airless, V/Q = 0): its blood stays venous and enters the pulmonary veins dark. Inset: dead space, normal, shunt; on 100 % O₂ the ventilated alveoli fill with O₂, but the shunt stays dark."),
     L("В 3D: системен капиляр между мускулни влакна (набраздени саркомери). Еритроцитите отдават O₂ към митохондриите (брой ∝ екстракцията) и потъмняват към венозния край (SvO₂).",
       "In 3D: a systemic capillary between muscle fibres (striated sarcomeres). Red cells give O₂ to the mitochondria (number ∝ extraction) and darken towards the venous end (SvO₂).")
   ];
@@ -148,7 +153,15 @@
     cl: [C.cl, L("Cl⁻ (едра сфера)", "Cl⁻ (large sphere)")],
     prot: [C.prot, L("карбоанхидраза; лента 3", "carbonic anhydrase; band 3"), "box"],
     rbc5: [C.hbG, L("еритроцит: цитоплазма с Hb", "red cell: cytoplasm with Hb"), "box"],
-    lungVQ: [C.lung, L("бял дроб: по-светъл ∝ PO₂", "lung: lighter ∝ PO₂"), "box"],
+    lungVQ: [C.alvI, L("бял дроб и алвеоли: по-светли ∝ PO₂", "lung and alveoli: lighter ∝ PO₂"), "box"],
+    cons: [C.cons, L("консолидация: без въздух (V/Q = 0)", "consolidation: airless (V/Q = 0)"), "box"],
+    rbcV: [C.vv, L("венозна кръв, и в шънта (PvO₂)", "venous blood, also in the shunt (PvO₂)")],
+    rbcA6: [C.ox, L("кръв след вентилирана алвеола", "blood after a ventilated alveolus")],
+    o2v: [C.o2f, L("O₂ в алвеолата: брой ∝ PO₂ (mmHg)", "O₂ in the alveolus: number ∝ PO₂ (mmHg)")],
+    surf2: [C.film, L("сурфактант (тънък филм)", "surfactant (thin film)"), "box"],
+    epi2: [C.ep2, L("пневмоцити I и II", "type I and II cells"), "box"],
+    inter2: [C.int2, L("интерстиций и колаген: ∝ 1/D", "interstitium and collagen: ∝ 1/D"), "box"],
+    endo2: [C.en2, L("ендотел на капиляра", "capillary endothelium"), "box"],
     art: [C.art, L("белодробни артерии", "pulmonary arteries"), "box"],
     vein: [C.vein, L("белодробни вени", "pulmonary veins"), "box"],
     rbcA: [C.ox, L("кръв след алвеолите (∝ PO₂)", "blood after the alveoli (∝ PO₂)")],
@@ -157,8 +170,8 @@
     mus: [C.mus, L("мускулно влакно (саркомери)", "muscle fibre (sarcomeres)"), "box"],
     mito: [C.mito, L("митохондрии", "mitochondria"), "box"]
   };
-  const LEGS = [["lungT", "aw", "o2g", "h2o", "co2a"], ["surf", "epi", "inter", "endo", "rbcO", "o2in", "co2out"], ["rbcO", "rbcD", "o2in", "endo", "alv", "eq"],
-    ["hA", "hB", "heme", "o2b", "co"], ["co2", "h2o5", "hco3", "cl", "prot", "rbc5", "endo"], ["lungVQ", "aw", "art", "vein", "rbcA", "rbcS", "o2g"], ["rbcO", "rbcD", "o2t", "endo", "mus", "mito"]];
+  const LEGS = [["lungT", "aw", "o2g", "h2o", "co2a"], ["surf2", "epi2", "inter2", "endo2", "rbcO", "o2in", "co2out"], ["rbcO", "rbcD", "o2in", "endo", "alv", "eq"],
+    ["hA", "hB", "heme", "o2b", "co"], ["co2", "h2o5", "hco3", "cl", "prot", "rbc5", "endo"], ["lungVQ", "cons", "art", "vein", "rbcA6", "rbcV", "o2v"], ["rbcO", "rbcD", "o2t", "endo", "mus", "mito"]];
   Object.keys(LR).forEach(k => { const [c, bg, sh] = LR[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; EN[i + bg] = i + EN[bg]; });
   const PN = { normal: L("Норма в покой", "Normal at rest"), exer: L("Тежко натоварване", "Heavy exercise"), alt: L("Височина 4500 m", "Altitude 4500 m"), ever: L("Еверест без кислород", "Everest without oxygen"),
     hypo: L("Хиповентилация", "Hypoventilation"), fib: L("Удебелена мембрана", "Thickened membrane"), shunt: L("Шънт 30 %", "Shunt 30 %"), shuntO2: L("Шънт + 100 % O₂", "Shunt + 100 % O₂"), anem: L("Анемия", "Anaemia"), "": L("Собствени стойности", "Custom values") };
@@ -194,7 +207,7 @@ vec3 vor(vec3 p){vec3 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int z=-1;z<=1;
 
   // ================= КОНФИГУРАЦИЯ =================
   // камера по етап: [x, y, z, r, th, phi]; всички сцени са около началото (макро в cm, микро в µm, Hb в nm)
-  const FOC = [[0, 2.5, 0, 50, 0.3, 1.45], [0, -3.4, 0, 27, 0.36, 1.42], [0, 3, 0, 64, 0.22, 1.34], [0, 0, 0, 11.5, 0.45, 1.32], [0, 0.9, 0, 12.5, 0.18, 1.27], [0, 0, 0, 48, -0.35, 1.5], [0, 0, 0, 50, 0.3, 1.38]];
+  const FOC = [[0, 2.5, 0, 50, 0.3, 1.45], [0, 0.2, -3, 36, 0.3, 1.16], [0, 3, 0, 64, 0.22, 1.34], [0, 0, 0, 11.5, 0.45, 1.32], [0, 0.9, 0, 12.5, 0.18, 1.27], [0, 0, 0, 48, -0.35, 1.5], [0, 0, 0, 50, 0.3, 1.38]];
   const SCN = [0, 1, 2, 3, 4, 0, 5];   // етап → сцена (0 = макро)
   function mkCfg(H, id, h) {
     return {
@@ -219,7 +232,7 @@ vec3 vor(vec3 p){vec3 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int z=-1;z<=1;
     G.ren.localClippingEnabled = true;
     const V = (x, y, z) => new T.Vector3(x, y, z);
     Object.assign(ctx, { _a: V(0, 0, 0), _b: V(0, 0, 0), _c: V(0, 0, 0), _d: V(0, 0, 0), _e: V(0, 0, 0), _v: V(0, 0, 0), _s: V(1, 1, 1), _m: new T.Matrix4(), _q: new T.Quaternion(), _q2: new T.Quaternion(), tc: new T.Color(), X: V(1, 0, 0), Y: V(0, 1, 0), Z: V(0, 0, 1) });
-    ctx.cDe = lin(T, C.deox); ctx.cVe = lin(T, C.ven); ctx.cOx = lin(T, C.ox);
+    ctx.cDe = lin(T, C.deox); ctx.cVe = lin(T, C.ven); ctx.cOx = lin(T, C.ox); ctx.cVv = lin(T, C.vv); ctx.cO2 = lin(T, C.o2f); ctx.cO2h = lin(T, C.o2h);
     ctx.si = -1; ctx.cur = -1; ctx.fr = 0; ctx.tS = 0; ctx.sc = {}; ctx.op = { vq: SP(0) };
     ctx.labP = []; for (let k = 0; k < 8; k++) ctx.labP.push(["", V(0, 0, 0)]); ctx.labOut = [];
     ctx.gM = new T.Group(); sc.add(ctx.gM); ctx.sc[0] = { g: ctx.gM, upd: (c, S, dt, t, i) => macroUpd(c, S, dt, i), lab: (c, S, i) => macroLab(c, S, i) };
@@ -285,7 +298,10 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.set(clamp(v.x, -hw, hw), clamp(v.y, -hh, hh), clamp(v.z, -hd, hd)); v.sub(c); if (v.lengthSq() > 1e-10) { v.normalize(); n.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(r); } v.add(c); p.setXYZ(i, v.x, v.y, v.z); }
     return g;
   }
-  function mInst(ctx, geo, mat, N, g) { const T = ctx.T, m = new T.InstancedMesh(geo, mat, N); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; g.add(m); return m; }
+  // col: цвят по инстанция. Буферът се заделя за всички N преди count = 0 (setColorAt в r128 го заделя по текущия count).
+  function mInst(ctx, geo, mat, N, g, col) { const T = ctx.T, m = new T.InstancedMesh(geo, mat, N); m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    if (col) { const a = new Float32Array(N * 3); for (let k = 0; k < N; k++) col.toArray(a, 3 * k); m.instanceColor = new T.InstancedBufferAttribute(a, 3); m.instanceColor.setUsage(T.DynamicDrawUsage); }
+    m.count = 0; m.frustumCulled = false; g.add(m); return m; }
   // малки молекули: сфери, слети в една геометрия (един цвят на вид, различна форма)
   const MOLS = {
     o2: [[0.5, -0.42, 0, 0], [0.5, 0.42, 0, 0]],
@@ -345,23 +361,28 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
   function randAxes(R, n) { const a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const x = R() - 0.5, y = R() - 0.5, z = R() - 0.5, l = Math.hypot(x, y, z) || 1; a[3 * k] = x / l; a[3 * k + 1] = y / l; a[3 * k + 2] = z / l; } return a; }
 
   // ================= МАКРО: бели дробове, дихателни пътища, белодробни съдове =================
-  function lungMat(ctx, T, Hh, lb) {
+  function lungMat(ctx, T, Hh, lb, code) {
     let m;
     if (typeof lungMaterial === "function") m = lungMaterial(T, { sc: 7 / Hh, y0: lb.min.y, y1: lb.max.y });
     else m = new T.MeshPhysicalMaterial({ color: lin(T, C.lung), roughness: 0.6, clearcoat: 0.5 });
     m.side = T.FrontSide; m.transparent = true; m.depthWrite = false; m.opacity = 1;
     if (!ctx.real) { m.clearcoat = 0; m.envMapIntensity = 0.3; }
-    const U = ctx.LG || (ctx.LG = { uA0: { value: 0.22 }, uVQ: { value: 0 }, uFA: { value: 1 }, uFB: { value: 0.8 }, uY0g: { value: lb.min.y }, uY1g: { value: lb.max.y }, uCd: { value: lin(T, C.ven) }, uCo: { value: lin(T, C.ox) } });
+    const U = ctx.LG || (ctx.LG = { uA0: { value: 0.22 }, uVQ: { value: 0 }, uFA: { value: 1 }, uFB: { value: 0.8 }, uY0g: { value: lb.min.y }, uY1g: { value: lb.max.y }, uCd: { value: lin(T, C.ven) }, uCo: { value: lin(T, C.ox) },
+      uCs: { value: 0 }, uHc: { value: 0.3 }, uCc: { value: lin(T, C.cons) } });
+    const Um = Object.assign({ uRL: { value: code === "RL" ? 1 : 0 } }, U), HN = typeof lungMaterial === "function";
     const f0 = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
-      if (f0) f0.call(m, sh, r); Object.assign(sh.uniforms, U);
+      if (f0) f0.call(m, sh, r); Object.assign(sh.uniforms, Um);
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vGxY;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGxY=position.y;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vGxY;uniform float uA0,uVQ,uFA,uFB,uY0g,uY1g;uniform vec3 uCd,uCo;")
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vGxY;uniform float uA0,uVQ,uFA,uFB,uY0g,uY1g,uRL,uCs,uHc;uniform vec3 uCd,uCo,uCc;float gxCm=0.;")
         // V/Q: полупрозрачен слой ∝ PO₂ на звеното (връх ↔ основа) върху естествената тъкан
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{float h=clamp((vGxY-uY0g)/(uY1g-uY0g),0.,1.);float f=mix(uFB,uFA,smoothstep(.12,.88,h));vec3 tc=mix(uCd,uCo,f);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.45+1.4*f)*mix(vec3(1.),normalize(tc+1e-3)*1.6,.35),uVQ*.6);totalEmissiveRadiance+=tc*uVQ*.12*f;}")
-        .replace(OUTF, "{float fr=1.-abs(dot(normal,normalize(vViewPosition)));diffuseColor.a=mix(uA0,1.,pow(fr,1.7));}\n" + OUTF);
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{float h=clamp((vGxY-uY0g)/(uY1g-uY0g),0.,1.);float f=mix(uFB,uFA,smoothstep(.12,.88,h));vec3 tc=mix(uCd,uCo,f);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.45+1.4*f)*mix(vec3(1.),normalize(tc+1e-3)*1.6,.35),uVQ*.6);totalEmissiveRadiance+=tc*uVQ*.12*f;}\n" +
+          // консолидация (шънт): плътна, тъмна червено-виолетова, без въздух — долната част на десния долен дял
+          (HN ? "{float h=clamp((vGxY-uY0g)/(uY1g-uY0g),0.,1.);float nz=lfbm(vRest*uSc*1.3);gxCm=uRL*uCs*(1.-smoothstep(uHc-.05,uHc+.05,h+.18*(nz-.5)));vec3 cc=uCc*(.3+.4*lfbm(vRest*uSc*4.5));diffuseColor.rgb=mix(diffuseColor.rgb,cc,gxCm);totalEmissiveRadiance*=1.-gxCm;}"
+              : "{float h=clamp((vGxY-uY0g)/(uY1g-uY0g),0.,1.);gxCm=uRL*uCs*(1.-smoothstep(uHc-.04,uHc+.04,h));diffuseColor.rgb=mix(diffuseColor.rgb,uCc,gxCm*.92);}"))
+        .replace(OUTF, "{float fr=1.-abs(dot(normal,normalize(vViewPosition)));diffuseColor.a=mix(mix(uA0,1.,pow(fr,1.7)),.96,gxCm);}\n" + OUTF);
     };
-    m.customProgramCacheKey = () => "gxL" + (ctx.real ? 1 : 0);
+    m.customProgramCacheKey = () => "gxL" + (ctx.real ? 1 : 0) + (HN ? 1 : 0);
     return m;
   }
   function onLungs(ctx, T, raw0) {
@@ -388,7 +409,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     ctx.awMat = pMat(ctx, C.aw, { pat: 5, ps: 1.6, ns: 0.9, na: 0.2, bump: 0.22, ro: 0.5, cc: 0.4, sss: 0.15, tr: 1, op: 0.5 });
     raw.forEach(r => {
       const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(r.P, 3)); if (r.idx) g.setIndex(new T.BufferAttribute(r.idx, 1)); g.computeVertexNormals();
-      if (isLung(r)) { g.setAttribute("rest", new T.BufferAttribute(r.P.slice(), 3)); if (!/hilum/i.test(r.nm || "")) { const L0 = ctx.lungPts[sideOf(r)]; for (let i = 0; i < r.P.length; i += 21) L0.push(r.P[i], r.P[i + 1], r.P[i + 2]); } const me = new T.Mesh(g, lungMat(ctx, T, Hh, lb)); me.renderOrder = 6; ctx.gM.add(me); ctx.lungs.push(me); ctx.lungBy[sideOf(r)].push(me); }
+      if (isLung(r)) { g.setAttribute("rest", new T.BufferAttribute(r.P.slice(), 3)); if (!/hilum/i.test(r.nm || "")) { const L0 = ctx.lungPts[sideOf(r)]; for (let i = 0; i < r.P.length; i += 21) L0.push(r.P[i], r.P[i + 1], r.P[i + 2]); } const me = new T.Mesh(g, lungMat(ctx, T, Hh, lb, r.lb)); me.renderOrder = 6; ctx.gM.add(me); ctx.lungs.push(me); ctx.lungBy[sideOf(r)].push(me); }
       else { const me = new T.Mesh(g, ctx.awMat); me.renderOrder = 1; ctx.gM.add(me); ctx.awM.push(me); for (let i = 0; i < r.P.length; i += 9) awV.push(r.P[i], r.P[i + 1], r.P[i + 2]); }
     });
     // трахея: централна линия от мрежата на дихателните пътища (резерва, докато дойде BodyParts3D)
@@ -396,6 +417,8 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     for (let i = 0; i < awV.length; i += 3) { const y = awV[i + 1]; if (y < hil.R.y + 0.66 * u7 || Math.abs(awV[i] - ctx.mx) > 3.5) continue; const k = Math.round(y * 2); let b = bins.get(k); if (!b) bins.set(k, b = [0, 0, 0, 0]); b[0] += awV[i]; b[1] += y; b[2] += awV[i + 2]; b[3]++; }
     const tr = [...bins.values()].filter(b => b[3] > 3).map(b => new T.Vector3(b[0] / b[3], b[1] / b[3], b[2] / b[3])).sort((a, b) => b.y - a.y);
     ctx.trach = tr.length > 2 ? tr : [new T.Vector3(ctx.mx, lb.max.y + 5, -1), new T.Vector3(ctx.mx, hil.R.y + 2, -1)];
+    { const A = ctx.lungPts.R, m = [0, 0, 0, 0]; for (let i = 0; i < A.length; i += 3) if (A[i + 1] < lb.min.y + 0.16 * Hh) { m[0] += A[i]; m[1] += A[i + 1]; m[2] += A[i + 2]; m[3]++; }   // център на консолидацията (етикет)
+      ctx.consC = m[3] ? new T.Vector3(m[0] / m[3], m[1] / m[3], m[2] / m[3]) : new T.Vector3(hil.R.x - 2, lb.min.y + 3, 0); }
     buildGasPaths(ctx, T); buildGas(ctx, T); vesselAnchors(ctx, T, null, null); buildBloodPaths(ctx, T); buildBlood(ctx, T);
     // BodyParts3D: трахея и бронхи, белодробни артерии и вени (общата им рамка е тази на m/bp_lungs.txt)
     if (typeof MK !== "undefined" && MK.loadMesh) {
@@ -505,21 +528,25 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
         const pts = [A.rv, A.trunk, aH, aH.clone().lerp(tg, 0.5), tg, vH.clone().lerp(tg, 0.5).add(new T.Vector3(0, -0.4, -0.4)), vH, A.la, A.out].map(p => p.clone());
         const pa = spaced(T, pts, 0.4); pa.up = up; pa.sA = pa.near(tg); pa.sh = false; delete pa.near; ctx.bp.push(pa);
       }
-      const mid = aH.clone().lerp(vH, 0.5).add(lobeTarget(ctx, T, R, s, false).sub(ctx.hil[s]).multiplyScalar(0.18));
-      const ps = spaced(T, [A.rv, A.trunk, aH, mid, vH, A.la, A.out].map(p => p.clone()), 0.4); ps.up = false; ps.sA = 2; ps.sh = true; delete ps.near; ctx.bp.push(ps);
     });
+    // шънт: кръвта минава през консолидираната основа на десния дроб (алвеолите са без въздух) и се връща венозна
+    if (ctx.lungBy.R.length) { const h = ctx.hil.R, P = ctx.lungPts.R, y0 = ctx.lb.min.y, Hh = ctx.lb.max.y - y0;
+      for (let k = 0; k < 3; k++) { let bi = -1; for (let t = 0; t < 300 && P.length; t++) { const i = Math.floor(R() * P.length / 3) * 3; if (P[i + 1] < y0 + 0.22 * Hh) { bi = i; break; } }
+        const tg = bi >= 0 ? new T.Vector3(P[bi], P[bi + 1], P[bi + 2]).sub(h).multiplyScalar(0.82).add(h) : ctx.consC.clone();
+        const pts = [A.rv, A.trunk, A.aH.R, A.aH.R.clone().lerp(tg, 0.5), tg, A.vH.R.clone().lerp(tg, 0.5).add(new T.Vector3(0, -0.4, -0.4)), A.vH.R, A.la, A.out].map(p => p.clone());
+        const ps = spaced(T, pts, 0.4); ps.up = false; ps.sA = 2; ps.sh = true; delete ps.near; ctx.bp.push(ps); } }
     ctx.bpR = ctx.bp.filter(p => !p.sh); ctx.bpS = ctx.bp.filter(p => p.sh);
   }
   function buildBlood(ctx, T) {
-    const NB = ctx.low ? 80 : 130, R = RNG(9), geo = rbcGeo(T, 1.9, ctx.low ? 14 : 20), m = rbcMat(ctx, "#ffffff");
-    const B = ctx.blood = { NB, s: new Float32Array(NB), h: new Float32Array(NB), ax: randAxes(R, NB), im: mInst(ctx, geo, m, NB, ctx.gM) };
-    for (let k = 0; k < NB; k++) { B.s[k] = R(); B.h[k] = (k * 0.6180339 + 0.13) % 1; B.im.setColorAt(k, ctx.cVe); }
-    B.im.instanceColor.setUsage(T.DynamicDrawUsage); B.im.renderOrder = 3; B.im.visible = false;
+    const NB = ctx.low ? 80 : 130, R = RNG(9), geo = rbcGeo(T, 1.8, ctx.low ? 14 : 20), m = ctx.bMat || (ctx.bMat = bloodMat(ctx));
+    const B = ctx.blood = { NB, s: new Float32Array(NB), h: new Float32Array(NB), ax: randAxes(R, NB), im: mInst(ctx, geo, m, NB, ctx.gM, ctx.cVv) };
+    for (let k = 0; k < NB; k++) { B.s[k] = R(); B.h[k] = (k * 0.6180339 + 0.13) % 1; }
+    B.im.renderOrder = 3; B.im.visible = false;
   }
   function bloodUpd(ctx, S, dt, on) {
     const B = ctx.blood, bp = ctx.bp; if (!B) return; B.im.visible = on; if (!on || !bp || !bp.length) return;
     const sh = clamp(num(S.sh, 2), 0, 60) / 100, v = 6 * clamp(num(S.CO, 5) / 5, 0.6, 3), n = Math.round(B.NB * clamp(num(S.Hb, 15) / 18, 0.3, 1));
-    const reg = ctx.bpR, shp = ctx.bpS, fv = oxF(num(S.PvO2, 40)), fa = oxF(num(S.apexO2, 130)), fb = oxF(num(S.baseO2, 89)), p = ctx._a, c = ctx.tc;
+    const reg = ctx.bpR, shp = ctx.bpS, Pv = num(S.PvO2, 40), Pa = num(S.apexO2, 130), Pb = num(S.baseO2, 89), p = ctx._a, c = ctx.tc;
     if (!reg.length) return;
     let cnt = 0;
     for (let k = 0; k < n; k++) {
@@ -527,33 +554,41 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
       B.s[k] += v * dt / pa.L; if (B.s[k] > 1) B.s[k] -= 1; const s = B.s[k];
       pathAt(pa, s, p); ctx._v.set(B.ax[3 * k], B.ax[3 * k + 1], B.ax[3 * k + 2]); ctx._q.setFromAxisAngle(ctx._v, k + ctx.tS * 1.3);
       const e = sm(Math.min(s, 1 - s) * 14); ctx._s.set(e, e, e); ctx._m.compose(p, ctx._q, ctx._s); B.im.setMatrixAt(cnt, ctx._m);
-      oxCol(ctx, !isSh && s > pa.sA ? (pa.up ? fa : fb) : fv, c); B.im.setColorAt(cnt, c); cnt++;
+      vcol(ctx, !isSh && s > pa.sA ? (pa.up ? Pa : Pb) : Pv, c); B.im.setColorAt(cnt, c); cnt++;   // всяка клетка пази своя цвят: тъмните шънтови се смесват с червените във вените
     }
     B.im.count = cnt; B.im.instanceMatrix.needsUpdate = true; B.im.instanceColor.needsUpdate = true;
   }
   function macroUpd(ctx, S, dt, i) {
     if (!ctx.lungs) return;
-    const st6 = i === 5, U = ctx.LG;
-    U.uVQ.value = spr(ctx.op.vq, st6 ? 1 : 0, 4, dt); U.uA0.value = st6 ? 0.14 : 0.28;
+    const st6 = i === 5, U = ctx.LG, f = U.uVQ.value = spr(ctx.op.vq, st6 ? 1 : 0, 4, dt); U.uA0.value = st6 ? 0.14 : 0.28;
     U.uFA.value = clamp((num(S.apexO2, 130) - 40) / 110, 0, 1); U.uFB.value = clamp((num(S.baseO2, 89) - 40) / 110, 0, 1);   // оттенък: PO₂ 40 → 150 mmHg
-    if (ctx.ves) ctx.ves.forEach(m => { m.visible = st6; }); if (ctx.awMat) ctx.awMat.opacity = st6 ? 0.22 : 0.5;
-    gasUpd(ctx, S, dt, st6 ? 1 : 0); bloodUpd(ctx, S, dt, st6);
+    const sh = clamp(num(S.sh, 2), 0, 60) / 100; U.uCs.value = st6 ? sm((sh - 0.04) / 0.08) : 0; U.uHc.value = Math.min(0.5, 0.12 + 0.9 * sh);   // консолидация: видима при шънт > 4 %, обем ∝ sh
+    if (ctx.ves) ctx.ves.forEach(m => { m.visible = st6; }); ctx.awM.forEach(m => { m.visible = !st6; });
+    if (st6) { if (ctx.gas) ctx.gas.im.forEach(im => { im.visible = false; }); } else gasUpd(ctx, S, dt, 0);
+    bloodUpd(ctx, S, dt, st6);
+    // етап 6: белият дроб се отмества встрани от вложката (на телефон — нагоре и по-малък)
+    { const cam = ctx.G.cam, asp = cam.aspect || 1, dl = Math.max(1, cam.position.length()), Hl = 2 * dl * Math.tan(cam.fov * Math.PI / 360), Wl = Hl * asp, LH = ctx.lb.max.y - ctx.lb.min.y, e = cam.matrixWorld.elements;
+      let ox = 0, oy = 0, sc = 1;
+      if (asp > 1.25) { ox = -0.17 * Wl; sc = Math.min(0.92, 0.78 * Hl / LH); }
+      else { const fb = 0.19 + Math.min(0.94 * asp * IPH / IPW, 0.34), fz = 0.9; oy = ((fb + fz) / 2 - 0.5) * Hl; sc = Math.min(1, (fz - fb) * Hl * 0.95 / LH); }
+      ctx.gM.position.set((e[0] * ox + e[4] * oy) * f, (e[1] * ox + e[5] * oy) * f, (e[2] * ox + e[6] * oy) * f); ctx.gM.scale.setScalar(1 + (sc - 1) * f); ctx.gM.updateMatrixWorld(true); }
+    insetUpd(ctx, S, dt, st6);
   }
   function macroLab(ctx, S, i) {
     if (!ctx.lb) return;
-    const lb = ctx.lb, p = ctx._d, Hh = lb.max.y - lb.min.y, tr = ctx.trach;
+    const lb = ctx.lb, p = ctx._d, Hh = lb.max.y - lb.min.y, tr = ctx.trach, W = q => ctx.gM.localToWorld(q);
     if (i === 0) {
       const t = tr[Math.floor(tr.length * 0.35)];
-      label(ctx, "PIO₂ " + fx(num(S.PIO2, 150), 0) + " mmHg", p.set(t.x - 3.5, t.y + 1, t.z));
-      label(ctx, "PAO₂ " + fx(num(S.PAO2, 101), 0) + " mmHg", p.set(lb.min.x * 0.55, lb.min.y + 0.32 * Hh, lb.max.z * 0.4));
-      label(ctx, "PACO₂ " + fx(num(S.PACO2, 40), 0) + " mmHg", p.set(lb.max.x * 0.55, lb.min.y + 0.36 * Hh, lb.max.z * 0.4));
-      label(ctx, TT(TX.trach), p.set(t.x + 2.2, t.y - 1.2, t.z));
-      label(ctx, TT(TX.bron), p.copy(ctx.hil.L).add(ctx._c.set(2.5, -1.5, 2)));
+      label(ctx, "PIO₂ " + fx(num(S.PIO2, 150), 0) + " mmHg", W(p.set(t.x - 3.5, t.y + 1, t.z)));
+      label(ctx, "PAO₂ " + fx(num(S.PAO2, 101), 0) + " mmHg", W(p.set(lb.min.x * 0.55, lb.min.y + 0.32 * Hh, lb.max.z * 0.4)));
+      label(ctx, "PACO₂ " + fx(num(S.PACO2, 40), 0) + " mmHg", W(p.set(lb.max.x * 0.55, lb.min.y + 0.36 * Hh, lb.max.z * 0.4)));
+      label(ctx, TT(TX.trach), W(p.set(t.x + 2.2, t.y - 1.2, t.z)));
+      label(ctx, TT(TX.bron), W(p.copy(ctx.hil.L).add(ctx._c.set(2.5, -1.5, 2))));
     } else {
-      label(ctx, TT(TX.apex) + " PO₂ " + fx(num(S.apexO2, 130), 0), p.set(lb.max.x * 0.42, lb.max.y - 3, lb.max.z * 0.3));
-      label(ctx, TT(TX.base) + " PO₂ " + fx(num(S.baseO2, 89), 0), p.set(lb.min.x * 0.55, lb.min.y + 3.5, lb.max.z * 0.5));
-      label(ctx, TT(TX.shunt) + " " + fx(num(S.sh, 2), 0) + " %", p.copy(ctx.hil.R).add(ctx._c.set(-2.5, -3.5, 2)));
-      if (ctx.va) { label(ctx, TT(TX.pa), ctx.va.trunk); label(ctx, TT(TX.pv), p.copy(ctx.va.la).add(ctx._c.set(1, -1.5, 0))); }
+      insetLab(ctx, S);
+      if (ctx.LG.uCs.value > 0.3 && ctx.consC) label(ctx, TT(TX.cons), W(p.copy(ctx.consC).add(ctx._c.set(0, 0, 3))));
+      label(ctx, TT(TX.apex) + " PO₂ " + fx(num(S.apexO2, 130), 0), W(p.set(lb.max.x * 0.42, lb.max.y - 3, lb.max.z * 0.3)));
+      label(ctx, TT(TX.base) + " PO₂ " + fx(num(S.baseO2, 89), 0), W(p.set(lb.max.x * 0.5, lb.min.y + 3.5, lb.max.z * 0.5)));
     }
   }
 
@@ -561,64 +596,172 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
   const LAY = [0.05, 0.15, 0.12, 0.13], LT = new Float32Array(4);   // сурфактант, пневмоцит I, интерстиций, ендотел (µm; сбор 0,45)
   // дебелини на слоевете (× EXM): при D↓ се удебелява главно интерстициумът; общо ≈ ∝ 1/D (визуално съответствие, не модел)
   function layT(D) { const k = 100 / clamp(D, 5, 100) - 1; LT[0] = LAY[0] * EXM; LT[1] = LAY[1] * (1 + 0.2 * k) * EXM; LT[2] = LAY[2] * (1 + 2.4 * k) * EXM; LT[3] = LAY[3] * (1 + 0.2 * k) * EXM; return LT; }
+  // ---- полета на височини и ленти за среза (позициите и нормалите се пишат на място, без нови масиви) ----
+  function hGrid(T, nx, nz, down) {
+    const g = new T.BufferGeometry(), I = [];
+    for (let i = 0; i < nx - 1; i++) for (let j = 0; j < nz - 1; j++) { const a = i * nz + j, b = a + nz, c = b + 1, d = a + 1; if (down) I.push(a, b, d, b, c, d); else I.push(a, d, b, b, d, c); }
+    g.setAttribute("position", new T.BufferAttribute(new Float32Array(nx * nz * 3), 3).setUsage(T.DynamicDrawUsage)); g.setAttribute("normal", new T.BufferAttribute(new Float32Array(nx * nz * 3), 3).setUsage(T.DynamicDrawUsage)); g.setIndex(I);
+    g.userData = { nx, nz, Y: new Float32Array(nx * nz), sg: down ? -1 : 1 }; return g;
+  }
+  function hFill(g, X, Z, fy) {   // y = fy(x, z); нормали от централни разлики
+    const u = g.userData, nx = u.nx, nz = u.nz, Y = u.Y, P = g.attributes.position.array, N = g.attributes.normal.array, sg = u.sg;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) Y[i * nz + j] = fy(X[i], Z[j]);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const q = i * nz + j, o = 3 * q, i0 = Math.max(0, i - 1), i1 = Math.min(nx - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(nz - 1, j + 1);
+      const gx = (Y[i1 * nz + j] - Y[i0 * nz + j]) / Math.max(1e-5, X[i1] - X[i0]), gz = (Y[i * nz + j1] - Y[i * nz + j0]) / Math.max(1e-5, Z[j1] - Z[j0]), l = Math.hypot(gx, 1, gz);
+      P[o] = X[i]; P[o + 1] = Y[q]; P[o + 2] = Z[j]; N[o] = -gx * sg / l; N[o + 1] = sg / l; N[o + 2] = -gz * sg / l; }
+    g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true; g.computeBoundingSphere();
+  }
+  function stripGeo(T, nx, z, back) {   // лента между две криви в равнината z (лицето на среза)
+    const g = new T.BufferGeometry(), I = [], N = new Float32Array(nx * 6);
+    for (let i = 0; i < nx - 1; i++) { const a = 2 * i, b = a + 1, c = a + 2, d = a + 3; if (back) I.push(a, b, c, b, d, c); else I.push(a, c, b, b, c, d); }
+    for (let i = 0; i < 2 * nx; i++) N[3 * i + 2] = back ? -1 : 1;
+    g.setAttribute("position", new T.BufferAttribute(new Float32Array(nx * 6), 3).setUsage(T.DynamicDrawUsage)); g.setAttribute("normal", new T.BufferAttribute(N, 3)); g.setIndex(I); g.userData = { nx, z }; return g;
+  }
+  function stripFill(g, X, lo, hi) {
+    const P = g.attributes.position.array, z = g.userData.z;
+    for (let i = 0; i < g.userData.nx; i++) { const o = 6 * i, a = lo(X[i]), b = Math.max(a, hi(X[i])); P[o] = X[i]; P[o + 1] = a; P[o + 2] = z; P[o + 3] = X[i]; P[o + 4] = b; P[o + 5] = z; }
+    g.attributes.position.needsUpdate = true; g.computeBoundingSphere();
+  }
+  function ellGeo(T, a, b, n) { const s = new T.Shape(); s.absellipse(0, 0, a, b, 0, Math.PI * 2, false, 0); return new T.ShapeGeometry(s, n || 24); }
+  const smax = (a, b, k) => { const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1); return a + (b - a) * h + k * h * (1 - h); };
+
+  // ================= 2 · Алвеоларна преграда (µm): срез като на ТЕМ =================
+  // Две съседни алвеоли (отгоре A, отдолу B) и преградата между тях; капилярът (лумен 7,6 µm) върви по оста z и е срязан напречно.
+  // Тънка страна (към A): пневмоцит I + слята базална мембрана + ендотел (≈0,3 µm, показани 3×). Дебела страна (към B): интерстиций с колаген.
+  // D↓ → интерстициумът се удебелява (най-вече на тънката страна) — визуално съответствие с D, не модел.
+  const M2 = { RC: 3.8, TE: 0.36, TB: 0.25, TA: 0.45, W: 46, ZB: -26, RA: 55, YA0: 1.4, XN: -8.6, ZN: -3, X2: 11.6, Z2: -3.4 };
   function sMem(ctx) {
-    const T = ctx.T, g = new T.Group(), low = ctx.low, R = RNG(21), W = 30, DZ = 16, RC = 4, TW = 0.45;
-    mBack(ctx, g, C.back, 300);
-    const box = () => new T.BoxGeometry(W, 1, DZ, low ? 40 : 80, 1, low ? 20 : 40);
-    const mats = [pMat(ctx, C.surf, { tr: 1, op: 0.6, ro: 0.12, cc: 0.9, env: 1, ns: 0.25, na: 0.3, bump: 0.12, sss: 0.35, wave: 0.8 }),
-      pMat(ctx, C.epi, { pat: 1, ps: 0.13, c2: C.nuc, k: 0.6, ns: 0.35, na: 0.22, bump: 0.25, wave: 0.8 }),
-      pMat(ctx, C.inter, { pat: 4, ps: 0.9, ns: 0.45, na: 0.3, bump: 0.3, wave: 0.8 }),
-      pMat(ctx, C.endo, { pat: 1, ps: 0.11, c2: C.nuc, k: 0.5, ns: 0.35, na: 0.2, bump: 0.2, wave: 0.8 })];
-    const lay = mats.map((m, j) => { const me = new T.Mesh(box(), m); me.renderOrder = j === 0 ? 4 : 1; g.add(me); return me; });
-    // капиляр под мембраната (задна половина; ендотелът продължава в стената му) и „дебелата страна“ с интерстиций отзад
-    const mIn = pMat(ctx, C.endo, { pat: 1, ps: 0.16, c2: C.nuc, k: 0.45, ns: 0.4, na: 0.2, bump: 0.2, side: T.BackSide, ro: 0.4, cc: 0.6 }), mOut = pMat(ctx, C.endo, { ns: 0.4, na: 0.25, bump: 0.2 });
-    const cap = halfTube(ctx, RC, TW, W, mIn, mOut, low ? 28 : 44); g.add(cap);
-    const thick = new T.Mesh(rbox(T, W, 11, DZ / 2 - RC - TW - 0.2, 0.4, 20, 6, 2), pMat(ctx, C.inter, { pat: 4, ps: 0.7, ns: 0.3, na: 0.3, bump: 0.3 })); g.add(thick);
-    // еритроцити (7,5 µm) в капиляра; оста на диска е по потока
-    const NR = 2, rb = mInst(ctx, rbcGeo(T, 7.5, low ? 28 : 44), rbcMat(ctx, "#ffffff"), NR, g); for (let k = 0; k < NR; k++) rb.setColorAt(k, ctx.cVe);
-    // молекули
-    const NO = low ? 40 : 60, NC = low ? 22 : 32;
-    const o2 = molMesh(ctx, "o2", C.o2f, NO, 0.34, g), co2 = molMesh(ctx, "co2", C.co2, NC, 0.34, g);
-    const po = PL(NO, 4), pc = PL(NC, 4), so = new Float32Array(NO), sc = new Float32Array(NC), axo = randAxes(R, NO), axc = randAxes(R, NC);
-    const qo = new Float32Array(NO * 6), qc = new Float32Array(NC * 6);   // x, z, ya и отклонения на всяка частица
-    for (let k = 0; k < NO; k++) { so[k] = R(); qo.set([(R() - 0.5) * (W - 3), (R() - 0.5) * (DZ - 4), 1.5 + 6 * R(), (R() - 0.5) * 1.5, (R() - 0.5) * 2, (R() - 0.5) * 2.4], 6 * k); }
-    for (let k = 0; k < NC; k++) { sc[k] = R(); qc.set([(R() - 0.5) * (W - 3), (R() - 0.5) * (DZ - 4), 1.5 + 6 * R(), (R() - 0.5) * 1.5, (R() - 0.5) * 2, (R() - 0.5) * 2.4], 6 * k); }
-    const st = { key: "", yb: -1.8, yc: -6.2, rx: 0, th: SP(1.8) };
-    const relayout = (th, Dv) => {   // слоеве и пътища при нова дебелина
-      const tl = layT(Dv), f = th / (tl[0] + tl[1] + tl[2] + tl[3]); let y = 0;
-      for (let j = 0; j < 4; j++) { const t = tl[j] * f; lay[j].scale.y = t; lay[j].position.y = y - t / 2; lay[j].material.userData.U.uSy.value = t; y -= t; }
-      st.yb = y; st.yc = y - RC - TW; cap.position.y = st.yc; thick.position.set(0, st.yc - 0.5, -(DZ / 2 + RC + TW + 0.2) / 2);
-      for (let k = 0; k < NO; k++) { const q = 6 * k, x = qo[q], z = qo[q + 1];
-        plPut(po, k, 0, x, qo[q + 2], z); plPut(po, k, 1, x + qo[q + 3] * 0.3, 0.1, z); plPut(po, k, 2, x + qo[q + 3], st.yb - 0.1, z * 0.7);
-        plPut(po, k, 3, x + qo[q + 4], st.yc + qo[q + 5], clamp(z * 0.2, -2.5, 0.8)); plFin(po, k, 4); }
-      for (let k = 0; k < NC; k++) { const q = 6 * k, x = qc[q], z = qc[q + 1];
-        plPut(pc, k, 0, x + qc[q + 4], st.yc + qc[q + 5], clamp(z * 0.2, -2.5, 0.8)); plPut(pc, k, 1, x + qc[q + 3], st.yb - 0.1, z * 0.7); plPut(pc, k, 2, x + qc[q + 3] * 0.3, 0.1, z);
-        plPut(pc, k, 3, x, qc[q + 2], z); plFin(pc, k, 4); }
+    const T = ctx.T, g = new T.Group(), low = ctx.low, R = RNG(21), K = M2, RB = K.RC + K.TE + K.TB;
+    // въздух: тъмен синьо-сив, с мъгла и размити съседни прегради (мрежа от алвеоли извън фокус)
+    { const m = new T.MeshBasicMaterial({ color: 0xffffff, side: T.BackSide, depthWrite: false, fog: false }), U = { uA: { value: lin(T, C.air0) }, uB: { value: lin(T, C.air1) }, uW: { value: lin(T, C.airW) } };
+      m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vMP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvMP=normalize(position);");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vMP;uniform vec3 uA,uB,uW;\n" + NOISE + VOR).replace("#include <color_fragment>",
+          "#include <color_fragment>\n{vec3 q=vMP*4.2+.5*e3n(vMP*2.5);vec3 v=vor(q);float e=1.-smoothstep(.0,.32,v.x),e2=1.-smoothstep(.0,.2,vor(q*2.1+3.).x);float hz=exp(-abs(vMP.y)*2.2);vec3 c=mix(uA,uB,hz*.75+.25*e3f(vMP*4.));c=mix(c,uW,e*(.4+.25*hz)+e2*.1);diffuseColor.rgb=c;}"); };
+      m.customProgramCacheKey = () => "gxAir"; const s = new T.Mesh(new T.SphereGeometry(320, 32, 20), m); s.renderOrder = -1; g.add(s); }
+    ctx.fog2 = new T.Fog(new T.Color(C.fog), 40, 165);
+    // профил на преградата
+    const L = { k: 0, gT: 0, gK: 2, RO: 0, RK: 0 };
+    const yAf = (x, z) => K.YA0 + 0.35 * L.k + (x * x + (z + 6) * (z + 6)) / (2 * K.RA);
+    const yBf = (x, z) => 2.0 + 0.55 * L.k + (x * x + (z + 6) * (z + 6)) / (2 * K.RA);
+    const capT = x => (Math.abs(x) < L.RO ? Math.sqrt(L.RO * L.RO - x * x) : -99), capB = x => (Math.abs(x) < L.RK ? Math.sqrt(L.RK * L.RK - x * x) : -99);
+    const bN = (x, z) => 1.25 * Math.exp(-(((x - K.XN) / 2.4) ** 2) - (((z - K.ZN) / 4.2) ** 2));   // ядро на пневмоцит I (издутина)
+    const b2 = (x, z) => { const u = (x - K.X2) / 3.8, w = (z - K.Z2) / 5.2, r2 = u * u + w * w; return r2 < 1 ? 4.4 * Math.sqrt(sm(1 - r2)) : 0; };   // пневмоцит II
+    const top0 = (x, z) => smax(yAf(x, z), capT(x), 1.4);                 // повърхност към алвеола A (без клетъчните издутини)
+    const top = (x, z) => top0(x, z) + bN(x, z) + b2(x, z);
+    const bot = (x, z) => -smax(yBf(x, z), capB(x), 1.6);                 // повърхност към алвеола B
+    const cT = x => (Math.abs(x) < RB ? Math.sqrt(RB * RB - x * x) : 0);
+    // x: равномерно извън капиляра, по ъгъл над него (точно ±RB)
+    const no = low ? 22 : 34, ni = low ? 26 : 44, X = new Float32Array(2 * no + ni + 1); { let q = 0; const xe = K.W / 2;
+      for (let i = 0; i < no; i++) X[q++] = -xe + (xe - RB) * i / no; for (let i = 0; i <= ni; i++) X[q++] = -RB * Math.cos(Math.PI * i / ni); for (let i = 1; i <= no; i++) X[q++] = RB + (xe - RB) * i / no; }
+    const nx = X.length, nz = low ? 26 : 40, Z = new Float32Array(nz); for (let j = 0; j < nz; j++) Z[j] = K.ZB + (0 - K.ZB) * j / (nz - 1);
+    const Zb = new Float32Array(6); for (let j = 0; j < 6; j++) Zb[j] = K.ZB * (1 - j / 5);
+    // материали: естествени тонове на тъканта (без зелено и жълто); срезът е по-матов
+    const mEpi = pMat(ctx, C.ep2, { pat: 1, ps: 0.16, c2: C.ep2b, k: 0.5, ns: 0.35, na: 0.22, bump: 0.3, ro: 0.5, cc: 0.35, sss: 0.12, env: 0.45 });
+    const mEpiC = pMat(ctx, C.ep2, { ns: 0.9, na: 0.3, bump: 0.08, ro: 0.8, cc: 0.05, env: 0.3, sss: 0.05 });
+    const mInt = pMat(ctx, C.int2, { ns: 0.8, na: 0.45, bump: 0.1, ro: 0.85, cc: 0.05, env: 0.3, sss: 0.05 });
+    const mBM = pMat(ctx, C.bm2, { ns: 1.4, na: 0.2, bump: 0, ro: 0.8, cc: 0, env: 0.3, sss: 0.05 });
+    const mEnd = pMat(ctx, C.en2, { ns: 1.1, na: 0.25, bump: 0.05, ro: 0.8, cc: 0.05, env: 0.3, sss: 0.05 });
+    const mNuc = pMat(ctx, C.nuc2, { ns: 2.2, na: 0.45, bump: 0, ro: 0.85, cc: 0, env: 0.3, sss: 0.05 });
+    const mFilm = new T.MeshPhysicalMaterial({ color: lin(T, C.film), roughness: 0.08, metalness: 0, clearcoat: ctx.real && !low ? 1 : 0, clearcoatRoughness: 0.05, transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: ctx.real ? 1.3 : 0.3 });
+    const mk = (geo, m, ro) => { const me = new T.Mesh(geo, m); if (ro != null) me.renderOrder = ro; g.add(me); return me; };
+    const gTop = hGrid(T, nx, nz, false), gFilm = hGrid(T, nx, nz, false), gBot = hGrid(T, nx, 6, true);
+    mk(gTop, mEpi); mk(gFilm, mFilm, 5); mk(gBot, mEpi);
+    const sEA = stripGeo(T, nx, 0), sFi = stripGeo(T, nx, 0.012), sEB = stripGeo(T, nx, 0), sIU = stripGeo(T, nx, 0), sIL = stripGeo(T, nx, 0), sBA = stripGeo(T, nx, 0.008), sBB = stripGeo(T, nx, 0.008), sBk = stripGeo(T, nx, K.ZB, true);
+    mk(sEA, mEpiC); mk(sFi, mFilm, 5); mk(sEB, mEpiC); mk(sIU, mInt); mk(sIL, mInt); mk(sBA, mBM); mk(sBB, mBM); mk(sBk, mInt);
+    // торцови стени (x = ±W/2): ленти в равнината yz
+    const eW = [0, 1].map(s => { const geo = new T.BufferGeometry(), I = []; for (let j = 0; j < nz - 1; j++) { const a = 2 * j; if (s) I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); else I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      const N = new Float32Array(nz * 6); for (let i = 0; i < 2 * nz; i++) N[3 * i] = s ? 1 : -1; geo.setAttribute("position", new T.BufferAttribute(new Float32Array(nz * 6), 3)); geo.setAttribute("normal", new T.BufferAttribute(N, 3)); geo.setIndex(I); mk(geo, mInt); return geo; });
+    // капиляр: ендотел и базална мембрана (пръстени в среза), лумен навътре по z; ядро на ендотелна клетка изпъква в лумена
+    mk(new T.RingGeometry(K.RC, K.RC + K.TE, 72, 1), mEnd); mk(new T.RingGeometry(K.RC + K.TE, RB, 72, 1), mBM);
+    const thN = -2.25, zEn = -1.2;
+    { const cg = new T.CylinderGeometry(K.RC, K.RC, -K.ZB, low ? 40 : 64, low ? 16 : 26, true); cg.rotateX(Math.PI / 2); cg.translate(0, 0, K.ZB / 2); const P = cg.attributes.position;
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(y, x), da = Math.atan2(Math.sin(a - thN), Math.cos(a - thN)), b = 0.8 * Math.exp(-((da / 0.32) ** 2) - (((z - zEn) / 3.4) ** 2)), r = K.RC - b; P.setXYZ(i, Math.cos(a) * r, Math.sin(a) * r, z); }
+      cg.computeVertexNormals(); mk(cg, pMat(ctx, C.lum, { pat: 1, ps: 0.12, c2: C.en2b, k: 0.4, ns: 0.4, na: 0.3, bump: 0.2, side: T.BackSide, ro: 0.5, cc: 0.3, env: 0.25, sss: 0.04 })); }
+    { const r0 = K.RC - 0.3, x = Math.cos(thN) * r0, y = Math.sin(thN) * r0;
+      const lens = mk(ellGeo(T, 1.9, 0.62), mEnd); lens.position.set(x, y, 0.004); lens.rotation.z = thN + Math.PI / 2;
+      const nu = mk(ellGeo(T, 1.35, 0.33), mNuc); nu.position.set(x, y, 0.009); nu.rotation.z = thN + Math.PI / 2; }
+    // ядра и ламеларни телца на лицето на среза (позициите следват профила)
+    const nucI = mk(ellGeo(T, 1.85, 0.36), mNuc), nucII = mk(ellGeo(T, 1.45, 0.95), mNuc), fibN = mk(ellGeo(T, 2.4, 0.32), mNuc);
+    const lbM = pMat(ctx, C.lam, { ns: 3, na: 0.15, bump: 0, ro: 0.6, cc: 0 }), lbR = mBM, lbs = [[-1.4, 1.95, 0.42], [0.25, 2.45, 0.38], [1.4, 1.85, 0.4]].map(([dx, dy, r]) => {
+      const o = new T.Group(), a = new T.Mesh(new T.CircleGeometry(r, 20), lbM), b = new T.Mesh(new T.RingGeometry(r, r + 0.11, 20, 1), lbR); b.position.z = 0.001; o.add(a, b); o.userData = [dx, dy]; g.add(o); return o; });
+    // колагенови снопчета: срязани краища (точки в среза, както на ТЕМ) + няколко надлъжни влакна; брой ∝ удебеляването
+    const NF = low ? 70 : 110, fib = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 7, 1), pMat(ctx, C.col, { ns: 2, na: 0.2, bump: 0, ro: 0.6, cc: 0.1 }), NF); fib.frustumCulled = false; g.add(fib);
+    const fq = new Float32Array(NF * 4); for (let k = 0; k < NF; k++) { fq[4 * k] = R(); fq[4 * k + 1] = R(); fq[4 * k + 2] = R(); fq[4 * k + 3] = R(); }
+    // еритроцити (7,5 µm, притиснати в лумена 7,6 µm): вървят навътре по z
+    const NR = 3, rb = mInst(ctx, rbcGeo(T, 7.5, low ? 28 : 44), rbcMat(ctx, "#ffffff"), NR, g, ctx.cVe);
+    // молекули: O₂ (80 % през тънката страна) и CO₂ (обратно); пътищата се смятат от профила
+    const NO = low ? 34 : 50, NC = low ? 18 : 26;
+    const o2 = molMesh(ctx, "o2", C.o2f, NO, 0.44, g), co2 = molMesh(ctx, "co2", C.co2, NC, 0.44, g);
+    const po = PL(NO, 5), pc = PL(NC, 5), so = new Float32Array(NO), sc = new Float32Array(NC), axo = randAxes(R, NO), axc = randAxes(R, NC), qo = new Float32Array(NO * 5), qc = new Float32Array(NC * 5);
+    for (let k = 0; k < NO; k++) { so[k] = R(); qo.set([k % 5 === 4 ? 1 : 0, R() - 0.5, -1 - 6 * R(), 3 + 5 * R(), R() - 0.5], 5 * k); }
+    for (let k = 0; k < NC; k++) { sc[k] = R(); qc.set([k % 4 === 3 ? 1 : 0, R() - 0.5, -1 - 6 * R(), 3 + 5 * R(), R() - 0.5], 5 * k); }
+    const PT = (pl, k, j, rev, x, y, z) => plPut(pl, k, rev ? 4 - j : j, x, y, z);
+    const path = (pl, q, k, rev) => {   // въздух → повърхност → базална мембрана → ендотел → лумен
+      const o = 5 * k, side = q[o], z0 = q[o + 2], h = q[o + 3];
+      if (!side) { const x1 = q[o + 1] * 1.5 * L.RO, xa = x1 * 1.5 + q[o + 4] * 4, a = Math.atan2(top(x1, 0), x1);
+        PT(pl, k, 0, rev, xa, top(xa, z0) + h, z0); PT(pl, k, 1, rev, x1, top(x1, 0) + 0.3, 0.3); PT(pl, k, 2, rev, Math.cos(a) * (RB + 0.05), Math.sin(a) * (RB + 0.05), 0.3);
+        PT(pl, k, 3, rev, Math.cos(a) * (K.RC - 0.35), Math.sin(a) * (K.RC - 0.35), 0.3); PT(pl, k, 4, rev, Math.cos(a) * 1.8, Math.sin(a) * 1.8 + 0.2, -2.6); }
+      else { const x1 = q[o + 1] * 1.3 * L.RK, xa = x1 * 1.3 + q[o + 4] * 4, a = Math.atan2(bot(x1, 0), x1);
+        PT(pl, k, 0, rev, xa, bot(xa, z0) - h, z0); PT(pl, k, 1, rev, x1, bot(x1, 0) - 0.3, 0.3); PT(pl, k, 2, rev, Math.cos(a) * (RB + 0.05), Math.sin(a) * (RB + 0.05), 0.3);
+        PT(pl, k, 3, rev, Math.cos(a) * (K.RC - 0.35), Math.sin(a) * (K.RC - 0.35), 0.3); PT(pl, k, 4, rev, Math.cos(a) * 1.8, Math.sin(a) * 1.8 + 0.2, -2.6); }
+      plFin(pl, k, 5);
     };
+    const st = { key: "", gT: SP(0), gK: SP(2), rz: 0 };
+    const relayout = (gT, gK) => {
+      L.gT = gT; L.gK = gK; L.k = clamp((gK - 2) / 0.9, 0, 4); L.RO = RB + gT + K.TA; L.RK = RB + gK + K.TA;
+      hFill(gTop, X, Z, top); hFill(gFilm, X, Z, (x, z) => top(x, z) + 0.12); hFill(gBot, X, Zb, bot);
+      stripFill(sEA, X, x => top0(x, 0) - K.TA, x => top(x, 0)); stripFill(sFi, X, x => top(x, 0), x => top(x, 0) + 0.12);
+      stripFill(sEB, X, x => bot(x, 0), x => bot(x, 0) + K.TA);
+      stripFill(sIU, X, cT, x => top0(x, 0) - K.TA); stripFill(sIL, X, x => bot(x, 0) + K.TA, x => -cT(x));
+      stripFill(sBA, X, x => top0(x, 0) - K.TA - 0.16, x => top0(x, 0) - K.TA); stripFill(sBB, X, x => bot(x, 0) + K.TA, x => bot(x, 0) + K.TA + 0.16);
+      stripFill(sBk, X, x => bot(x, K.ZB), x => top(x, K.ZB));
+      eW.forEach((geo, s) => { const xe = s ? K.W / 2 : -K.W / 2, P = geo.attributes.position.array; for (let j = 0; j < nz; j++) { const o = 6 * j; P[o] = xe; P[o + 1] = bot(xe, Z[j]); P[o + 2] = Z[j]; P[o + 3] = xe; P[o + 4] = top0(xe, Z[j]); P[o + 5] = Z[j]; } geo.attributes.position.needsUpdate = true; geo.computeBoundingSphere(); });
+      // ядрата и ламеларните телца — по профила на лицето
+      { const y0 = top0(K.XN, 0), sl = Math.atan(K.XN / K.RA); nucI.position.set(K.XN, y0 - K.TA / 2 + 0.38, 0.006); nucI.rotation.z = sl; }
+      { const yb = top0(K.X2, 0) - K.TA; nucII.position.set(K.X2 + 0.2, yb + 1.05, 0.006); lbs.forEach(o => o.position.set(K.X2 + o.userData[0], yb + K.TA + o.userData[1] - 0.45, 0.011)); }
+      { const x = -6.2, yl = bot(x, 0) + K.TA, yu = top0(x, 0) - K.TA; fibN.position.set(x, yl + (yu - yl) * 0.32, 0.006); fibN.rotation.z = 0.08; }
+      // колаген: брой ∝ 1/D; на дебелата страна винаги има, на тънката — само при удебеляване
+      const nF = Math.round(clamp(42 + 26 * L.k, 0, NF)); let n = 0;
+      for (let k = 0; k < nF; k++) { const a = fq[4 * k], b = fq[4 * k + 1], c = fq[4 * k + 2], thin = k % 3 === 0 && gT > 0.6;
+        let x, y; if (thin) { const ang = Math.PI * (0.18 + 0.64 * a), r = RB + 0.15 + (gT - 0.3) * b; x = Math.cos(ang) * r; y = Math.sin(ang) * r; if (y > top0(x, 0) - K.TA - 0.2) continue; }
+        else { x = -K.W / 2 + 1.5 + (K.W - 3) * a; const yl = bot(x, 0) + K.TA + 0.25, yu = Math.abs(x) < RB + 0.5 ? -cT(x) - 0.3 : top0(x, 0) - K.TA - 0.25; if (yu - yl < 0.3) continue; y = yl + (yu - yl) * b; if (x * x + y * y < (RB + 0.25) ** 2) continue; }
+        const r = 0.15 + 0.16 * c, lon = !thin && c > 0.85;
+        if (lon) { ctx._q.setFromAxisAngle(ctx.Z, Math.PI / 2 + (b - 0.5) * 0.5); ctx._s.set(0.09, 2 + 3 * a, 0.09); ctx._a.set(x, y, 0.06); }
+        else { ctx._q.setFromAxisAngle(ctx.X, Math.PI / 2); ctx._s.set(r, 0.5, r); ctx._a.set(x, y, -0.18); }
+        ctx._m.compose(ctx._a, ctx._q, ctx._s); fib.setMatrixAt(n++, ctx._m); }
+      fib.count = n; fib.instanceMatrix.needsUpdate = true;
+      for (let k = 0; k < NO; k++) path(po, qo, k, false);
+      for (let k = 0; k < NC; k++) path(pc, qc, k, true);
+    };
+    const fadeO = (pl, k, s, j, jl) => { if (j !== jl) return 1; const b = k * pl.M, c0 = pl.cum[b + jl] / pl.len[k]; return 1 - sm((s - c0) / Math.max(0.02, 1 - c0)); };
     return { g, st,
       upd(ctx, S, dt, t) {
-        const Dv = clamp(num(S.D, 100), 5, 100), l4 = layT(Dv), th = spr(st.th, l4[0] + l4[1] + l4[2] + l4[3], 4, dt);
-        const key = th.toFixed(3) + "|" + Dv; if (key !== st.key) { st.key = key; relayout(th, Dv); }
-        // еритроцити: бавно по оста x, цветът следва prof (първата част от транзита)
-        const tt = Math.max(0.05, num(S.tt, 0.75)), pr = S.prof, P0 = num(S.PvO2, 40), c = ctx.tc, p = ctx._a;
-        st.rx += dt * 2.2; for (let k = 0; k < NR; k++) { const x = -W / 2 - 4 + ((st.rx + k * (W + 8) / NR) % (W + 8)), fr = clamp((x + W / 2) / W, 0, 1);
-          ctx._q.setFromAxisAngle(ctx.Z, Math.PI / 2 + 0.12 * Math.sin(t * 0.7 + k)); const e = sm(Math.min(x + W / 2 + 4, W / 2 + 4 - x) / 3); ctx._s.set(e, e, e); ctx._m.compose(p.set(x, st.yc, 0), ctx._q, ctx._s); rb.setMatrixAt(k, ctx._m);
-          oxCol(ctx, oxF(profAt(pr, fr * tt * 0.5, P0)), c); rb.setColorAt(k, c); }
+        // мащаб по ширината на екрана (на телефон се вижда цялата преграда)
+        { const a = ctx.G.cam.aspect || 1, s = clamp(a / 1.25, 0.7, 1); if (g.scale.x !== s) g.scale.setScalar(s); }
+        const Dv = clamp(num(S.D, 100), 5, 100), k = clamp(100 / Dv - 1, 0, 4), gT = spr(st.gT, Math.min(3.2, 0.95 * k), 3, dt), gK = spr(st.gK, 2 + 0.9 * k, 3, dt);
+        const key = gT.toFixed(3) + "|" + gK.toFixed(3); if (key !== st.key) { st.key = key; relayout(gT, gK); }
+        // еритроцити: навътре по капиляра; цветът следва prof по време на транзита (забавен SLOW×)
+        const tt = Math.max(0.05, num(S.tt, 0.75)), pr = S.prof, P0 = num(S.PvO2, 40), c = ctx.tc, p = ctx._a, Lz = 21, z0 = -3.0, v = Lz / (tt * SLOW);
+        st.rz = (st.rz + v * dt) % Lz;
+        for (let j = 0; j < NR; j++) { const d = (st.rz + j * Lz / NR) % Lz, z = z0 - d, e = sm(d / 1.6) * (1 - sm((d - Lz + 3) / 3));
+          ctx._q.setFromAxisAngle(ctx.X, Math.PI / 2); ctx._q2.setFromAxisAngle(ctx.Z, 0.5 * j + 0.08 * Math.sin(t * 0.8 + j)); ctx._q.premultiply(ctx._q2);
+          ctx._s.set(0.98 * e, 1.04 * e, 0.92 * e); ctx._m.compose(p.set(0, 0.16, z), ctx._q, ctx._s); rb.setMatrixAt(j, ctx._m);
+          oxCol(ctx, oxF(profAt(pr, d / Lz * tt, P0)), c); rb.setColorAt(j, c); }
         rb.count = NR; rb.instanceMatrix.needsUpdate = true; rb.instanceColor.needsUpdate = true;
-        // O₂: брой ∝ PAO₂, скорост ∝ √ градиента; в мембраната — ∝ D
-        const PA = num(S.PAO2, 101), dO = Math.max(0, PA - P0), nO = Math.round(NO * clamp(PA / 150, 0.06, 1)), vO = 2.6 * Math.sqrt(clamp(dO / 64, 0.05, 9)), fM = 0.15 + 0.6 * Dv / 100;
-        let n = 0; for (let k = 0; k < nO; k++) { const j0 = plAt(po, k, so[k], p), f = j0 === 1 ? fM : 1; so[k] += vO * f * dt / po.len[k]; if (so[k] > 1) so[k] -= 1;
-          const j = plAt(po, k, so[k], p), e = sm(so[k] * 10) * (j === 3 ? 1 - sm((so[k] - po.cum[k * 4 + 2] / po.len[k]) / Math.max(0.02, 1 - po.cum[k * 4 + 2] / po.len[k])) * 0.9 : 1); putMol(ctx, o2, n++, p, k, t, axo, e); }
+        // O₂: брой ∝ PAO₂ и D (поток ∝ D·ΔP), скорост ∝ √ΔP; в мембраната е по-бавно при D↓
+        const PA = num(S.PAO2, 101), dO = Math.max(0, PA - P0), nO = Math.round(NO * clamp(PA / 150, 0.06, 1) * (0.25 + 0.75 * Dv / 100)), vO = 2.4 * Math.sqrt(clamp(dO / 64, 0.05, 9)), fM = 0.1 + 0.9 * Dv / 100;
+        let n = 0; for (let q = 0; q < nO; q++) { const j0 = plAt(po, q, so[q], p), f = j0 === 1 || j0 === 2 ? fM * (qo[5 * q] ? 0.6 : 1) : 1; so[q] += vO * f * dt / po.len[q]; if (so[q] > 1) so[q] -= 1;
+          const j = plAt(po, q, so[q], p); putMol(ctx, o2, n++, p, q, t, axo, sm(so[q] * 10) * fadeO(po, q, so[q], j, 3)); }
         o2.count = n; o2.instanceMatrix.needsUpdate = true;
-        const Pv = num(S.PvCO2, 46), PAc = num(S.PACO2, 40), nC = Math.round(NC * clamp(Pv / 46 * 0.7, 0.15, 1)), vC = 2.6 * Math.sqrt(clamp((Pv - PAc) / 5, 0.05, 9));
-        n = 0; for (let k = 0; k < nC; k++) { const j0 = plAt(pc, k, sc[k], p), f = j0 === 1 ? 0.3 + 0.7 * Dv / 100 : 1; sc[k] += vC * f * dt / pc.len[k]; if (sc[k] > 1) sc[k] -= 1;
-          plAt(pc, k, sc[k], p); putMol(ctx, co2, n++, p, k, t, axc, sm(Math.min(sc[k], 1 - sc[k]) * 10)); }
+        const Pv = num(S.PvCO2, 46), PAc = num(S.PACO2, 40), nC = Math.round(NC * clamp(Pv / 46 * 0.75, 0.15, 1) * (0.4 + 0.6 * Dv / 100)), vC = 2.4 * Math.sqrt(clamp((Pv - PAc) / 5, 0.05, 9));
+        n = 0; for (let q = 0; q < nC; q++) { const j0 = plAt(pc, q, sc[q], p), f = j0 === 1 || j0 === 2 ? 0.35 + 0.65 * Dv / 100 : 1; sc[q] += vC * f * dt / pc.len[q]; if (sc[q] > 1) sc[q] -= 1;
+          plAt(pc, q, sc[q], p); putMol(ctx, co2, n++, p, q, t, axc, sm(sc[q] * 6) * sm((1 - sc[q]) * 10)); }
         co2.count = n; co2.instanceMatrix.needsUpdate = true;
       },
       lab(ctx) {
-        const y = [0]; lay.forEach(l => y.push(l.position.y)); const zf = DZ / 2;
-        mLab(ctx, TT(TX.epi), g, -6, y[2], zf); mLab(ctx, TT(TX.inter), g, 1.5, y[3], zf); mLab(ctx, TT(TX.endo), g, 8.5, y[4], zf);
-        mLab(ctx, TT(TX.rbc), g, 0, st.yc - 2.6, 2); mLab(ctx, TT(TX.surf), g, -12, 0.35, zf); mLab(ctx, TT(TX.alv), g, -9, 6.5, 0);
+        mLab(ctx, TT(TX.alv), g, -3.5, top(-3.5, -3) + 6.5, -3); mLab(ctx, TT(TX.epi), g, K.XN, top(K.XN, 0) + 0.9, 0.3); mLab(ctx, TT(TX.inter), g, -13, (bot(-13, 0) + top0(-13, 0)) / 2, 0.3);
+        mLab(ctx, TT(TX.rbc), g, 0, -1.2, 0.3); mLab(ctx, TT(TX.endo), g, 2.83, -2.83, 0.3); mLab(ctx, TT(TX.surf), g, 7.2, top(7.2, 0) + 0.7, 0.3);
       }
     };
   }
@@ -637,7 +780,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     // маркер на изравняването
     const ring = new T.Mesh(new T.TorusGeometry(RC + TW + 0.35, 0.22, 10, 56), pMat(ctx, C.eq, { ns: 1, na: 0.1, bump: 0, ro: 0.35, cc: 0.6, tr: 1, op: 0.9 })); ring.rotation.y = Math.PI / 2; g.add(ring);
     // еритроцити в редица
-    const NR = 16, rb = mInst(ctx, rbcGeo(T, 7.5, low ? 24 : 40), rbcMat(ctx, "#ffffff"), NR, g); for (let k = 0; k < NR; k++) rb.setColorAt(k, ctx.cVe);
+    const NR = 16, rb = mInst(ctx, rbcGeo(T, 7.5, low ? 24 : 40), rbcMat(ctx, "#ffffff"), NR, g, ctx.cVe);
     // O₂ от алвеолата там, където градиентът е голям
     const NO = low ? 34 : 54, o2 = molMesh(ctx, "o2", C.o2f, NO, 0.7, g), po = PL(NO, 4), so = new Float32Array(NO), ax = randAxes(R, NO), wt = new Float32Array(NO);
     for (let k = 0; k < NO; k++) { so[k] = 2; wt[k] = R() * 1.5; }
@@ -846,7 +989,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     g.add(mi);
     const back = new T.Mesh(rbox(T, Ln + 40, 14, 6, 1.5, 16, 6, 2), pMat(ctx, C.endo, { pat: 4, ps: 0.2, ns: 0.2, na: 0.3, bump: 0.2 })); back.position.set(0, 0, -RC - TW - 3.2); g.add(back);
     // еритроцити
-    const NR = 14, rb = mInst(ctx, rbcGeo(T, 7.5, low ? 24 : 40), rbcMat(ctx, "#ffffff"), NR, g); for (let k = 0; k < NR; k++) rb.setColorAt(k, ctx.cOx);
+    const NR = 14, rb = mInst(ctx, rbcGeo(T, 7.5, low ? 24 : 40), rbcMat(ctx, "#ffffff"), NR, g, ctx.cOx);
     const xs = new Float32Array(NR);
     // O₂ → митохондриите (пътят се пише при всяко ново излъчване)
     const NO = low ? 36 : 56, o2 = molMesh(ctx, "o2", C.o2f, NO, 0.6, g), po = PL(NO, 5), so = new Float32Array(NO).fill(2), wt = new Float32Array(NO), ax = randAxes(R, NO);
@@ -879,6 +1022,70 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
       }
     };
   }
+  // ---- етап 6: вложка с три алвеоли една до друга (мъртво пространство · норма · шънт), закрепена към камерата ----
+  const IW = 1.2, IPW = 3.75, IPH = 1.78, IPY = -1.0, NAI = 36, NRI = 7;
+  function vcol(ctx, P, out) { return out.copy(ctx.cVv).lerp(ctx.cOx, clamp((P - 40) / 60, 0, 1)); }   // само визуално: PO₂ 40 → 100 mmHg
+  function bloodMat(ctx) {   // еритроцити с лек emissive акцент ∝ червеното (оксигенираните „светят“, венозните — не)
+    const m = rbcMat(ctx, "#ffffff"), f0 = m.onBeforeCompile, k0 = m.customProgramCacheKey;
+    m.onBeforeCompile = (sh, r) => { if (f0) f0.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance+=vColor*.55*smoothstep(.06,.4,vColor.r-vColor.b);\n#endif"); };
+    m.customProgramCacheKey = () => (k0 ? k0.call(m) : "") + "gxEm"; return m;
+  }
+  function buildInset(ctx) {
+    const T = ctx.T, G = ctx.G, low = ctx.low, R = RNG(61), g = new T.Group(); g.visible = false;
+    if (!G.cam.parent) G.scene.add(G.cam); G.cam.add(g);
+    const sh = new T.Shape(), r = 0.14, x0 = -IPW / 2, y0 = IPY, w = IPW, h = IPH;
+    sh.moveTo(x0 + r, y0); sh.lineTo(x0 + w - r, y0); sh.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r); sh.lineTo(x0 + w, y0 + h - r); sh.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
+    sh.lineTo(x0 + r, y0 + h); sh.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r); sh.lineTo(x0, y0 + r); sh.quadraticCurveTo(x0, y0, x0 + r, y0);
+    const plate = new T.Mesh(new T.ShapeGeometry(sh, 6), new T.MeshBasicMaterial({ color: lin(T, C.plate), transparent: true, opacity: 0.9, depthWrite: false, fog: false })); plate.position.z = -0.6; plate.renderOrder = 9; g.add(plate);
+    const bl = new T.LineLoop(new T.BufferGeometry().setFromPoints(sh.getPoints(6)), new T.LineBasicMaterial({ color: lin(T, C.plateL), transparent: true, opacity: 0.8, fog: false })); bl.position.z = -0.59; bl.renderOrder = 9; g.add(bl);
+    const xs = [-IW, 0, IW], yc = 0.12;
+    const mCup = pMat(ctx, C.alvI, { pat: 1, ps: 9, c2: C.ep2b, k: 0.35, ns: 8, na: 0.25, bump: 0.25, ro: 0.5, cc: 0.4, sss: 0.2, side: T.DoubleSide });
+    const cupG = new T.SphereGeometry(0.4, low ? 22 : 32, low ? 14 : 20, Math.PI, Math.PI), rimG = new T.TorusGeometry(0.4, 0.028, 8, low ? 36 : 56);
+    xs.forEach(x => { const c = new T.Mesh(cupG, mCup); c.position.set(x, yc, 0); g.add(c); const rm = new T.Mesh(rimG, mCup); rm.position.set(x, yc, 0); g.add(rm); });
+    // шънт: алвеолата е колабирала/запълнена (консолидация) — няма въздух
+    const fill = new T.Mesh(new T.SphereGeometry(0.37, low ? 20 : 28, low ? 14 : 18), pMat(ctx, C.cons, { ns: 9, na: 0.35, bump: 0.35, ro: 0.72, cc: 0.12, crumple: 0.05, cf: 9 }));
+    fill.position.set(IW, yc, -0.03); fill.scale.set(1, 0.97, 0.72); g.add(fill);
+    // капиляри под алвеолите (при мъртвото пространство — спаднал, без кръв)
+    const cp = [[-0.6, -0.02], [-0.5, -0.3], [-0.28, -0.5], [0, -0.56], [0.28, -0.5], [0.5, -0.3], [0.6, -0.02]];
+    const mV = pMat(ctx, C.vein, { ns: 8, na: 0.2, bump: 0.15, ro: 0.4, cc: 0.5, tr: 1, op: 0.26 });
+    const pa = xs.map((x, j) => { const pts = cp.map(([a, b]) => new T.Vector3(x + a, yc + b, 0.1)), crv = new T.CatmullRomCurve3(pts); const tb = new T.Mesh(new T.TubeGeometry(crv, 40, j === 0 ? 0.024 : 0.078, 10, false), mV); tb.renderOrder = 10; g.add(tb); return spaced(T, pts, 0.02); });
+    const rb = mInst(ctx, rbcGeo(T, 0.17, low ? 12 : 16), ctx.bMat || (ctx.bMat = bloodMat(ctx)), 2 * NRI, g, ctx.cVv);
+    const om = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, clearcoat: ctx.real && !low ? 0.25 : 0, envMapIntensity: ctx.real ? 0.35 : 0.15 });
+    const o2 = mInst(ctx, molGeo(T, "o2", 0.055, low ? 8 : 10), om, 2 * NAI, g, ctx.cO2);
+    const B = new Float32Array(2 * NAI * 3), Ph = new Float32Array(2 * NAI * 3);
+    for (let k = 0; k < 2 * NAI; k++) { let x, y, z; do { x = (R() - 0.5) * 0.64; y = (R() - 0.5) * 0.64; z = -R() * 0.32 + 0.05; } while (x * x + y * y + z * z > 0.3 * 0.3);
+      B[3 * k] = x + xs[k < NAI ? 0 : 1]; B[3 * k + 1] = y + yc; B[3 * k + 2] = z; Ph[3 * k] = R() * 6.28; Ph[3 * k + 1] = R() * 6.28; Ph[3 * k + 2] = R(); }
+    ctx.ins = { g, pa, rb, o2, B, Ph, xs, yc, f: SP(0), t: 0 };
+  }
+  function insetUpd(ctx, S, dt, on) {
+    if (!ctx.ins) { if (!on) return; buildInset(ctx); }
+    const I = ctx.ins, G = ctx.G, cam = G.cam, f = spr(I.f, on ? 1 : 0, 5, dt); I.g.visible = f > 0.02; if (!I.g.visible) return;
+    const asp = cam.aspect || 1, d = 10, Hv = 2 * d * Math.tan(cam.fov * Math.PI / 360), Wv = Hv * asp, wide = asp > 1.25;
+    let s, cx, cy;
+    if (wide) { s = Math.min(0.4 * Wv / IPW, 0.46 * Hv / IPH); cx = Wv / 2 - 0.025 * Wv - IPW / 2 * s; cy = -0.04 * Hv - (IPY + IPH / 2) * s; }
+    else { s = Math.min(0.94 * Wv / IPW, 0.34 * Hv / IPH); cx = 0; cy = -Hv / 2 + 0.17 * Hv - IPY * s; }
+    I.g.position.set(cx, cy, -d); I.g.scale.setScalar(s * (0.85 + 0.15 * f)); I.wide = wide; I.top = (cy + (IPY + IPH) * s) / Hv + 0.5; I.left = (cx - IPW / 2 * s) / Wv + 0.5;
+    I.t += dt;
+    const Pv = num(S.PvO2, 40), PA = num(S.PAO2, 101), PI = num(S.PIO2, 150), c = ctx.tc, p = ctx._a, v = 0.2 * clamp(num(S.CO, 5) / 5, 0.6, 2.5);
+    // еритроцити: в нормалната алвеола почервеняват за първата ≈1/3 от пътя; в шънта остават венозни
+    let n = 0; for (let j = 1; j <= 2; j++) for (let k = 0; k < NRI; k++) { const u = (I.t * v + k / NRI) % 1, e = sm(Math.min(u, 1 - u) * 12);
+      pathAt(I.pa[j], u, p); ctx._v.set(0.3, 1, 0.2).normalize(); ctx._q.setFromAxisAngle(ctx._v, k * 1.7 + I.t * 1.2); ctx._s.set(e, e, e); ctx._m.compose(p, ctx._q, ctx._s); I.rb.setMatrixAt(n, ctx._m);
+      vcol(ctx, j === 1 ? Pv + (Math.max(PA, Pv) - Pv) * sm(u / 0.35) : Pv, c); I.rb.setColorAt(n, c); n++; }
+    I.rb.count = n; I.rb.instanceMatrix.needsUpdate = true; I.rb.instanceColor.needsUpdate = true;
+    // O₂ в алвеолите: брой ∝ PO₂ (мъртво пространство = PIO₂, норма = PAO₂), по-светли при висок PO₂; в шънта няма въздух
+    n = 0; const B = I.B, Ph = I.Ph, t = I.t;
+    for (let cI = 0; cI < 2; cI++) { const P = cI ? PA : PI, nv = Math.round(NAI * clamp(Math.pow(P / 680, 0.75), 0.06, 1)); c.copy(ctx.cO2).lerp(ctx.cO2h, 0.6 * clamp((P - 120) / 450, 0, 1));
+      for (let k = 0; k < nv; k++) { const q = cI * NAI + k, o = 3 * q; let x = B[o] + 0.035 * Math.sin(t * 1.3 + Ph[o]), y = B[o + 1] + 0.035 * Math.sin(t * 1.1 + Ph[o + 1]), z = B[o + 2], e = 1;
+        if (cI === 1 && k % 4 === 0) { const u = (t * 0.3 + Ph[o + 2]) % 1, w = sm((u - 0.55) / 0.45); x += (I.xs[1] + (B[o] - I.xs[1]) * 0.4 - x) * w; y += (I.yc - 0.5 - y) * w; z += (0.1 - z) * w; e = 1 - sm((u - 0.85) / 0.15); }
+        ctx._v.set(Ph[o], Ph[o + 1], 1).normalize(); ctx._q.setFromAxisAngle(ctx._v, t * 1.5 + Ph[o]); ctx._s.set(e, e, e); ctx._m.compose(p.set(x, y, z), ctx._q, ctx._s); I.o2.setMatrixAt(n, ctx._m); I.o2.setColorAt(n, c); n++; } }
+    I.o2.count = n; I.o2.instanceMatrix.needsUpdate = true; I.o2.instanceColor.needsUpdate = true;
+  }
+  function insetLab(ctx, S) {
+    const I = ctx.ins; if (!I || !I.g.visible || I.f.x < 0.6) return; I.g.updateMatrixWorld(true);
+    mLab(ctx, TT(TX.dead) + " · " + fx(num(S.PIO2, 150), 0), I.g, I.xs[0], IPY + IPH - 0.12, 0.1);
+    mLab(ctx, TT(TX.norm) + " · " + fx(num(S.PAO2, 101), 0), I.g, I.xs[1], IPY + IPH - 0.12, 0.1);
+    mLab(ctx, TT(TX.shunt) + " · " + fx(num(S.PvO2, 40), 0), I.g, I.xs[2], IPY + IPH - 0.12, 0.1);
+  }
   const MB = [null, sMem, sCap, sHb, sCO2, sTis];
 
   // ================= КАДЪР =================
@@ -909,7 +1116,9 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     }
     const pk = S.p && S.p.pre != null ? String(S.p.pre) : ""; if (pk !== ctx.preL) { if (ctx.preL != null && ctx.chip) ctx.chip.t = 6; ctx.preL = pk; }
     const cur = ctx.cur >= 0 ? ctx.sc[SCN[ctx.cur]] : null;
-    { const k = ctx.cur >= 0 ? SCN[ctx.cur] : 0, ex = k === 0 ? 0.92 : k === 3 ? 0.85 : 0.66; if (ctx.G.ren.toneMappingExposure !== ex) ctx.G.ren.toneMappingExposure = ex; }
+    { const k = ctx.cur >= 0 ? SCN[ctx.cur] : 0, ex = k === 0 ? 0.92 : k === 3 ? 0.85 : k === 1 ? 0.5 : 0.66; if (ctx.G.ren.toneMappingExposure !== ex) ctx.G.ren.toneMappingExposure = ex;
+      const fg = k === 1 ? ctx.fog2 || null : null; if (ctx.G.scene.fog !== fg) ctx.G.scene.fog = fg; }
+    if (ctx.ins && (ctx.cur < 0 || SCN[ctx.cur] !== 0)) { ctx.ins.g.visible = false; ctx.ins.f.x = 0; ctx.ins.f.v = 0; }   // вложката е само в макро (етап 6)
     if (cur) cur.upd(ctx, S, dt, ctx.tS, ctx.cur);
     if (ctx.credit) { const k = SCN[i], on = k === 0 || k === 3, nar = ctx.G.cv.clientWidth < 520, key = k + "|" + nar + "|" + (window.PHYS_LANG || "");
       if (ctx.crK !== key) { ctx.crK = key; ctx.credit.style.display = on ? "" : "none"; ctx.credit.textContent = TT(k === 3 ? TX.creditHb : TX.credit); if (nar) { ctx.credit.style.setProperty("top", "48px", "important"); ctx.credit.style.setProperty("bottom", "auto", "important"); ctx.credit.style.setProperty("max-width", "60%", "important"); } } }   // на телефон — горе вдясно, за да не застъпва HUD
@@ -946,7 +1155,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     else if (i === 2) { a = "tt " + fx(num(S.tt, 0.75), 2) + " s · tEq " + fx(num(S.tEq, 0.25), 2) + " s"; b = "Pend " + f0(S.Pend) + " / PAO₂ " + f0(S.PAO2) + " mmHg"; }
     else if (i === 3) { const m = ctx.sc[3], st = m && m.st, lung = !st || st.phase === 0; a = TT(lung ? TX.hLung : TX.hTis) + ": PO₂ " + f0(lung ? S.PaO2 : S.PvO2) + " → " + f0(lung ? S.SaO2 : S.SvO2) + " %"; b = (st ? st.nO : 0) + " O₂" + (st && st.nCO ? " + " + st.nCO + " CO" : "") + " · " + TT(st && st.rot > 0.13 ? TX.hR : TX.hT) + " · P50 " + fx(num(S.p50, 26.8), 1); }
     else if (i === 4) { const m = ctx.sc[4], st = m && m.st; a = TT(!st || st.dir > 0 ? TX.h5T : TX.h5L); b = "HCO₃⁻ " + f0(S.fHCO3) + " % · Hb-CO₂ " + f0(S.fCarb) + " % · CO₂ " + f0(S.fDis) + " %"; }
-    else if (i === 5) { a = "V/Q: " + TT(TX.apex) + " → " + f0(S.apexO2) + " · " + TT(TX.base) + " → " + f0(S.baseO2) + " mmHg"; b = TT(TX.hShunt) + " " + f0(S.sh) + " % → PaO₂ " + f0(S.PaO2) + " mmHg"; }
+    else if (i === 5) { a = "PO₂ " + TT(TX.apex) + " " + f0(S.apexO2) + " · " + TT(TX.base) + " " + f0(S.baseO2) + " mmHg"; b = TT(TX.hShunt) + " " + f0(S.sh) + " % → PaO₂ " + f0(S.PaO2) + " mmHg"; }
     else { a = "DO₂ " + f0(S.DO2) + " · VO₂ " + f0(S.VO2) + " mL/min"; b = TT(TX.hExt) + " " + f0(S.ext) + " % · SvO₂ " + f0(S.SvO2) + " %"; }
     const k = a + "|" + b + "|" + nar; if (k !== H.key) { H.key = k; H.t.textContent = a; H.s.textContent = b; H.d.style.fontSize = nar ? "11.5px" : "12.5px"; H.d.style.bottom = nar ? "8px" : "10px"; }
     const showC = i === 2; if (H.cOn !== showC) { H.cOn = showC; H.c.style.display = showC ? "block" : "none"; H.ck = ""; }
