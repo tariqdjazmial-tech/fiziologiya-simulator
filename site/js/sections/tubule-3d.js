@@ -96,8 +96,8 @@
       "In 3D: a real kidney cut in the frontal plane. One juxtamedullary nephron is drawn in a pyramid (≈ 25× thicker than real). The colour of its fluid and of the medulla shows osmolality: blue — dilute, pale — 300, violet — up to Mp at the papilla."),
     L("В 3D: срез през стената на проксималния тубул (клетки ≈ 16 µm). Na⁺ влиза със SGLT2 заедно с глюкоза и излиза през Na⁺/K⁺-ATP-азата; глюкозата излиза през GLUT2; водата минава през AQP1 и между клетките към капиляра. Броят Na⁺ ∝ naP.",
       "In 3D: a section through the proximal tubule wall (cells ≈ 16 µm). Na⁺ enters with glucose via SGLT2 and leaves through the Na⁺/K⁺-ATPase; glucose leaves through GLUT2; water passes through AQP1 and between the cells to the capillary. The number of Na⁺ ∝ naP."),
-    L("В 3D: нефронът и медулата отстрани (дължините са скъсени, диаметрите ×6). Фонът е интерстициумът, оцветен от 300 до Mp; линиите са през 200 mOsm/kg. Вода (син) излиза от низходящото коляно, Na⁺ и Cl⁻ — от възходящото; цветът на течността в тубула ∝ осмолалитета.",
-      "In 3D: the nephron and the medulla from the side (lengths shortened, diameters ×6). The background is the interstitium coloured from 300 to Mp; the lines are 200 mOsm/kg apart. Water (blue) leaves the descending limb, Na⁺ and Cl⁻ the ascending limb; the tubular fluid colour ∝ osmolality."),
+    L("В 3D: блок тъкан от кората и пирамидата, срязан фронтално (дължините са скъсени, диаметрите ×6). Тубулите са отворени наполовина: стената е епител, в лумена течността е оцветена ∝ осмолалитета. Тъканта потъмнява към папилата ∝ Mp; скалата отстрани е 300 → Mp. Вода излиза от низходящото коляно, Na⁺ и Cl⁻ — от възходящото.",
+      "In 3D: a tissue block from the cortex and a pyramid, cut frontally (lengths shortened, diameters ×6). The tubules are opened in half: the wall is epithelium and the luminal fluid is coloured ∝ osmolality. The tissue darkens toward the papilla ∝ Mp; the side scale runs 300 → Mp. Water leaves the descending limb, Na⁺ and Cl⁻ the ascending limb."),
     L("В 3D: клетка на дебелия възходящ сегмент. NKCC2 (димер, 12 TM) внася Na⁺ + K⁺ + 2 Cl⁻ със скорост ∝ nkcc2; K⁺ се връща през ROMK, Cl⁻ излиза през ClC-Kb, Na⁺ — през Na⁺/K⁺-ATP-азата. Ca²⁺ и Mg²⁺ минават между клетките, тласкани от положителния лумен. При блок NKCC2 потъмнява.",
       "In 3D: a thick ascending limb cell. NKCC2 (dimer, 12 TM) brings in Na⁺ + K⁺ + 2 Cl⁻ at a rate ∝ nkcc2; K⁺ returns through ROMK, Cl⁻ leaves through ClC-Kb, Na⁺ through the Na⁺/K⁺-ATPase. Ca²⁺ and Mg²⁺ pass between the cells, driven by the positive lumen. When blocked, NKCC2 darkens."),
     L("В 3D: медулата с vasa recta (U-образни капиляри до бримката). Кръвта в тях тече ∝ vr; уреята (лилава) излиза от вътрешния СК ∝ utA и се връща в тънкото възходящо коляно. Градиентът на фона ∝ Mp.",
@@ -128,11 +128,13 @@
     nkcc: [[C.nkcc, C.blk], L("NKCC2 (Na⁺ K⁺ 2Cl⁻); червено — блок", "NKCC2 (Na⁺ K⁺ 2Cl⁻); red — block"), "box"], chan: [[C.romk, C.clc], L("ROMK (K⁺), ClC-Kb (Cl⁻)", "ROMK (K⁺), ClC-Kb (Cl⁻)"), "box"],
     aqp2: [[C.aqp, "#bfe6ec"], L("AQP2 (везикули → апикално), AQP3/4", "AQP2 (vesicles → apical), AQP3/4"), "box"], v2: [[C.v2r, C.gs], L("V2 рецептор, Gs", "V2 receptor, Gs"), "box"], adh: [[C.adh, C.camp], L("ADH, cAMP", "ADH, cAMP")],
     enac: [[C.enac, C.romk, C.blk], L("ENaC (Na⁺), ROMK (K⁺); червено — блок", "ENaC (Na⁺), ROMK (K⁺); red — block"), "box"],
-    tubs: [[C.glom, C.tub, C.tal, C.cd], L("гломерул; тубул: тънки колена, ДВС, СК", "glomerulus; tubule: thin limbs, TAL, CD"), "box"], vr: [[C.dvr, C.avr, C.rbc], L("vasa recta, еритроцити (∝ vr)", "vasa recta, red cells (∝ vr)")],
+    tubs: [["#c48fa6", "#c86a7e", "#cf8a9c", "#9a4560", "#c48a9f"], L("гломерул; стена: проксимален, тънки колена, ДВС, СК", "glomerulus; wall: proximal, thin limbs, TAL, CD"), "box"],
+    isti: ["#9c6b80", L("интерстициални клетки", "interstitial cells"), "box"], arc: [[C.art, C.avr], L("дъговидни и интерлобуларни съдове", "arcuate and interlobular vessels")],
+    wNaCl: [["#c5eef4", C.na, C.cl], L("вода, Na⁺, Cl⁻", "water, Na⁺, Cl⁻")], vrU: [[C.dvr, C.avr, C.rbc, C.urea], L("vasa recta, еритроцити; урея", "vasa recta, red cells; urea")], vr: [[C.dvr, C.avr, C.rbc], L("vasa recta, еритроцити (∝ vr)", "vasa recta, red cells (∝ vr)")],
     urea: [C.urea, L("урея (рециклира)", "urea (recycles)")], blkM: [C.blk, L("блокиран транспортер", "blocked transporter"), "box"]
   };
-  const LEGS = [["kTis", "kPel", "kVes", "osm", "glomK"], ["naKG", "h2o", "sglt", "nka", "glut", "cellP", "cap"], ["osm", "tubs", "h2o", "naCl"],
-    ["naKCl", "caMg", "lpos", "nkcc", "chan", "nka", "cellT"], ["osm", "tubs", "vr", "urea", "h2o", "naCl"], ["h2oNK", "aqp2", "v2", "adh", "enac", "nka", "cellC"], ["osm", "tubs", "blkM", "h2o", "naCl", "vr", "urea"]];
+  const LEGS = [["kTis", "kPel", "kVes", "osm", "glomK"], ["naKG", "h2o", "sglt", "nka", "glut", "cellP", "cap"], ["osm", "tubs", "isti", "arc", "wNaCl"],
+    ["naKCl", "caMg", "lpos", "nkcc", "chan", "nka", "cellT"], ["osm", "tubs", "isti", "arc", "vr", "urea", "wNaCl"], ["h2oNK", "aqp2", "v2", "adh", "enac", "nka", "cellC"], ["osm", "tubs", "blkM", "isti", "arc", "wNaCl", "vrU"]];
   const sw = (c, sh) => (Array.isArray(c) ? c : [c]).map(x => `<i class="${sh || "dot"}" style="background:${x}"></i>`).join("");
   Object.keys(LR).forEach(k => { const [c, bg, sh] = LR[k], i = sw(c, sh); EN[i + bg] = i + EN[bg]; });
   const PN = { normal: L("Норма", "Normal"), water: L("Изпити 1,5 L вода", "1.5 L of water drunk"), dehyd: L("Дехидратация (висок ADH)", "Dehydration (high ADH)"), furo: L("Фуроземид", "Furosemide"),
@@ -733,100 +735,171 @@ vec3 capCol(vec3 P,inout float rf,inout vec3 em){vec3 c=uNc*(.85+.3*kn3(P*2.2));
       }
     };
   }
-  // ================= 3, 5, 7 · мезо: нефронът в кората и медулата (единица = 100 µm; дължините скъсени, диаметрите ×6) =================
-  // y: капсула 31, граница кора/медула 0, външна/вътрешна медула −28, връх на папилата −62
+  // ================= 3, 5, 7 · мезо: тъканен блок от кората и пирамидата (единица = 100 µm; дължините скъсени, диаметрите ×6) =================
+  // y: капсула 31, граница кора/медула 0, външна/вътрешна медула −28, връх на папилата −62. Блокът е срязан в z = 0 (фронтален срез) и е дебел 10.
   const YT = -62;
-  const ISTI = `uniform float uMp,uT;
+  // тъкан: осмолалитет по дълбочина → оттенък (кора бледа → папила виолетово-синя); интерстициални клетки („стълба“) и влакна
+  const TISG = `uniform float uMp;
 float ih(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}`;
+float inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i),ih(i+vec2(1,0)),f.x),mix(ih(i+vec2(0,1)),ih(i+vec2(1,1)),f.x),f.y);}
+float osmY(float y){return y>0.?300.:300.+(uMp-300.)*clamp(-y/62.,0.,1.);}
+vec3 tisCol(vec3 P){
+ vec2 v=P.xy+P.z*vec2(.31,.17);float y=P.y,t=clamp((osmY(y)-300.)/900.,0.,1.1);
+ vec2 wv=v+1.6*vec2(inz(v*.21+3.),inz(v*.21+9.))-.8;float n=inz(wv*1.1)*.45+inz(wv*3.3)*.25+inz(wv*.3)*.2+inz(wv*9.)*.1;
+ vec3 tis=mix(vec3(.5,.27,.31),vec3(.42,.2,.26),smoothstep(.35,.75,inz(wv*.45+2.)))*(.8+.32*n);
+ if(y>0.){vec2 q=v*.5;vec2 i=floor(q),f=fract(q)-.5-.3*(vec2(ih(i),ih(i+3.1))-.5);float r=length(f);
+   tis=mix(tis,vec3(.34,.15,.19),smoothstep(.25,.3,r)*(1.-smoothstep(.36,.42,r))*.3);tis=mix(tis,vec3(.62,.4,.44),(1.-smoothstep(.17,.23,r))*.2);}
+ else{vec2 q=v*vec2(.75,2.1);vec2 i=floor(q),f=fract(q)-.5-.25*(vec2(ih(i),ih(i+5.3))-.5);float e=length(f*vec2(1.,2.4));
+   tis=mix(tis,vec3(.3,.15,.24),(1.-smoothstep(.16,.24,e))*.45);
+   tis*=.88+.12*sin(wv.x*3.1+inz(vec2(wv.x*.4,wv.y*.06))*5.);tis*=.93+.07*sin(wv.x*11.+inz(vec2(wv.x,wv.y*.1)*2.)*4.);}
+ return tis*mix(vec3(1.),vec3(.34,.26,1.3),min(t,1.)*1.);}`;
+  // стена на тубула (капачка на среза): епител по тип; s = 0 лумен … 1 базална мембрана
+  const WALLG = `uniform float uTy,uDk;varying vec3 vCq;varying vec2 vR;
+float wh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float wn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(wh(i),wh(i+vec3(1,0,0)),f.x),mix(wh(i+vec3(0,1,0)),wh(i+vec3(1,1,0)),f.x),f.y),mix(mix(wh(i+vec3(0,0,1)),wh(i+vec3(1,0,1)),f.x),mix(wh(i+vec3(0,1,1)),wh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 wallCap(vec3 P,float s,float w){
+ float n=wn(P*2.)*.6+wn(P*6.)*.4;vec3 nu=vec3(.12,.06,.2);vec3 c;
+ float cs=max(w*.9,.18);vec2 q=P.xy/cs;float nd=length(fract(q+.5)-.5);
+ if(uTy<.5){c=vec3(.4,.09,.16)*(.85+.3*n);if(s<.2)c=vec3(.6,.28,.38)*(.85+.3*wn(P*14.));if(s>.5&&s<.85&&nd<.2)c=mix(c,nu,.8);}
+ else if(uTy<1.5){c=vec3(.46,.2,.3)*(.88+.2*n);if(nd<.24&&s>.2&&s<.8)c=mix(c,nu,.6);}
+ else if(uTy<2.5){c=vec3(.27,.05,.12)*(.85+.3*n);if(s>.3&&s<.75&&nd<.22)c=mix(c,nu,.8);}
+ else if(uTy<3.5){c=vec3(.34,.08,.16)*(.85+.3*n);if(s>.25&&s<.7&&nd<.2)c=mix(c,nu,.8);}
+ else{c=vec3(.52,.28,.38)*(.88+.2*n);float b=abs(fract(atan(P.y-vCq.y,P.x-vCq.x)*2.2)-.5);if(b<.03)c*=.8;if(s>.3&&s<.7&&nd<.21)c=mix(c,nu,.7);}
+ if(s>.94)c=vec3(.5,.32,.42);
+ return mix(c,c*vec3(.35,.3,.38),uDk);}`;
+  function wallMat(ctx, hex, ty, o) {
+    const T = ctx.T, m = pMat(ctx, hex, Object.assign({ ns: 2.2, na: 0.3, bump: 0.45, ro: 0.72, cc: 0, sss: 0.12, pat: 1, c2: C.nuc, k: 0.45, crumple: 0.08, cf: 2.6, edge: 0.35, clip: ctx.clipM, env: 0.12 }, o)), U = { uTy: { value: ty }, uDk: { value: 0 }, uPn: { value: new T.Vector3(0, 0, 1) }, uPd: { value: 0 } };
+    const f0 = m.onBeforeCompile, k0 = m.customProgramCacheKey;
+    m.onBeforeCompile = (sh, r) => { f0.call(m, sh, r); Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aC;attribute vec2 aR;varying vec3 vCq;varying vec2 vR;varying vec3 vWq;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvCq=(modelMatrix*vec4(aC,1.)).xyz;vR=aR;vWq=(modelMatrix*vec4(transformed,1.)).xyz;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWq;uniform vec3 uPn;uniform float uPd;\n" + WALLG)
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\ndiffuseColor.rgb*=1.-.62*uDk;")
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nif(!gl_FrontFacing){vec3 ro=cameraPosition,rd=normalize(vWq-ro);float tt=(uPd-dot(uPn,ro))/dot(uPn,rd);vec3 P=ro+rd*tt;vec3 d=P-vCq;d-=uPn*dot(d,uPn);float w=max(vR.y-vR.x,.01),s=clamp((length(d)-vR.x)/w,0.,1.);diffuseColor.rgb=wallCap(P,s,w);roughnessFactor=.55;}")
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif(!gl_FrontFacing){normal=normalize((viewMatrix*vec4(uPn,0.)).xyz);}"); };
+    m.customProgramCacheKey = () => k0() + "|wall"; m.side = T.DoubleSide; m.userData.W = U; return m;
+  }
+  // затворена обвивка на тубула: външна повърхност (навън), лумен (навътре), пръстени в краищата; атрибути aC (център) и aR (ri, ro)
+  function shellGeo(T, crv, n, rs, ri, ro) {
+    const P = [], N = [], AC = [], AR = [], I = [], c = new T.Vector3(), fr = crv.computeFrenetFrames(n, false);
+    const ring = (rf, sg) => { const b = P.length / 3; for (let i = 0; i <= n; i++) { const u = i / n; crv.getPointAt(u, c); const r = rf(u), Nn = fr.normals[i], B = fr.binormals[i];
+      for (let j = 0; j <= rs; j++) { const a = j / rs * Math.PI * 2, cx = -Math.cos(a), sx = Math.sin(a), nx = cx * Nn.x + sx * B.x, ny = cx * Nn.y + sx * B.y, nz = cx * Nn.z + sx * B.z;
+        P.push(c.x + nx * r, c.y + ny * r, c.z + nz * r); N.push(nx * sg, ny * sg, nz * sg); AC.push(c.x, c.y, c.z); AR.push(ri(u), ro(u)); } }
+      for (let i = 0; i < n; i++) for (let j = 0; j < rs; j++) { const a = b + i * (rs + 1) + j, d = a + rs + 1; if (sg > 0) I.push(a, d, a + 1, d, d + 1, a + 1); else I.push(a, a + 1, d, d, a + 1, d + 1); } return b; };
+    const bo = ring(ro, 1), bi = ring(ri, -1);
+    [0, n].forEach(i => { for (let j = 0; j < rs; j++) { const o0 = bo + i * (rs + 1) + j, i0 = bi + i * (rs + 1) + j; if (i) I.push(o0, o0 + 1, i0, i0, o0 + 1, i0 + 1); else I.push(o0, i0, o0 + 1, i0, i0 + 1, o0 + 1); } });
+    const G = new T.BufferGeometry(); G.setAttribute("position", new T.Float32BufferAttribute(P, 3)); G.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); G.setAttribute("aC", new T.Float32BufferAttribute(AC, 3)); G.setAttribute("aR", new T.Float32BufferAttribute(AR, 2)); G.setIndex(I); return G;
+  }
+  // числа по скалата (спрайтове, без превод)
+  function numSprite(ctx, txt, g) {
+    const T = ctx.T, cv = document.createElement("canvas"); cv.width = 192; cv.height = 48; const c = cv.getContext("2d"); c.font = "600 30px Commissioner, sans-serif"; c.fillStyle = "#eadfe6"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(txt, 4, 25);
+    const tx = new T.CanvasTexture(cv); (ctx.texs = ctx.texs || []).push(tx); const s = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false })); s.scale.set(12, 3, 1); s.center.set(0, 0.5); g.add(s); return s;
+  }
   function sMeso(ctx) {
     const T = ctx.T, g = new T.Group(), low = ctx.low, R = RNG(41), V = (x, y, z) => new T.Vector3(x, y, z);
-    g.add(new T.HemisphereLight(0xffffff, lin(T, "#a08a95"), 0.35)); { const d = new T.DirectionalLight(0xffffff, 0.8); d.position.set(-4, 8, 7); g.add(d); } { const d2 = new T.DirectionalLight(lin(T, "#ffe3ea"), 0.3); d2.position.set(5, -3, -6); g.add(d2); }
-    lightBack(ctx, g, "#d6c6cc", "#c2adb6", "#a48b96", 900, 4);
-    const fog = new T.Fog(new T.Color("#c9b6bd"), 220, 700);
-    // ---- интерстициум: тъкан, оцветена по осмолалитета (300 → Mp), изолинии през 200 mOsm/kg ----
-    const U = { uMp: { value: 1166 }, uT: { value: 0 }, uLo: { value: lin(T, C.oLo) }, uIso: { value: lin(T, C.oIso) }, uHi: { value: lin(T, C.oHi) } };
-    { const sh = new T.Shape(); [[-30, 31], [24, 31], [24, -24], [18, -44], [11, -57], [4, -63.5], [-4, -63.5], [-13, -56], [-22, -42], [-30, -24]].forEach((p, i) => (i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1])));
-      const geo = new T.ShapeGeometry(sh, 24), m = new T.MeshBasicMaterial({ color: 0xffffff });
-      m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
-        s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvP=position.xy;");
-        s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vP;uniform vec3 uLo,uIso,uHi;\n" + ISTI).replace("#include <color_fragment>", `#include <color_fragment>
-{float y=vP.y,o=y>0.?300.:300.+(uMp-300.)*clamp(-y/62.,0.,1.);
- vec3 c=o<300.?mix(uIso,uLo,clamp((300.-o)/220.,0.,1.)):mix(uIso,uHi,clamp((o-300.)/900.,0.,1.));
- float n=inz(vP*1.3)*.5+inz(vP*4.1)*.3+inz(vP*.35)*.2;
- // кора: напречни срезове на извити тубули; медула: снопове по дължината
- vec2 q=vP*vec2(.55,.55);vec2 i=floor(q),f=fract(q)-.5-.3*(vec2(ih(i),ih(i+3.1))-.5);float r=length(f);
- float tub=y>0.?(smoothstep(.24,.3,r)*(1.-smoothstep(.34,.4,r))):0.;float lum=y>0.?(1.-smoothstep(.16,.22,r)):0.;
- float st=y<0.?.5+.5*sin(vP.x*2.6+inz(vec2(vP.x*.5,vP.y*.05))*4.):0.;
- vec3 tis=vec3(.66,.44,.5)*(.82+.25*n);tis=mix(tis,vec3(.5,.24,.32),tub*.6);tis=mix(tis,vec3(.86,.74,.78),lum*.5);tis*=.9+.1*st;
- c=mix(tis,c*(.8+.25*n),y>0.?.3:.5+.38*clamp((o-300.)/900.,0.,1.));
- float dO=(uMp-300.)/62.,rr=mod(o-300.,200.),dd=min(rr,200.-rr)/max(dO,.5);c*=1.-.32*(1.-smoothstep(.06,.2,dd))*step(y,-.5)*step(350.,o);
- if(y>29.)c=mix(c,vec3(.62,.36,.44),smoothstep(29.,30.5,y));
- diffuseColor.rgb=c*.82;}`); };
-      m.customProgramCacheKey = () => "tbIs"; const pl = new T.Mesh(geo, m); pl.position.z = -3.2; g.add(pl); }
-    // ---- нефрон: стена (полупрозрачна) + течност по осмолалитет ----
+    g.add(new T.HemisphereLight(0xffffff, lin(T, "#8a7280"), 0.22)); { const d = new T.DirectionalLight(0xffffff, 0.62); d.position.set(-7, 6, 5); g.add(d); } { const d2 = new T.DirectionalLight(lin(T, "#ffe0e8"), 0.18); d2.position.set(6, -2, 3); g.add(d2); }
+    lightBack(ctx, g, "#3e373b", "#2e292c", "#4d434a", 900, 4);
+    { const d3 = new T.DirectionalLight(0xffffff, 0.3); d3.position.set(5, 4, -7); g.add(d3); }
+    const fog = new T.Fog(new T.Color("#332d31"), 165, 420);
+    ctx.clipM = [new T.Plane(V(0, 0, -1), 0)];
+    const U = { uMp: { value: 1166 } };
+    // ---- тъканен блок (екструдиран профил на пирамидата с кората), срязан в z = 0: срезът е капачка, страните и горната повърхност — тъкан ----
+    { const sh = new T.Shape(), pts = [[-28, 31], [22, 31], [22, 0], [21, -24], [16, -42], [10, -55], [4, -62.5], [-4, -62.5], [-12, -55], [-19, -42], [-25, -24], [-28, 0]];
+      pts.forEach((p, i) => (i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1])));
+      const geo = new T.ExtrudeGeometry(sh, { depth: 22, bevelEnabled: true, bevelThickness: 0.8, bevelSize: 0.8, bevelSegments: 2, curveSegments: 8, steps: 1 }); geo.translate(0, 0, -21.2);
+      const m = pMat(ctx, "#ffffff", { ns: 0.6, na: 0.22, bump: 0.35, ro: 0.9, cc: 0.25, sss: 0.1, clip: ctx.clipM, edge: 0.12, env: 0.14 });
+      capPatch(m, "tis", { uPn: { value: V(0, 0, 1) }, uPd: { value: 0 }, uMp: U.uMp }, TISG + "\nvec3 capCol(vec3 P,inout float rf,inout vec3 em){rf=.5+.2*inz(P.xy*.7);return tisCol(P)*.92;}", false);
+      const f1 = m.onBeforeCompile, k1 = m.customProgramCacheKey;
+      m.onBeforeCompile = (s2, r) => { f1.call(m, s2, r); s2.fragmentShader = s2.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\nif(gl_FrontFacing)diffuseColor.rgb=tisCol(vWq)*.66;").replace("if(!gl_FrontFacing){normal=normalize((viewMatrix*vec4(uPn,0.)).xyz);}", "if(!gl_FrontFacing){vec3 ro=cameraPosition,rd=normalize(vWq-ro);vec3 P=ro+rd*((uPd-dot(uPn,ro))/dot(uPn,rd));vec2 q=P.xy*1.3;float c=inz(q)+.5*inz(q*3.1),dx=inz(q+vec2(.15,0.))+.5*inz((q+vec2(.15,0.))*3.1)-c,dy=inz(q+vec2(0.,.15))+.5*inz((q+vec2(0.,.15))*3.1)-c;normal=normalize((viewMatrix*vec4(normalize(uPn-vec3(dx,dy,0.)*1.4),0.)).xyz);}"); };
+      m.customProgramCacheKey = () => k1() + "|tf"; g.add(new T.Mesh(geo, m)); }
+    // ---- интерстициални клетки (сплескани, хоризонтално в медулата) зад среза ----
+    { const N = low ? 50 : 100, im = mInst(ctx, new T.SphereGeometry(1, 10, 6), pMat(ctx, "#9c6b80", { ns: 2, na: 0.3, ro: 0.7, sss: 0.1, env: 0.1, cc: 0 }), N, g); let n = 0;
+      for (let k = 0; k < N; k++) { const y = -60 + R() * 58, hw = y < -24 ? 25 - (-24 - y) * 0.55 : 24, x = -hw + R() * 2 * hw * 0.92, z = -0.4 - R() * 1.6; ctx._q.setFromEuler(ctx._eu.set(0, 0, (R() - 0.5) * 0.4)); ctx._s.set(1.1 + R() * 0.8, 0.22, 0.4); ctx._m.compose(V(x, y, z), ctx._q, ctx._s); im.setMatrixAt(n++, ctx._m); }
+      im.count = n; im.instanceMatrix.needsUpdate = true; }
+    // ---- нефрон: обвивки със стена и лумен (срязани наполовина), течност по осмолалитет ----
     const NP = {
-      pct: [[-10.7, 18.6], [-14, 16.2], [-18, 17.5], [-19, 22], [-16, 26.5], [-11, 27.5], [-7.5, 25], [-8.4, 20.5], [-12.5, 14], [-10, 10], [-11.2, 5], [-10.4, 0], [-10.2, -6]],
+      pct: [[-11.6, 21.4], [-14.6, 18.2], [-18.6, 18.8], [-19.6, 23.4], [-16.2, 27.4], [-10.8, 27.8], [-7.4, 25], [-8.2, 20.6], [-12.4, 14], [-10, 10], [-11.2, 5], [-10.4, 0], [-10.2, -6]],
       dtl: [[-10.2, -6], [-10, -22], [-9.7, -40], [-9.2, -54], [-8, -59.2], [-6.6, -60.2], [-5.6, -58.8]],
       atl: [[-5.6, -58.8], [-5.5, -46], [-5.4, -28]],
-      tal: [[-5.4, -28], [-5.3, -12], [-5.5, 4], [-6.5, 13.5], [-8.2, 17.6], [-9.6, 19.2]],
-      dct: [[-9.6, 19.2], [-6.2, 21], [-3.2, 24.6], [-5.8, 28], [-1.2, 28.6], [1, 24.2], [3.4, 26]],
-      cd: [[3.4, 26], [6, 25.3], [6.3, 12], [6.4, 0], [6.6, -28], [6.3, -45], [5.2, -61.6]]
+      tal: [[-5.4, -28], [-5.3, -12], [-5.5, 4], [-6.5, 13.5], [-8.2, 17.6], [-9.8, 19.6]],
+      dct: [[-9.8, 19.6], [-6.2, 21], [-3.2, 24.6], [-5.8, 28], [-1.2, 28.6], [1, 24.2], [3.4, 26]],
+      cd: [[3.4, 26], [6, 25.3], [6.3, 12], [6.4, 0], [6.6, -28], [6.3, -45], [5.2, -61.8]]
     };
-    const RAD = { pct: 1.25, dtl: 0.7, atl: 0.7, tal: 0.95, dct: 1.0, cd: 1.15 }, WC = { pct: C.tub, dtl: C.tub, atl: C.tub, tal: C.tal, dct: C.tal, cd: C.cd };
-    const tubes = {}, ns = low ? 6 : 10;
+    const WD = { pct: [0.62, 1.45, 0, "#c86a7e"], dtl: [0.42, 0.66, 1, "#cf8a9c"], atl: [0.42, 0.66, 1, "#cf8a9c"], tal: [0.5, 1.0, 2, "#9a4560"], dct: [0.55, 1.05, 3, "#b25670"], cd: [0.85, 1.35, 4, "#c48a9f"] };
+    const tubes = {}, rs = low ? 10 : 14, mats = {}, ph = { dtl: 0.7, atl: 2.1, tal: 3.3, cd: 4.6 };
+    // правите сегменти леко се вълнуват (±0,3 = ±30 µm), за да не изглеждат чертожно прави; извитите (pct, dct) остават
+    const wav = (k, A) => { if (!(k in ph)) return A.map(a => V(a[0], a[1], 0)); const o = [];
+      for (let i = 0; i < A.length; i++) { o.push(V(A[i][0], A[i][1], 0)); if (i < A.length - 1) { const dy = A[i + 1][1] - A[i][1], m = Math.floor(Math.abs(dy) / 5);
+        for (let j = 1; j < m; j++) { const f = j / m, y = A[i][1] + dy * f; o.push(V(A[i][0] + (A[i + 1][0] - A[i][0]) * f + 0.3 * Math.sin(y * 0.41 + ph[k]) * Math.min(1, Math.abs(y) / 6), y, -0.08 * (1 + Math.sin(y * 0.23 + ph[k])))); } } }
+      return o; };
     Object.keys(NP).forEach(k => {
-      const crv = new T.CatmullRomCurve3(NP[k].map(a => V(a[0], a[1], 0)), false, "centripetal"), n = Math.max(30, Math.round(crv.getLength() * (low ? 1.2 : 2))), r0 = RAD[k];
-      const rf = u => k === "cd" ? r0 * (1 + 1.4 * sm((u - 0.35) / 0.65)) : r0;
-      const wg = tubeGeo(T, crv, n, low ? 10 : 14, false), fg = withCol(T, tubeGeo(T, crv, n, ns, false));
-      [[wg, 1, low ? 10 : 14], [fg, 0.62, ns]].forEach(([geo, kf, rs]) => { const pa = geo.attributes.position, ac = geo.attributes.aC; for (let i = 0; i < pa.count; i++) { const u = Math.floor(i / (rs + 1)) / n, r = rf(u) * kf; pa.setXYZ(i, ac.getX(i) + (pa.getX(i) - ac.getX(i)) * r, ac.getY(i) + (pa.getY(i) - ac.getY(i)) * r, ac.getZ(i) + (pa.getZ(i) - ac.getZ(i)) * r); } geo.computeVertexNormals(); });
-      const wm = fresA(pMat(ctx, WC[k], { ns: 1.2, na: 0.3, bump: 0.35, ro: 0.45, cc: 0.4, sss: 0.3, pat: 1, ps: k === "pct" ? 1.4 : 1.8, c2: C.nuc, k: 0.35 }), { uA0: { value: 0.42 }, uA1: { value: 0.97 } }, "tw");
-      const w = new T.Mesh(wg, wm); w.renderOrder = 5; g.add(w);
-      const fm = fluidMat(ctx, 0.28); fm.userData.U.uSc.value = crv.getLength() / 2.2; const f = new T.Mesh(fg, fm); g.add(f);
-      tubes[k] = { crv, geo: fg, m: fm, pa: spaced(T, NP[k].map(a => V(a[0], a[1], 0)), 0.5) };
+      const pts = wav(k, NP[k]), crv = new T.CatmullRomCurve3(pts, false, "centripetal"), n = Math.max(24, Math.round(crv.getLength() * (low ? 0.9 : 1.5))), [ri0, ro0, ty, hex] = WD[k];
+      const gr = u => (k === "cd" ? 1 + 1.15 * sm((u - 0.35) / 0.65) : 1), ri = u => ri0 * gr(u), ro = u => ro0 * gr(u);
+      const key = ty === 1 ? "thin" : k; const wm = mats[key] || (mats[key] = wallMat(ctx, hex, ty, ty === 1 ? { ps: 2.4, crumple: 0.03 } : ty === 4 ? { ps: 1.4 } : { ps: 1.7 }));
+      const w = new T.Mesh(shellGeo(T, crv, n, rs, ri, ro), wm); w.frustumCulled = false; g.add(w);
+      const fg = withCol(T, tubeGeo(T, crv, n, low ? 8 : 10, false)), pa = fg.attributes.position, ac = fg.attributes.aC, rr = low ? 8 : 10;
+      for (let i = 0; i < pa.count; i++) { const u = Math.floor(i / (rr + 1)) / n, r = ri(u) * 0.93; pa.setXYZ(i, ac.getX(i) + (pa.getX(i) - ac.getX(i)) * r, ac.getY(i) + (pa.getY(i) - ac.getY(i)) * r, ac.getZ(i) + (pa.getZ(i) - ac.getZ(i)) * r); }
+      fg.computeVertexNormals(); const fm = fluidMat(ctx, 0.04); fm.clearcoat = 0; fm.roughness = 0.5; fm.envMapIntensity = 0.1; fm.side = T.DoubleSide; fm.clippingPlanes = ctx.clipM; fm.userData.U.uSc.value = crv.getLength() / 2.2;
+      const f = new T.Mesh(fg, fm); f.frustumCulled = false; g.add(f); tubes[k] = { crv, geo: fg, m: fm, wm };
     });
-    // гломерул: кълбо + капсула на Боуман (полупрозрачна)
-    { const tuft = new T.Mesh(new T.SphereGeometry(2.0, 28, 20), pMat(ctx, "#b8606c", { ns: 1.6, na: 0.35, bump: 0.5, ro: 0.5, cc: 0.3, sss: 0.3, crumple: 0.35, cf: 1.6 })); tuft.position.set(-12.6, 20.6, 0); g.add(tuft);
-      const cap = new T.Mesh(new T.SphereGeometry(2.7, 28, 20), fresA(pMat(ctx, C.tub, { ns: 1.5, na: 0.25, ro: 0.4, cc: 0.4, sss: 0.3 }), { uA0: { value: 0.15 }, uA1: { value: 0.9 } }, "bc")); cap.position.copy(tuft.position); cap.renderOrder = 6; g.add(cap); }
-    // ---- vasa recta (етапи 5 и 7): низходящи (артериални) и възходящи (венозни) U-образни капиляри; дъговидни съдове ----
-    const vrG = new T.Group(); g.add(vrG);
-    const VRP = [
-      [[-13.5, 23.8], [-15.4, 14], [-15.6, 0], [-14.8, -28], [-13.6, -50], [-12.6, -53.5], [-11.6, -51], [-11.9, -28], [-12.4, -2], [-13, 0.4]],
-      [[9.4, 0.4], [9.6, -20], [9.8, -44], [10.6, -48.2], [11.6, -45], [11.6, -20], [11.8, 0.4]],
-      [[-2.2, 0.4], [-2.2, -12], [-2, -22.5], [-1.1, -24.6], [-0.2, -22], [0, -10], [0.3, 0.4]]
-    ];
-    const vrMs = [], vrPa = [];
-    VRP.forEach((pts, j) => { const crv = new T.CatmullRomCurve3(pts.map(a => V(a[0], a[1], -1.4)), false, "centripetal"), n = Math.round(crv.getLength() * 2), geo = withCol(T, tubeGeo(T, crv, n, low ? 8 : 10, false));
-      const pa = geo.attributes.position, ac = geo.attributes.aC, col = geo.attributes.color, cA = lin(T, C.dvr), cV = lin(T, C.avr), c = new T.Color();
-      for (let i = 0; i < pa.count; i++) { const u = Math.floor(i / ((low ? 8 : 10) + 1)) / n; pa.setXYZ(i, ac.getX(i) + (pa.getX(i) - ac.getX(i)) * 0.42, ac.getY(i) + (pa.getY(i) - ac.getY(i)) * 0.42, ac.getZ(i) + (pa.getZ(i) - ac.getZ(i)) * 0.42); c.copy(cA).lerp(cV, sm((u - 0.35) / 0.4)); col.setXYZ(i, c.r, c.g, c.b); }
-      geo.computeVertexNormals(); const m = pMat(ctx, "#ffffff", { ns: 2, na: 0.25, bump: 0.25, ro: 0.4, cc: 0.4, sss: 0.3 }); m.vertexColors = true; vrMs.push(m); vrG.add(new T.Mesh(geo, m)); vrPa.push(spaced(T, pts.map(a => V(a[0], a[1], -1.4)), 0.4)); });
-    [[C.dvr, 0.95, -2.4, 1], [C.avr, 1.15, -2.4, -1.6]].forEach(([hx, r, z, dy]) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, 56, 18, 1), pMat(ctx, hx, { ns: 1.5, na: 0.25, bump: 0.25, ro: 0.4, cc: 0.4, sss: 0.25 })); m.rotation.z = Math.PI / 2; m.position.set(-3, dy, z); vrG.add(m); });
-    const NRB = low ? 40 : 70, rbc = mInst(ctx, new T.SphereGeometry(0.3, 8, 6).scale(1, 0.45, 1), new T.MeshPhysicalMaterial({ color: lin(T, C.rbc), roughness: 0.5, emissive: lin(T, C.rbc), emissiveIntensity: 0.15 }), NRB, vrG), rbP = Float32Array.from({ length: NRB }, () => R());
-    // ---- урина в чашката (капки ∝ V) ----
-    const drop = molMesh(ctx, "na", "#ffffff", 14, 1.1, g); drop.material.color.set(0xffffff); drop.material.transparent = true; drop.material.opacity = 0.85;
-    // ---- частици: вода от низходящото и от СК, NaCl от възходящото, урея от вътрешния СК ----
-    const NPm = 6, mkF = (kind, hex, size, N, paths) => { const pl = PL(paths.length, NPm); paths.forEach((pts, k) => { pts.forEach((p, j) => plPut(pl, k, j, p.x, p.y, p.z)); plFin(pl, k, pts.length); }); return { im: molMesh(ctx, kind, hex, N, size, g), pl, np: paths.length, N, ph: Float32Array.from({ length: N }, () => R()), ax: randAxes(R, N) }; };
+    // ---- гломерул: кълбо от капилярни бримки в капсулата на Боуман (срязана), аферентна/еферентна към интерлобуларната артерия ----
+    const GC = V(-12.6, 22.6, -0.4);
+    { const loops = [], NL = low ? 9 : 15;
+      for (let l = 0; l < NL; l++) { const a = R() * 6.28, b = (R() - 0.5) * 2.2, d = V(Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b)).normalize(), up = V(R() - 0.5, R() - 0.5, R() - 0.5).cross(d).normalize(), w2 = d.clone().cross(up), pts = [];
+        for (let i = 0; i <= 9; i++) { const t = i / 9, al = Math.PI * t, rr = 1.25 + 0.3 * Math.sin(t * 7 + l); pts.push(GC.clone().addScaledVector(d, rr * Math.sin(al) * 0.9 + 0.2).addScaledVector(up, rr * Math.cos(al)).addScaledVector(w2, 0.35 * Math.sin(t * 9 + l))); }
+        loops.push(pts); }
+      const geos = loops.map(p => [tubeGeo(T, new T.CatmullRomCurve3(p, false, "centripetal"), low ? 16 : 24, low ? 5 : 7, false).scale(1, 1, 1), null]);
+      geos.forEach(([gg]) => { const pa = gg.attributes.position, ac = gg.attributes.aC; for (let i = 0; i < pa.count; i++) pa.setXYZ(i, ac.getX(i) + (pa.getX(i) - ac.getX(i)) * 0.24, ac.getY(i) + (pa.getY(i) - ac.getY(i)) * 0.24, ac.getZ(i) + (pa.getZ(i) - ac.getZ(i)) * 0.24); gg.computeVertexNormals(); gg.deleteAttribute("aC"); gg.deleteAttribute("uv"); });
+      g.add(new T.Mesh(mergeG(T, geos), pMat(ctx, "#c48fa6", { ns: 6, na: 0.35, bump: 0.45, ro: 0.5, cc: 0.3, sss: 0.3, pat: 1, ps: 5, c2: "#7e5677", k: 0.5, edge: 0.3 })));
+      const cap = new T.Mesh(new T.SphereGeometry(2.35, 28, 20), pMat(ctx, "#d7b1bb", { ns: 3, na: 0.25, ro: 0.45, cc: 0.35, sss: 0.3, pat: 1, ps: 2.6, c2: C.nuc, k: 0.35, clip: ctx.clipM, side: T.DoubleSide, edge: 0.3 })); cap.position.copy(GC); g.add(cap);
+      const vm = pMat(ctx, C.art, { ns: 3, na: 0.3, bump: 0.3, ro: 0.45, cc: 0.4, sss: 0.25, edge: 0.2 });
+      [[V(-18.5, 0.8, -1.2), V(-18.4, 14, -1.2), V(-18.2, 30, -1.2)], [V(-18.4, 21.5, -1.2), V(-16, 23.5, -0.9), V(-14.2, 23.8, -0.6), V(-13.2, 23.6, -0.5)], [V(-12.2, 24.3, -0.5), V(-13.4, 26.2, -0.8), V(-15.4, 27.4, -1.2)]].forEach((p, j) =>
+        g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p), 20, j ? 0.32 : 0.55, 8, false), vm))); }
+    // ---- дъговидна артерия и вена по границата кора/медула (извити, кръгли) ----
+    { [[C.art, 0.95, 0.6, -2.2], [C.avr, 1.25, -1.6, -4.4]].forEach(([hx, r, y, z]) => { const pts = []; for (let i = 0; i <= 10; i++) { const x = -32 + i * 5.8, b = (x / 30); pts.push(V(x, y + 1.4 * b * b, z - 3.2 * b * b)); }
+      g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), low ? 40 : 64, r, low ? 10 : 14, false), pMat(ctx, hx, { ns: 2, na: 0.35, bump: 0.45, ro: 0.55, cc: 0.2, sss: 0.15, edge: 0.4, env: 0.25 }))); }); }
+    // ---- vasa recta: снопове U-образни капиляри (низходящи артериални → възходящи венозни), еритроцити ∝ vr ----
+    const vrG = new T.Group(); g.add(vrG); const vrPa = [];
+    { const B = [[-15.2, 5, -50], [-1.2, 4, -26], [10.2, 5, -54]], parts = [];
+      B.forEach(([xb, m, yd]) => { for (let j = 0; j < (low ? m - 1 : m); j++) { const yt = yd + (j - m / 2) * 3.2 + (R() - 0.5) * 2, x0 = xb - 0.9 + (R() - 0.5) * 0.6 - j * 0.15, x1 = xb + 0.9 + j * 0.18, z = -1.0 - j * 0.45;
+        const pts = [V(x0, 0.6, z), V(x0 + 0.3 * Math.sin(j), -10, z - 0.3), V(x0, yt * 0.55, z), V(x0 + 0.2, yt + 1.4, z + 0.2), V((x0 + x1) / 2, yt, z + 0.3), V(x1 - 0.2, yt + 1.4, z + 0.2), V(x1, yt * 0.55, z - 0.2), V(x1 - 0.3 * Math.sin(j), -10, z), V(x1, 0.6, z - 0.4)];
+        const crv = new T.CatmullRomCurve3(pts, false, "centripetal"), n = Math.round(crv.getLength() * (low ? 0.7 : 1.1)), gg = withCol(T, tubeGeo(T, crv, n, low ? 5 : 7, false)), pa = gg.attributes.position, ac = gg.attributes.aC, col = gg.attributes.color, cA = lin(T, C.dvr), cV = lin(T, C.avr), c = new T.Color(), rr = low ? 5 : 7;
+        for (let i = 0; i < pa.count; i++) { const u = Math.floor(i / (rr + 1)) / n; pa.setXYZ(i, ac.getX(i) + (pa.getX(i) - ac.getX(i)) * 0.3, ac.getY(i) + (pa.getY(i) - ac.getY(i)) * 0.3, ac.getZ(i) + (pa.getZ(i) - ac.getZ(i)) * 0.3); c.copy(cA).lerp(cV, sm((u - 0.4) / 0.25)); col.setXYZ(i, c.r, c.g, c.b); }
+        gg.computeVertexNormals(); gg.deleteAttribute("aC"); parts.push(gg); vrPa.push(spaced(T, pts, 0.4)); } });
+      const P = [], N = [], Cc = []; parts.forEach(gg => { const g2 = gg.toNonIndexed(); P.push(...g2.attributes.position.array); N.push(...g2.attributes.normal.array); Cc.push(...g2.attributes.color.array); g2.dispose(); gg.dispose(); });
+      const G = new T.BufferGeometry(); G.setAttribute("position", new T.Float32BufferAttribute(P, 3)); G.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); G.setAttribute("color", new T.Float32BufferAttribute(Cc, 3));
+      const m = pMat(ctx, "#ffffff", { ns: 4, na: 0.3, bump: 0.4, ro: 0.5, cc: 0.2, sss: 0.15, edge: 0.4, env: 0.25 }); m.vertexColors = true; vrG.add(new T.Mesh(G, m)); }
+    const NRB = low ? 50 : 90, rbc = mInst(ctx, new T.SphereGeometry(0.26, 8, 6).scale(1, 0.42, 1), new T.MeshPhysicalMaterial({ color: lin(T, C.rbc), roughness: 0.55, envMapIntensity: 0.2 }), NRB, vrG), rbP = Float32Array.from({ length: NRB }, () => R());
+    // ---- скала на осмолалитета: тънка 3D лента до блока с деления 300/600/900/1200 (видими до Mp) ----
+    const SX = 25.5, scale = new T.Group(); g.add(scale);
+    const sGeo = withCol(T, new T.CylinderGeometry(0.65, 0.65, 62, 12, 31, false).translate(0, -31, 0)), sBar = new T.Mesh(sGeo, new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4, clearcoat: 0.4, emissive: 0xffffff, emissiveIntensity: 0.08 })); sBar.position.set(SX, 0, 2); scale.add(sBar);
+    const tM = new T.MeshPhysicalMaterial({ color: lin(T, "#d9ccd4"), roughness: 0.5 }), TK = [300, 600, 900, 1200], ticks = TK.map(o => { const t = new T.Mesh(new T.BoxGeometry(2.2, 0.28, 0.28), tM); scale.add(t); const sp = numSprite(ctx, String(o), scale); return [o, t, sp]; });
+    const unit = numSprite(ctx, "mOsm/kg", scale); unit.position.set(SX - 2, 4.2, 2); unit.scale.set(14, 3.5, 1);
+    // ---- капки урина от папилата (∝ V), цвят по Uosm ----
+    const drop = molMesh(ctx, "na", "#ffffff", 14, 0.9, g); drop.material.transparent = true; drop.material.opacity = 0.85; drop.material.roughness = 0.2;
+    // ---- частици (малко, приглушени): вода от низходящото и СК, NaCl от възходящото, урея от вътрешния СК ----
+    const NPm = 6, mkF = (kind, hex, size, N, paths) => { const pl = PL(paths.length, NPm); paths.forEach((pts, k) => { pts.forEach((p, j) => plPut(pl, k, j, p.x, p.y, p.z)); plFin(pl, k, pts.length); }); const im = molMesh(ctx, kind, hex, N, size, g); im.material.roughness = 0.75; im.material.envMapIntensity = 0.15; return { im, pl, np: paths.length, N, ph: Float32Array.from({ length: N }, () => R()), ax: randAxes(R, N) }; };
     const at = (k, y) => { const p = NP[k]; for (let i = 1; i < p.length; i++) if ((p[i - 1][1] - y) * (p[i][1] - y) <= 0) { const f = (y - p[i - 1][1]) / (p[i][1] - p[i - 1][1] || 1); return p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f; } return p[0][0]; };
-    const side = (k, y, dx, dz) => { const x = at(k, y); return [V(x, y, 0), V(x + dx * 0.35, y + (R() - 0.5), dz * 0.4), V(x + dx * 0.7, y + (R() - 0.5) * 2, dz * 0.8), V(x + dx, y + (R() - 0.5) * 3, dz)]; };
+    const side = (k, y, dx) => { const x = at(k, y); return [V(x + Math.sign(dx) * 0.8, y, -0.3), V(x + dx * 0.4, y + (R() - 0.5), -0.6), V(x + dx * 0.75, y + (R() - 0.5) * 2, -0.9), V(x + dx, y + (R() - 0.5) * 3, -1.2)]; };
     const many = (n, f) => { const a = []; for (let k = 0; k < n; k++) a.push(f(k)); return a; };
     const F = {
-      wD: mkF("h2o", C.h2o, 0.55, 40, many(16, k => side("dtl", -4 - (k + R()) / 16 * 54, -(3 + R() * 2.2), 0.6 - R() * 1.2))),
-      wC: mkF("h2o", C.h2o, 0.55, 30, many(12, k => side("cd", 8 - (k + R()) / 12 * 66, 3 + R() * 2.2, 0.6 - R() * 1.2))),
-      nT: mkF("na", C.na, 0.55, 30, many(14, k => side("tal", -27 + (k + R()) / 14 * 38, 3 + R() * 2.4, 0.6 - R() * 1.2))),
-      cT: mkF("cl", C.cl, 0.42, 30, many(14, k => side("tal", -27 + (k + R()) / 14 * 38, 3 + R() * 2.4, 0.6 - R() * 1.2))),
-      nA: mkF("na", C.na, 0.55, 14, many(8, k => side("atl", -58 + (k + R()) / 8 * 29, 2.6 + R() * 1.6, 0.6 - R() * 1.2))),
-      ur: mkF("urea", C.urea, 0.6, 26, many(10, k => { const y = -32 - (k + R()) / 10 * 26, x0 = at("cd", y), x1 = at("atl", y + 3); return [V(x0, y, 0), V(x0 - 3, y + 1 + R(), 0.8), V((x0 + x1) / 2, y + 2 + R(), 1), V(x1 + 1.2, y + 3, 0.6), V(x1, y + 3.2, 0)]; }))
+      wD: mkF("h2o", "#c5eef4", 0.36, 16, many(10, k => side("dtl", -6 - (k + R()) / 10 * 50, -(3 + R() * 2)))),
+      wC: mkF("h2o", "#c5eef4", 0.36, 14, many(8, k => side("cd", 6 - (k + R()) / 8 * 60, 3 + R() * 2))),
+      nT: mkF("na", C.na, 0.32, 12, many(8, k => side("tal", -26 + (k + R()) / 8 * 36, 2.6 + R() * 2))),
+      cT: mkF("cl", C.cl, 0.26, 12, many(8, k => side("tal", -26 + (k + R()) / 8 * 36, 2.6 + R() * 2))),
+      nA: mkF("na", C.na, 0.32, 6, many(5, k => side("atl", -57 + (k + R()) / 5 * 28, 2.4 + R() * 1.4))),
+      ur: mkF("urea", C.urea, 0.42, 14, many(8, k => { const y = -32 - (k + R()) / 8 * 25, x0 = at("cd", y), x1 = at("atl", y + 3); return [V(x0 - 1.4, y, -0.3), V(x0 - 3, y + 1 + R(), -0.8), V((x0 + x1) / 2, y + 2 + R(), -1), V(x1 + 1.4, y + 3, -0.6), V(x1 + 0.5, y + 3.2, -0.3)]; }))
     };
-    // ---- блок по пресет (етап 7): червен кръст + пръстен ----
-    const BX = { tal: V(-5.3, -10, 0), dct: V(-3.2, 24.6, 0), cd: V(6.4, -16, 0), aqp: V(6.5, -36, 0) };
-    const bxM = new T.MeshPhysicalMaterial({ color: lin(T, C.blk), emissive: lin(T, C.blk), emissiveIntensity: 0.55, roughness: 0.4 });
-    const bx = new T.Group(); [0.785, -0.785].forEach(a => { const b = new T.Mesh(new T.BoxGeometry(4.2, 0.42, 0.42), bxM); b.rotation.z = a; bx.add(b); }); { const tr = new T.Mesh(new T.TorusGeometry(1.7, 0.2, 8, 32), bxM); bx.add(tr); } bx.position.z = 1.2; bx.visible = false; g.add(bx);
-    let key = "", t = 0;
-    const lab = { dtl: V(-10, -30, 0), atl: V(-5.5, -44, 0), tal: V(-5.3, -22, 0), cd: V(6.4, -8, 0), pap: V(5, YT - 1.5, 0), glom: V(-12.6, 23.6, 0), vr: V(-15.2, -14, -1.4), ur: V(1, -46, 1), pct: V(-18.5, 22, 0), dct: V(-1.5, 28.5, 0) };
+    // ---- блок по пресет (етап 7): потъмнял сегмент + червен кръст с пръстен пред него ----
+    const BX = { tal: V(-5.3, -10, 0), dct: V(-3.2, 24.6, 0), cd: V(6.4, -16, 0), aqp: V(6.5, -36, 0) }, BSEG = { tal: "tal", dct: "dct", cd: "cd", aqp: "cd" };
+    const bxM = new T.MeshPhysicalMaterial({ color: lin(T, C.blk), emissive: lin(T, C.blk), emissiveIntensity: 0.9, roughness: 0.35, clearcoat: 0.5, envMapIntensity: 0.2 });
+    const bx = new T.Group(); [0.785, -0.785].forEach(a => { const b = new T.Mesh(new T.BoxGeometry(9, 1, 1), bxM); b.rotation.z = a; bx.add(b); }); bx.add(new T.Mesh(new T.TorusGeometry(4, 0.42, 8, 40), bxM)); bx.visible = false; g.add(bx);
+    let key = "", t = 0, dk = 0;
+    const lab = { dtl: V(-10, -32, 0), atl: V(-5.5, -46, 0), tal: V(-5.3, -24, 0), cd: V(6.4, 8, 0), pap: V(5, YT - 2, 0), glom: V(-12.6, 25.2, 0), vr: V(-15.2, -30, -1.4), ur: V(1, -46, 0), dct: V(-1.5, 29, 0) };
     const bxL = { tal: "NKCC2", dct: "NCC", cd: "ENaC", aqp: "" };
     return { g, fog, cam: [1, 2400],
       upd(ctx, S, dt, tA, i) {
-        t += dt; U.uT.value = t; const Mp = num(S.Mp, 1166); U.uMp.value = Mp;
+        t += dt; const Mp = num(S.Mp, 1166); U.uMp.value = Mp;
         const k2 = oKey(S); if (k2 !== key) { key = k2;
           const Ot = num(S.Otal, 100), Od = num(S.Odct, 60), Oc = num(S.Occd, 300), Uo = num(S.Uosm, 590), iso = y => (y > 0 ? 300 : 300 + (Mp - 300) * clamp(-y / 62, 0, 1));
           paintTube(ctx, tubes.pct.geo, () => 300);
@@ -836,27 +909,28 @@ float inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i
           paintTube(ctx, tubes.dct.geo, v => Ot + (Od - Ot) * clamp((v.x + 9.6) / 8, 0, 1));
           paintTube(ctx, tubes.cd.geo, v => v.y >= 0 ? Odct2(v.y, Od, Oc) : Oc + (Uo - Oc) * clamp(-v.y / 61, 0, 1));
           osmCol(T, Uo, drop.material.color);
+          // скала: цвят по дълбочина и деления до Mp
+          const sp = sGeo.attributes.position, sc = sGeo.attributes.color; for (let j = 0; j < sp.count; j++) { osmCol(T, iso(sp.getY(j)), ctx._col); sc.setXYZ(j, ctx._col.r, ctx._col.g, ctx._col.b); } sc.needsUpdate = true;
+          ticks.forEach(([o, tk, s2]) => { const on = o <= Mp + 1, y = o <= 300 ? 0 : -62 * (o - 300) / Math.max(1, Mp - 300); tk.visible = s2.visible = on; tk.position.set(SX, y, 2); s2.position.set(SX + 1.3, y, 2); });
         }
-        const fP = num(S.fPct, 125), fO = num(S.fPctOut, 44), fT = num(S.fTip, 23), fC = num(S.fCcd, 5), Vu = num(S.V, 0.85), sp = f => clamp(f / 25, 0.03, 3);
-        const SP0 = { pct: sp((fP + fO) / 2), dtl: sp((fO + fT) / 2), atl: sp(fT), tal: sp(fT), dct: sp((fT + fC) / 2), cd: sp(Math.max(Vu * 4, fC)) };
+        const fP = num(S.fPct, 125), fO = num(S.fPctOut, 44), fT = num(S.fTip, 23), fC = num(S.fCcd, 5), Vu = num(S.V, 0.85), spd = f => clamp(f / 25, 0.03, 3);
+        const SP0 = { pct: spd((fP + fO) / 2), dtl: spd((fO + fT) / 2), atl: spd(fT), tal: spd(fT), dct: spd((fT + fC) / 2), cd: spd(Math.max(Vu * 4, fC)) };
         Object.keys(tubes).forEach(k => { const u = tubes[k].m.userData.U; u.uT.value = t; u.uSp.value = SP0[k]; });
         const vr = i === 4 || i === 6; vrG.visible = vr;
-        // еритроцити във vasa recta: скорост ∝ vr
-        if (vr) { const v = clamp(num(S.vr, 1), 0.2, 3); let n = 0; for (let k = 0; k < NRB; k++) { const pa = vrPa[k % 3], u = (rbP[k] + t * 0.035 * v * (k % 3 === 0 ? 0.8 : 1.2)) % 1; pathAt(pa, u, ctx._a); ctx._a.z += (rbP[(k + 7) % NRB] - 0.5) * 0.5; ctx._q.setFromEuler(ctx._eu.set(rbP[k] * 6, k, 0)); ctx._s.set(1, 1, 1); ctx._m.compose(ctx._a, ctx._q, ctx._s); rbc.setMatrixAt(n++, ctx._m); } rbc.count = n; rbc.instanceMatrix.needsUpdate = true; }
+        if (vr) { const v = clamp(num(S.vr, 1), 0.2, 3); let n = 0; for (let k = 0; k < NRB; k++) { const pa = vrPa[k % vrPa.length], u = (rbP[k] + t * 0.03 * v) % 1; pathAt(pa, u, ctx._a); ctx._q.setFromEuler(ctx._eu.set(rbP[k] * 6, k, 0)); ctx._s.set(1, 1, 1); ctx._m.compose(ctx._a, ctx._q, ctx._s); rbc.setMatrixAt(n++, ctx._m); } rbc.count = n; rbc.instanceMatrix.needsUpdate = true; }
         const wl = clamp((fO - fT) / 21, 0, 1.6), nk = clamp(num(S.nkcc2, 1), 0, 1), aq = clamp(num(S.aqp2, 0.42), 0, 1), ut = clamp(num(S.utA, 0.83), 0, 1.4), gr = clamp(num(S.grad, 866) / 866, 0, 1.3);
-        const run = (f, n, spd) => { n = Math.min(f.N, Math.round(n)); let c = 0; for (let k = 0; k < n; k++) { const u = (f.ph[k] + t * spd * (0.8 + 0.4 * f.ph[(k + 5) % f.N])) % 1; plAt(f.pl, k % f.np, u, ctx._a); const sc = u < 0.1 ? u / 0.1 : u > 0.85 ? (1 - u) / 0.15 : 1; putMol(ctx, f.im, c++, ctx._a, k, t, f.ax, Math.max(0.05, sc)); } f.im.count = c; f.im.instanceMatrix.needsUpdate = true; };
-        run(F.wD, 26 * wl, 0.12); run(F.wC, 30 * aq * clamp(0.3 + gr, 0.3, 1.3), 0.12); run(F.nT, 26 * nk, 0.1); run(F.cT, 26 * nk, 0.1); run(F.nA, 12 * gr, 0.08); run(F.ur, vr ? 20 * ut : 0, 0.07);
-        // капки урина от папилата: брой и скорост ∝ V
-        { const n = Math.min(14, Math.round(3 + 5 * Vu)); let c = 0; for (let k = 0; k < n; k++) { const u = (k / 14 + t * 0.12 * clamp(Vu, 0.2, 4)) % 1; ctx._a.set(5.2 + Math.sin(k * 2.3) * 0.5, YT - 0.5 - u * 7, Math.cos(k * 1.7) * 0.4); const sc = (u < 0.15 ? u / 0.15 : 1) * (1 - u * 0.4); ctx._s.set(sc, sc * 1.3, sc); ctx._m.compose(ctx._a, ctx._q.identity(), ctx._s); drop.setMatrixAt(c++, ctx._m); } drop.count = c; drop.instanceMatrix.needsUpdate = true; }
-        // блок
-        const pre = S.p && S.p.pre ? String(S.p.pre) : "", bk = i === 6 ? BLK[pre] : null; bx.visible = !!bk;
-        if (bk) { bx.position.set(BX[bk].x, BX[bk].y, 1.2); const s2 = 1 + 0.08 * Math.sin(t * 3); bx.scale.set(s2, s2, s2); }
-        this._bk = bk;
+        const run = (f, n, sp) => { n = Math.min(f.N, Math.round(n)); let c = 0; for (let k = 0; k < n; k++) { const u = (f.ph[k] + t * sp * (0.8 + 0.4 * f.ph[(k + 5) % f.N])) % 1; plAt(f.pl, k % f.np, u, ctx._a); const sc = u < 0.12 ? u / 0.12 : u > 0.8 ? (1 - u) / 0.2 : 1; putMol(ctx, f.im, c++, ctx._a, k, t, f.ax, Math.max(0.05, sc)); } f.im.count = c; f.im.instanceMatrix.needsUpdate = true; };
+        run(F.wD, 14 * wl, 0.1); run(F.wC, 13 * aq * clamp(0.3 + gr, 0.3, 1.2), 0.1); run(F.nT, 11 * nk, 0.08); run(F.cT, 11 * nk, 0.08); run(F.nA, 6 * gr, 0.07); run(F.ur, vr ? 13 * ut : 0, 0.06);
+        { const n = Math.min(14, Math.round(3 + 5 * Vu)); let c = 0; for (let k = 0; k < n; k++) { const u = (k / 14 + t * 0.12 * clamp(Vu, 0.2, 4)) % 1; ctx._a.set(5.2 + Math.sin(k * 2.3) * 0.5, YT - 0.8 - u * 7, -0.6 + Math.cos(k * 1.7) * 0.4); const sc = (u < 0.15 ? u / 0.15 : 1) * (1 - u * 0.4); ctx._s.set(sc, sc * 1.3, sc); ctx._m.compose(ctx._a, ctx._q.identity(), ctx._s); drop.setMatrixAt(c++, ctx._m); } drop.count = c; drop.instanceMatrix.needsUpdate = true; }
+        // блок: сегментът потъмнява, кръстът пулсира пред него
+        const pre = S.p && S.p.pre ? String(S.p.pre) : "", bk = i === 6 ? BLK[pre] : null; bx.visible = !!bk; this._bk = bk;
+        dk += ((bk ? 1 : 0) - dk) * Math.min(1, dt * 3); Object.keys(tubes).forEach(k => { tubes[k].wm.userData.W.uDk.value = bk && BSEG[bk] === k ? dk * 0.85 : 0; });
+        if (bk) { bx.position.set(BX[bk].x, BX[bk].y, 2.4); const s2 = 1 + 0.07 * Math.sin(t * 3); bx.scale.set(s2, s2, s2); }
       },
       lab(ctx, S, i) { const W = p => ctx._d.copy(p);
-        if (i === 6) { const bk = this._bk; if (bk) label(ctx, TT(TX.blk) + (bxL[bk] ? ": " + bxL[bk] : ": " + TT(TX.noAqp)), W(BX[bk]).setX(BX[bk].x + (bk === "cd" || bk === "aqp" ? 9 : -9))); label(ctx, TT(TX.tal), W(lab.tal)); label(ctx, TT(TX.cdL), W(lab.cd)); label(ctx, TT(TX.pap) + " " + fx(num(S.Mp, 0), 0), W(lab.pap)); label(ctx, TT(TX.glom), W(lab.glom)); label(ctx, TT(TX.dct), W(lab.dct)); return; }
-        if (i === 4) { label(ctx, TT(TX.vr), W(lab.vr)); label(ctx, TT(TX.uro), W(lab.ur)); label(ctx, TT(TX.pap) + " " + fx(num(S.Mp, 0), 0), W(lab.pap)); label(ctx, TT(TX.cdL), W(lab.cd)); label(ctx, TT(TX.dtl), W(lab.dtl)); return; }
-        label(ctx, TT(TX.dtl), W(lab.dtl)); label(ctx, TT(TX.tal), W(lab.tal)); label(ctx, TT(TX.cdL), W(lab.cd)); label(ctx, TT(TX.pap) + " " + fx(num(S.Mp, 0), 0), W(lab.pap)); label(ctx, TT(TX.atl), W(lab.atl)); label(ctx, TT(TX.glom), W(lab.glom));
+        if (i === 6) { const bk = this._bk; if (bk) label(ctx, TT(TX.blk) + (bxL[bk] ? ": " + bxL[bk] : ": " + TT(TX.noAqp)), W(BX[bk]).setX(BX[bk].x + (bk === "tal" ? -12 : 11)).setY(BX[bk].y + (bk === "dct" ? -4 : 5))); label(ctx, TT(TX.pap) + " " + fx(num(S.Mp, 0), 0), W(lab.pap)); label(ctx, TT(TX.tal), W(lab.tal)); label(ctx, TT(TX.cdL), W(lab.cd)); if (bk !== "dct") label(ctx, TT(TX.glom), W(lab.glom)); label(ctx, TT(TX.dct), W(lab.dct)); return; }
+        if (i === 4) { label(ctx, TT(TX.vr), W(lab.vr)); label(ctx, TT(TX.uro), W(lab.ur)); label(ctx, TT(TX.pap) + " " + fx(num(S.Mp, 0), 0), W(lab.pap)); label(ctx, TT(TX.dtl), W(lab.dtl)); label(ctx, TT(TX.cdL), W(lab.cd)); return; }
+        label(ctx, TT(TX.dtl), W(lab.dtl)); label(ctx, TT(TX.tal), W(lab.tal)); label(ctx, TT(TX.cdL), W(lab.cd)); label(ctx, TT(TX.pap) + " " + fx(num(S.Mp, 0), 0), W(lab.pap)); label(ctx, TT(TX.glom), W(lab.glom));
       }
     };
   }
@@ -865,8 +939,8 @@ float inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i
   // ================= КОНФИГУРАЦИЯ =================
   Object.assign(TX, { hIso: L("изоосмотично", "iso-osmotic"), hGrad: L("градиент", "gradient"), hUrea: L("урея", "urea"), hVr: L("vasa recta", "vasa recta"), hGlc: L("≈ 100 %", "≈ 100 %") });
   // камера по етап: [x, y, z, r, th, phi]; сцена 0 в cm, клетките в µm, мезо в единици по 100 µm. Началната камера на всяка сцена показва целия обект.
-  const FOC = [[1.6, 0.2, 0, 25, 0.22, 1.5], [0, 8, -4, 74, 0.3, 1.33], [-3, -16, 0, 150, 0.16, 1.5], [0, 4.5, -4, 62, 0.3, 1.33],
-    [-2, -24, 0, 118, 0.22, 1.47], [0, 4.5, -4, 60, 0.3, 1.33], [-3, -16, 0, 150, 0.1, 1.5]];
+  const FOC = [[1.6, 0.2, 0, 25, 0.22, 1.5], [0, 8, -4, 74, 0.3, 1.33], [-1, -15, -8, 150, 0.7, 1.12], [0, 4.5, -4, 62, 0.3, 1.33],
+    [1, -36, -4, 96, 0.62, 1.22], [0, 4.5, -4, 60, 0.3, 1.33], [-1, -15, -8, 150, 0.66, 1.12]];
   const SCN = [0, 1, 2, 3, 2, 4, 2];   // етап → сцена (0 бъбрек, 1 проксимален, 2 мезо, 3 ДВС, 4 СК)
   const CAMR = [[0.1, 600], [0.5, 1400], [1, 2400], [0.5, 1400], [0.5, 1400]];
   const MB = [sKid, c => sCell(c, "pct"), sMeso, c => sCell(c, "tal"), c => sCell(c, "cd")];
@@ -921,7 +995,7 @@ float inz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ih(i
     if (ctx.cur !== i) swapTo(ctx, i);
     const pk = S.p && S.p.pre != null ? String(S.p.pre) : ""; if (pk !== ctx.preL) { if (ctx.preL != null && ctx.chip) ctx.chip.t = 6; ctx.preL = pk; }
     const k = SCN[ctx.cur], cur = ctx.sc[k];
-    { const ex = k === 0 ? (ctx.real ? 0.95 : 1.05) : k === 2 ? (ctx.real ? 0.84 : 0.92) : (ctx.real ? 0.76 : 0.84); if (ctx.G.ren.toneMappingExposure !== ex) ctx.G.ren.toneMappingExposure = ex; }
+    { const ex = k === 0 ? (ctx.real ? 0.95 : 1.05) : k === 2 ? (ctx.real ? 0.8 : 0.88) : (ctx.real ? 0.76 : 0.84); if (ctx.G.ren.toneMappingExposure !== ex) ctx.G.ren.toneMappingExposure = ex; }
     if (cur) cur.upd(ctx, S, dt, ctx.tS, ctx.cur);
     if (ctx.credit) { const nar = ctx.G.cv.clientWidth < 520, cell = k === 1 || k === 3 || k === 4, key = k + "|" + nar + "|" + (window.PHYS_LANG || "");
       if (ctx.crK !== key) { ctx.crK = key; ctx.credit.style.display = k === 0 || (cell && ctx.real) ? "" : "none"; ctx.credit.textContent = TT(cell ? TX.creditP : nar || !ctx.real ? TX.creditS : TX.credit); const cs = ctx.credit.style; cs.setProperty("max-width", nar ? "60%" : "40%", "important"); cs.setProperty("top", nar ? "auto" : "auto", "important"); cs.setProperty("bottom", nar ? "64px" : "58px", "important"); } }
