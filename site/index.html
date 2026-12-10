@@ -3953,6 +3953,18 @@ const MK={
 const SVI=(()=>{const s=p=>`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${p}</svg>`;return {play:s('<path d="M3.5 2.2v9.6L11.6 7z" fill="currentColor"/>'),pause:s('<rect x="3" y="2.2" width="2.8" height="9.6" rx=".6" fill="currentColor"/><rect x="8.2" y="2.2" width="2.8" height="9.6" rx=".6" fill="currentColor"/>'),
  prev:s('<path d="M3 2.5v9M11.5 2.5 5 7l6.5 4.5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'),next:s('<path d="M11 2.5v9M2.5 2.5 9 7l-6.5 4.5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'),
  rs:s('<path d="M3.2 7a3.8 3.8 0 1 0 1.2-2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.6 2.2v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>')}})();
+/* плавен преход между сцени (макро ⇄ микро): при смяна на етапа старият кадър се снима; ако след това се смени видимата сцена,
+   снимката се разтваря и леко се приближава (навлизане) или отдалечава (връщане), докато камерата лети към новия обект */
+function stgXF(ctx,st,dt,ph){const G=ctx.G,sc=G.scene,X=ctx._xf||(ctx._xf={i:st.i,m:st.mech,ov:null,t:-1,pend:0,sig:""});
+  const sig=()=>{let s="";sc.children.forEach(c=>{s+=c.visible?"1":"0";if(c.visible&&c.isGroup&&c.children.length<60)c.children.forEach(d=>{s+=d.visible?"a":"b"})});return s};
+  if(ph===0){if(X.i!==st.i||X.m!==st.mech){const dir=st.mech!==X.m?1:(st.i>X.i?1:-1);X.i=st.i;X.m=st.mech;
+      try{if(!X.ov){X.ov=document.createElement("canvas");X.ov.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transform-origin:50% 50%";G.cv.after(X.ov)}
+        const cv=G.cv,o=X.ov;if(o.width!==cv.width||o.height!==cv.height){o.width=cv.width;o.height=cv.height}
+        G.ren.render(sc,G.cam);const g=o.getContext("2d");g.clearRect(0,0,o.width,o.height);g.drawImage(cv,0,0);X.sig=sig();X.pend=0.45;X.dir=dir;X.t=-1;o.style.opacity="0"}catch(e){X.pend=0}}
+    if(X.t>=0&&X.ov){X.t+=dt;const D=window.__xfD||0.95,k=Math.min(1,X.t/D),e=1-Math.pow(1-k,3),rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+      X.ov.style.opacity=(1-e).toFixed(3);X.ov.style.transform=rm?"":`scale(${(X.dir>0?1+0.45*e:1-0.22*e).toFixed(4)})`;X.ov.style.filter=`blur(${(e*6).toFixed(1)}px)`;if(k>=1){X.t=-1;X.ov.style.opacity="0"}}
+    return}
+  if(X.pend>0){X.pend-=dt;if(sig()!==X.sig){X.pend=0;X.t=0;X.ov.style.opacity="1";X.ov.style.transform="";X.ov.style.filter=""}}}
 function stageViewer(parent,cfg,before){
   if(cfg.mechs){const m0=cfg.mechs[0];cfg.stages=m0.stages;cfg.center=m0.center;cfg.cycle=true}
   const card=document.createElement("div");card.className="card stage-card";card.style.padding="12px";
@@ -4003,7 +4015,8 @@ function stageViewer(parent,cfg,before){
     return ctx},
   (ctx,dt)=>{st.t+=dt;if(window.__stgAdv){st.u=Math.min(1,st.u+window.__stgAdv);window.__stgAdv=0}
     if(st.play||st.once){const d=dur.get()*(cfg.stages[st.i].dm||1);if(st.u<1)st.u=Math.min(1,st.u+dt/d);else if(st.once){st.once=0}else{st.hold+=dt;if(st.hold>0.8){go(st.i+1)}}}
-    if(ctx.ready){if(cfg.foc){const fk=(st.mech||"")+":"+st.i;if(ctx._fk!==fk){ctx._fk=fk;const F=(st.mech&&cfg.foc[st.mech])||cfg.foc,f=F[st.i];if(f)ctx.G.flyTo(f[0],f[1],f[2],f[3],f[4]!=null?f[4]:(cfg.cam.th||0.3),f[5]!=null?f[5]:(cfg.cam.phi||1.2))}}cfg.update(ctx,st.i,st.u,dt,st.t);ctx.G.render(cfg.labels?cfg.labels(ctx,st.i,st.u):[])}else ctx.G.render();
+    if(ctx.ready)stgXF(ctx,st,dt,0);
+    if(ctx.ready){if(cfg.foc){const fk=(st.mech||"")+":"+st.i;if(ctx._fk!==fk){ctx._fk=fk;const F=(st.mech&&cfg.foc[st.mech])||cfg.foc,f=F[st.i];if(f)ctx.G.flyTo(f[0],f[1],f[2],f[3],f[4]!=null?f[4]:(cfg.cam.th||0.3),f[5]!=null?f[5]:(cfg.cam.phi||1.2))}}cfg.update(ctx,st.i,st.u,dt,st.t);ctx.G.render(cfg.labels?cfg.labels(ctx,st.i,st.u):[]);stgXF(ctx,st,dt,1)}else ctx.G.render();
     if(cfg.stats&&ctx.ready&&(cnt++%8===0))q("st").innerHTML=statsHTML(cfg.stats(ctx,st.i,st.u))});
   (window.__cleanups=window.__cleanups||[]).push(stop);(window.__stg=window.__stg||{})[cfg.id]={st,go:i=>{st.play=0;st.once=1;go(i);setB()},mech:setMech};
   return {st,go,card}}
