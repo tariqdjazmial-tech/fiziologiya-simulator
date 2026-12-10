@@ -19,3 +19,4 @@ Object.assign(window.__EN,{"Газообмен, V/Q и транспорт на O
 Object.assign(window.__EN,{"Регулация на дишането: център и хеморецептори — PhysioNova":"Control of breathing: respiratory centre and chemoreceptors — PhysioNova","спокойно дишане":"quiet breathing","хиперпнея":"hyperpnoea","хиперпнея (задържан CO₂)":"hyperpnoea (CO₂ retention)"});
 Object.assign(window.__EN,{"Гломерулна филтрация, клирънс — PhysioNova":"Glomerular filtration, clearance — PhysioNova","нетно филтрационно налягане":"net filtration pressure","Macula densa":"Macula densa"});
 Object.assign(window.__EN,{"<i class=\"box\" style=\"background:rgba(28,126,214,.2)\"></i>нетно филтрационно налягане":"<i class=\"box\" style=\"background:rgba(28,126,214,.2)\"></i>net filtration pressure"});
+Object.assign(window.__EN,{"Тубулен транспорт, противотоков механизъм — PhysioNova":"Tubular transport, countercurrent mechanism — PhysioNova"});
