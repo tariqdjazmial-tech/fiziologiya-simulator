@@ -6,6 +6,8 @@ Document.prototype.getElementById=function(i){var e=g.call(this,i);if(e||L.index
 addEventListener("load",function(){setTimeout(function(){L.forEach(function(i){fetch("m/"+i+".txt").then(function(r){return r.text()}).then(function(t){if(C[i]==null)C[i]=t}).catch(function(){})})},4000)})})();</script><script src="js/dark.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PhysioNova"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#F5F5F7">
+<script>/* офлайн кеш само на самостоятелния сайт (GitHub Pages), не в артефакта */if("serviceWorker"in navigator&&/\.github\.io$/.test(location.hostname))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 <meta name="description" content="Интерактивен симулатор по физиология за студенти по медицина: 3D модели, симулации, тестове."><title>PhysioNova — симулатор по физиология</title>
 <style>
 /* Sofia Sans, Sofia Sans Extra Condensed — Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans). Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org). */

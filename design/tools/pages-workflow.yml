@@ -1,0 +1,39 @@
+# Публикува site/ в GitHub Pages като самостоятелно уеб приложение (PWA).
+# js/config.js НЕ се качва: на негово място се пише минимален конфиг само с testOpen (без имейл и ключове).
+name: Pages
+on:
+  push:
+    branches: [claude/physionova-continuation-rnzdpp]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Подготовка на site/
+        run: |
+          cp -r site _site
+          rm -f _site/js/config.js _site/_headers
+          echo '/* настройки на самостоятелния сайт (без лични данни и ключове) */' > _site/js/config.js
+          echo 'window.PHYS_CFG={"testOpen":true};' >> _site/js/config.js
+          sed -i "s/const VERSION = \"dev\"/const VERSION = \"${GITHUB_SHA::8}\"/" _site/sw.js
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
