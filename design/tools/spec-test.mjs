@@ -29,8 +29,11 @@ const presets = Object.fromEntries((spec.presets || []).map(p => [p.key, p.set |
 const num = v => (typeof v === "number" ? v : NaN);
 let fail = 0;
 const rows = [];
+if (!spec.cases?.length) throw new Error("Липсват тестови случаи");
 for (const c of spec.cases || []) {
-  const p = Object.assign({}, M.params0(), c.preset ? presets[c.preset] || {} : {}, c.set || {});
+  if (c.preset != null && !Object.hasOwn(presets, c.preset)) throw new Error(`${c.name}: неизвестен пресет ${c.preset}`);
+  if (!Object.keys(c.expect || {}).length) throw new Error(`${c.name}: липсват очаквани стойности`);
+  const p = Object.assign({}, M.params0(), c.preset != null ? presets[c.preset] : {}, c.set || {});
   let s = M.init(p);
   const run = Object.assign({ dt: 0.01, t: 60 }, spec.run || {}, c.run || {});
   let t = 0, steps = 0;
