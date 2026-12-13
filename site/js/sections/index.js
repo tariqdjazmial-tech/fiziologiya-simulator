@@ -17,6 +17,7 @@ window.PHYS_SECTIONS = [
   "gasx-3d", "gasx",
   "respreg-3d", "respreg",
   "gfr-3d", "gfr", "tubule-3d", "tubule",
+  "volreg-3d", "volreg",
 ].concat(window.__SECTIONS_EXTRA || []); // __SECTIONS_EXTRA: само за тест (addInitScript), преди темата да се включи за всички
 (function () {
   "use strict";
