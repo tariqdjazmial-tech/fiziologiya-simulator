@@ -287,7 +287,7 @@ function k3GFR(cv,get){
   r3Attach(cv,440,{r:8.4,th:0.22,phi:1.3,target:[-0.3,0.4,0],fov:38,min:3,max:30},(G,ctx)=>{const T=G.T,sc=G.scene,V3=(x,y,z)=>new T.Vector3(x,y,z),R=MK.rnd(17);G.ren.toneMappingExposure=1.05;G.ren.localClippingEnabled=true;
     const RB=2.4,cut=new T.Plane(V3(0,0,-1),0.15),pole=V3(-1.55,1.75,0);
     // капсула на Боуман: париетален лист (разрязан отпред) и пространство
-    const capTex=R3.tex(T,512,256,(g,W,H)=>{g.fillStyle="#f3d9a4";g.fillRect(0,0,W,H);const r=MK.rnd(4);for(let i=0;i<700;i++){g.strokeStyle="rgba(190,140,70,.35)";g.beginPath();const x=r()*W,y=r()*H;g.ellipse(x,y,7+r()*5,5+r()*3,r()*3,0,7);g.stroke();g.fillStyle="rgba(150,100,60,.4)";g.beginPath();g.arc(x,y,1.5,0,7);g.fill()}});
+    const capTex=R3.tex(T,512,256,(g,W,H)=>{g.fillStyle="#f3d9a4";g.fillRect(0,0,W,H);const r=MK.rnd(4);for(let i=0;i<700;i++){g.strokeStyle="rgba(190,110,90,.35)";g.beginPath();const x=r()*W,y=r()*H;g.ellipse(x,y,7+r()*5,5+r()*3,r()*3,0,7);g.stroke();g.fillStyle="rgba(150,100,60,.4)";g.beginPath();g.arc(x,y,1.5,0,7);g.fill()}});
     const cap=new T.Mesh(new T.SphereGeometry(RB,64,48),R3.phys(T,0xffffff,{map:capTex,roughness:0.55,side:T.DoubleSide,clippingPlanes:[cut],transparent:true,opacity:0.5,depthWrite:false}));cap.renderOrder=5;sc.add(cap);
     const bsp=new T.Mesh(new T.SphereGeometry(RB-0.05,48,36),R3.glass(T,0xffe3e3,0.12,{clippingPlanes:[cut]}));sc.add(bsp);
     // проксимален тубул от уринарния полюс

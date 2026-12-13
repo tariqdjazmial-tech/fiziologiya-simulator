@@ -65,6 +65,7 @@ float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
   window.ORG = {
     meta: M,
     material: organMat,
+    warm: parse,   // само изтегляне и разчитане (кешира се) — за предварително зареждане (preload.js)
     load(id, opt) {
       return parse(id).then(gl => {
         const g = gl.scene.clone(true);
