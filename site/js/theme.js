@@ -42,12 +42,12 @@ const css=`
 :root{--font:"Inter",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
  --sans:var(--font);--serif:var(--font);--cond:var(--font);
  --bg:#F4F7F9;--panel:#FFFFFF;--line:#E2E8F0;--chip:#F1F5F9;--ink:#0F172A;--muted:#64748B;--plate:#FFFFFF;
- --accent:#0F766E;--accent2:#0F766E;--pri:#0F766E;--pri-h:#0B5F59;--pri-50:#F0FDFA;--pri-100:#CCFBF1;
- --ok:#10B981;--ok-50:#ECFDF5;--err:#EF4444;--err-50:#FEF2F2;--warn:#F59E0B;--warn-50:#FFFBEB;--warn-ink:#92400E;
+ --accent:#C8102E;--accent2:#C8102E;--pri:#C8102E;--pri-h:#A50D26;--pri-50:#FDF0F2;--pri-100:#F9D5DB;
+ --ok:#0A60D6;--ok-50:#EAF2FD;--err:#EF4444;--err-50:#FEF2F2;--warn:#EA580C;--warn-50:#FFF4ED;--warn-ink:#92400E;
  --r:10px;--r2:8px;--sh:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.05);--sh2:0 8px 24px rgba(15,23,42,.08)}
 @media (prefers-color-scheme:dark){:root{--bg:#0B1220;--panel:#111A2B;--line:#1E293B;--chip:#162133;--ink:#E2E8F0;--muted:#94A3B8;--plate:#111A2B;
- --accent:#2DD4BF;--accent2:#2DD4BF;--pri:#14B8A6;--pri-h:#0D9488;--pri-50:#0F2A2A;--pri-100:#134E4A;
- --ok-50:#0B2A22;--err-50:#2A1414;--warn-50:#2A2110;--warn-ink:#FCD34D;--sh:0 0 0 1px rgba(255,255,255,.02);--sh2:0 8px 24px rgba(0,0,0,.4)}}
+ --accent:#FF6B7A;--accent2:#FF6B7A;--pri:#E03147;--pri-h:#C8102E;--pri-50:#2A0F14;--pri-100:#4A1320;
+ --ok-50:#0B1E3A;--err-50:#2A1414;--warn-50:#2A1A10;--warn-ink:#FFA94D;--sh:0 0 0 1px rgba(255,255,255,.02);--sh2:0 8px 24px rgba(0,0,0,.4)}}
 html,body{background:var(--bg)}
 body{font-family:var(--font);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
 h1,h2,h3,h4,.pw-t,.fa-h,.intro h1{font-family:var(--font)!important;letter-spacing:-.02em}
@@ -132,9 +132,9 @@ aside#nav{background:var(--panel)!important;border-right:1px solid var(--line)}
 .bdg .lc{width:14px;height:14px}
 .bdg.pri{background:var(--pri-50);color:var(--pri);border-color:var(--pri-100)}
 .bdg.gray{background:var(--chip);color:#334155;border-color:var(--line)}
-.bdg.ok{background:var(--ok-50);color:#047857;border-color:#A7F3D0}
+.bdg.ok{background:var(--ok-50);color:#0A4FA8;border-color:#BCD4F5}
 .bdg.warn{background:var(--warn-50);color:var(--warn-ink);border-color:#FDE68A}
-@media (prefers-color-scheme:dark){.bdg.gray{color:var(--ink)}.bdg.ok{color:#6EE7B7;border-color:#065F46}.bdg.warn{border-color:#78350F}}
+@media (prefers-color-scheme:dark){.bdg.gray{color:var(--ink)}.bdg.ok{color:#93B8F0;border-color:#1C3F73}.bdg.warn{border-color:#78350F}}
 .booktabs{border-bottom:1px solid var(--line)!important;background:var(--bg)!important;box-shadow:0 -8px 0 var(--bg)!important}
 .subnav{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .booktabs button{font-family:var(--font)!important;font-weight:600!important;color:var(--muted)!important;transition:color .15s,border-color .15s}
@@ -183,9 +183,9 @@ input:not([type]),input[type=text],input[type=email],input[type=password],input[
 .fa-num div{border-left:3px solid var(--pri-100)!important}
 .fa-map li{border-left:1px solid var(--line)!important}
 .fa-map li b{width:30px;height:30px;border-radius:8px;background:var(--pri-50);color:var(--pri)!important;display:grid;place-items:center;font-size:0!important}
-.fa-map li.free b{background:var(--ok-50);color:#047857!important}
-.fa-map li.free em{color:#047857!important}
-.fa-ok{border-color:#A7F3D0!important;background:var(--ok-50)!important}.fa-ok-ic{background:var(--ok)!important}
+.fa-map li.free b{background:var(--ok-50);color:#0A4FA8!important}
+.fa-map li.free em{color:#0A4FA8!important}
+.fa-ok{border-color:#BCD4F5!important;background:var(--ok-50)!important}.fa-ok-ic{background:var(--ok)!important}
 .pw-sec b{display:none}
 .pw-sec{background:var(--pri-50);color:var(--pri)!important;border-radius:999px;padding:5px 12px;font-weight:650}
 /* таблици */
@@ -242,7 +242,12 @@ function decorate(){
   document.querySelectorAll(".btxt p").forEach(p=>{if(p.dataset.co)return;p.dataset.co=1;if(/^\s*(Клинич|Clinical|В клиниката|In the clinic)/.test(p.textContent)){p.classList.add("co-clin");p.insertAdjacentHTML("afterbegin",`<span class="co-lbl">${ico("steth",15)}${L("Клинична бележка","Clinical note")}</span>`)}});
   document.querySelectorAll(".navfoot .pm svg").forEach(s=>{if(s.dataset.ic)return;s.outerHTML=ico("shield",18).replace('class="lc"','class="lc" data-ic="1"')});
 }
-let tm=0;const mo=new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{decorate();prog()},150)});
+// debounce с гарантиран максимум: при вървяща симулация DOM се мени всеки ~130 ms и чистият debounce никога не стига до decorate() → иконките на менюто изчезваха
+// иконите се слагат веднага след buildNav (не чакат наблюдателя), а чекмеджето е без backdrop-filter на тъч устройства: WebKit губи рисуването на SVG в преместен слой с blur
+if(window.buildNav&&!window.buildNav.__dec){const ob=window.buildNav;window.buildNav=function(){const r=ob.apply(this,arguments);try{decorate()}catch(e){}return r};window.buildNav.__dec=1}
+// меню „стъкло“ (Apple): размиването е в ::before, а не върху самото чекмедже, иконите са в свой слой, така WebKit не ги губи при повторно отваряне
+{const st=document.createElement("style");st.id="nav-glass";st.textContent="html:root body:not(#nb) aside#nav#nav{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate;border-right:0!important;box-shadow:0 0 0 .5px rgba(29,29,31,.10),18px 0 48px rgba(20,28,40,.16)!important}html:root body:not(#nb) aside#nav#nav::before{content:\"\";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(246,246,249,.48));-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);box-shadow:inset -1px 0 0 rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.7)}html:root body:not(#nb) aside#nav#nav .nsh .n{background:rgba(255,255,255,.62)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.8),0 1px 3px rgba(20,24,32,.10)!important}html:root body:not(#nb) aside#nav#nav .ns.open .nsh .n{background:#C8102E!important;box-shadow:0 2px 8px rgba(200,16,46,.28)!important}html:root body:not(#nb) aside#nav#nav .nsh .n svg{transform:translateZ(0)}html:root body:not(#nb) aside#nav#nav .navfoot{background:rgba(255,255,255,.28)!important;border-top:.5px solid rgba(29,29,31,.10)!important}html:root body:not(#nb) aside#nav#nav .navfoot .pm{background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.85),0 2px 10px rgba(20,24,32,.08)!important}html body.navopen #scrim{background:rgba(20,28,40,.14)!important}@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){html:root body:not(#nb) aside#nav#nav::before{background:rgba(247,247,249,.97)}}";document.head.appendChild(st)}
+let tm=0,tFirst=0;const mo=new MutationObserver(()=>{const now=Date.now();if(!tFirst)tFirst=now;clearTimeout(tm);const run=()=>{tFirst=0;decorate();prog()};if(now-tFirst>300)run();else tm=setTimeout(run,150)});
 function start(){addBar();decorate();prog();mo.observe(document.body,{childList:true,subtree:true});addEventListener("hashchange",()=>setTimeout(prog,300));setInterval(prog,4000)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

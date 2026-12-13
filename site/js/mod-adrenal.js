@@ -127,7 +127,9 @@ function ad3D(get){const W=document.createElement("div");W.className="card";W.st
     const glM=tis([[0.86,0.56,0.46],[0.76,0.46,0.39],[0.92,0.66,0.55]],{sc:1.6});glM.clippingPlanes=[new T.Plane(new T.Vector3(0,0,-1),0)];glM.side=T.DoubleSide;
     real("bp_adrR.txt",glM,null,gland);
     /* бъбрек, бъбречни съдове, уретер, долна куха вена */
-    real("bp_kidR.txt",tis([[0.45,0.19,0.16],[0.35,0.13,0.11],[0.55,0.26,0.21]],{sc:0.4}));
+    /* бъбрекът: текстуриран модел ORG, вписан по наклона и дължината на десния бъбрек от BodyParts3D (неговият надбъбрек и съдове са отрязани — тук са тези от атласа) */
+    real("bp_kidR.txt",tis([[0.45,0.19,0.16],[0.35,0.13,0.11],[0.55,0.26,0.21]],{sc:0.4}),o=>{if(!window.ORG||typeof orgKidneyFit!=="function"||(window.MK&&MK.real===false))return;
+      orgKidneyFit(T,o,{medial:1,cutVes:true,cutAdr:true,mat:{clearcoat:0.45,roughness:0.7}}).then(k=>{if(G.dead)return k.userData.dispose();sc.add(k);o.visible=false;G.__orgK=k;orgCredit(document.getElementById("adW"),"kidney",60)}).catch(e=>console.warn(e))});
     const renAM=MK.mat(T,0xa61e1e,{roughness:0.45});renAM.clippingPlanes=[new T.Plane(new T.Vector3(-1,0,0),4.6)];real("bp_renA.txt",renAM);
     real("bp_renV.txt",MK.mat(T,0x3b4fa0,{roughness:0.45}));real("bp_ureR.txt",MK.mat(T,0xd2aca4,{roughness:0.5}));
     const ivcM=MK.mat(T,0x4a5aa8,{roughness:0.4});ivcM.transparent=true;ivcM.opacity=0.38;ivcM.depthWrite=false;real("bp_ivc.txt",ivcM,o=>{o.renderOrder=2});
