@@ -136,7 +136,9 @@ function fail(e){console.warn("Eye intro unavailable",e);finish()}
 function lastStage(){return brainState==="fail"?3:4}
 function hintText(){$(".hint em").textContent=cur===0?"Scroll to look inside":cur>=lastStage()?"Scroll to enter":"Scroll to continue"}
 let goStage=null;
-function advance(){if(ended||phase!=="live")return;
+/* едно превъртане стига: след първото етапите вървят сами (по ~3,4 s), накрая — зареждащият екран */
+let auto=false,autoT=0;const DWELL=RM?1.6:3.4;
+function advance(){if(ended||phase!=="live")return;auto=true;clearTimeout(autoT);
   if(tr){pending=true;return}
   if(cur>=lastStage()){enter();return}
   if(cur===3&&brainState==="loading"){pending=true;return}
@@ -429,7 +431,9 @@ function renderStage(i,dt,zoom,target){
 }
 const LTS=[0,0,0,0,0],TD=RM?.6:1.6;
 goStage=next=>{tr={a:cur,b:next,k:0};cur=next;LTS[next]=0;setText(KEYS[next]);setC("hinted",false);if(next===lastStage())setC("ecg")};
-function arrive(){hintText();if(pending){pending=false;setTimeout(advance,250)}setTimeout(()=>{if(!tr&&phase==="live")setC("hinted")},700)}
+function arrive(){hintText();if(pending){pending=false;setTimeout(advance,250);return}
+  if(auto){clearTimeout(autoT);autoT=setTimeout(()=>{if(!tr&&phase==="live")advance()},DWELL*1000);return}
+  setTimeout(()=>{if(!tr&&phase==="live")setC("hinted")},700)}
 
 let last=0;
 function frame(n){if(ended)return;raf=requestAnimationFrame(frame);try{step(n)}catch(e){fail(e)}}
