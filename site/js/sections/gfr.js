@@ -12,7 +12,16 @@
   function gfrCore(p, Ra) {   // p:{map,Re,prot,pb,kf,hct}
     const Rv = 0.0127, Pv = 4, R = Ra + p.Re + Rv, RBF = Math.max(0, (p.map - Pv) / R), RPF = RBF * (1 - p.hct / 100), Pgc = p.map - RBF * Ra;
     const N = 40; let Q = RPF, C = p.prot, G = 0; const prof = [];
-    for (let i = 0; i < N; i++) { const net = Pgc - p.pb - piLP(C), f = Math.max(0, net) * p.kf / N; const df = Math.min(f, Q * 0.9); G += df; C = C * Q / (Q - df); Q -= df; prof.push([i / (N - 1), Pgc, p.pb + piLP(C), net]); }
+    // N интервала, N+1 точки. Всички налягания са в едно и също сечение.
+    for (let i = 0; i <= N; i++) {
+      const opposing = p.pb + piLP(C), net = Pgc - opposing;
+      prof.push([i / N, Pgc, opposing, net]);
+      if (i === N || Q <= 0) break;
+      const df = Math.min(Math.max(0, net) * p.kf / N, Q * 0.9);
+      G += df;
+      C *= Q / (Q - df);
+      Q -= df;
+    }
     return { RBF, RPF, Pgc, GFR: G, FF: RPF ? G / RPF : 0, piE: piLP(C), prof, Ra };
   }
   const GFR_RA0 = 0.0364, GFR_RE0 = 0.0382;
@@ -40,7 +49,7 @@
       const affRel = R.Ra / GFR_RA0;                                                 // реален аферентен тонус след ауторегулацията
       return {
         GFR: R.GFR, RBF: R.RBF, RPF: R.RPF, FF: R.FF, Pgc: R.Pgc, piA: pi0, piE: R.piE, pb: Q.pb,   // mL/min, mmHg
-        nfpA, nfpE, nfp: (nfpA + nfpE) / 2, eqFrac: eq, Kf: Q.kf, map: Q.map,
+        nfpA, nfpE, nfp: Q.kf > 0 ? R.GFR / Q.kf : 0, eqFrac: eq, Kf: Q.kf, map: Q.map,
         affTone: affRel, effTone: p.eff, autoOn: Q.auto ? 1 : 0, prot: Q.prot, prof: pr,
         Cin: R.GFR, Cpah: 0.9 * R.RPF,                                              // клирънс на инулин = GFR; PAH ≈ 90 % от RPF (mL/min)
         Ufl: R.GFR * 1440 / 1000                                                    // първична урина L/ден

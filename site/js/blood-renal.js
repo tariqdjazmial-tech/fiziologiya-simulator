@@ -400,7 +400,16 @@ const piLP=C=>2.1*C+0.16*C*C+0.009*C*C*C;// Landis–Pappenheimer, C в g/dL
 function gfrCore(p,Ra){// p:{map,Re,prot,pb,kf,hct}
   const Rv=0.0127,Pv=4,R=Ra+p.Re+Rv,RBF=Math.max(0,(p.map-Pv)/R),RPF=RBF*(1-p.hct/100),Pgc=p.map-RBF*Ra;
   const N=40;let Q=RPF,C=p.prot,G=0;const prof=[];
-  for(let i=0;i<N;i++){const net=Pgc-p.pb-piLP(C),f=Math.max(0,net)*p.kf/N;const df=Math.min(f,Q*0.9);G+=df;C=C*Q/(Q-df);Q-=df;prof.push([i/(N-1),Pgc,p.pb+piLP(C),net])}
+  // N интервала, N+1 точки. Всички налягания са в едно и също сечение.
+    for (let i = 0; i <= N; i++) {
+      const opposing = p.pb + piLP(C), net = Pgc - opposing;
+      prof.push([i / N, Pgc, opposing, net]);
+      if (i === N || Q <= 0) break;
+      const df = Math.min(Math.max(0, net) * p.kf / N, Q * 0.9);
+      G += df;
+      C *= Q / (Q - df);
+      Q -= df;
+    }
   return {RBF,RPF,Pgc,GFR:G,FF:RPF?G/RPF:0,piE:piLP(C),prof,Ra}}
 const GFR_RA0=0.0364,GFR_RE0=0.0382;
 function gfrSolve(p){const Ra0=GFR_RA0*p.aff,base=gfrCore(p,Ra0);if(!p.auto)return base;
@@ -539,7 +548,12 @@ function tubCalc(p){// p:{adh 0–1 (≈ 0–10 pg/mL), resp, tal, dct, enac, al
   const UNa=Math.max(0.01,0.1*(1+4*(1-p.tal)+1*(1-p.dct)+0.6*(1-p.enac)+0.8*(p.load-1))*(1-0.3*(p.aldo-1)));
   const UK=0.06*Math.pow(p.aldo,0.8)*(1+0.8*(1-p.tal)+0.5*(1-p.dct)+0.3*(p.load-1))*(0.15+0.85*p.enac);
   const fTip=44-22*(Mp-300)/900,Occd=Odct+(300-Odct)*Math.min(1,ae/0.25),fCcd=Math.max(V,fTip*Odct/Occd*0.85);
-  return {Mp,Otal,Odct,U,Sx,V,Cosm,CH2O,UNa,UK,fTip,Occd,fCcd,ae}}
+    // Approximate segment weights, constrained by modeled fractional excretion.
+    const weights = [65, 25*p.tal, 5*p.dct, 4*p.enac*Math.min(1.6,p.aldo)];
+    const reabsorbed = 100 * (1 - UNa / (125 * 0.14));
+    const total = weights.reduce((sum, w) => sum + w, 0);
+    const segments = weights.map(w => reabsorbed * w / total);
+  return {Mp,Otal,Odct,U,Sx,V,Cosm,CH2O,UNa,UK,segments, fTip,Occd,fCcd,ae}}
 const TUB_N={adh:0.25,resp:1,tal:1,dct:1,enac:1,aldo:1,vr:1,urea:1,load:1};
 const TUB_PRE={
  normal:{n:"Норма (ADH ≈ 2,5 pg/mL)",o:{}},
@@ -654,8 +668,8 @@ function viewTubule(main){
     $("#tbS").innerHTML=statsHTML([["Осмолалитет на урината",fmt(R.U,0)+" mOsm/kg"],["Обем на урината",fmt(R.V,2)+" mL/min ("+fmt(R.V*1.44,1)+" L/ден)"],["Връх на папилата",fmt(R.Mp,0)+" mOsm/kg"],["Осмоларен клирънс",fmt(R.Cosm,2)+" mL/min"],["Свободен воден клирънс",(R.CH2O>0?"+":"")+fmt(R.CH2O,2)+" mL/min"],["Na⁺ в урината",fmt(R.UNa*1440,0)+" mmol/ден"],["K⁺ в урината",fmt(R.UK*1440,0)+" mmol/ден"]]);
     const xs=[],u=[],v=[];for(let a=0;a<=100;a+=2){const q=tubCalc(Object.assign({},p,{adh:a/100}));xs.push(a/10);u.push(q.U);v.push(Math.min(1300,q.V*50))}
     plot($("#tbG"),{xmin:0,xmax:10,ymin:0,ymax:1300,xlabel:"ADH, pg/mL",ylabel:"mOsm/kg; mL/min × 50",hlines:[{y:290,color:css("--muted"),label:"плазма"}],series:[{x:xs,y:u,color:css("--accent"),width:2.4},{x:xs,y:v,color:css("--accent2"),width:2.2}],marks:[{x:p.adh*10,y:R.U,color:css("--ink"),label:"сега"}]});
-    const fr=[["Проксимален тубул",65,"#1971c2"],["Бримка на Хенле",25*p.tal,"#e8590c"],["Дистален тубул",5*p.dct,"#d9480f"],["Събирателен канал",4*p.enac*Math.min(1.6,p.aldo),"#9c36b5"]],tot=fr.reduce((a,b)=>a+b[1],0);
-    $("#tbB").innerHTML=`<div class="small" style="font-weight:700;margin:4px 0 6px">Реабсорбция на филтрирания Na⁺ по сегменти</div>`+fr.map(([l,v,c])=>`<div style="display:grid;grid-template-columns:8.5em 1fr 3.4em;gap:6px;align-items:center;margin:4px 0" class="small"><span>${l}</span><div style="background:var(--chip);height:12px;border-radius:4px;overflow:hidden"><div style="width:${v/70*100}%;height:100%;background:${c}"></div></div><span>${fmt(v,1)} %</span></div>`).join("")+`<div class="small" style="margin-top:6px;color:var(--muted)">Общо ${fmt(Math.min(99.9,tot),1)} % · в урината ≈ ${fmt(Math.max(0.1,100-tot),1)} %</div>`}
+    const fr=[["Проксимален тубул",R.segments[0],"#1971c2"],["Бримка на Хенле",R.segments[1],"#e8590c"],["Дистален тубул",R.segments[2],"#d9480f"],["Събирателен канал",R.segments[3],"#9c36b5"]],tot=fr.reduce((a,b)=>a+b[1],0);
+    $("#tbB").innerHTML=`<div class="small" style="font-weight:700;margin:4px 0 6px">Реабсорбция на филтрирания Na⁺ по сегменти</div>`+fr.map(([l,v,c])=>`<div style="display:grid;grid-template-columns:8.5em 1fr 3.4em;gap:6px;align-items:center;margin:4px 0" class="small"><span>${l}</span><div style="background:var(--chip);height:12px;border-radius:4px;overflow:hidden"><div style="width:${v}%;height:100%;background:${c}"></div></div><span>${fmt(v,1)} %</span></div>`).join("")+`<div class="small" style="margin-top:6px;color:var(--muted)">Общо ${fmt(tot,2)} % · в урината ≈ ${fmt(100-tot,2)} %</div>`}
   setPre("normal");showSeg(null);
   if(typeof k3Mount==="function")k3Mount("tubule",$("#tbC"),()=>({R,p:par(),seg,pick:k=>showSeg(k)}));
   experiments($("#ex"),EXP_TUB,"tubule",e=>{setPre(e.pre);if(e.seg)showSeg(e.seg);$("#tbC").scrollIntoView({behavior:"smooth",block:"center"})});

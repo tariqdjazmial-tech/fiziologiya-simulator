@@ -18,7 +18,12 @@
     const UNa = Math.max(0.01, 0.1 * (1 + 4 * (1 - p.tal) + 1 * (1 - p.dct) + 0.6 * (1 - p.enac) + 0.8 * (p.load - 1)) * (1 - 0.3 * (p.aldo - 1)));
     const UK = 0.06 * Math.pow(p.aldo, 0.8) * (1 + 0.8 * (1 - p.tal) + 0.5 * (1 - p.dct) + 0.3 * (p.load - 1)) * (0.15 + 0.85 * p.enac);
     const fTip = 44 - 22 * (Mp - 300) / 900, Occd = Odct + (300 - Odct) * Math.min(1, ae / 0.25), fCcd = Math.max(V, fTip * Odct / Occd * 0.85);
-    return { Mp, Otal, Odct, U, Sx, V, Cosm, CH2O, UNa, UK, fTip, Occd, fCcd, ae };
+    // Approximate segment weights, constrained by modeled fractional excretion.
+    const weights = [65, 25*p.tal, 5*p.dct, 4*p.enac*Math.min(1.6,p.aldo)];
+    const reabsorbed = 100 * (1 - UNa / (125 * 0.14));
+    const total = weights.reduce((sum, w) => sum + w, 0);
+    const segments = weights.map(w => reabsorbed * w / total);
+    return { Mp, Otal, Odct, U, Sx, V, Cosm, CH2O, UNa, UK, segments, fTip, Occd, fCcd, ae };
   }
   // ---- договор на модела ----
   // параметри в мерните единици на плъзгачите: adh pg/mL (0–10); resp, aldo, urea, tal, dct, enac, vr, load — % от нормата
@@ -32,7 +37,7 @@
     derived(s, p, Rlive) {
       const Q = q(p), R = Rlive || tubCalc(Q);
       // дял на реабсорбирания филтриран Na⁺ по сегменти (%), както в стълбчетата на изгледа
-      const naP = 65, naL = 25 * Q.tal, naD = 5 * Q.dct, naC = 4 * Q.enac * Math.min(1.6, Q.aldo);
+      const [naP, naL, naD, naC] = R.segments;
       const FENa = R.UNa / (GFR * 0.14) * 100;   // филтриран Na⁺ = GFR × 140 mmol/L
       return {
         Uosm: R.U, V: R.V, Vday: R.V * 1.44, Mp: R.Mp, Otal: R.Otal, Odct: R.Odct, Occd: R.Occd, Pos: 290,   // mOsm/kg; mL/min; L/ден
