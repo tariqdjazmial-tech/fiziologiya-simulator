@@ -13,11 +13,16 @@
   const gxC=(P,q,p50)=>1.34*q.Hb*(1-q.co/100)*gxS(P,p50)+0.003*P;
   const gxPofC=(C,q,p50)=>{let a=0,b=700;for(let i=0;i<50;i++){const m=(a+b)/2;gxC(m,q,p50)<C?a=m:b=m}return (a+b)/2};
   // газовете в алвеолите и по дължината на капиляра
-  function gxSolve(q){const p50=gxP50(q),Patm=760*Math.exp(-q.alt/8400),Fi=q.fio2/100,PIO2=Fi*(Patm-47),VO2=250+2750*q.ex/100,VCO2=200+2800*q.ex/100,CO=5+15*q.ex/100;
+  function gxSolve(q){const p50=gxP50(q),Patm=760*Math.exp(-q.alt/8400),Fi=q.fio2/100,PIO2=Fi*(Patm-47),demand=250+2750*q.ex/100,VCO2=200+2800*q.ex/100,CO=5+15*q.ex/100;
     const PACO2=Math.min(150,0.863*VCO2/Math.max(0.3,q.VA)),PAO2=Math.max(5,PIO2-PACO2*(Fi+(1-Fi)/0.8)),tt=Math.max(0.22,0.75*Math.pow(5/CO,0.85)),s=q.sh/100;
-    let Pv=40,prof=[],Cc,Ca,Cv,Pend;
+    let Pv=40,prof=[],Cc,Ca,Cv,Pend,VO2;
     for(let it=0;it<25;it++){let P=Pv;prof=[[0,P]];const n=120,h=tt/n;for(let i=1;i<=n;i++){const dS=(gxS(P+0.5,p50)-gxS(P-0.5,p50)),cap=1+1.34*q.Hb*(1-q.co/100)*dS/0.003;P+=h*250*q.D/100*(1+2*q.ex/100)*(PAO2-P)/cap;if((PAO2-Pv)*(PAO2-P)<0)P=PAO2;prof.push([i*h,P])}
-      Pend=P;Cc=gxC(Pend,q,p50);Ca=Cc-s/(1-s)*VO2/(10*CO);Cv=Ca-VO2/(10*CO);const nPv=gxPofC(Math.max(0.5,Cv),q,p50);if(Math.abs(nPv-Pv)<0.05)break;Pv=Pv+0.6*(nPv-Pv)}
+      Pend=P;Cc=gxC(Pend,q,p50);
+      // Фик + смесване при шънт. При недостиг горната граница е пълна екстракция.
+      Cv=Math.max(0,Cc-demand/(10*CO*(1-s)));
+      Ca=(1-s)*Cc+s*Cv;
+      VO2=10*CO*(Ca-Cv);
+      const nPv=gxPofC(Cv,q,p50);if(Math.abs(nPv-Pv)<0.05)break;Pv=Pv+0.6*(nPv-Pv)}
     const PaO2=gxPofC(Ca,q,p50),PaCO2=PACO2+2*s;
     return {p50,Patm,PIO2,PACO2,PAO2,PaO2,PaCO2,Pv,Pend,prof,tt,Ca,Cv,Cc,SaO2:gxS(PaO2,p50)*(1-q.co/100),SvO2:gxS(Pv,p50),VO2,VCO2,CO,DO2:CO*Ca*10,AaG:PAO2-PaO2}}
   // отделно звено с дадено V/Q
