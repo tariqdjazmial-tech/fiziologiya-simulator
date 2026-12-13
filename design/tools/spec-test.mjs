@@ -36,6 +36,10 @@ for (const c of spec.cases || []) {
   const p = Object.assign({}, M.params0(), c.preset != null ? presets[c.preset] : {}, c.set || {});
   let s = M.init(p);
   const run = Object.assign({ dt: 0.01, t: 60 }, spec.run || {}, c.run || {});
+  if (!Number.isFinite(run.t) || run.t < 0 || !Number.isFinite(run.dt) || run.dt <= 0 ||
+      !Number.isSafeInteger(Math.ceil(run.t / run.dt))) {
+    throw new Error(`${c.name}: невалидно време или стъпка`);
+  }
   let t = 0, steps = 0;
   const maxSteps = Math.ceil(run.t / run.dt);
   const snap = () => Object.assign({}, s, M.derived ? M.derived(s, p) : {});
@@ -43,7 +47,11 @@ for (const c of spec.cases || []) {
   const keys = Object.keys(c.expect || {});
   let prev = snap(), lastCheck = 0;
   while (steps < maxSteps) {
-    s = M.step(s, p, run.dt) || s; t += run.dt; steps++;
+    const dt = Math.min(run.dt, run.t - steps * run.dt);
+    if (dt <= 0) break;
+    s = M.step(s, p, dt) || s;
+    steps++;
+    t = Math.min(run.t, steps * run.dt);
     if (run.steady && t - lastCheck >= 1) {
       const cur = snap();
       const still = keys.every(k => Math.abs(num(cur[k]) - num(prev[k])) <= (run.tol || 1e-3) * Math.max(1, Math.abs(num(cur[k]))));

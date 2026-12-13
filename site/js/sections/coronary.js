@@ -63,7 +63,7 @@
         const dP = r.dP, Pd = Math.max(0, c.Pdia - dP), Ps = Math.max(0, c.Psys - dP);
         const iEndo = sys ? 0 : s.G[0] * Math.max(0, Pd - p.LVEDP - K.Pzf);
         const iEpi = sys ? s.G[1] * Math.max(0, Ps - K.Pzf - K.Pim * p.SBP) : s.G[1] * Math.max(0, Pd - K.Pzf);
-        const iRV = s.G[2] * Math.max(0, (sys ? Ps - 0.5 * p.RVSP : Pd) - K.Pzf);
+        const iRV = s.G[2] * Math.max(0, (sys ? c.Psys - 0.5 * p.RVSP : c.Pdia) - K.Pzf);
         const occl = p.Sten >= 95 && isch[1] > 0.05;                          // ST↑ само при оклузия (трансмурална исхемия); иначе ST↓
         const ST = occl ? 0.1 + 0.3 * Math.min(1, isch[1] * 2) : isch[0] > 0.03 ? -(0.05 + 0.2 * Math.min(1, isch[0] * 2)) : 0;
         return {
@@ -118,23 +118,29 @@
   };
   // форма на фазовия поток за един цикъл (u = 0…1): в систола ЛК почти спира, в диастола пик и бавен спад
   function shape(u, fs, sysV, diaV) {
-    if (u < fs) { const x = u / fs; return sysV * (0.35 + 0.65 * Math.sin(Math.PI * x)) - (x < 0.15 ? diaV * 0.12 * Math.sin(Math.PI * x / 0.15) : 0); }
-    const x = (u - fs) / (1 - fs); return diaV * (x < 0.08 ? x / 0.08 : 1.18 - 0.36 * x);
+    // Unit mean in each phase, so the plotted area agrees with solve().
+    if (u < fs) {
+      const x = u / fs;
+      return sysV * (0.35 + 0.65 * Math.sin(Math.PI * x)) / (0.35 + 1.3 / Math.PI);
+    }
+    const x = (u - fs) / (1 - fs);
+    const peak = 1.18, tail = (2 - peak) / 0.92;
+    return diaV * (x < 0.08 ? peak * x / 0.08 : peak + (tail - peak) * (x - 0.08) / 0.92);
   }
   function draw(g, p, R, t, dt) {
     const P = S.p, s = S.s, d = M.derived(s, P), c = C(), fs = d.Tsys / d.T;
     g.fillStyle = "#16181c"; g.fillRect(0, 0, 640, 300);
     g.font = "600 12px Commissioner, sans-serif"; g.textBaseline = "alphabetic"; g.textAlign = "left";
     // --- ляво: фазов поток в LAD и ДКА за 2 цикъла ---
-    const X0 = 40, W = 330, Y0 = 34, H = 200, ymax = Math.max(120, d.iEpi * 1.3, (d.iEndo + d.iEpi) * 0.75, d.iRV * 1.25, 1);
+    const dS = M.derived(Object.assign({}, s, { ph: 0.01 }), P), dD = M.derived(Object.assign({}, s, { ph: Math.min(0.99, fs + 0.05) }), P);
+    const lad = [(dS.iEndo + dS.iEpi) / 2, (dD.iEndo + dD.iEpi) / 2], rca = [dS.iRV, dD.iRV];
+    const X0 = 40, W = 330, Y0 = 34, H = 200, ymax = Math.max(120, 1.4 * Math.max(...lad, ...rca));
     g.fillStyle = "rgba(255,255,255,.85)"; g.fillText(T_(TX.flow), X0, 20);
     for (let k = 0; k < 2; k++) { g.fillStyle = "rgba(255,255,255,.07)"; g.fillRect(X0 + (k * W) / 2, Y0, (fs * W) / 2, H); }
     g.fillStyle = "rgba(255,255,255,.45)"; g.font = "11px Commissioner, sans-serif";
     g.fillText(T_(TX.sys), X0 + 3, Y0 + H + 14); g.fillText(T_(TX.dia), X0 + (fs * W) / 2 + 6, Y0 + H + 14);
     g.strokeStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.moveTo(X0, Y0 + H); g.lineTo(X0 + W, Y0 + H); g.stroke();
     [0, 0.5, 1].forEach(v => { const y = Y0 + H - v * H; g.fillText(f(v * ymax, 0), 4, y + 4); });
-    const dS = M.derived(Object.assign({}, s, { ph: 0.01 }), P), dD = M.derived(Object.assign({}, s, { ph: Math.min(0.99, fs + 0.05) }), P);
-    const lad = [(dS.iEndo + dS.iEpi) / 2, (dD.iEndo + dD.iEpi) / 2], rca = [dS.iRV, dD.iRV];
     const curve = (v, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 200; i++) { const u = (i / 100) % 1, y = Y0 + H - Math.min(1.05, shape(u, fs, v[0], v[1]) / ymax) * H, x = X0 + (i / 200) * W; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); };
     curve(rca, c.blue, 2); curve(lad, c.red, 2.6);
     const cx = X0 + (((s.ph % 1) + (Math.floor(t / d.T) % 2)) / 2) * W; g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(cx, Y0, 1.5, H);

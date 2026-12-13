@@ -18,7 +18,7 @@
       FVC = VC * Math.max(0.6, 1 - 0.03 * (r - 1)), FEV1 = FVC * (1 - Math.exp(-1 / tauF));
     return { sf, c, CL, Crs, TLC, RV, VC, ERV, FRC, IRV: Math.max(0, VC - ERV - p.VT), tauF, FVC, FEV1, tauE: p.R * Crs };
   }
-  const press = (s, p, D) => { const Palv = -p.R * s.flow, Ptp = 5 + s.V / (p.C * D.sf); return { Palv, Ptp, Ppl: Palv - Ptp }; };
+  const press = (s, p, D) => { const Palv = -p.R * s.flow, Ptp = 5 + s.V / D.CL; return { Palv, Ptp, Ppl: Palv - Ptp }; };
 
   const M = {
     params0: () => ({ C: 0.2, R: 2.5, surf: 100, VT: 0.5, RR: 12, VD: 0.15, ptx: 0 }),

@@ -94,9 +94,12 @@ function shStep(s,p,dt){const pre=p.pre||"norm";
   s.Ren=ex(s.Ren,F.RenT,15);s.Ang=ex(s.Ang,s.Ren,3);s.Ald=ex(s.Ald,F.AldT,40);s.ADH=ex(s.ADH,F.ADHT,8);
   // кръвозагуба и вливания (100 mL/min)
   const bR=Math.min(P_.Rb,Math.max(0,p.loss-s.bled)/dt);
-  const tI=pre==="irr"?300:30, on=s.t>=tI;
-  const cR=on?Math.min(P_.Ri,Math.max(0,p.cry-s.gC)/dt):0;
-  const kR=on?Math.min(P_.Ri,Math.max(0,p.bld-s.gB)/dt):0;
+  // Only the part of this step after infusion starts delivers fluid (mL/min).
+  const start = pre === "irr" ? 300 : 30;
+  const active = Math.max(0, Math.min(dt, s.t + dt - start));
+  const delivered = P_.Ri * active;
+  const cR = Math.min(delivered, Math.max(0,p.cry-s.gC)) / dt;
+  const kR = Math.min(delivered, Math.max(0,p.bld-s.gB)) / dt;
   s.bled+=bR*dt;s.gC+=cR*dt;s.gB+=kR*dt;
   const Vp=s.Vp,Cpm=s.Mp/s.Vp;
   s.Vp+=(-bR*(1-F.Hct)+cR+0.6*kR-F.Jv+F.Lym-F.UO-P_.INS+F.drink)*dt;

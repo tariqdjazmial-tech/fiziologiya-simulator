@@ -34,7 +34,7 @@
     { "name": "CL", "unit": "L/cmH₂O", "formula": "C·sf·(ptx ? 0,5 : 1)", "desc": "ефективен комплайънс на белите дробове (при пневмоторакс диша само единият)" },
     { "name": "Crs", "unit": "L/cmH₂O", "formula": "1/(1/CL + 1/0,2)", "desc": "бели дробове + гръден кош (норма ≈ 0,1)" },
     { "name": "Palv", "unit": "cmH₂O", "formula": "−R·flow", "desc": "алвеоларно налягане спрямо атмосферното" },
-    { "name": "Ptp", "unit": "cmH₂O", "formula": "5 + V/(C·sf)", "desc": "транспулмонално налягане (5 при FRC)" },
+    { "name": "Ptp", "unit": "cmH₂O", "formula": "5 + V/CL", "desc": "транспулмонално налягане (5 при FRC)" },
     { "name": "Ppl", "unit": "cmH₂O", "formula": "Palv − Ptp; при ptx в лявата кухина = 0", "desc": "плеврално налягане" },
     { "name": "TLC, RV, VC, ERV, FRC, IRV", "unit": "L", "formula": "lmDerive (TLC 5,8; RV 1,2; ERV = 0,24·VC; FRC = RV + ERV)", "desc": "статични обеми" },
     { "name": "tauE", "unit": "s", "formula": "R·Crs", "desc": "времева константа на пасивното издишване" },
@@ -53,7 +53,7 @@
     "вдишване (0 ≤ ph < Ti, Ti = T/3, T = 60/RR): flow = VT·π/(2·Ti)·sin(π·ph/Ti)",
     "издишване: flow = −V/max(tauE, min(0,6; Te/5))·(1 − e^(−(ph − Ti)/0,25)); долната граница на τ е само за видимост",
     "dV/dt = flow, V ∈ [0, TLC − FRC]; 6 подстъпки на кадър",
-    "Palv = −R·flow; Ptp = 5 + V/(C·sf); Ppl = Palv − Ptp"
+    "Palv = −R·flow; Ptp = 5 + V/CL; Ppl = Palv − Ptp"
   ],
   "run": { "dt": 0.01, "t": 30 },
   "presets": [
@@ -67,6 +67,7 @@
     { "key": "shallow", "label": "Бързо повърхностно дишане", "set": { "C": 0.2, "R": 2.5, "VT": 0.22, "RR": 36, "VD": 0.15, "surf": 100, "ptx": 0 } }
   ],
   "cases": [
+    { "name": "Пневмоторакс при почти завършено вдишване", "set": {"ptx":1}, "run":{"t":1.6}, "expect":{"Ptp":[9.9,10.1],"PplL":[0,0]} },
     { "name": "норма: обеми (Guyton)", "preset": "normal", "expect": { "TLC": [5.7, 5.9], "FRC": [2.2, 2.4], "RV": [1.15, 1.25], "VC": [4.5, 4.7] } },
     { "name": "норма: плеврално −5 → −7,5", "preset": "normal", "expect": { "PplMin": [-8.3, -7.2], "Vmax": [0.46, 0.52] } },
     { "name": "норма: алвеоларно ≈ ±1", "preset": "normal", "expect": { "PalvMin": [-1.4, -0.8], "PalvMax": [0.5, 1.6] } },
