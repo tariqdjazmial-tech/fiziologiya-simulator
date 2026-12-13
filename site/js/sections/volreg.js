@@ -1,12 +1,18 @@
 /* ===== volreg: Регулация на обема и осмолалитета (ADH, РААС) — модел, изглед, урок, тест, речник =====
    Спецификация: design/topics/volreg/spec.json. Guyton & Hall 14 изд., гл. 19, 25, 28–30; Boron & Boulpaep гл. 40; Robertson 1982.
-   Моделът (vrInit, vrDer, vrKid, vrStep, VR_EV, tubCalc) е копиран дословно от js/blood-renal.js (532–542, 664–688).
-   Единствената промяна: AT1 блокадата (сартан). В стария код тя засягаше само бъбречната реабсорбция на Na⁺; тук
-   намалява всички действия на Ang II през AT1 (налягане, алдостерон, ADH, реабсорбция) и вдига ренина. Без ARB моделът е същият.
+   Основа: vrInit, vrDer, vrKid, vrStep, VR_EV от js/blood-renal.js (664–688); tubCalc (532–542) е дословен.
+   Промени спрямо стария код (проверка от физиолог):
+   - плазмата PV е отделна променлива: следва 0,214 от всяка промяна на ECF, а загубата на плазма се попълва с τ = 10 h;
+   - ADH* = 0,6·(Posm − 286): при 1 L вода урината пада до ≈ 60–100 mOsm/kg; при SIADH бъбрекът „бяга“ от ADH (≈ 650 mOsm/kg);
+   - GFR фактор (MAP/93)²·(ECF/13,5)² върху отделените осмоли и обема урина;
+   - ренинът зависи от ECF (доставка на NaCl до macula densa), не от плазмения Na⁺;
+   - излишъкът на алдостерон вдига налягането (aldoE^0,095); прагът на жаждата е 295 mOsm/kg;
+   - AT1 блокадата (сартан) намалява всички действия на Ang II; началното състояние е калибрирано в равновесие при 1,9 L и 120 mmol Na⁺ на ден.
    Времето е в минути. Хормоните ren, ang, aldo, anp са относителни единици (при показване се делят на референцията s.ref). */
 (function(){
 "use strict";
 const ID="volreg";
+const UNA0=0.1,SIADH_RESP=0.35,PV_TAU=600,THIRST_OSM=295,THIRST_BV=4.55;   // калибриране на натриурезата; „бягство“ от ADH при SIADH; min; mOsm/kg; L
 const AT1_BLOCK=0.12;   // дял свободни AT1 рецептори при сартан (както остатъчният Ang II при ACE инхибитор)
 function tubCalc(p){// p:{adh 0–1 (≈ 0–10 pg/mL), resp, tal, dct, enac, aldo, vr, urea, load}
   const ae=p.adh*p.resp,G=p.tal*(0.55+0.45*Math.min(1.4,p.urea)*(0.5+0.5*Math.min(1,ae/0.3)))/(0.6+0.4*p.vr)/(0.85+0.15*p.load);
@@ -19,32 +25,45 @@ function tubCalc(p){// p:{adh 0–1 (≈ 0–10 pg/mL), resp, tal, dct, enac, al
   const UK=0.06*Math.pow(p.aldo,0.8)*(1+0.8*(1-p.tal)+0.5*(1-p.dct)+0.3*(p.load-1))*(0.15+0.85*p.enac);
   const fTip=44-22*(Mp-300)/900,Occd=Odct+(300-Odct)*Math.min(1,ae/0.25),fCcd=Math.max(V,fTip*Odct/Occd*0.85);
   return {Mp,Otal,Odct,U,Sx,V,Cosm,CH2O,UNa,UK,fTip,Occd,fCcd,ae}}
-function vrInit(){return {t:0,TBW:42,NaE:1960,RBC:2.0,ICFos:8260,ADH:2.6,K:4.2,ren:1,ang:1,aldo:1,aldoE:1,anp:1,q:[],inW:0,inNa:0,outW:0,outNa:0,V:0.8,U:600,UNa:0.1}}
-function vrDer(s,o){const Posm=(s.ICFos+2*s.NaE)/s.TBW,ECF=2*s.NaE/Posm,ICF=s.ICFos/Posm,PV=ECF*0.214,BV=PV+s.RBC,Na=(Posm-10)/2;
+function vrInit(){return {t:0,TBW:42.08,NaE:1977,PV:2.916,RBC:2.0,ICFos:8260,ADH:2.69,K:4.14,ren:1.066,ang:1.066,aldo:1.028,aldoE:1.028,anp:0.951,q:[],inW:0,inNa:0,outW:0,outNa:0,V:0.72,U:623,UNa:0.0833}}
+function vrDer(s,o){const Posm=(s.ICFos+2*s.NaE)/s.TBW,ECF=2*s.NaE/Posm,ICF=s.ICFos/Posm,PV=s.PV,BV=PV+s.RBC,Na=(Posm-10)/2;
   const angA=o.arb?AT1_BLOCK*s.ang:s.ang;   // Ang II, който реално действа през AT1 (сартан: рецепторът е блокиран)
-  const MAP=93*Math.pow(BV/5,0.8)*Math.pow(Math.max(0.05,angA),0.06);
-  let ADHt=Math.max(0,0.33*(Posm-282))+0.6*(Math.exp(Math.max(0,1-BV/5)*12)-1)+0.5*Math.max(0,angA-1)*0.3;
+  // налягане: обем × Ang II × излишък на алдостерон (минералкортикоидна хипертония)
+  const MAP=93*Math.pow(BV/5,0.8)*Math.pow(Math.max(0.05,angA),0.06)*Math.pow(Math.max(1,s.aldoE),0.095);
+  let ADHt=0.6*Math.max(0,Posm-286)+0.6*(Math.exp(Math.max(0,1-BV/5)*12)-1)+0.5*Math.max(0,angA-1)*0.3;   // осмоларен праг 286 mOsm/kg
   if(o.cdi)ADHt=0;if(o.siadh)ADHt=Math.max(ADHt,8);
-  let rent=Math.exp(-(MAP-93)/10)*Math.pow(Na/140,-3)*Math.pow(Math.max(0.2,s.anp),-0.5);if(o.ace||o.arb)rent*=2.5;   // отпада късата отрицателна връзка Ang II → AT1 → ЮГ клетки
+  // ренин: налягане в аферентната артериола, доставка на NaCl до macula densa (∝ ECF), ANP
+  let rent=Math.exp(-(MAP-93)/10)*Math.pow(ECF/13.5,-3)*Math.pow(Math.max(0.2,s.anp),-0.5);
+  if(o.ace||o.arb)rent*=1+1.5*Math.min(1,rent);   // отпада късата отрицателна връзка Ang II → AT1 → ЮГ клетки; при потиснат ренин ефектът е по-слаб
   const angt=o.ace?s.ren*0.12:s.ren;let aldt=Math.pow(Math.max(0.02,angA),0.9)*Math.pow(s.K/4.2,2);if(o.conn)aldt=4;if(o.addison)aldt=0.05;
   const anpt=Math.exp(3*(BV/5-1));
   return {Posm,ECF,ICF,PV,BV,Na,MAP,ADHt,rent,angt,aldt,anpt,angA}}
-function vrKid(s,o,D){const resp=o.ndi?0.03:1,angE=Math.max(0.05,D.angA);
-  const UNa=0.1*Math.pow(D.MAP/93,4)*Math.pow(D.ECF/14,3)*Math.pow(angE,-0.4)*Math.pow(Math.max(0.03,s.aldoE),-0.6)*Math.pow(Math.max(0.1,s.anp),0.6);
+function vrKid(s,o,D){const resp=o.ndi?0.03:o.siadh?SIADH_RESP:1,angE=Math.max(0.05,D.angA);
+  const UNa=UNA0*Math.pow(D.MAP/93,4)*Math.pow(D.ECF/14,3)*Math.pow(angE,-0.4)*Math.pow(Math.max(0.03,s.aldoE),-0.6)*Math.pow(Math.max(0.1,s.anp),0.6);
   const T=tubCalc({adh:Math.min(1,s.ADH/10),resp,tal:1,dct:1,enac:1,aldo:Math.max(0.2,Math.min(3,s.aldoE)),vr:1,urea:1,load:1});
-  const UK=0.06*Math.pow(Math.max(0.03,s.aldoE),0.8)*Math.pow(s.K/4.2,1.5)*Math.pow(Math.max(0.3,T.V/0.8),0.15);const Sx=2*UNa+0.28;let U=T.U;U=Math.max(50,Math.min(1200,U));const V=Sx*1000/U;return {UNa,U,V,Sx,UK}}
+  const gf=Math.max(0.05,Math.min(1.3,Math.pow(D.MAP/93,2)*Math.pow(D.ECF/13.5,2)));   // GFR: при хиповолемия се филтрира по-малко
+  const Sx=(2*UNa+0.28)*gf,U=Math.max(50,Math.min(1200,T.U)),V=Sx*1000/U;
+  const UK=0.06*Math.pow(Math.max(0.03,s.aldoE),0.8)*Math.pow(s.K/4.2,1.5)*Math.pow(Math.max(0.3,V/0.8),0.15);return {UNa,U,V,Sx,UK}}
 let VR_BASE=null;
 function vrBase(){if(VR_BASE)return VR_BASE;const s=vrInit(),D=vrDer(s,{}),K=vrKid(s,{},D);VR_BASE={w:K.V+0.6,na:K.UNa,k:K.UK};return VR_BASE}
 function vrStep(s,o,dt){const D=vrDer(s,o),K=vrKid(s,o,D),B=vrBase();
-  let w=o.wIn!=null?o.wIn/1.44:B.w,na=o.naIn!=null?o.naIn/1440:B.na;s.q=s.q.filter(e=>{w+=e.w;na+=e.na;e.d-=dt;return e.d>0});
-  if(o.thirst&&(D.Posm>293||D.BV<4.55))w+=6;
-  s.TBW+=(w-K.V-0.6)/1000*dt;s.NaE+=(na-K.UNa)*dt;s.TBW=Math.max(25,s.TBW);s.NaE=Math.max(800,s.NaE);
-  s.inW+=w*dt;s.outW+=(K.V+0.6)*dt;s.inNa+=na*dt;s.outNa+=K.UNa*dt;
+  let w=o.wIn!=null?o.wIn/1.44:B.w,na=o.naIn!=null?o.naIn/1440:B.na;
+  s.q=s.q.filter(e=>{const k=Math.min(dt,e.d)/dt;w+=e.w*k;na+=e.na*k;e.d-=dt;return e.d>1e-9});   // последната стъпка дава само остатъка от дозата
+  if(o.thirst&&(D.Posm>THIRST_OSM||D.BV<THIRST_BV))w+=6;
+  const T0=s.TBW,N0=s.NaE;
+  s.TBW=Math.max(25,T0+(w-K.V-0.6)/1000*dt);s.NaE=Math.max(800,N0+(na-K.UNa)*dt);
+  // броячите следват реалната промяна: на границата (TBW 25 L, NaE 800 mmol) отделянето не се трупа
+  s.inW+=w*dt;s.outW+=w*dt-(s.TBW-T0)*1000;s.inNa+=na*dt;s.outNa+=na*dt-(s.NaE-N0);
+  // плазма: дял 0,214 от всяка промяна на ECF + бавно транскапилярно попълване след загуба на плазма (τ = 10 h)
+  const E1=2*s.NaE/((s.ICFos+2*s.NaE)/s.TBW);
+  s.PV+=0.214*(E1-D.ECF);s.PV+=(0.214*E1-s.PV)*Math.min(1,dt/PV_TAU);s.PV=Math.max(0.8,s.PV);
   const r=(x,tg,tau)=>x+(tg-x)*Math.min(1,dt/tau);
   s.K=Math.max(1.5,Math.min(9,s.K+(B.k-K.UK)*dt/250));s.ADH=r(s.ADH,D.ADHt,3);s.ren=r(s.ren,D.rent,10);s.ang=r(s.ang,D.angt,2);s.aldo=r(s.aldo,D.aldt,25);s.aldoE=r(s.aldoE,s.aldo,60);s.anp=r(s.anp,D.anpt,5);
   s.UK=K.UK;s.V=K.V;s.U=K.U;s.UNa=K.UNa;s.t+=dt;return D}
 const VR_EV={water:{n:"Изпий 1 L вода",f:s=>s.q.push({w:100,na:0,d:10})},saline:{n:"1 L физиологичен разтвор i.v.",f:s=>s.q.push({w:100,na:15.4,d:10})},salt:{n:"Солена храна (9 g сол)",f:s=>s.q.push({w:0,na:15.4,d:10})},
- hyper:{n:"500 mL 3 % NaCl i.v.",f:s=>s.q.push({w:50,na:25.6,d:10})},bleed:{n:"Кръвозагуба 1 L",f:s=>{s.RBC-=0.4;const P=(s.ICFos+2*s.NaE)/s.TBW;s.TBW-=0.6;s.NaE-=0.6*P/2}},sweat:{n:"Изпотяване 2 L (2 h)",f:s=>s.q.push({w:-16.7,na:-0.42,d:120})}};
+ hyper:{n:"500 mL 3 % NaCl i.v.",f:s=>s.q.push({w:50,na:25.6,d:10})},
+ // кръвозагуба 1 L: 0,4 L еритроцити + 0,6 L плазма (изотонична); хематокритът в първите часове не се променя
+ bleed:{n:"Кръвозагуба 1 L",f:s=>{s.RBC-=0.4;const P=(s.ICFos+2*s.NaE)/s.TBW;s.TBW-=0.6;s.NaE-=0.6*P/2;s.PV-=0.6}},sweat:{n:"Изпотяване 2 L (2 h)",f:s=>s.q.push({w:-16.7,na:-0.42,d:120})}};
 // ---- договор на модела ----
 // параметри: wIn L/24 h (прием на вода), naIn mmol/24 h (прием на Na⁺), thirst 0/1 (жажда и пиене),
 // cond: "" | siadh | cdi | ndi | conn | addison | ace | arb (заболяване), rx: "" | ace | arb (лекарство върху заболяването), ev: еднократно събитие при t = 0
@@ -57,12 +76,12 @@ const M={
    s.ref={ren:s.ren,ang:s.ang,aldo:s.aldo,anp:s.anp};s.t=0;s.inW=s.outW=s.inNa=s.outNa=0;if(p.ev&&VR_EV[p.ev])VR_EV[p.ev].f(s);return s},
  step(s,p,dt){vrStep(s,opts(p),dt);return s},                       // dt в минути
  event(s,k){if(VR_EV[k])VR_EV[k].f(s);return s},                    // вода, разтвор, сол, кръвозагуба, пот
- derived(s,p){const o=opts(p),D=vrDer(s,o),r=s.ref,th=(o.thirst&&(D.Posm>293||D.BV<4.55))?1:0;
+ derived(s,p){const o=opts(p),D=vrDer(s,o),r=s.ref,th=(o.thirst&&(D.Posm>THIRST_OSM||D.BV<THIRST_BV))?1:0;
    return Object.assign(D,{ISF:D.ECF-D.PV,Hct:s.RBC/D.BV,                                   // L; дял
      renN:s.ren/r.ren,angN:s.ang/r.ang,aldoN:s.aldo/r.aldo,aldoEN:s.aldoE/r.aldo,anpN:s.anp/r.anp,   // × норма
      angEffN:D.angA/r.ang,at1Block:o.arb?1:0,aceBlock:o.ace?1:0,                            // ефект на Ang II през AT1 (× норма); блокади 0/1
      Vday:s.V*1.44,UNaDay:s.UNa*1440,UKDay:s.UK*1440,                                       // L/24 h; mmol/24 h
-     aqp2:Math.max(0,Math.min(1,Math.min(1,s.ADH/10)*(o.ndi?0.03:1)/0.6)),                  // дял вградени AQP2 (0–1)
+     aqp2:Math.max(0,Math.min(1,Math.min(1,s.ADH/10)*(o.ndi?0.03:o.siadh?SIADH_RESP:1)/0.6)),                  // дял вградени AQP2 (0–1)
      wInEff:(o.wIn!=null?o.wIn:1.9)+th*8.64,thirstOn:th})}};                                // L/24 h; 0/1
 (window.__M=window.__M||{})[ID]=M;
 if(typeof document==="undefined"||typeof zRegister!=="function"||typeof mkSim!=="function")return;   // Node: само моделът
@@ -80,20 +99,24 @@ const D_=()=>M.derived(S.s,S.p);
 
 const PRE={
  norm:{n:L("Без заболяване","No disorder"),set:{},info:L("Две отделни системи. Осмолалитетът се пази от ADH и жаждата: те управляват водата. Обемът се пази от РААС, ANP и налягането: те управляват Na⁺. Количеството Na⁺ определя обема на извънклетъчната течност, а водата определя концентрацията на Na⁺.","Two separate systems. Osmolality is guarded by ADH and thirst: they control water. Volume is guarded by the RAAS, ANP and pressure: they control Na⁺. The amount of Na⁺ sets extracellular fluid volume, and water sets the Na⁺ concentration.")},
- dehyd:{n:L("Дехидратация","Dehydration"),set:{wIn:0.5},info:L("Пие се само 0,5 L на ден. Губи се вода, осмолалитетът и Na⁺ растат, клетките се свиват. ADH се покачва към максимума и урината става ≈ 1100 mOsm/kg при ≈ 0,5 L на ден: това е задължителният обем урина.","Only 0.5 L is drunk per day. Water is lost, osmolality and Na⁺ rise, and the cells shrink. ADH climbs towards its maximum and urine reaches ≈ 1100 mOsm/kg at ≈ 0.5 L per day: this is the obligatory urine volume.")},
- bleed:{n:L("Кръвозагуба","Haemorrhage"),set:{},ev:"bleed",info:L("Загуба на 1 L кръв. Течността е изотонична и осмолалитетът не се променя, но обемът и налягането падат. Ренинът, Ang II и алдостеронът растат, ANP пада, а ADH се отделя от обемния стимул. Включи жаждата: ако се пие само вода, Na⁺ пада.","Loss of 1 L of blood. The fluid is isotonic, so osmolality does not change, but volume and pressure fall. Renin, Ang II and aldosterone rise, ANP falls, and ADH is released by the volume stimulus. Switch thirst on: if only water is drunk, Na⁺ falls.")},
- siadh:{n:L("SIADH","SIADH"),set:{wIn:3},cond:"siadh",info:L("ADH остава висок въпреки ниския осмолалитет. При прием 3 L вода на ден водата се задържа и Na⁺ пада бавно. Обемът на извънклетъчната течност расте малко и няма отоци, защото ANP и налягането поддържат натриурезата.","ADH stays high despite the low osmolality. With 3 L of water a day, water is retained and Na⁺ falls slowly. Extracellular volume rises only slightly and there is no oedema, because ANP and pressure keep natriuresis going.")},
- cdi:{n:L("Безвкусен диабет","Diabetes insipidus"),set:{},cond:"cdi",info:L("Централна форма: липсва ADH и се отделят ≈ 10 L разредена урина на ден. Без пиене Na⁺ расте бързо. Включи жаждата и сравни: пиенето почти покрива загубата.","Central form: ADH is absent and ≈ 10 L of dilute urine is passed per day. Without drinking, Na⁺ rises fast. Switch thirst on and compare: drinking almost covers the loss.")},
- conn:{n:L("Синдром на Conn","Conn's syndrome"),set:{},cond:"conn",info:L("Първичен хипералдостеронизъм: Na⁺ се задържа, а K⁺ се губи. Обемът расте само с ≈ 1 L, защото налягането и ANP връщат натриурезата към приема (алдостероново бягство). Ренинът е потиснат, K⁺ пада.","Primary hyperaldosteronism: Na⁺ is retained and K⁺ is lost. Volume rises by only ≈ 1 L, because pressure and ANP bring natriuresis back to intake (aldosterone escape). Renin is suppressed and K⁺ falls.")}
+ dehyd:{n:L("Дехидратация","Dehydration"),set:{wIn:0.5},info:L("Общият прием на вода е само 0,5 L на ден (почти без пиене). Губи се вода, осмолалитетът и Na⁺ растат, клетките се свиват. ADH се покачва към максимума и урината става ≈ 1100 mOsm/kg при ≈ 0,5 L на ден: това е задължителният обем урина.","Total water intake is only 0.5 L per day (almost no drinking). Water is lost, osmolality and Na⁺ rise, and the cells shrink. ADH climbs towards its maximum and urine reaches ≈ 1100 mOsm/kg at ≈ 0.5 L per day: this is the obligatory urine volume.")},
+ bleed:{n:L("Кръвозагуба","Haemorrhage"),set:{},ev:"bleed",info:L("Загуба на 1 L кръв: 0,6 L плазма и 0,4 L еритроцити. Осмолалитетът и хематокритът в първите часове не се променят, но обемът и налягането падат. Плазмата се попълва от интерстиция за часове. Ренинът, Ang II и алдостеронът растат, ANP пада, а ADH се отделя от обемния стимул. Включи жаждата: ако се пие само вода, Na⁺ пада.","Loss of 1 L of blood: 0.6 L of plasma and 0.4 L of red cells. Osmolality and haematocrit do not change in the first hours, but volume and pressure fall. Plasma is refilled from the interstitium over hours. Renin, Ang II and aldosterone rise, ANP falls, and ADH is released by the volume stimulus. Switch thirst on: if only water is drunk, Na⁺ falls.")},
+ siadh:{n:L("SIADH","SIADH"),set:{wIn:3},cond:"siadh",info:L("ADH остава висок въпреки ниския осмолалитет. При прием 3 L вода на ден водата се задържа и Na⁺ пада бавно. Урината остава неподходящо концентрирана (≈ 650 mOsm/kg). Обемът на извънклетъчната течност расте малко и няма отоци, защото ANP и налягането поддържат натриурезата.","ADH stays high despite the low osmolality. With 3 L of water a day, water is retained and Na⁺ falls slowly. The urine stays inappropriately concentrated (≈ 650 mOsm/kg). Extracellular volume rises only slightly and there is no oedema, because ANP and pressure keep natriuresis going.")},
+ cdi:{n:L("Централен безвкусен диабет","Central diabetes insipidus"),set:{},cond:"cdi",info:L("Липсва ADH и се отделят ≈ 10 L разредена урина на ден. Без пиене Na⁺ расте бързо. Включи жаждата и сравни: пиенето почти покрива загубата.","ADH is absent and ≈ 10 L of dilute urine is passed per day. Without drinking, Na⁺ rises fast. Switch thirst on and compare: drinking almost covers the loss.")},
+ conn:{n:L("Синдром на Conn","Conn's syndrome"),set:{},cond:"conn",info:L("Първичен хипералдостеронизъм: Na⁺ се задържа, а K⁺ се губи. Обемът расте малко, защото по-високото налягане връща натриурезата към приема (алдостероново бягство). Налягането е с ≈ 8 mmHg по-високо, ренинът е потиснат, K⁺ пада.","Primary hyperaldosteronism: Na⁺ is retained and K⁺ is lost. Volume rises only a little, because the higher pressure brings natriuresis back to intake (aldosterone escape). Pressure is ≈ 8 mmHg higher, renin is suppressed and K⁺ falls.")},
+ ndi:{n:L("Нефрогенен безвкусен диабет","Nephrogenic diabetes insipidus"),set:{},cond:"ndi",info:L("ADH е висок, но бъбрекът не отговаря: V2 рецепторът или аквапорин-2 не работят. Урината е много и разредена, както при централната форма, но десмопресинът не помага. Включи жаждата, за да се запази Na⁺.","ADH is high, but the kidney does not respond: the V2 receptor or aquaporin-2 does not work. The urine is copious and dilute, as in the central form, but desmopressin does not help. Switch thirst on to keep Na⁺ normal.")},
+ addison:{n:L("Адисонова болест","Addison's disease"),set:{},cond:"addison",info:L("Без алдостерон Na⁺ се губи с урината, обемът и налягането падат, а K⁺ се задържа. Ренинът е висок. Na⁺ в плазмата пада, защото ниският обем отделя ADH; при болните липсата на кортизол допълнително засилва ADH.","Without aldosterone Na⁺ is lost in the urine, volume and pressure fall, and K⁺ is retained. Renin is high. Plasma Na⁺ falls because low volume releases ADH; in patients the lack of cortisol increases ADH further.")}
 };
 const INFO={
  water:L("1 L вода: осмолалитетът пада с няколко mOsm/kg и осморецепторите спират ADH за минути. Следва водна диуреза с разредена урина. Обемът почти не се променя, защото 2/3 от водата отива в клетките.","1 L of water: osmolality falls by a few mOsm/kg and the osmoreceptors shut off ADH within minutes. A water diuresis with dilute urine follows. Volume hardly changes, because 2/3 of the water enters the cells."),
  saline:L("1 L 0,9 % NaCl остава в извънклетъчната течност: обемът расте, осмолалитетът не. ADH почти не се променя. Ренинът, Ang II и алдостеронът спадат, ANP расте и Na⁺ с водата се отделят за часове.","1 L of 0.9 % NaCl stays in the extracellular fluid: volume rises, osmolality does not. ADH hardly changes. Renin, Ang II and aldosterone fall, ANP rises, and Na⁺ with water is excreted over hours."),
  salt:L("9 g сол без вода: осмолалитетът расте, водата излиза от клетките, ADH се покачва. Без пиене Na⁺ в плазмата остава висок. С жажда водата се задържа, обемът расте, РААС се потиска и следва натриуреза.","9 g of salt without water: osmolality rises, water leaves the cells and ADH climbs. Without drinking, plasma Na⁺ stays high. With thirst, water is retained, volume rises, the RAAS is suppressed and natriuresis follows."),
+ hyper:L("500 mL 3 % NaCl: хипертоничният разтвор изтегля вода от клетките. Извънклетъчният обем расте, вътреклетъчният намалява, Na⁺ и ADH се покачват. Използва се при мозъчен оток и тежка хипонатриемия.","500 mL of 3 % NaCl: the hypertonic solution draws water out of the cells. Extracellular volume rises, intracellular volume falls, and Na⁺ and ADH climb. It is used for cerebral oedema and severe hyponatraemia."),
+ severe:L("Внимание: Na⁺ над 170 mmol/L е несъвместим с живота без лечение. Моделът не описва мозъчните увреждания и шока; дай вода или включи жаждата.","Warning: Na⁺ above 170 mmol/L is not compatible with life without treatment. The model does not describe brain injury or shock; give water or switch thirst on."),
  sweat:L("Потта е хипотонична: губи се повече вода, отколкото сол. Осмолалитетът и Na⁺ растат, обемът намалява. ADH и жаждата се включват силно, РААС също.","Sweat is hypotonic: more water than salt is lost. Osmolality and Na⁺ rise and volume falls. ADH and thirst are strongly activated, and so is the RAAS."),
  ace:L("ACE инхибитор: Ang I не се превръща в Ang II. Ang II и алдостеронът спадат, налягането пада, натриурезата расте. Ренинът се покачва, защото отпада обратната връзка. K⁺ се покачва леко.","ACE inhibitor: Ang I is not converted to Ang II. Ang II and aldosterone fall, pressure falls and natriuresis rises. Renin climbs because the feedback is lost. K⁺ rises slightly."),
  arb:L("Сартан: AT1 рецепторът е блокиран. Ренинът и Ang II в кръвта се покачват, но Ang II не действа: алдостеронът и налягането спадат, натриурезата расте, K⁺ се покачва леко. Картината е като при ACE инхибитор, но с висок Ang II.","Sartan: the AT1 receptor is blocked. Renin and circulating Ang II rise, but Ang II cannot act: aldosterone and pressure fall, natriuresis rises and K⁺ rises slightly. The picture resembles an ACE inhibitor, but with high Ang II."),
- thirst:L("Жаждата е включена: хипоталамусът отчита висок осмолалитет или нисък обем и човекът пие ≈ 6 mL/min.","Thirst is on: the hypothalamus senses high osmolality or low volume and the person drinks ≈ 6 mL/min."),
+ thirst:L("Жаждата е включена: хипоталамусът отчита висок осмолалитет или нисък обем и човекът пие ≈ 6 mL/min (прагът е ≈ 295 mOsm/kg).","Thirst is on: the hypothalamus senses high osmolality or low volume and the person drinks ≈ 6 mL/min (the threshold is ≈ 295 mOsm/kg)."),
  hypoNa:L("Хипонатриемия: водата навлиза в клетките и те набъбват. Опасен е мозъчният оток.","Hyponatraemia: water enters the cells and they swell. The danger is cerebral oedema."),
  hyperNa:L("Хипернатриемия: водата излиза от клетките и те се свиват. Жаждата е най-силната защита.","Hypernatraemia: water leaves the cells and they shrink. Thirst is the strongest defence."),
  hypoK:L("Хипокалиемия: алдостеронът засилва секрецията на K⁺ в събирателния канал.","Hypokalaemia: aldosterone increases K⁺ secretion in the collecting duct."),
@@ -105,13 +128,14 @@ const full=p=>{const v=PRE[p.pre]||PRE.norm;return {wIn:p.wIn!=null?p.wIn:1.9,na
 const SL=[
  {k:"wIn",label:L("Прием на вода","Water intake"),min:0.5,max:6,step:0.1,value:1.9,d:1,unit:"L/24 h",hint:L("пиене, храна и метаболитна вода","drink, food and metabolic water")},
  {k:"naIn",label:L("Прием на Na⁺","Na⁺ intake"),min:20,max:400,step:5,value:120,unit:"mmol/24 h",hint:L("17 mmol Na⁺ = 1 g сол","17 mmol Na⁺ = 1 g of salt")},
- {k:"thirst",label:L("Жажда и пиене","Thirst and drinking"),min:0,max:1,step:1,value:0,show:v=>T_(v?L("включена","on"):L("изключена","off")),hint:L("пие при осмолалитет над 293 mOsm/kg или кръвен обем под 4,55 L","drinks when osmolality exceeds 293 mOsm/kg or blood volume is below 4.55 L")},
+ {k:"thirst",label:L("Жажда и пиене","Thirst and drinking"),min:0,max:1,step:1,value:0,show:v=>T_(v?L("включена","on"):L("изключена","off")),hint:L("пие при осмолалитет над 295 mOsm/kg или кръвен обем под 4,55 L","drinks when osmolality exceeds 295 mOsm/kg or blood volume is below 4.55 L")},
  {k:"sp",label:L("Скорост на времето","Time speed"),min:1,max:60,step:1,value:5,unit:"min/s",hint:L("минути от модела за 1 секунда","model minutes per second")}
 ];
 const EV={
  water:{l:L("Вода 1 L","Water 1 L"),f:()=>{M.event(S.s,"water");S.last="water"}},
  saline:{l:L("0,9 % NaCl 1 L","0.9 % NaCl 1 L"),f:()=>{M.event(S.s,"saline");S.last="saline"}},
  salt:{l:L("Сол 9 g","Salt 9 g"),f:()=>{M.event(S.s,"salt");S.last="salt"}},
+ hyper:{l:L("3 % NaCl 500 mL","3 % NaCl 500 mL"),f:()=>{M.event(S.s,"hyper");S.last="hyper"}},
  sweat:{l:L("Пот 2 L","Sweat 2 L"),f:()=>{M.event(S.s,"sweat");S.last="sweat"}},
  ace:{l:L("ACE инхибитор","ACE inhibitor"),f:()=>{S.rx=S.rx==="ace"?"":"ace";syncRx()}},
  arb:{l:L("Сартан (ARB)","Sartan (ARB)"),f:()=>{S.rx=S.rx==="arb"?"":"arb";syncRx()}}
@@ -157,7 +181,7 @@ function stats(){
   const d=D_(),s=S.s;syncRx();
   return [[L("Na⁺ в плазмата, mmol/L","Plasma Na⁺, mmol/L"),f(d.Na,0)],[L("K⁺ в плазмата, mmol/L","Plasma K⁺, mmol/L"),f(s.K,1)],[L("Осмолалитет, mOsm/kg","Osmolality, mOsm/kg"),f(d.Posm,0)],
     [L("Извънклетъчна течност, L","Extracellular fluid, L"),f(d.ECF,1)],[L("Вътреклетъчна течност, L","Intracellular fluid, L"),f(d.ICF,1)],[L("Кръвен обем, L","Blood volume, L"),f(d.BV,2)],
-    [L("Средно артериално налягане, mmHg","Mean arterial pressure, mmHg"),f(d.MAP,0)],[L("ADH, pg/mL","ADH, pg/mL"),f(s.ADH,1)],
+    [L("Средно налягане, mmHg","Mean pressure, mmHg"),f(d.MAP,0)],[L("ADH, pg/mL","ADH, pg/mL"),f(s.ADH,1)],
     [L("Урина, L/24 h","Urine, L/24 h"),f(d.Vday,1)],[L("Урина, mOsm/kg","Urine, mOsm/kg"),f(s.U,0)],
     [L("Na⁺ в урината, mmol/24 h","Urine Na⁺, mmol/24 h"),f(d.UNaDay,0)],[L("K⁺ в урината, mmol/24 h","Urine K⁺, mmol/24 h"),f(d.UKDay,0)],[L("Време, h","Time, h"),f(s.t/60,1)]].map(x=>[T_(x[0]),x[1]]);
 }
@@ -165,25 +189,28 @@ function note(){
   const d=D_(),s=S.s,a=[];
   if(S.rx)a.push(INFO[S.rx]);else if(S.last&&INFO[S.last])a.push(INFO[S.last]);
   if(d.thirstOn)a.push(INFO.thirst);
-  if(d.Na<133)a.push(INFO.hypoNa);else if(d.Na>148)a.push(INFO.hyperNa);
+  if(d.Na>170)a.unshift(INFO.severe);else if(d.Na<133)a.push(INFO.hypoNa);else if(d.Na>148)a.push(INFO.hyperNa);
   if(s.K<3.5)a.push(INFO.hypoK);
   if(!a.length)a.push(INFO.ok);
   return a.slice(0,2).map(x=>T_(x)).join(" ");
 }
 const EXP=[
  {q:L("Изпиваш 1 L вода. Кой хормон се променя пръв и най-силно?","You drink 1 L of water. Which hormone changes first and most?"),opts:[L("Алдостеронът","Aldosterone"),L("ADH — спада за минути","ADH — it falls within minutes"),L("Ренинът","Renin")],a:1,set:{pre:"norm",ev:"water"},
-  expl:L("Осмолалитетът пада с ≈ 6 mOsm/kg и ADH пада под 1 pg/mL. Урината става разредена (≈ 200 mOsm/kg) и обилна. Ренинът и алдостеронът почти не се променят, защото обемът на извънклетъчната течност расте само с ≈ 0,3 L.","Osmolality falls by ≈ 6 mOsm/kg and ADH drops below 1 pg/mL. The urine becomes dilute (≈ 200 mOsm/kg) and copious. Renin and aldosterone hardly change, because extracellular volume rises by only ≈ 0.3 L.")},
+  expl:L("Осмолалитетът пада с ≈ 6 mOsm/kg и ADH пада почти до нула. Урината става разредена (≈ 100 mOsm/kg) и обилна. Ренинът и алдостеронът почти не се променят, защото обемът на извънклетъчната течност расте само с ≈ 0,3 L.","Osmolality falls by ≈ 6 mOsm/kg and ADH drops almost to zero. The urine becomes dilute (≈ 100 mOsm/kg) and copious. Renin and aldosterone hardly change, because extracellular volume rises by only ≈ 0.3 L.")},
  {q:L("Вливат се 1 L 0,9 % NaCl. Какво става с ADH?","1 L of 0.9 % NaCl is infused. What happens to ADH?"),opts:[L("Силно се повишава","It rises sharply"),L("Почти не се променя — осмолалитетът е същият","It hardly changes — osmolality is the same"),L("Пада до нула","It falls to zero")],a:1,set:{pre:"norm",ev:"saline"},
   expl:L("Целият литър остава в извънклетъчната течност. Отговарят РААС (↓) и ANP (↑) и Na⁺ се отделя за часове. ADH следи осмолалитета, а той не се променя.","The whole litre stays in the extracellular fluid. The RAAS (↓) and ANP (↑) respond, and Na⁺ is excreted over hours. ADH tracks osmolality, which does not change.")},
  {q:L("След кръвозагуба 1 L осмолалитетът е нормален. Защо ADH се покачва?","After a 1 L haemorrhage osmolality is normal. Why does ADH rise?"),opts:[L("Заради ниския Na⁺","Because of low Na⁺"),L("Барорецепторите отчитат спадналия обем и налягане","The baroreceptors sense the fall in volume and pressure"),L("Заради високия алдостерон","Because of high aldosterone")],a:1,set:{pre:"bleed"},
   expl:L("Обемният стимул отделя ADH при нормален осмолалитет. Едновременно растат ренинът, Ang II и алдостеронът, а ANP пада. Включи жаждата: ако се пие само вода, Na⁺ пада.","The volume stimulus releases ADH at normal osmolality. At the same time renin, Ang II and aldosterone rise and ANP falls. Switch thirst on: if only water is drunk, Na⁺ falls.")},
  {q:L("SIADH с прием 3 L вода на ден: какъв е обемът на извънклетъчната течност?","SIADH with 3 L of water a day: what is the extracellular fluid volume?"),opts:[L("Силно намален","Markedly reduced"),L("Нормален или леко увеличен — без отоци","Normal or slightly increased — no oedema"),L("Огромен, с отоци","Huge, with oedema")],a:1,set:{pre:"siadh"},
-  expl:L("Na⁺ пада до ≈ 130 mmol/L за 2 дни, но извънклетъчната течност расте с по-малко от 1 L. Задържаната вода отива главно в клетките, а натриурезата продължава.","Na⁺ falls to ≈ 130 mmol/L in 2 days, but extracellular fluid rises by less than 1 L. The retained water goes mainly into the cells, and natriuresis continues.")},
+  expl:L("Na⁺ пада до ≈ 132 mmol/L за 2 дни, но извънклетъчната течност расте с по-малко от 1 L. Задържаната вода отива главно в клетките, а натриурезата продължава.","Na⁺ falls to ≈ 132 mmol/L in 2 days, but extracellular fluid rises by less than 1 L. The retained water goes mainly into the cells, and natriuresis continues.")},
  {q:L("Централен безвкусен диабет без достъп до вода. Какво става с Na⁺?","Central diabetes insipidus with no access to water. What happens to Na⁺?"),opts:[L("Пада","It falls"),L("Расте — хипернатриемия","It rises — hypernatraemia"),L("Не се променя","It does not change")],a:1,set:{pre:"cdi"},
   expl:L("Без ADH се губят ≈ 10 L разредена урина на ден и Na⁺ надминава 155 mmol/L за половин ден. Включи жаждата и сравни: пиенето почти компенсира загубата.","Without ADH ≈ 10 L of dilute urine is lost per day and Na⁺ exceeds 155 mmol/L within half a day. Switch thirst on and compare: drinking almost compensates for the loss.")},
  {q:L("Синдром на Conn: какво става с K⁺ и ренина?","Conn's syndrome: what happens to K⁺ and renin?"),opts:[L("K⁺ ↑, ренин ↑","K⁺ ↑, renin ↑"),L("K⁺ ↓, ренин ↓","K⁺ ↓, renin ↓"),L("K⁺ ↓, ренин ↑","K⁺ ↓, renin ↑")],a:1,set:{pre:"conn"},
-  expl:L("Алдостеронът засилва секрецията на K⁺ през ROMK. Задържаният Na⁺ разширява извънклетъчната течност и повишава налягането, а това потиска ренина. Na⁺ остава нормален заради бягството.","Aldosterone increases K⁺ secretion through ROMK. The retained Na⁺ expands the extracellular fluid and raises pressure, which suppresses renin. Na⁺ stays normal because of the escape.")}
+  expl:L("Алдостеронът засилва секрецията на K⁺ през ROMK. Задържаният Na⁺ и алдостеронът повишават налягането, а това потиска ренина. Na⁺ остава нормален заради бягството.","Aldosterone increases K⁺ secretion through ROMK. The retained Na⁺ and aldosterone raise pressure, which suppresses renin. Na⁺ stays normal because of the escape.")}
 ];
+// верният отговор не стои винаги на едно и също място (същата размяна е приложена и в spec.json)
+const mv=(q,to)=>{const o=q.opts.slice(),x=o[q.a];o[q.a]=o[to];o[to]=x;q.opts=o;q.a=to};
+[1,2,0,2,0,1].forEach((to,i)=>mv(EXP[i],to));
 const LEG=[[COL.na,L("Na⁺ в плазмата − 100 (mmol/L)","plasma Na⁺ − 100 (mmol/L)")],[COL.isf,L("извънклетъчна течност × 2 (L)","extracellular fluid × 2 (L)")],[COL.ur,L("урина × 10 (mL/min)","urine × 10 (mL/min)")],
  [COL.adh,L("ADH (pg/mL)","ADH (pg/mL)")],[COL.ren,L("ренин (× норма)","renin (× normal)")],[COL.ang,L("Ang II (× норма)","Ang II (× normal)")],[COL.aldo,L("алдостерон (× норма)","aldosterone (× normal)")],[COL.anp,L("ANP (× норма)","ANP (× normal)")]];
 const ser=(hist,now,i,color,dash)=>({x:hist.map(h=>(h[1]-now)/60),y:hist.map(h=>h[i]),color,width:2.2,dash});
@@ -244,7 +271,7 @@ const book={
    L("SIADH: ADH не се потиска. Хипонатриемия с концентрирана урина при нормален или леко увеличен обем, без отоци.","SIADH: ADH is not suppressed. Hyponatraemia with concentrated urine at normal or slightly increased volume, without oedema."),
    L("Безвкусен диабет: полиурия с разредена урина. При централната форма липсва ADH и десмопресинът помага. При нефрогенната бъбрекът не отговаря и десмопресинът не помага.","Diabetes insipidus: polyuria with dilute urine. In the central form ADH is absent and desmopressin helps. In the nephrogenic form the kidney does not respond and desmopressin does not help."),
    L("Синдром на Conn (първичен хипералдостеронизъм): хипертония, хипокалиемия и потиснат ренин. Няма отоци заради алдостероновото бягство.","Conn's syndrome (primary hyperaldosteronism): hypertension, hypokalaemia and suppressed renin. There is no oedema because of aldosterone escape."),
-   L("Болест на Адисон: без алдостерон Na⁺ се губи, обемът и налягането падат, K⁺ расте, ренинът е висок.","Addison's disease: without aldosterone Na⁺ is lost, volume and pressure fall, K⁺ rises and renin is high."),
+   L("Адисонова болест: без алдостерон Na⁺ се губи, обемът и налягането падат, K⁺ расте, ренинът е висок. Липсата на кортизол засилва отделянето на ADH и задълбочава хипонатриемията.","Addison's disease: without aldosterone Na⁺ is lost, volume and pressure fall, K⁺ rises and renin is high. The lack of cortisol increases ADH release and deepens the hyponatraemia."),
    L("ACE инхибиторите спират образуването на Ang II, а сартаните блокират AT1 рецептора. И двете понижават алдостерона и налягането и повишават ренина; K⁺ може да се покачи. При сартаните Ang II в кръвта е висок.","ACE inhibitors stop Ang II formation, and sartans block the AT1 receptor. Both lower aldosterone and pressure and raise renin; K⁺ may rise. With sartans circulating Ang II is high."),
    L("Кръвозагуба: губи се изотонична течност. Na⁺ е нормален, но РААС, ADH и жаждата са включени. Ако се пие само вода, настъпва хипонатриемия.","Haemorrhage: isotonic fluid is lost. Na⁺ is normal, but the RAAS, ADH and thirst are switched on. If only water is drunk, hyponatraemia follows.")])}
  ],
@@ -269,7 +296,7 @@ const tests=[
  {q:L("Как ADH увеличава реабсорбцията на вода в събирателния канал?","How does ADH increase water reabsorption in the collecting duct?"),opts:[L("Отваря ENaC канали","It opens ENaC channels"),L("V2 рецептор → Gs → cAMP → вграждане на аквапорин-2 в апикалната мембрана","V2 receptor → Gs → cAMP → insertion of aquaporin-2 into the apical membrane"),L("Засилва Na⁺/K⁺-ATP-азата в проксималния тубул","It boosts the Na⁺/K⁺-ATPase in the proximal tubule"),L("Затваря аквапорин-3 базолатерално","It closes basolateral aquaporin-3")],a:1,
   expl:L("V2 е рецептор, свързан с Gs. cAMP и PKA фосфорилират AQP2 и везикулите се сливат с апикалната мембрана. Водата излиза базолатерално през AQP3 и AQP4 към хиперосмотичния интерстиций.","V2 is a Gs-coupled receptor. cAMP and PKA phosphorylate AQP2 and the vesicles fuse with the apical membrane. Water leaves basolaterally through AQP3 and AQP4 into the hyperosmotic interstitium.")},
  {q:L("Максималният осмолалитет на урината е ≈ 1200 mOsm/kg, а дневно трябва да се отделят ≈ 600 mOsm. Колко е задължителният обем урина?","Maximal urine osmolality is ≈ 1200 mOsm/kg and ≈ 600 mOsm must be excreted daily. What is the obligatory urine volume?"),opts:[L("≈ 0,1 L на ден","≈ 0.1 L per day"),L("≈ 0,5 L на ден","≈ 0.5 L per day"),L("≈ 1,5 L на ден","≈ 1.5 L per day"),L("≈ 5 L на ден","≈ 5 L per day")],a:1,
-  expl:L("600 mOsm / 1200 mOsm/L = 0,5 L на ден. С по-малко урина осмолите не могат да се отделят.","600 mOsm / 1200 mOsm/L = 0.5 L per day. With less urine the osmoles cannot be excreted.")},
+  expl:L("600 mOsm / 1200 mOsm/kg ≈ 0,5 L на ден. С по-малко урина осмолите не могат да се отделят.","600 mOsm / 1200 mOsm/kg ≈ 0.5 L per day. With less urine the osmoles cannot be excreted.")},
  {q:L("Кое НЕ стимулира отделянето на ренин?","Which does NOT stimulate renin release?"),opts:[L("Ниско налягане в аферентната артериола","Low pressure in the afferent arteriole"),L("Малко NaCl в macula densa","Low NaCl at the macula densa"),L("Симпатикус (β₁ рецептори)","Sympathetic drive (β₁ receptors)"),L("Висок ANP","High ANP")],a:3,
   expl:L("ANP потиска ренина. Другите три са класическите стимули за юкстагломерулните клетки.","ANP suppresses renin. The other three are the classic stimuli for the juxtaglomerular cells.")},
  {q:L("Кои са двата най-силни стимула за отделяне на алдостерон?","What are the two strongest stimuli for aldosterone release?"),opts:[L("Ангиотензин II и високият K⁺ в плазмата","Angiotensin II and high plasma K⁺"),L("ADH и ANP","ADH and ANP"),L("Високият Na⁺ и ACTH","High Na⁺ and ACTH"),L("Глюкозата и инсулинът","Glucose and insulin")],a:0,
@@ -282,9 +309,10 @@ const tests=[
   expl:L("При нефрогенната форма ADH е висок, но V2 рецепторът или AQP2 не отговарят, затова десмопресинът не помага. При централната форма десмопресинът концентрира урината.","In the nephrogenic form ADH is high, but the V2 receptor or AQP2 does not respond, so desmopressin does not help. In the central form desmopressin concentrates the urine.")},
  {q:L("Защо при първичен хипералдостеронизъм обикновено няма отоци?","Why is there usually no oedema in primary hyperaldosteronism?"),opts:[L("Алдостеронът не задържа Na⁺","Aldosterone does not retain Na⁺"),L("Налягателната натриуреза и ANP ограничават задържането на Na⁺ (алдостероново бягство)","Pressure natriuresis and ANP limit Na⁺ retention (aldosterone escape)"),L("Пациентите не пият вода","The patients do not drink water"),L("GFR пада до нула","GFR falls to zero")],a:1,
   expl:L("Задържат се само ≈ 1–2 L. Налягането и ANP растат и натриурезата се връща към приема. Остават хипертонията, хипокалиемията и потиснатият ренин.","Only ≈ 1–2 L is retained. Pressure and ANP rise and natriuresis returns to intake. Hypertension, hypokalaemia and suppressed renin remain.")},
- {q:L("При болест на Адисон (надбъбречна недостатъчност) се очаква:","In Addison's disease (adrenal insufficiency) one expects:"),opts:[L("Na⁺ ↑, K⁺ ↓, ренин ↓","Na⁺ ↑, K⁺ ↓, renin ↓"),L("Na⁺ ↓, K⁺ ↑, по-малък обем, ренин ↑","Na⁺ ↓, K⁺ ↑, lower volume, renin ↑"),L("Na⁺ и K⁺ без промяна","Na⁺ and K⁺ unchanged"),L("Увеличен обем с отоци","Increased volume with oedema")],a:1,
-  expl:L("Без алдостерон Na⁺ се губи с урината, а K⁺ се задържа. Обемът и налягането падат и ренинът расте.","Without aldosterone Na⁺ is lost in the urine and K⁺ is retained. Volume and pressure fall and renin rises.")}
+ {q:L("При Адисонова болест (надбъбречна недостатъчност) се очаква:","In Addison's disease (adrenal insufficiency) one expects:"),opts:[L("Na⁺ ↑, K⁺ ↓, ренин ↓","Na⁺ ↑, K⁺ ↓, renin ↓"),L("Na⁺ ↓, K⁺ ↑, по-малък обем, ренин ↑","Na⁺ ↓, K⁺ ↑, lower volume, renin ↑"),L("Na⁺ и K⁺ без промяна","Na⁺ and K⁺ unchanged"),L("Увеличен обем с отоци","Increased volume with oedema")],a:1,
+  expl:L("Без алдостерон Na⁺ се губи с урината, а K⁺ се задържа. Обемът и налягането падат и ренинът расте. Ниският обем и липсата на кортизол отделят ADH, затова Na⁺ пада.","Without aldosterone Na⁺ is lost in the urine and K⁺ is retained. Volume and pressure fall and renin rises. Low volume and the lack of cortisol release ADH, so Na⁺ falls.")}
 ];
+[2,0,3,1,2,3,1,3,0,2,0,3,1,2].forEach((to,i)=>mv(tests[i],to));
 const gl=[
  {t:L("Осмолалитет","Osmolality"),re:"осмолалитет[а-я]*",d:L("Брой осмотично активни частици в 1 kg вода (mOsm/kg). В плазмата е ≈ 290, приблизително 2 × [Na⁺] + глюкоза + урея.","Number of osmotically active particles in 1 kg of water (mOsm/kg). In plasma it is ≈ 290, roughly 2 × [Na⁺] + glucose + urea.")},
  {t:L("Антидиуретичен хормон (вазопресин)","Antidiuretic hormone (vasopressin)"),re:"ADH|антидиуретичн[а-я]* хормон[а-я]*|вазопресин[а-я]*",d:L("Пептид от супраоптичното и паравентрикуларното ядро на хипоталамуса, отделя се от задната хипофиза. Чрез V2 рецептора вгражда AQP2 в събирателния канал и задържа вода.","Peptide from the supraoptic and paraventricular nuclei of the hypothalamus, released from the posterior pituitary. Through the V2 receptor it inserts AQP2 in the collecting duct and retains water.")},
