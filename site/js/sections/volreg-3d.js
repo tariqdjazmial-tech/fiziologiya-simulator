@@ -394,9 +394,9 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     const xM = new T.MeshBasicMaterial({ color: lin(T, C.blk), depthTest: false, transparent: true }), xg = new T.Group(); [0.785, -0.785].forEach(r => { const b = new T.Mesh(new T.BoxGeometry(7, 0.7, 0.4), xM); b.rotation.z = r; b.renderOrder = 23; xg.add(b); }); xg.position.set(0, -5, -2); xg.visible = false; g.add(xg);
     // ---- блок тъкан (етап 1): клетки | интерстиций | капиляр ----
     const TS = 1.7, tg = new T.Group(); tg.position.set(76, -20, 0); tg.scale.setScalar(TS); g.add(tg);
-    const TH = 30, TD = 11, TW = 40, cellM = pMat(ctx, C.cell, { ns: 0.5, na: 0.25, bump: 0.2, ro: 0.5, cc: 0.4, fres: [0.5, 0.95], sss: 0.3 });
-    const cells = new T.InstancedMesh(rbox(T, 1, 1, 1, 0.16), cellM, 6), nucs = new T.InstancedMesh(lump(T, 1, 1, 1, 1, 3, 2), pMat(ctx, C.nuc, { ns: 1.4, na: 0.3, ro: 0.6, cc: 0.2 }), 6); cells.frustumCulled = nucs.frustumCulled = false; cells.renderOrder = 3; tg.add(nucs, cells);
-    const isf = new T.Mesh(rbox(T, 1, 1, 1, 0.06), pMat(ctx, C.isf, { ns: 0.3, na: 0.2, bump: 0, ro: 0.6, cc: 0.2, fres: [0.16, 0.6] })); isf.renderOrder = 2; tg.add(isf);
+    const TH = 30, TD = 11, TW = 40, cellM = pMat(ctx, C.cell, { ns: 0.5, na: 0.3, bump: 0.25, ro: 0.5, cc: 0.3, fres: [0.55, 0.95], sss: 0.3, k: 0.75 });
+    const cells = new T.InstancedMesh(rbox(T, 1, 1, 1, 0.16), cellM, 6), nucs = new T.InstancedMesh(lump(T, 1, 1, 1, 1, 3, 2), pMat(ctx, C.nuc, { ns: 1.4, na: 0.3, ro: 0.6, cc: 0.2, k: 0.5 }), 6); cells.frustumCulled = nucs.frustumCulled = false; cells.renderOrder = 3; tg.add(nucs, cells);
+    const isf = new T.Mesh(rbox(T, 1, 1, 1, 0.06), pMat(ctx, C.isf, { ns: 0.3, na: 0.2, bump: 0, ro: 0.6, cc: 0.15, fres: [0.1, 0.5], k: 0.8 })); isf.renderOrder = 2; tg.add(isf);
     const capW = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, TH, 24, 1, true), pMat(ctx, "#c26a76", { ns: 0.6, na: 0.25, bump: 0.2, ro: 0.5, cc: 0.4, fres: [0.3, 0.92], side: T.DoubleSide })); capW.renderOrder = 4; tg.add(capW);
     const rbcs = new T.InstancedMesh(rbcGeo(T, 1, low ? 12 : 18), pMat(ctx, C.rbc, { ns: 2, na: 0.2, bump: 0.15, ro: 0.65, cc: 0.1, env: 0.25 }), 20); rbcs.frustumCulled = false; tg.add(rbcs);
     const ts = { wI: 0, wS: 0, wP: 0, xI: 0, xS: 0, xP: 0 }, amp = (x, x0) => x0 * clamp(1 + 4 * (x / x0 - 1), 0.45, 1.8), lT = { icf: V(0, 0, 0), isf: V(0, 0, 0), pv: V(0, 0, 0), body: V(0, 46, 0) };
@@ -468,7 +468,7 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
   // ================= СЦЕНА 1: МОЗЪК В САГИТАЛЕН СРЕЗ (етап 2) =================
   // Рамка: cm, центърът на мозъка е в началото; +z = напред, +y = нагоре; срезът е равнината x = 0 (вижда се половината x < 0).
   const BSEC = `uniform vec4 uBe;
-vec3 capCol(vec3 P,inout float rf){vec2 q=P.zy;float n=e3f(vec3(q*.42,1.3)),n2=e3f(vec3(q*1.5,4.7));
+vec3 capCol(vec3 P,inout float rf){vec2 q=P.zy/3.;   /* 3 = SCL[1] */float n=e3f(vec3(q*.42,1.3)),n2=e3f(vec3(q*1.5,4.7));
  vec3 wm=vec3(.23,.145,.165),gm=vec3(.125,.062,.08),dk=vec3(.035,.014,.02);
  vec2 c=(q-uBe.xy)/uBe.zw;float d=length(c)+.10*(n-.5);
  float gy=smoothstep(.30,.5,abs(fract(n*6.+n2*.6)-.5));          /* гънки: ивици сиво вещество */
@@ -484,7 +484,7 @@ vec3 capCol(vec3 P,inout float rf){vec2 q=P.zy;float n=e3f(vec3(q*.42,1.3)),n2=e
   function sBrain(ctx) {
     ctx.pk = 0.28; ctx.mk = 0.5;
     const T = ctx.T, sc = { g: new T.Group(), ims: [] }, root = sc.g, g = new T.Group(), low = ctx.low, V = (x, y, z) => new T.Vector3(x, y, z), st = { t: 0, ready: 0, os: 1, th: 0, adh: 2.8, baro: 0 }; root.add(g);   // g: процедурните структури (увеличени)
-    const CUT = -0.55, clip = [new T.Plane(new T.Vector3(-1, 0, 0), CUT)], U = { uPn: { value: V(1, 0, 0) }, uPd: { value: CUT }, uBe: { value: new T.Vector4(0.4, 1.9, 8.1, 5.9) } };
+    const CUT = -0.55, KW = SCL[1], clip = [new T.Plane(new T.Vector3(-1, 0, 0), CUT * KW)], U = { uPn: { value: V(1, 0, 0) }, uPd: { value: CUT * KW }, uBe: { value: new T.Vector4(0.4, 1.9, 8.1, 5.9) } };
     (window.ORG && ORG.load ? ORG.load("brain", ctx.real ? {} : { clearcoat: 0, env: 0.3 }) : Promise.reject(new Error("no ORG"))).then(o => { if (ctx.dead) { o.userData.dispose(); return; } (ctx.orgD = ctx.orgD || []).push(o.userData.dispose);
       ORG.fit(o, 16.6); root.add(o); o.traverse(m => { if (m.isMesh) { m.material.clippingPlanes = clip; capPatch(m.material, "br", U, BSEC); m.material.needsUpdate = true; } }); }).catch(e => { if (!ctx.dead) console.warn("volreg-3d: brain", e && e.message); }).then(() => { st.ready = 1; });
     // ---- хипоталамус, стволче, хипофиза (процедурни, увеличени ≈ 2×) ----
@@ -517,7 +517,7 @@ vec3 capCol(vec3 P,inout float rf){vec2 q=P.zy;float n=e3f(vec3(q*.42,1.3)),n2=e
         st.t += dt; const adh = st.adh = ease(st.adh, clamp(num(S.ADH, 2.8), 0, 40), 2, dt);
         // обем на осморецептора ∝ 1/Posm (усилено: 1 % промяна → ≈ 9 % радиус)
         st.os = ease(st.os, clamp(1 + 9 * (290 / clamp(num(S.Posm, 290), 220, 360) - 1), 0.5, 1.6), 2, dt); osm.scale.setScalar(st.os);
-        st.th = ease(st.th, num(S.thirstOn, 0) ? 1 : 0, 2, dt); hypM.emissiveIntensity = st.th * (0.55 + 0.2 * Math.sin(t * 3));
+        st.th = ease(st.th, num(S.thirstOn, 0) ? 1 : 0, 2, dt); hypM.emissiveIntensity = st.th * (1.0 + 0.3 * Math.sin(t * 3));
         st.baro = ease(st.baro, clamp((4.75 - num(S.BV, 4.91)) / 0.1, 0, 7), 2, dt);
         const nv = clamp(0.5 + 0.55 * adh, 0, low ? 8 : 10), sp = t * clamp(0.035 + 0.012 * adh, 0.03, 0.3);
         for (let k = 0; k < NA; k++) run(ctx, imV, ax[k], nv, sp, 1, 0.03, k * 3 + 1);
@@ -717,13 +717,15 @@ vec3 capCol(vec3 P,inout float rf){vec2 q=P.zy;float n=e3f(vec3(q*.42,1.3)),n2=e
 
   // ================= КОНФИГУРАЦИЯ =================
   // камера по етап: [x, y, z, r, th, phi]. Тялото и мозъкът са в cm, клетката в µm, ЮГА — увеличен модел.
-  const FOC = [[38, -34, 4, 250, 0.16, 1.47], [0.3, -1.0, 0.5, 27, 1.25, 1.45], [0, -2.6, 0, 47, 0.3, 1.36], [1, 0, 0, 60, 0.62, 1.3], [1, -3, -8, 128, 0.3, 1.5], [-5.5, -2.8, -1, 62, 0.3, 1.36], [1, -12, -8, 138, 0.34, 1.5]];
+  const FOC = [[38, -34, 4, 250, 0.16, 1.47], [-0.2, -2.2, 1.4, 19, 1.3, 1.45], [0, -2.6, 0, 47, 0.3, 1.36], [1, 0, 0, 60, 0.62, 1.3], [1, -3, -8, 128, 0.3, 1.5], [-5.5, -2.8, -1, 62, 0.3, 1.36], [1, -12, -8, 138, 0.34, 1.5]];
   const SCN = [0, 1, 2, 3, 0, 2, 0];   // етап → сцена (0 тяло, 1 мозък, 2 клетка, 3 ЮГА)
-  const CAMR = [[2, 1600], [0.2, 300], [0.5, 900], [0.5, 900]];
+  const CAMR = [[0.5, 700], [0.5, 900], [0.5, 900], [0.5, 900]];
+  // мащаб на сцената в света: всички сцени са с подобно разстояние до камерата → прелитането между етапите е кратко и не зависи от кадрите в секунда
+  const SCL = [0.24, 3, 1, 1];
   const EXPO = [1.0, 0.95, 0.9, 0.9], LK = [1, 0.9, 0.5, 1];   // сила на светлините по сцена (процедурните клетки са без текстура → по-малко светлина)
   const MB = [sBody, sBrain, sCell, sJga];
   function mkCfg(H, id, h, nar) {
-    const foc = FOC.map((f, i) => { const q = f.slice(); if (nar) q[3] *= [1.22, 1.12, 1.3, 1.34, 1.05, 1.38, 1.05][i]; return q; });
+    const foc = FOC.map((f, i) => { const q = f.slice(), k = SCL[SCN[i]]; for (let j = 0; j < 4; j++) q[j] *= k; if (nar) q[3] *= [1.12, 1.25, 1.3, 1.22, 1.0, 1.3, 1.0][i]; return q; });
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 9,
       cam: (f => ({ r: f[3], th: f[4], phi: f[5], target: [f[0], f[1], f[2]], min: 3, max: 900, fov: 38 }))(foc[0]),
@@ -752,11 +754,11 @@ vec3 capCol(vec3 P,inout float rf){vec2 q=P.zy;float n=e3f(vec3(q*.42,1.3)),n2=e
     const wrapEl = G.cv.parentNode;
     { const c = document.createElement("div"); c.className = "credit3d vrc"; c.style.cssText = "font-size:9.5px;line-height:1.3;text-align:right"; [["top", "52px"], ["bottom", "auto"], ["max-width", "36%"]].forEach(([k, v]) => c.style.setProperty(k, v, "important")); wrapEl.appendChild(c); ctx.credit = c; }
     const msg = document.createElement("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1"; msg.textContent = TT(TX.load); wrapEl.appendChild(msg); ctx.msg = msg;
-    const m0 = sBody(ctx); ctx.sc[0] = m0; sc.add(m0.g);
+    const m0 = sBody(ctx); ctx.sc[0] = m0; m0.g.scale.setScalar(SCL[0]); sc.add(m0.g);
   }
 
   // ================= обща логика =================
-  function sceneOf(ctx, k) { let m = ctx.sc[k]; if (m) return m; m = MB[k](ctx); ctx.sc[k] = m; m.g.visible = false; ctx.G.scene.add(m.g); return m; }
+  function sceneOf(ctx, k) { let m = ctx.sc[k]; if (m) return m; m = MB[k](ctx); ctx.sc[k] = m; m.g.scale.setScalar(SCL[k]); m.g.visible = false; ctx.G.scene.add(m.g); return m; }
   // смяна на сцената само с видимост: общият stageViewer сам прави снимка → приближаване → разтваряне
   function swapTo(ctx, i) {
     const k = SCN[i]; sceneOf(ctx, k); ctx.cur = i;
@@ -777,7 +779,7 @@ vec3 capCol(vec3 P,inout float rf){vec2 q=P.zy;float n=e3f(vec3(q*.42,1.3)),n2=e
       if (ctx.crK !== key) { ctx.crK = key; ctx.credit.textContent = TT(k === 0 ? TX.credit : k === 1 ? TX.creditB : k === 3 ? TX.creditK : TX.creditP); ctx.credit.style.display = k === 2 && !ctx.real ? "none" : ""; ctx.credit.style.setProperty("max-width", nar ? "50%" : "36%", "important"); } }
     hudUpd(ctx, S, i);
     ctx.labOut.length = 0; ctx.nl = 0; ctx.maxL = ctx.G.cv.clientWidth < 520 ? 4 : 6;
-    if (cur) cur.lab(ctx, S, i);
+    if (cur) { cur.lab(ctx, S, i); const q = SCL[k]; if (q !== 1) for (let j = 0; j < ctx.nl; j++) ctx.labP[j][1].multiplyScalar(q); }
   }
   function legend(ctx, i) {
     const el = ctx.G.cv.closest(".stage-card"), lg = el && el.querySelector(".legend"); if (!lg) return;
