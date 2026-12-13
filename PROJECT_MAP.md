@@ -50,7 +50,7 @@
 | 32 | 7791 | `js/chrome.js` | 36 KB |  |
 | 33 | 7791 | `js/fullscreen.js` | 6 KB |  |
 | 34 | 7791 | `js/fonttest.js` | 8 KB |  |
-| 35 | 7791 | `js/intros.js` | 720 B | въведения (английски) |
+| 35 | 7791 | `js/intros.js` | 1 KB | въведения (английски), при ?intro=eye зарежда `js/eyeintro.js` (4,2 MB) |
 | 36 | 7791 | `js/heartintro.js` | 32 KB |  |
 | 37 | 7791 | `js/neurointro.js` | 55 KB |  |
 | 38 | 7791 | `js/lungintro.js` | 41 KB |  |
