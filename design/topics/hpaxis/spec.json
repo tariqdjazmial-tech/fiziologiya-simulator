@@ -1,0 +1,1736 @@
+{
+ "id": "hpaxis",
+ "title": "Обратни връзки: хипоталамус–хипофиза–щитовидна жлеза",
+ "en_title": "Feedback loops: hypothalamus–pituitary–thyroid",
+ "upgrade": true,
+ "sources": [
+  "Guyton & Hall, 14 изд., гл. 77 Thyroid Metabolic Hormones (93 % T₄ / 7 % T₃; йоден капан ×30–250; тиреоглобулин ≈70 тирозина; фоликули 100–300 µm; запас 2–3 месеца; >99 % свързани; T₄ се отдава на тъканите с t½ ≈6 дни, T₃ ≈1 ден; латентност на T₄ 2–3 дни, максимум 10–12 дни; основна обмяна +60–100 % / −40–50 %; Базедова: TSH ≈0, жлеза 2–3×; гуша; Хашимото; ≈1 mg йод/седмица)",
+  "Guyton & Hall, 14 изд., гл. 76 (портална система; TRH)",
+  "Spencer CA et al. J Clin Endocrinol Metab 1990;70:453 (лог-линейна връзка: ×2 fT₄ ≈ ÷100 TSH)",
+  "Jonklaas J et al. (ATA) Thyroid 2014;24:1670 (левотироксин ≈1,6 µg/kg/ден; TSH се проверява след 6–8 седмици; абсорбция ≈70–80 %)",
+  "WHO/UNICEF/ICCIDD 2007 (препоръчан прием на йод 150 µg/ден за възрастни)",
+  "Brunn J et al. Dtsch Med Wochenschr 1981 (ехографски обем; гуша >18 mL при жени, >25 mL при мъже)",
+  "PDB: 7T9I TSH–TSHR–Gs (Faust 2022); 7UV0 NIS (Ravera 2022); 6SCJ тиреоглобулин (Coscia 2020); 7WL2 пендрин (Liu 2023); 2NLL TR–RXR/ДНК (Rastinejad 1995); 3GWS TRβ+T₃; 2CEO TBG+T₄ (Zhou 2006); 4TR3 Dio3 (Schweizer 2014)"
+ ],
+ "state": [
+  {
+   "name": "TRH",
+   "unit": "% от нормата",
+   "normal": 100,
+   "range": [
+    0,
+    400
+   ],
+   "desc": "секреция на TRH в порталната кръв",
+   "en": "TRH secretion into portal blood"
+  },
+  {
+   "name": "TSH",
+   "unit": "mU/L",
+   "normal": 2.0,
+   "range": [
+    0,
+    200
+   ],
+   "desc": "тиреотропин в плазмата; норма 0,4–4,5",
+   "en": "plasma thyrotropin; normal 0.4–4.5"
+  },
+  {
+   "name": "fT4",
+   "unit": "pmol/L",
+   "normal": 16,
+   "range": [
+    0,
+    100
+   ],
+   "desc": "свободен тироксин; норма 10–23",
+   "en": "free thyroxine; normal 10–23"
+  },
+  {
+   "name": "fT3",
+   "unit": "pmol/L",
+   "normal": 5.0,
+   "range": [
+    0,
+    40
+   ],
+   "desc": "свободен трийодтиронин; норма ≈3,1–6,8",
+   "en": "free triiodothyronine; normal ≈3.1–6.8"
+  },
+  {
+   "name": "V",
+   "unit": "mL",
+   "normal": 15,
+   "range": [
+    0,
+    75
+   ],
+   "desc": "обем на функциониращата тъкан ≈ размер на жлезата; гуша >25 mL",
+   "en": "volume of functioning tissue ≈ gland size; goitre >25 mL"
+  },
+  {
+   "name": "E",
+   "unit": "отн.",
+   "normal": 1,
+   "range": [
+    0,
+    5
+   ],
+   "desc": "ядрен ефект на T₃ в тъканите",
+   "en": "nuclear T₃ effect in tissues"
+  }
+ ],
+ "derived": [
+  {
+   "name": "F",
+   "unit": "отн.",
+   "expr": "0,7·fT4/16 + 0,3·fT3/5 (сигнал за обратната връзка)"
+  },
+  {
+   "name": "x",
+   "unit": "отн.",
+   "expr": "вж. equations"
+  },
+  {
+   "name": "iodf",
+   "unit": "0–1",
+   "expr": "вж. equations"
+  },
+  {
+   "name": "G",
+   "unit": "отн.",
+   "expr": "вж. equations"
+  },
+  {
+   "name": "sec4",
+   "unit": "µg/ден",
+   "expr": "вж. equations"
+  },
+  {
+   "name": "abs4",
+   "unit": "µg/ден",
+   "expr": "0,75·levo"
+  },
+  {
+   "name": "BMR",
+   "unit": "% от нормата",
+   "expr": "E<1: 100 − 45·(1−E); иначе 100 + 100·tanh(0,5·(E−1))"
+  },
+  {
+   "name": "HR",
+   "unit": "/min",
+   "expr": "clamp(70 + 25·(E−1); 45; 140)"
+  }
+ ],
+ "params": [
+  {
+   "name": "iod",
+   "label": "Прием на йод",
+   "en": "Iodine intake",
+   "unit": "µg/ден",
+   "normal": 150,
+   "min": 10,
+   "max": 500,
+   "step": 10,
+   "slider": true,
+   "src": "WHO 2007: 150 µg/ден; G&H гл. 77: ≈1 mg/седмица"
+  },
+  {
+   "name": "dest",
+   "label": "Разрушена тъкан (Хашимото)",
+   "en": "Destroyed tissue (Hashimoto)",
+   "unit": "%",
+   "normal": 0,
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "slider": true,
+   "src": "модел; 100 % = атиреоза/тиреоидектомия"
+  },
+  {
+   "name": "trab",
+   "label": "Стимулиращи антитела (TRAb)",
+   "en": "Stimulating antibodies (TRAb)",
+   "unit": "%",
+   "normal": 0,
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "slider": true,
+   "src": "модел: 100 % ≈ 6× нормалната стимулация от TSH",
+   "uncertain": "TRAb се мерят в IU/L; връзката с силата на стимулацията не е линейна"
+  },
+  {
+   "name": "levo",
+   "label": "Левотироксин",
+   "en": "Levothyroxine",
+   "unit": "µg/ден",
+   "normal": 0,
+   "min": 0,
+   "max": 300,
+   "step": 25,
+   "slider": true,
+   "src": "ATA 2014: пълна заместителна доза ≈1,6 µg/kg/ден"
+  },
+  {
+   "name": "pit",
+   "label": "Хипофиза (тиреотрофи)",
+   "en": "Pituitary (thyrotrophs)",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 150,
+   "step": 5,
+   "slider": true,
+   "src": "модел"
+  },
+  {
+   "name": "trh",
+   "label": "Хипоталамус (TRH неврони)",
+   "en": "Hypothalamus (TRH neurons)",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 200,
+   "slider": false,
+   "src": "модел (третичен хипотиреоидизъм)"
+  }
+ ],
+ "equations": [
+  {
+   "name": "обратна връзка",
+   "expr": "F = 0,7·fT4/16 + 0,3·fT3/5",
+   "src": "G&H гл. 77",
+   "note": "свободните T₄ и T₃ потискат TRH и TSH"
+  },
+  {
+   "name": "TRH",
+   "expr": "dTRH/dt = (trh·e^(−1,0·(F−1)) − TRH)/0,25 [%/ден]",
+   "src": "G&H гл. 76–77",
+   "note": "ефективна τ; реалният TRH живее минути"
+  },
+  {
+   "name": "TSH",
+   "expr": "dTSH/dt = (2·pit/100·TRH/100·e^(−4,6·(F−1)) − TSH)/0,5 [mU/L/ден]",
+   "src": "Spencer 1990",
+   "note": "4,6 = ln 100. Плазмен t½ ≈1 h, но синтезът следва T₃ в ядрото на тиреотрофа за часове–дни → ефективна τ 0,5 ден"
+  },
+  {
+   "name": "йод",
+   "expr": "iodf = min(1; iod·(150+50)/(150·(iod+50)))",
+   "src": "WHO 2007; G&H гл. 77",
+   "note": "насищане над 150 µg/ден; Волф–Чайков и йодният запас не се моделират"
+  },
+  {
+   "name": "секреция на T₄",
+   "expr": "sec4 = 85·(V/15)·iodf·(0,1 + 0,9·2x/(x+1)) [µg/ден]; x = TSH/2 + 6·trab/100",
+   "src": "G&H гл. 77 (TSH → cAMP ускорява всички стъпки)",
+   "note": "насищане ×2; 10 % базална секреция без TSH"
+  },
+  {
+   "name": "свободен T₄",
+   "expr": "dfT4/dt = (16·(sec4 + 0,75·levo)/85 − fT4)·ln2/7 [pmol/L/ден]",
+   "src": "G&H гл. 77; ATA 2014",
+   "note": "свободната фракция ∝ общия T₄ (TBG постоянен)"
+  },
+  {
+   "name": "свободен T₃",
+   "expr": "dfT3/dt = (5·(0,2·sec4/85 + 0,8·fT4/16) − fT3)·ln2/1 [pmol/L/ден]",
+   "src": "G&H гл. 77",
+   "note": "≈80 % от T₃ идва от T₄ в тъканите"
+  },
+  {
+   "name": "обем на жлезата",
+   "expr": "dV/dt = (15·(1 − dest/100)·clamp(√x; 0,3; 5) − V)/60 [mL/ден]",
+   "src": "G&H гл. 77 (гуша; Базедова 2–3×)",
+   "note": "трофичен ефект на TSH/TRAb; без стимул атрофия до 30 %"
+  },
+  {
+   "name": "тъканен ефект",
+   "expr": "dE/dt = (fT3/5 − E)/3; BMR = 100 − 45·(1−E) при E<1, иначе 100 + 100·tanh(0,5·(E−1)); HR = 70 + 25·(E−1)",
+   "src": "G&H гл. 77 (+60–100 %, −40–50 %; латентност 2–3 дни)",
+   "note": "учебни криви"
+  },
+  {
+   "name": "интеграция",
+   "expr": "y ← y + (y* − y)·(1 − e^(−dt/τ)), dt = 0,05 ден",
+   "src": "точна за 1-ви ред при замразени входове",
+   "note": "стабилна"
+  }
+ ],
+ "run": {
+  "dt": 0.05,
+  "t": 2000,
+  "steady": true,
+  "tol": 0.0001,
+  "unit": "ден"
+ },
+ "presets": [
+  {
+   "key": "norm",
+   "label": "Здрав човек",
+   "en": "Healthy person",
+   "set": {},
+   "info": "TSH ≈2 mU/L, fT₄ ≈16 pmol/L.",
+   "info_en": "TSH ≈2 mU/L, fT₄ ≈16 pmol/L."
+  },
+  {
+   "key": "hashi",
+   "label": "Хашимото",
+   "en": "Hashimoto thyroiditis",
+   "set": {
+    "dest": 92
+   },
+   "info": "Жлезата е разрушена: fT₄ пада, TSH расте многократно.",
+   "info_en": "The gland is destroyed: fT₄ falls, TSH rises many-fold."
+  },
+  {
+   "key": "graves",
+   "label": "Базедова болест",
+   "en": "Graves disease",
+   "set": {
+    "trab": 70
+   },
+   "info": "Антитела стимулират TSH рецептора: жлезата расте, fT₄ ↑, TSH ≈0.",
+   "info_en": "Antibodies stimulate the TSH receptor: the gland grows, fT₄ ↑, TSH ≈0."
+  },
+  {
+   "key": "iod",
+   "label": "Йоден дефицит",
+   "en": "Iodine deficiency",
+   "set": {
+    "iod": 10
+   },
+   "info": "Малко йод → малко T₄ → TSH ↑ → гуша, която отчасти компенсира.",
+   "info_en": "Little iodine → little T₄ → TSH ↑ → goitre that partly compensates."
+  },
+  {
+   "key": "sec",
+   "label": "Вторичен хипотиреоидизъм",
+   "en": "Secondary hypothyroidism",
+   "set": {
+    "pit": 5
+   },
+   "info": "Хипофизата не отделя TSH: fT₄ е нисък, а TSH е нисък или „нормален“.",
+   "info_en": "The pituitary fails to secrete TSH: fT₄ is low, TSH low or 'normal'."
+  }
+ ],
+ "cases": [
+  {
+   "name": "норма",
+   "preset": "norm",
+   "expect": {
+    "TSH": [
+     0.4,
+     4.5
+    ],
+    "fT4": [
+     10,
+     23
+    ],
+    "fT3": [
+     3.1,
+     6.8
+    ],
+    "V": [
+     10,
+     18
+    ],
+    "BMR": [
+     90,
+     110
+    ],
+    "HR": [
+     60,
+     80
+    ]
+   }
+  },
+  {
+   "name": "Хашимото: първичен хипо",
+   "preset": "hashi",
+   "expect": {
+    "TSH": [
+     10,
+     200
+    ],
+    "fT4": [
+     3,
+     10
+    ],
+    "fT3": [
+     0.5,
+     3.1
+    ],
+    "BMR": [
+     55,
+     90
+    ],
+    "HR": [
+     45,
+     65
+    ]
+   }
+  },
+  {
+   "name": "Базедова болест",
+   "preset": "graves",
+   "expect": {
+    "TSH": [
+     0,
+     0.1
+    ],
+    "fT4": [
+     30,
+     100
+    ],
+    "fT3": [
+     7,
+     40
+    ],
+    "V": [
+     25,
+     50
+    ],
+    "BMR": [
+     140,
+     200
+    ],
+    "HR": [
+     95,
+     140
+    ]
+   }
+  },
+  {
+   "name": "йоден дефицит 10 µg/ден (мин. плъзгач)",
+   "preset": "iod",
+   "expect": {
+    "V": [
+     25,
+     60
+    ],
+    "TSH": [
+     4.5,
+     30
+    ],
+    "fT4": [
+     8,
+     16
+    ]
+   }
+  },
+  {
+   "name": "вторичен хипо",
+   "preset": "sec",
+   "expect": {
+    "TSH": [
+     0,
+     4.5
+    ],
+    "fT4": [
+     3,
+     10
+    ],
+    "V": [
+     5,
+     15
+    ]
+   }
+  },
+  {
+   "name": "екзогенен T₄ 300 µg/ден (макс. плъзгач)",
+   "set": {
+    "levo": 300
+   },
+   "expect": {
+    "TSH": [
+     0,
+     0.1
+    ],
+    "fT4": [
+     30,
+     60
+    ],
+    "V": [
+     3,
+     8
+    ],
+    "HR": [
+     80,
+     130
+    ]
+   }
+  },
+  {
+   "name": "Хашимото + левотироксин 100 µg",
+   "preset": "hashi",
+   "set": {
+    "levo": 100
+   },
+   "expect": {
+    "TSH": [
+     0.4,
+     4.5
+    ],
+    "fT4": [
+     12,
+     23
+    ]
+   }
+  },
+  {
+   "name": "атиреоза: 100 % разрушена (макс. плъзгач)",
+   "set": {
+    "dest": 100
+   },
+   "expect": {
+    "fT4": [
+     0,
+     3
+    ],
+    "TSH": [
+     100,
+     200
+    ],
+    "BMR": [
+     50,
+     62
+    ]
+   }
+  },
+  {
+   "name": "атиреоза + 125 µg левотироксин",
+   "set": {
+    "dest": 100,
+    "levo": 125
+   },
+   "expect": {
+    "TSH": [
+     0.4,
+     4.5
+    ],
+    "fT4": [
+     12,
+     23
+    ],
+    "fT3": [
+     3.1,
+     5
+    ]
+   }
+  },
+  {
+   "name": "TRAb 100 % (макс. плъзгач)",
+   "set": {
+    "trab": 100
+   },
+   "expect": {
+    "TSH": [
+     0,
+     0.01
+    ],
+    "fT4": [
+     40,
+     100
+    ]
+   }
+  },
+  {
+   "name": "йод 500 µg/ден (макс. плъзгач)",
+   "set": {
+    "iod": 500
+   },
+   "expect": {
+    "TSH": [
+     0.4,
+     4.5
+    ],
+    "fT4": [
+     10,
+     23
+    ],
+    "V": [
+     10,
+     18
+    ]
+   }
+  },
+  {
+   "name": "хипофиза 0 % (мин. плъзгач)",
+   "set": {
+    "pit": 0
+   },
+   "expect": {
+    "TSH": [
+     0,
+     0.1
+    ],
+    "fT4": [
+     0,
+     5
+    ]
+   }
+  }
+ ],
+ "stages": [
+  {
+   "t": "Оста: три етажа и обратна връзка",
+   "short": "Оста",
+   "badge": "1",
+   "foc": "head",
+   "vars": [
+    "TRH",
+    "TSH",
+    "fT4",
+    "fT3",
+    "F"
+   ],
+   "d": "<b>Хипоталамусът</b> отделя TRH, <b>хипофизата</b> — TSH, <b>щитовидната жлеза</b> — T₄ и T₃. Свободните хормони се връщат с кръвта и потискат горните два етажа: <b>отрицателна обратна връзка</b>.",
+   "visual": "глава/шия (patient.txt) + полупрозрачен org_brain.txt; хипоталамус свети ∝ TRH, хипофиза ∝ log TSH; жлеза пред трахеята, мащаб (V/15)^⅓; TRH и TSH надолу, T₄/T₃ нагоре; дъга ⊖ към хипофизата ∝ F",
+   "labels": [
+    "хипоталамус",
+    "хипофиза",
+    "щитовидна жлеза",
+    "обратна връзка"
+   ],
+   "en": {
+    "t": "The axis: three levels and feedback",
+    "short": "Axis",
+    "d": "The <b>hypothalamus</b> releases TRH, the <b>pituitary</b> TSH, the <b>thyroid</b> T₄ and T₃. The free hormones return in the blood and inhibit the two upper levels: <b>negative feedback</b>.",
+    "labels": [
+     "hypothalamus",
+     "pituitary",
+     "thyroid",
+     "feedback"
+    ]
+   }
+  },
+  {
+   "t": "TRH по порталните съдове",
+   "short": "TRH",
+   "badge": "2",
+   "foc": "portal",
+   "vars": [
+    "TRH",
+    "F"
+   ],
+   "d": "Неврони в хипоталамуса (главно паравентрикуларното ядро) отделят <b>TRH</b> в капилярите на срединното възвишение. <b>Порталните вени</b> по стъблото го носят направо до предния дял, без да се разрежда в общата кръв. Ниският T₄ усилва потока.",
+   "visual": "зуум към стъблото: TRH частици от окончанията в срединното възвишение → първичен плексус → портални вени → вторичен плексус в предния дял; брой и скорост ∝ TRH; задният дял неутрален",
+   "labels": [
+    "хипоталамус",
+    "срединно възвишение",
+    "портални вени",
+    "преден дял"
+   ],
+   "en": {
+    "t": "TRH travels in the portal vessels",
+    "short": "TRH",
+    "d": "Hypothalamic neurons (mainly the paraventricular nucleus) release <b>TRH</b> into capillaries of the median eminence. <b>Portal veins</b> along the stalk carry it straight to the anterior lobe, undiluted by the general circulation. Low T₄ increases the flow.",
+    "labels": [
+     "hypothalamus",
+     "median eminence",
+     "portal veins",
+     "anterior lobe"
+    ]
+   }
+  },
+  {
+   "t": "Тиреотроф: TSH и спирачката T₃",
+   "short": "Тиреотроф",
+   "badge": "3",
+   "foc": "pit",
+   "vars": [
+    "TSH",
+    "TRH",
+    "fT4",
+    "F"
+   ],
+   "d": "TRH се свързва с рецептора си (G<sub>q</sub>) и <b>тиреотрофът</b> отделя <b>TSH</b>. T₄ влиза в клетката, дейодиназа тип 2 го превръща в T₃, а T₃ в ядрото потиска гена за TSH. Удвоен свободен T₄ сваля TSH около 100 пъти.",
+   "visual": "тиреотроф: TRH рецептори (gpcr_r.txt) на мембраната; TSH гранули екзоцитират към капиляра, брой ∝ log(1+TSH); T₄ влиза, дейодиназа → T₃ към ядрото; ядрото свети ∝ F",
+   "labels": [
+    "тиреотроф",
+    "TSH гранули",
+    "T₃ в ядрото",
+    "капиляр"
+   ],
+   "en": {
+    "t": "Thyrotroph: TSH and the T₃ brake",
+    "short": "Thyrotroph",
+    "d": "TRH binds its receptor (G<sub>q</sub>) and the <b>thyrotroph</b> releases <b>TSH</b>. T₄ enters the cell, type 2 deiodinase converts it to T₃, and nuclear T₃ represses the TSH gene. Doubling free T₄ lowers TSH about 100-fold.",
+    "labels": [
+     "thyrotroph",
+     "TSH granules",
+     "T₃ in nucleus",
+     "capillary"
+    ]
+   }
+  },
+  {
+   "t": "Щитовидната жлеза расте с TSH",
+   "short": "Жлеза",
+   "badge": "4",
+   "foc": "thyroid",
+   "vars": [
+    "V",
+    "TSH",
+    "x",
+    "dest",
+    "levo"
+   ],
+   "d": "Два дяла и провлак пред трахеята. <b>TSH</b> ускорява синтеза и кара клетките да растат: дълго висок TSH дава <b>гуша</b>. Антителата при Базедова болест стимулират същия рецептор. При Хашимото лимфоцити разрушават фоликулите; без TSH жлезата атрофира.",
+   "visual": "пеперуда пред трахеята (bp_airway.txt), мащаб (V/15)^⅓ (гуша >25 mL); TSH по горните щитовидни артерии ∝ TSH; IgG (igg.txt) ∝ trab; лимфоцити и бледи фоликули ∝ dest; T₄/T₃ излизат ∝ sec4",
+   "labels": [
+    "десен дял",
+    "провлак",
+    "трахея",
+    "антитела"
+   ],
+   "en": {
+    "t": "The thyroid grows with TSH",
+    "short": "Gland",
+    "d": "Two lobes and an isthmus in front of the trachea. <b>TSH</b> speeds synthesis and makes cells grow: long-lasting high TSH gives a <b>goitre</b>. Graves antibodies stimulate the same receptor. In Hashimoto lymphocytes destroy follicles; without TSH the gland atrophies.",
+    "labels": [
+     "right lobe",
+     "isthmus",
+     "trachea",
+     "antibodies"
+    ]
+   }
+  },
+  {
+   "t": "Фоликул: йод + тиреоглобулин → T₄",
+   "short": "Фоликул",
+   "badge": "5",
+   "foc": "follicle",
+   "vars": [
+    "sec4",
+    "iodf",
+    "x",
+    "G"
+   ],
+   "d": "TSH → cAMP. <b>NIS</b> внася 2 Na⁺ + 1 I⁻ (×30), <b>пендринът</b> изнася I⁻ в колоида. <b>TPO</b> йодира тирозините на тиреоглобулина и ги спряга в T₄ и T₃. Капка колоид се поглъща, лизозомата отделя ≈93 % T₄ и 7 % T₃ в капиляра.",
+   "visual": "фоликул: колоид с тиреоглобулин (tg_x.txt); базално TSHR (7T9I) + TSH; NIS (7UV0) внася Na⁺:I⁻ = 2:1; апикално пендрин (7WL2) → I⁻ в колоида; TPO йодира Tg; везикула → лизозома → T₄:T₃ ≈13:1 в капиляра; скорост ∝ sec4, I⁻ ∝ iodf",
+   "labels": [
+    "NIS",
+    "пендрин",
+    "колоид",
+    "TPO",
+    "лизозома"
+   ],
+   "en": {
+    "t": "Follicle: iodine + thyroglobulin → T₄",
+    "short": "Follicle",
+    "d": "TSH → cAMP. <b>NIS</b> brings in 2 Na⁺ + 1 I⁻ (×30), <b>pendrin</b> exports I⁻ into the colloid. <b>TPO</b> iodinates thyroglobulin tyrosines and couples them into T₄ and T₃. A colloid droplet is taken up and the lysosome releases ≈93 % T₄ and 7 % T₃ into the capillary.",
+    "labels": [
+     "NIS",
+     "pendrin",
+     "colloid",
+     "TPO",
+     "lysosome"
+    ]
+   }
+  },
+  {
+   "t": "Клетка-мишена: T₃ включва гени",
+   "short": "Мишена",
+   "badge": "6",
+   "foc": "target",
+   "vars": [
+    "fT4",
+    "fT3",
+    "E"
+   ],
+   "d": "T₄ и T₃ влизат с преносител (MCT8). <b>Дейодиназата</b> откъсва един йод: T₄ → T₃. T₃ се свързва с <b>ядрения рецептор</b>, който стои върху ДНК с RXR. Следват иРНК, нови <b>Na⁺/K⁺-ATP-ази</b> и митохондрии: кислородът и топлината растат.",
+   "visual": "T₄, T₃ през MCT8; дейодиназа (4TR3) → T₃; TR–RXR върху ДНК (2NLL) свети ∝ E; иРНК към рибозомите; брой NKA (cm_nka_x.txt) и митохондрии ∝ E (закъснение 2–3 дни)",
+   "labels": [
+    "MCT8",
+    "дейодиназа",
+    "ядрен рецептор",
+    "Na⁺/K⁺-помпа",
+    "митохондрий"
+   ],
+   "en": {
+    "t": "Target cell: T₃ switches on genes",
+    "short": "Target",
+    "d": "T₄ and T₃ enter via a transporter (MCT8). <b>Deiodinase</b> removes one iodine: T₄ → T₃. T₃ binds the <b>nuclear receptor</b>, which sits on DNA with RXR. Then come mRNA, new <b>Na⁺/K⁺-ATPases</b> and mitochondria: oxygen use and heat rise.",
+    "labels": [
+     "MCT8",
+     "deiodinase",
+     "nuclear receptor",
+     "Na⁺/K⁺ pump",
+     "mitochondrion"
+    ]
+   }
+  },
+  {
+   "t": "Тялото: обмяна, пулс, обратна връзка",
+   "short": "Тяло",
+   "badge": "7",
+   "foc": "body",
+   "vars": [
+    "BMR",
+    "HR",
+    "fT4",
+    "TSH",
+    "levo"
+   ],
+   "d": "T₃ вдига <b>основната обмяна</b> (до +60–100 % при излишък, до −40–50 % при липса) и <b>пулса</b>. Свободните T₄ и T₃ затварят кръга към хипофизата. Таблетката <b>левотироксин</b> влиза в същия кръг: TSH пада, а собствената жлеза се смалява.",
+   "visual": "цяло тяло (patient.txt): топлинна аура ∝ BMR; сърце (bp_heart.txt) бие с HR; жлеза по V; T₄ от червото ∝ levo; дъга ⊖ ∝ F; TSH ∝ TSH",
+   "labels": [
+    "основна обмяна",
+    "сърце",
+    "щитовидна жлеза",
+    "левотироксин"
+   ],
+   "en": {
+    "t": "Whole body: metabolism, pulse, feedback",
+    "short": "Body",
+    "d": "T₃ raises the <b>basal metabolic rate</b> (up to +60–100 % in excess, down to −40–50 % in deficiency) and the <b>heart rate</b>. Free T₄ and T₃ close the loop to the pituitary. A <b>levothyroxine</b> tablet enters the same loop: TSH falls and the own gland shrinks.",
+    "labels": [
+     "metabolic rate",
+     "heart",
+     "thyroid",
+     "levothyroxine"
+    ]
+   }
+  }
+ ],
+ "visual_map": [
+  {
+   "var": "TRH",
+   "to": "брой/скорост частици в порталните вени; светене на хипоталамуса"
+  },
+  {
+   "var": "TSH",
+   "to": "брой частици ∝ log₁₀(1+TSH); светене на хипофизата"
+  },
+  {
+   "var": "F",
+   "to": "дебелина на дъгата ⊖; светене на ядрото на тиреотрофа"
+  },
+  {
+   "var": "V",
+   "to": "мащаб на жлезата (V/15)^⅓; „гуша“ при V>25 mL"
+  },
+  {
+   "var": "trab",
+   "to": "брой IgG върху TSH рецепторите"
+  },
+  {
+   "var": "dest",
+   "to": "бледи фоликули и лимфоцити"
+  },
+  {
+   "var": "iodf",
+   "to": "брой I⁻ през NIS"
+  },
+  {
+   "var": "sec4",
+   "to": "честота на ендоцитоза и поток T₄/T₃"
+  },
+  {
+   "var": "E",
+   "to": "светене на TR–RXR; брой NKA и митохондрии"
+  },
+  {
+   "var": "BMR",
+   "to": "топлинна аура"
+  },
+  {
+   "var": "HR",
+   "to": "честота на сърцето"
+  },
+  {
+   "var": "levo",
+   "to": "таблетка + поток T₄ от червото"
+  },
+  {
+   "var": "fT4, fT3",
+   "to": "брой T₄ и T₃ в кръвта; в мишената T₃ → ядрото"
+  }
+ ],
+ "scene3d": {
+  "levels": [
+   {
+    "key": "head",
+    "scale": "глава ≈20 cm; мозък ≈15 cm",
+    "obj": "m/patient.txt (горна половина) + m/org_brain.txt полупрозрачен; хипоталамус и хипофиза"
+   },
+   {
+    "key": "portal",
+    "scale": "хипоталамус ≈1 cm; хипофиза ≈1 cm",
+    "obj": "срединно възвишение, стъбло, два капилярни плексуса, портални вени, два дяла"
+   },
+   {
+    "key": "pit",
+    "scale": "тиреотроф ≈10–15 µm",
+    "obj": "клетка с TRH рецептори (m/mol/gpcr_r.txt), TSH гранули, ядро"
+   },
+   {
+    "key": "thyroid",
+    "scale": "дял ≈4–5 cm; обем 15 mL (норма)",
+    "obj": "процедурна пеперуда (два дяла + провлак) пред трахеята (m/bp_airway.txt)"
+   },
+   {
+    "key": "follicle",
+    "scale": "фоликул 100–300 µm (G&H); тироцит ≈10–15 µm",
+    "obj": "колоид, кубичен епител, капиляри; TSHR, NIS, пендрин, тиреоглобулин, TPO (процедурно), лизозома"
+   },
+   {
+    "key": "target",
+    "scale": "клетка ≈20 µm; ядро ≈6 µm",
+    "obj": "MCT8, дейодиназа, TR–RXR върху ДНК, рибозоми, NKA, митохондрии"
+   },
+   {
+    "key": "body",
+    "scale": "1,75 m",
+    "obj": "m/patient.txt + сърце m/bp_heart.txt + жлеза"
+   }
+  ],
+  "zoom": "head → portal → pit → thyroid → follicle → target → body; S1.scale на всяко ниво",
+  "pdb": {
+   "TSHR+TSH": "7T9I",
+   "NIS": "7UV0",
+   "тиреоглобулин": "6SCJ (m/mol/tg_x.txt)",
+   "пендрин": "7WL2",
+   "TR–RXR/ДНК": "2NLL",
+   "TRβ+T₃": "3GWS",
+   "TBG+T₄": "2CEO",
+   "дейодиназа": "4TR3 (Dio3, хомолог)",
+   "IgG": "m/mol/igg.txt",
+   "NKA": "m/mol/cm_nka_x.txt"
+  },
+  "uncertain": "rcsb.org блокиран; ID-тата проверени чрез търсене (RCSB/PDBj/NCBI). TPO няма експериментален PDB → процедурна кутия. 7T9I, 7UV0, 7WL2, 2NLL, 4TR3 липсват в site/m/mol/ — дотогава S1.protein. Размерите на тиреотрофа, тироцита и дяла не са проверени.",
+  "legend": {
+   "head,body": [
+    [
+     "#cc5de8",
+     "TRH"
+    ],
+    [
+     "#1c7ed6",
+     "TSH"
+    ],
+    [
+     "#ff6b6b",
+     "T₄"
+    ],
+    [
+     "#a61e4d",
+     "щитовидна жлеза",
+     "box"
+    ],
+    [
+     "#e8590c",
+     "топлина (обмяна)"
+    ],
+    [
+     "#e03131",
+     "сърце",
+     "box"
+    ]
+   ],
+   "portal,pit": [
+    [
+     "#cc5de8",
+     "TRH"
+    ],
+    [
+     "#9c36b5",
+     "TRH рецептор",
+     "box"
+    ],
+    [
+     "#1c7ed6",
+     "TSH"
+    ],
+    [
+     "#ff6b6b",
+     "T₄"
+    ],
+    [
+     "#c92a2a",
+     "T₃"
+    ],
+    [
+     "#e599f7",
+     "дейодиназа",
+     "box"
+    ],
+    [
+     "#a61e4d",
+     "портални съдове",
+     "box"
+    ]
+   ],
+   "thyroid": [
+    [
+     "#a61e4d",
+     "щитовидна тъкан",
+     "box"
+    ],
+    [
+     "#adb5bd",
+     "трахея",
+     "box"
+    ],
+    [
+     "#1c7ed6",
+     "TSH"
+    ],
+    [
+     "#ae3ec9",
+     "антитела (TRAb)",
+     "box"
+    ],
+    [
+     "#868e96",
+     "лимфоцити"
+    ],
+    [
+     "#ff6b6b",
+     "T₄ и T₃"
+    ]
+   ],
+   "follicle": [
+    [
+     "#1c7ed6",
+     "TSH / рецептор"
+    ],
+    [
+     "#f76707",
+     "Na⁺ / NIS"
+    ],
+    [
+     "#5f3dc4",
+     "I⁻ / пендрин"
+    ],
+    [
+     "#e64980",
+     "тиреоглобулин",
+     "box"
+    ],
+    [
+     "#a61e4d",
+     "TPO",
+     "box"
+    ],
+    [
+     "#ff6b6b",
+     "T₄"
+    ],
+    [
+     "#c92a2a",
+     "T₃"
+    ]
+   ],
+   "target": [
+    [
+     "#ff6b6b",
+     "T₄"
+    ],
+    [
+     "#c92a2a",
+     "T₃"
+    ],
+    [
+     "#e599f7",
+     "дейодиназа",
+     "box"
+    ],
+    [
+     "#9c36b5",
+     "TR–RXR",
+     "box"
+    ],
+    [
+     "#4c6ef5",
+     "иРНК"
+    ],
+    [
+     "#c2566b",
+     "Na⁺/K⁺-ATP-аза",
+     "box"
+    ],
+    [
+     "#e8590c",
+     "митохондрии",
+     "box"
+    ]
+   ]
+  },
+  "note": "Без зелено/жълто/златисто/кремаво. Колоидът (#fcc2d7) и мембраните са полупрозрачни, с етикет. K⁺ не се показва (близо до цвета на I⁻)."
+ },
+ "questions": [
+  {
+   "q": "Какъв дял от хормоните, които жлезата секретира, е T₄?",
+   "opts": [
+    "≈7 %",
+    "≈50 %",
+    "≈93 %",
+    "≈100 %"
+   ],
+   "a": 2,
+   "lvl": "R",
+   "stg": 5,
+   "why": [
+    "Това е делът на T₃.",
+    "Не; преобладава T₄.",
+    "Вярно.",
+    "Малка част е T₃."
+   ],
+   "expl": "G&H гл. 77: ≈93 % T₄ и ≈7 % T₃.",
+   "en": {
+    "q": "What share of the hormone secreted by the gland is T₄?",
+    "opts": [
+     "≈7 %",
+     "≈50 %",
+     "≈93 %",
+     "≈100 %"
+    ],
+    "why": [
+     "That is the T₃ share.",
+     "No; T₄ dominates.",
+     "Correct.",
+     "A small part is T₃."
+    ],
+    "expl": "G&H ch. 77: ≈93 % T₄ and ≈7 % T₃."
+   }
+  },
+  {
+   "q": "Как TRH стига до предния дял на хипофизата?",
+   "opts": [
+    "По аксоните до задния дял",
+    "По хипоталамо-хипофизните портални вени",
+    "През ликвора",
+    "С общото кръвообращение"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 2,
+   "why": [
+    "Така стигат ADH и окситоцин.",
+    "Вярно: директно и неразреден.",
+    "Не.",
+    "Би се разредил многократно."
+   ],
+   "expl": "Порталните вени носят TRH от срединното възвишение до предния дял.",
+   "en": {
+    "q": "How does TRH reach the anterior pituitary?",
+    "opts": [
+     "Along axons to the posterior lobe",
+     "Via the hypothalamic-hypophysial portal veins",
+     "Through the CSF",
+     "Via the general circulation"
+    ],
+    "why": [
+     "That is the route of ADH and oxytocin.",
+     "Correct: directly and undiluted.",
+     "No.",
+     "It would be diluted many-fold."
+    ],
+    "expl": "Portal veins carry TRH from the median eminence to the anterior lobe."
+   }
+  },
+  {
+   "q": "Кой белтък внася йодида от кръвта в тироцита?",
+   "opts": [
+    "Пендрин",
+    "Na⁺/I⁻ симпортер (NIS)",
+    "Тиреоидна пероксидаза",
+    "Тиреоглобулин"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 5,
+   "why": [
+    "Пендринът изнася I⁻ апикално в колоида.",
+    "Вярно: 2 Na⁺ + 1 I⁻.",
+    "TPO окислява йода в колоида.",
+    "Това е матрицата за хормона."
+   ],
+   "expl": "NIS концентрира йодида ≈30 пъти (до 250) — „йоден капан“.",
+   "en": {
+    "q": "Which protein brings iodide from blood into the thyrocyte?",
+    "opts": [
+     "Pendrin",
+     "Na⁺/I⁻ symporter (NIS)",
+     "Thyroid peroxidase",
+     "Thyroglobulin"
+    ],
+    "why": [
+     "Pendrin exports I⁻ apically into the colloid.",
+     "Correct: 2 Na⁺ + 1 I⁻.",
+     "TPO oxidises iodine in the colloid.",
+     "That is the hormone scaffold."
+    ],
+    "expl": "NIS concentrates iodide ≈30-fold (up to 250) — the 'iodide trap'."
+   }
+  },
+  {
+   "q": "Защо TSH пада толкова рязко, когато свободният T₄ се покачи?",
+   "opts": [
+    "Зависимостта е лог-линейна: ×2 fT₄ ≈ ÷100 TSH",
+    "T₄ разгражда TSH в кръвта",
+    "Бъбреците изхвърлят TSH",
+    "TSH се свързва с TBG"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 3,
+   "why": [
+    "Вярно: малка промяна на T₄ → голяма промяна на TSH.",
+    "Не.",
+    "Клирънсът на TSH не зависи от T₄.",
+    "TBG свързва T₄, не TSH."
+   ],
+   "expl": "Затова TSH е най-чувствителният скринингов тест за функцията на жлезата.",
+   "en": {
+    "q": "Why does TSH fall so steeply when free T₄ rises?",
+    "opts": [
+     "The relation is log-linear: ×2 fT₄ ≈ ÷100 TSH",
+     "T₄ degrades TSH in blood",
+     "The kidneys excrete TSH",
+     "TSH binds to TBG"
+    ],
+    "why": [
+     "Correct: a small T₄ change → a large TSH change.",
+     "No.",
+     "TSH clearance does not depend on T₄.",
+     "TBG binds T₄, not TSH."
+    ],
+    "expl": "That is why TSH is the most sensitive screening test of thyroid function."
+   }
+  },
+  {
+   "q": "Защо ефектът на T₄ върху обмяната започва след 2–3 дни?",
+   "opts": [
+    "Действа чрез транскрипция и синтез на нови белтъци",
+    "T₄ се абсорбира бавно",
+    "Трябва да се натрупа в мастната тъкан",
+    "Чака да се покачи TSH"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 6,
+   "why": [
+    "Вярно: T₄ → T₃ → ядрен рецептор → иРНК → белтъци.",
+    "Латентността е и при венозно въвеждане.",
+    "Не.",
+    "T₄ потиска TSH."
+   ],
+   "expl": "G&H: латентен период 2–3 дни, максимум след 10–12 дни.",
+   "en": {
+    "q": "Why does T₄'s effect on metabolism start only after 2–3 days?",
+    "opts": [
+     "It acts via transcription and new protein synthesis",
+     "T₄ is absorbed slowly",
+     "It must accumulate in fat",
+     "It waits for TSH to rise"
+    ],
+    "why": [
+     "Correct: T₄ → T₃ → nuclear receptor → mRNA → proteins.",
+     "The latency exists even after IV injection.",
+     "No.",
+     "T₄ suppresses TSH."
+    ],
+    "expl": "G&H: latent period 2–3 days, peak after 10–12 days."
+   }
+  },
+  {
+   "q": "Защо при йоден дефицит жлезата расте?",
+   "opts": [
+    "Йодът пряко потиска растежа на лимфоцитите",
+    "Антитела стимулират рецептора",
+    "Лимфоцитна инфилтрация",
+    "Малко T₄ → TSH расте → хиперплазия (гуша)"
+   ],
+   "a": 3,
+   "lvl": "U",
+   "stg": 4,
+   "why": [
+    "Не.",
+    "Това е Базедова болест.",
+    "Това е Хашимото.",
+    "Вярно: компенсация чрез обратната връзка."
+   ],
+   "expl": "По-голямата жлеза улавя повече от оскъдния йод — гушата е отчасти компенсация.",
+   "en": {
+    "q": "Why does the gland grow in iodine deficiency?",
+    "opts": [
+     "Iodine directly inhibits lymphocyte growth",
+     "Antibodies stimulate the receptor",
+     "Lymphocytic infiltration",
+     "Little T₄ → TSH rises → hyperplasia (goitre)"
+    ],
+    "why": [
+     "No.",
+     "That is Graves disease.",
+     "That is Hashimoto.",
+     "Correct: compensation via feedback."
+    ],
+    "expl": "A larger gland traps more of the scarce iodine — the goitre is partly compensatory."
+   }
+  },
+  {
+   "q": "Защо TSH се проверява 6–8 седмици след смяна на дозата левотироксин?",
+   "opts": [
+    "TSH има полуживот 6 седмици",
+    "Таблетката се абсорбира седмици",
+    "T₄ има полуживот ≈7 дни; равновесие след ≈5 полуживота",
+    "Хипофизата се възстановява след година"
+   ],
+   "a": 2,
+   "lvl": "U",
+   "stg": 7,
+   "why": [
+    "TSH живее ≈1 h.",
+    "Абсорбцията е за часове.",
+    "Вярно.",
+    "Не."
+   ],
+   "expl": "5 × 7 дни ≈ 5 седмици до новото стабилно ниво на T₄, после TSH е надежден.",
+   "en": {
+    "q": "Why is TSH checked 6–8 weeks after a levothyroxine dose change?",
+    "opts": [
+     "TSH has a 6-week half-life",
+     "The tablet is absorbed over weeks",
+     "T₄ half-life ≈7 days; steady state after ≈5 half-lives",
+     "The pituitary recovers after a year"
+    ],
+    "why": [
+     "TSH lives ≈1 h.",
+     "Absorption takes hours.",
+     "Correct.",
+     "No."
+    ],
+    "expl": "5 × 7 days ≈ 5 weeks to the new T₄ steady state; then TSH is reliable."
+   }
+  },
+  {
+   "q": "Жена, 45 г.: умора, зиморничавост, запек, наддаване. TSH 28 mU/L, fT₄ 7 pmol/L. Къде е проблемът?",
+   "opts": [
+    "Хипофизата",
+    "Хипоталамусът",
+    "Щитовидната жлеза — първичен хипотиреоидизъм",
+    "Периферна резистентност към T₃"
+   ],
+   "a": 2,
+   "lvl": "A",
+   "stg": 1,
+   "why": [
+    "Тогава TSH не би бил висок.",
+    "Тогава TSH не би бил висок.",
+    "Вярно: нисък T₄ + висок TSH.",
+    "Тогава fT₄ би бил висок."
+   ],
+   "expl": "Най-честа причина е тиреоидит на Хашимото; хипофизата реагира правилно.",
+   "en": {
+    "q": "Woman, 45: fatigue, cold intolerance, constipation, weight gain. TSH 28 mU/L, fT₄ 7 pmol/L. Where is the problem?",
+    "opts": [
+     "The pituitary",
+     "The hypothalamus",
+     "The thyroid — primary hypothyroidism",
+     "Peripheral T₃ resistance"
+    ],
+    "why": [
+     "TSH would not be high.",
+     "TSH would not be high.",
+     "Correct: low T₄ + high TSH.",
+     "fT₄ would then be high."
+    ],
+    "expl": "The commonest cause is Hashimoto thyroiditis; the pituitary responds correctly."
+   }
+  },
+  {
+   "q": "Мъж след операция на хипофизен аденом: fT₄ 8 pmol/L, TSH 1,1 mU/L. Извод?",
+   "opts": [
+    "Вторичен (централен) хипотиреоидизъм",
+    "Нормално — TSH е в нормата",
+    "Първичен хипотиреоидизъм",
+    "Хипертиреоидизъм"
+   ],
+   "a": 0,
+   "lvl": "A",
+   "stg": 3,
+   "why": [
+    "Вярно: при нисък T₄ TSH трябваше да е висок.",
+    "„Нормалният“ TSH е неадекватно нисък.",
+    "Тогава TSH би бил висок.",
+    "fT₄ е нисък."
+   ],
+   "expl": "При централна причина TSH не е надежден — следи се fT₄.",
+   "en": {
+    "q": "Man after pituitary adenoma surgery: fT₄ 8 pmol/L, TSH 1.1 mU/L. Conclusion?",
+    "opts": [
+     "Secondary (central) hypothyroidism",
+     "Normal — TSH is in range",
+     "Primary hypothyroidism",
+     "Hyperthyroidism"
+    ],
+    "why": [
+     "Correct: with low T₄, TSH should be high.",
+     "The 'normal' TSH is inappropriately low.",
+     "TSH would then be high.",
+     "fT₄ is low."
+    ],
+    "expl": "In central disease TSH is unreliable — follow fT₄."
+   }
+  },
+  {
+   "q": "Жена, 30 г.: сърцебиене, отслабване, екзофталм, дифузна гуша. TSH <0,01, fT₄ 48 pmol/L. Механизъм?",
+   "opts": [
+    "TSH-секретиращ аденом",
+    "Йоден дефицит",
+    "Прием на левотироксин",
+    "Антитела, стимулиращи TSH рецептора"
+   ],
+   "a": 3,
+   "lvl": "A",
+   "stg": 4,
+   "why": [
+    "Тогава TSH би бил висок.",
+    "Дава нисък T₄.",
+    "Няма екзофталм; жлезата е малка.",
+    "Вярно: Базедова болест."
+   ],
+   "expl": "Антителата имитират TSH; високият T₄ потиска собствения TSH почти до нула.",
+   "en": {
+    "q": "Woman, 30: palpitations, weight loss, exophthalmos, diffuse goitre. TSH <0.01, fT₄ 48 pmol/L. Mechanism?",
+    "opts": [
+     "TSH-secreting adenoma",
+     "Iodine deficiency",
+     "Levothyroxine intake",
+     "Antibodies stimulating the TSH receptor"
+    ],
+    "why": [
+     "TSH would then be high.",
+     "It gives low T₄.",
+     "No exophthalmos; the gland is small.",
+     "Correct: Graves disease."
+    ],
+    "expl": "The antibodies mimic TSH; high T₄ suppresses own TSH almost to zero."
+   }
+  },
+  {
+   "q": "Здрав човек тайно взема 200 µg левотироксин дневно. Какво се очаква след 3 месеца?",
+   "opts": [
+    "TSH ↑ и голяма жлеза",
+    "TSH ↓, fT₄ ↑, малка жлеза",
+    "TSH ↓, fT₄ ↓",
+    "Нормален TSH и гуша"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 7,
+   "why": [
+    "Обратното.",
+    "Вярно: без TSH жлезата атрофира.",
+    "fT₄ е висок от таблетката.",
+    "TSH е потиснат."
+   ],
+   "expl": "Екзогенна тиреотоксикоза: потиснат TSH, малка жлеза (и нисък тиреоглобулин).",
+   "en": {
+    "q": "A healthy person secretly takes 200 µg levothyroxine daily. What is expected after 3 months?",
+    "opts": [
+     "TSH ↑ and a large gland",
+     "TSH ↓, fT₄ ↑, small gland",
+     "TSH ↓, fT₄ ↓",
+     "Normal TSH and goitre"
+    ],
+    "why": [
+     "The opposite.",
+     "Correct: without TSH the gland atrophies.",
+     "fT₄ is high from the tablet.",
+     "TSH is suppressed."
+    ],
+    "expl": "Exogenous thyrotoxicosis: suppressed TSH, small gland (and low thyroglobulin)."
+   }
+  },
+  {
+   "q": "След тиреоидектомия на левотироксин: TSH 1,8, fT₄ 20, fT₃ 3,9 pmol/L. Защо fT₃ е нисък спрямо fT₄?",
+   "opts": [
+    "Целият T₃ идва от периферна дейодинация — липсва секрецията му от жлезата",
+    "Левотироксинът блокира дейодиназата",
+    "Лабораторна грешка",
+    "T₃ се губи с урината"
+   ],
+   "a": 0,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Вярно: ≈20 % от T₃ нормално се секретира от жлезата.",
+    "Не я блокира.",
+    "Типична находка.",
+    "Не."
+   ],
+   "expl": "При заместване само с T₄ съотношението fT₃/fT₄ е по-ниско; TSH е в нормата.",
+   "en": {
+    "q": "After thyroidectomy on levothyroxine: TSH 1.8, fT₄ 20, fT₃ 3.9 pmol/L. Why is fT₃ low relative to fT₄?",
+    "opts": [
+     "All T₃ comes from peripheral deiodination — gland T₃ secretion is missing",
+     "Levothyroxine blocks deiodinase",
+     "Lab error",
+     "T₃ is lost in urine"
+    ],
+    "why": [
+     "Correct: ≈20 % of T₃ is normally secreted by the gland.",
+     "It does not block it.",
+     "A typical finding.",
+     "No."
+    ],
+    "expl": "With T₄-only replacement the fT₃/fT₄ ratio is lower; TSH is normal."
+   }
+  }
+ ],
+ "experiments": [
+  {
+   "q": "Пусни „Хашимото“. Какво става с TSH?",
+   "opts": [
+    "Пада",
+    "Покачва се многократно",
+    "Не се променя"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "hashi"
+   },
+   "expl": "Малко T₄ → спирачката отпада → TSH расте. Висок TSH при нисък T₄ = първичен хипотиреоидизъм.",
+   "en": {
+    "q": "Run 'Hashimoto thyroiditis'. What happens to TSH?",
+    "opts": [
+     "It falls",
+     "It rises many-fold",
+     "No change"
+    ],
+    "expl": "Little T₄ → the brake is released → TSH rises. High TSH with low T₄ = primary hypothyroidism."
+   }
+  },
+  {
+   "q": "Пусни „Базедова болест“. Какви са fT₄ и TSH?",
+   "opts": [
+    "fT₄ ↑, TSH ↑",
+    "fT₄ ↑, TSH почти 0",
+    "fT₄ ↓, TSH ↑"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "graves"
+   },
+   "expl": "Антителата стимулират жлезата без хипофизата; високият T₄ потиска TSH.",
+   "en": {
+    "q": "Run 'Graves disease'. What are fT₄ and TSH?",
+    "opts": [
+     "fT₄ ↑, TSH ↑",
+     "fT₄ ↑, TSH almost 0",
+     "fT₄ ↓, TSH ↑"
+    ],
+    "expl": "Antibodies drive the gland without the pituitary; high T₄ suppresses TSH."
+   }
+  },
+  {
+   "q": "Пусни „Вторичен хипотиреоидизъм“. Как изглеждат изследванията?",
+   "opts": [
+    "fT₄ ↓, TSH ↑",
+    "fT₄ ↓, TSH нисък или нормален",
+    "fT₄ ↑, TSH ↓"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "sec"
+   },
+   "expl": "Жлезата е здрава, но не я стимулира никой — и двата хормона са ниски.",
+   "en": {
+    "q": "Run 'Secondary hypothyroidism'. What do the tests show?",
+    "opts": [
+     "fT₄ ↓, TSH ↑",
+     "fT₄ ↓, TSH low or normal",
+     "fT₄ ↑, TSH ↓"
+    ],
+    "expl": "The gland is healthy but unstimulated — both hormones are low."
+   }
+  },
+  {
+   "q": "Пусни „Йоден дефицит“ и гледай месеци. Какво правят жлезата и TSH?",
+   "opts": [
+    "Жлезата атрофира, TSH пада",
+    "Жлезата расте; TSH първо скача, после отчасти спада",
+    "Нищо не се променя"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "iod"
+   },
+   "expl": "Гушата улавя повече йод и отчасти компенсира, затова TSH спада от пика, но остава висок.",
+   "en": {
+    "q": "Run 'Iodine deficiency' and watch for months. What do the gland and TSH do?",
+    "opts": [
+     "The gland atrophies, TSH falls",
+     "The gland grows; TSH first jumps, then partly falls",
+     "Nothing changes"
+    ],
+    "expl": "The goitre traps more iodine and partly compensates, so TSH falls from its peak but stays high."
+   }
+  },
+  {
+   "q": "Здрав човек, левотироксин 200 µg/ден. Какво прави жлезата за 3–4 месеца?",
+   "opts": [
+    "Расте",
+    "Смалява се — TSH е потиснат",
+    "Не се променя"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "levo": 200
+    }
+   },
+   "expl": "Без TSH стимул жлезата атрофира; fT₄ е над нормата, TSH <0,1.",
+   "en": {
+    "q": "Healthy person, levothyroxine 200 µg/day. What does the gland do over 3–4 months?",
+    "opts": [
+     "It grows",
+     "It shrinks — TSH is suppressed",
+     "No change"
+    ],
+    "expl": "Without TSH stimulation the gland atrophies; fT₄ is above range, TSH <0.1."
+   }
+  }
+ ],
+ "terms": [
+  {
+   "t": "TRH",
+   "re": "TRH|тиреотропин-освобождаващ[а-я]* хормон",
+   "d": "Хипоталамусен трипептид; по порталните вени стимулира тиреотрофите.",
+   "en": {
+    "t": "TRH",
+    "d": "Hypothalamic tripeptide; via portal veins it stimulates thyrotrophs."
+   }
+  },
+  {
+   "t": "TSH",
+   "re": "TSH|тиреотропин[а-я]*",
+   "d": "Хормон на предния дял; чрез cAMP стимулира жлезата. Норма 0,4–4,5 mU/L.",
+   "en": {
+    "t": "TSH",
+    "d": "Anterior pituitary hormone; stimulates the gland via cAMP. Normal 0.4–4.5 mU/L."
+   }
+  },
+  {
+   "t": "Тироксин (T₄)",
+   "re": "тироксин[а-я]*|T₄|T4",
+   "d": "Главният секретиран хормон (≈93 %), прохормон; t½ ≈7 дни.",
+   "en": {
+    "t": "Thyroxine (T₄)",
+    "d": "Main secreted hormone (≈93 %), a prohormone; t½ ≈7 days."
+   }
+  },
+  {
+   "t": "Трийодтиронин (T₃)",
+   "re": "трийодтиронин[а-я]*|T₃|T3",
+   "d": "Активният хормон; идва главно от T₄ в тъканите.",
+   "en": {
+    "t": "Triiodothyronine (T₃)",
+    "d": "The active hormone; mostly formed from T₄ in tissues."
+   }
+  },
+  {
+   "t": "Портална система",
+   "re": "портал[а-я]* (систем|вен|съд)[а-я]*",
+   "d": "Капиляри → вени по стъблото → капиляри в предния дял.",
+   "en": {
+    "t": "Portal system",
+    "d": "Capillaries → stalk veins → anterior-lobe capillaries."
+   }
+  },
+  {
+   "t": "Na⁺/I⁻ симпортер",
+   "re": "симпортер[а-я]*|NIS|йоден капан",
+   "d": "Внася 2 Na⁺ + 1 I⁻ в тироцита; концентрира йода ≈30×.",
+   "en": {
+    "t": "Na⁺/I⁻ symporter",
+    "d": "Imports 2 Na⁺ + 1 I⁻ into the thyrocyte; concentrates iodide ≈30×."
+   }
+  },
+  {
+   "t": "Тиреоглобулин",
+   "re": "тиреоглобулин[а-я]*",
+   "d": "Белтък на колоида с ≈70 тирозина — матрица за T₄ и T₃.",
+   "en": {
+    "t": "Thyroglobulin",
+    "d": "Colloid protein with ≈70 tyrosines — scaffold for T₄ and T₃."
+   }
+  },
+  {
+   "t": "Тиреоидна пероксидаза",
+   "re": "пероксидаз[а-я]*|TPO",
+   "d": "Йодира и спряга тирозините; мишена на тиреостатиците.",
+   "en": {
+    "t": "Thyroid peroxidase",
+    "d": "Iodinates and couples tyrosines; target of antithyroid drugs."
+   }
+  },
+  {
+   "t": "Дейодиназа",
+   "re": "дейодиназ[а-я]*",
+   "d": "Откъсва йод от T₄ и образува активния T₃.",
+   "en": {
+    "t": "Deiodinase",
+    "d": "Removes iodine from T₄ to form active T₃."
+   }
+  },
+  {
+   "t": "Гуша",
+   "re": "гуш[аи]",
+   "d": "Увеличена жлеза (>18 mL при жени, >25 mL при мъже).",
+   "en": {
+    "t": "Goitre",
+    "d": "Enlarged gland (>18 mL women, >25 mL men)."
+   }
+  },
+  {
+   "t": "Базедова болест",
+   "re": "Базедов[а-я]* болест|Грейвс",
+   "d": "Антитела стимулират TSH рецептора: хипертиреоидизъм, гуша, екзофталм.",
+   "en": {
+    "t": "Graves disease",
+    "d": "Antibodies stimulate the TSH receptor: hyperthyroidism, goitre, exophthalmos."
+   }
+  },
+  {
+   "t": "Тиреоидит на Хашимото",
+   "re": "Хашимото",
+   "d": "Автоимунно разрушаване на жлезата — най-честият първичен хипотиреоидизъм.",
+   "en": {
+    "t": "Hashimoto thyroiditis",
+    "d": "Autoimmune destruction of the gland — the commonest primary hypothyroidism."
+   }
+  }
+ ],
+ "theory": "остава в site/js/theory-rest.js (hpaxis, ред 58)",
+ "constants": {
+  "TSH0": "2 mU/L (среда на 0,4–4,5)",
+  "F40": "16 pmol/L (среда на 10–23)",
+  "F30": "5 pmol/L (среда на 3,1–6,8)",
+  "V0": "15 mL (Brunn 1981)",
+  "P4": "85 µg/ден (uncertain: клинично 80–100, не е в G&H; ≈ATA 1,6 µg/kg×70 kg×0,75)",
+  "fabs": "0,75 (ATA 2014: 70–80 %)",
+  "h4": "7 ден (клинично; G&H ≈6)",
+  "h3": "1 ден (G&H)",
+  "tTSH": "0,5 ден ефективна (uncertain: плазмен t½ ≈1 h)",
+  "tTRH": "0,25 ден ефективна",
+  "tV": "60 ден (модел)",
+  "tE": "3 ден (G&H: латентност 2–3 дни)",
+  "kp": "4,6 = ln 100 (Spencer 1990)",
+  "kh": "1,0 (модел)",
+  "wT4": "0,7 (модел: T₃ в тиреотрофа идва от T₄ чрез D2)",
+  "Ki": "50 µg/ден (модел)",
+  "Kt": "1 (модел)",
+  "b": "0,1 базална секреция (модел)",
+  "xab": "6 (модел)",
+  "f3": "0,2 (≈20 % от T₃ от жлезата)",
+  "gx": "0,5 (модел; Базедова ≈2×)"
+ }
+}
