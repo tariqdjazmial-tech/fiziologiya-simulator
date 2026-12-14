@@ -41,7 +41,7 @@
 
   // ---------- ИЗГЛЕД ----------
   const SL = [
-    { k: "intake", label: L("Прием на енергия", "Energy intake"), min: 1200, max: 4500, step: 50, value: 2600, unit: "kcal/ден", hint: L("G&H гл. 72", "G&H ch. 72") },
+    { k: "intake", label: L("Прием на енергия", "Energy intake"), min: 1200, max: 4500, step: 50, value: 2600, unit: L("kcal/ден", "kcal/day"), hint: L("G&H гл. 72", "G&H ch. 72") },
     { k: "pal", label: L("Активност (PAL)", "Activity (PAL)"), min: 1.2, max: 2.2, step: 0.05, value: 1.4, d: 2, unit: L("× ОО", "× BMR"), hint: L("FAO/WHO PAL 1,4–2,4", "FAO/WHO PAL 1.4–2.4") },
     { k: "thy", label: L("Тиреоиден фактор", "Thyroid factor"), min: 0.5, max: 2, step: 0.05, value: 1, d: 2, unit: L("× нормата", "× normal"), hint: L("липса → ОО −40…50 %", "deficiency → BMR −40…50 %") },
     { k: "leak", label: L("Изтичане на H⁺ (UCP)", "H⁺ leak (UCP)"), min: 0.1, max: 0.5, step: 0.01, value: 0.2, d: 2, unit: L("дял", "fraction"), hint: L("разпрягане на окислението от ATP", "uncoupling oxidation from ATP") },
@@ -71,7 +71,7 @@
     });
     const by = 42 + 4 * 38 + 6 + 38;
     g.font = "600 13px Commissioner, sans-serif"; g.fillStyle = Math.abs(d.bal) < 60 ? "rgba(255,255,255,.85)" : d.bal > 0 ? c.coral : c.lblue;
-    g.fillText(T_(TX.bal) + " " + (d.bal > 0 ? "+" : "") + f(d.bal, 0) + " kcal/ден", BX, by);
+    g.fillText(T_(TX.bal) + " " + (d.bal > 0 ? "+" : "") + f(d.bal, 0) + " " + T_(L("kcal/ден", "kcal/day")), BX, by);
     // --- дясно: ATP срещу топлина ---
     const X = 350, W = 270;
     g.font = "600 12px Commissioner, sans-serif"; g.fillStyle = "rgba(255,255,255,.85)"; g.fillText(T_(TX.where), X, 20);
@@ -86,9 +86,9 @@
   }
   function stats() {
     const P = S.p, d = M.derived(S.s, P);
-    const a = [[L("Основна обмяна", "Basal metabolic rate"), f(d.bmr, 0) + " kcal/ден"], [L("Общ разход", "Total expenditure"), f(d.tee, 0) + " kcal/ден"],
-      [L("Баланс", "Balance"), (d.bal > 0 ? "+" : "") + f(d.bal, 0) + " kcal/ден"], [L("Тегло", "Weight"), f(S.s.W, 1) + " kg"], [L("ИТМ", "BMI"), f(d.bmi, 1) + " kg/m²"],
-      [L("V̇O₂", "V̇O₂"), f(d.vo2, 0) + " mL/min"], [L("Дихателен коефициент", "Respiratory quotient"), f(d.rq, 2)], [L("Оборот на ATP", "ATP turnover"), f(d.atp_kg, 1) + " kg/ден"],
+    const a = [[L("Основна обмяна", "Basal metabolic rate"), f(d.bmr, 0) + " " + T_(L("kcal/ден", "kcal/day"))], [L("Общ разход", "Total expenditure"), f(d.tee, 0) + " " + T_(L("kcal/ден", "kcal/day"))],
+      [L("Баланс", "Balance"), (d.bal > 0 ? "+" : "") + f(d.bal, 0) + " " + T_(L("kcal/ден", "kcal/day"))], [L("Тегло", "Weight"), f(S.s.W, 1) + " kg"], [L("ИТМ", "BMI"), f(d.bmi, 1) + " kg/m²"],
+      [L("V̇O₂", "V̇O₂"), f(d.vo2, 0) + " mL/min"], [L("Дихателен коефициент", "Respiratory quotient"), f(d.rq, 2)], [L("Оборот на ATP", "ATP turnover"), f(d.atp_kg, 1) + " " + T_(L("kg/ден", "kg/day"))],
       [L("Енергия в ATP", "Energy captured in ATP"), f(d.eff, 0) + " %"], [L("Топлинна мощност", "Heat power"), f(d.pw, 0) + " W"]];
     return a.map(x => [T_(x[0]), x[1]]);
   }
@@ -229,7 +229,7 @@ const gl=[
     const cfg = {
       key: ID, h2: L("Енергиен баланс и основна обмяна", "Energy balance and basal metabolism"),
       lead: L("Приемът и разходът на енергия определят теглото. Долу: прием срещу разход (ОО, движение, ТЕХ) и колко от енергията отива в ATP и колко в топлина. 1 s = 1 седмица.", "Energy intake and expenditure set body weight. Below: intake vs expenditure (BMR, activity, TEF) and how much energy goes into ATP versus heat. 1 s = 1 week."),
-      ch: 300, cw: 640, speed: 1, dtmax: 0.1, sl: SL, pre: PRE, exp: EXP, plots, recdt: 0.5,
+      ch: 300, cw: 640, speed: 1, dtmax: 0.1, sl: SL.map(o => Object.assign({}, o, o.unit ? { unit: T_(o.unit) } : {})), pre: PRE, exp: EXP, plots, recdt: 0.5,
       init: p => { S.p = full(p); S.s = M.init(S.p); S.t = 0; return S.s; },
       step(s, p, dt) { if (!(dt > 0)) return; S.p = full(p); S.s = M.step(S.s, S.p, dt); S.t += dt; },
       rec: (s, p, t) => [t, S.s.W, M.derived(S.s, S.p).bal],

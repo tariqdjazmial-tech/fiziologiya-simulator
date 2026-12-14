@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   const ID = "energy";
-  const EN = {}, L = (bg, en) => { EN[bg] = en; return bg; };
+  const EN = {}, L = (bg, en) => { EN[bg] = en; if (en) (window.__EN = window.__EN || {})[bg] = en; return bg; };
   const TT = s => (typeof window.T === "function" ? window.T(s) : s);
   const isEN = () => window.PHYS_LANG === "en";
   const fx = (x, d) => { const s = (isFinite(x) ? +x : 0).toFixed(d); return isEN() ? s : s.replace(".", ","); };
