@@ -85,8 +85,8 @@ cfg = { id:"stgX", title, intro, h:460, dur:4, cycle:false, cam:{r,th,phi,target
 |---|---|
 | `S1K.env(G,{dim,exposure})` | PMREM среда (`MK.env`) + ACES; приглушава светлините на `make3D({hq:true})`. Веднъж в `build`. |
 | `S1K.membrane(T,{w,d,z0,holes:[[x,z,r]],clip,fringe})` | Двоен слой 4 nm: коралови глави (InstancedMesh) върху непрекъсната сърцевина; огънати опашки само по срезовете. `userData.setClip(planes)` (+ `S1K.clip(G,true)`). `MK.cullLipids` работи. |
-| `S1K.ions(T,"na|k|cl|ca|mg|h",n,{shell,scale})` | Матов InstancedMesh с `.put([{x,y,z,s}])`. Форма по вид: Cl⁻ с вдлъбнат пояс, Ca²⁺/Mg²⁺ с двоен пръстен. Цветове и радиуси: `S1K.ION`. |
-| `S1K.protein(T,url,{pore:{ion|hex,r,y0,y1},sites,open,fallback})` | PDB повърхност в неутрална „глина“ `#9a92a6`; оцветени са само пората, вратата и местата. `userData.setGate(u)`, `setSite(i,a)`, `ready`. Работи и в „Опростен“. Сам оправя обърната намотка (`cm_*`). |
+| `S1K.ions(T,kind,n,{shell,scale})`, kind = na, k, cl, ca, mg, h | Матов InstancedMesh с `.put([{x,y,z,s}])`. Форма по вид: Cl⁻ с вдлъбнат пояс, Ca²⁺/Mg²⁺ с двоен пръстен. Цветове и радиуси: `S1K.ION`. |
+| `S1K.protein(T,url,{pore:{ion,hex,r,y0,y1},sites,open,fallback})` | PDB повърхност в неутрална „глина“ `#9a92a6`; оцветени са само пората, вратата и местата. `userData.setGate(u)`, `setSite(i,a)`, `ready`. Работи и в „Опростен“. Сам оправя обърната намотка (`cm_*`). |
 | `S1K.arrow(T,hex,{w,head})` | Обемна стрелка: `.set(a,b)`, `.setLen(L)`, `.fit(cam,viewH,minPx)` държи ≥ minPx на екрана, `.setOpacity(a)`. `S1K.flow(T,pts,hex)` е извита. |
 | `S1K.scale(T,2,"2 nm")`, `S1K.text(T,txt)` | Мащабна лента и текстов спрайт в света (само числа и мерни единици). |
 | `S1K.leaders(T,n)` | `.set([[html,котва,етикет]])` → списък за `G.render()`; чертае водещите линии. |
