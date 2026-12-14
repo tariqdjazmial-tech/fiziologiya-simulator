@@ -95,6 +95,7 @@ ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="vig"></
  <button class="skip" type="button">Skip</button>
  <div class="cr">Models: doctor — <a href="http://www.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a> base mesh, CC0<span class="crb"> · brain — <a href="https://commons.wikimedia.org/wiki/File:Brain_AS.stl" target="_blank" rel="noopener">Agnieszka Starostecka</a>, CC BY 4.0</span></div>`;
 const $=s=>ov.querySelector(s);
+const HX=window.HXC;if(HX)HX.overlay(ov);
 
 /* ---------- текст за всеки етап ---------- */
 const TXT={
@@ -195,7 +196,7 @@ function ecgStrip(seed,two){const W=2048,Hh=two?300:200;return canvasTex(W,Hh,(g
 function build(brainG,neuronG,docG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
   const cv=$("canvas.gl");
   R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(MOBILE?1.5:1.75,devicePixelRatio||1));
-  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.93;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   const cam=new T.PerspectiveCamera(36,1,.005,60);
   const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
   /* студийна среда за отражения */
@@ -211,7 +212,7 @@ function build(brainG,neuronG,docG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z
     m.customProgramCacheKey=()=>"nrim"+pw;return m};
 
   /* ================= 1. кабинет ================= */
-  const S1=new T.Scene();S1.background=new T.Color(0x16171a);S1.environment=ENV;S1.fog=new T.Fog(0x16171a,3.2,6.5);
+  const S1=new T.Scene();S1.background=HX?HX.backdrop(T,{top:"#202226",bot:"#0d0e10",y:.3,r:.65,glow:"rgba(150,156,166,.26)"}):new T.Color(0x16171a);S1.environment=ENV;S1.fog=new T.Fog(0x16171a,3.2,6.5);
   const floorT=canvasTex(512,512,(g,w,h)=>{noiseFill(g,w,h,"#2a2b2f",18);for(let i=0;i<w;i+=128){g.fillStyle="rgba(0,0,0,.25)";g.fillRect(i,0,2,h)}},[6,6]);
   const floor=new T.Mesh(new T.PlaneGeometry(12,12),new T.MeshStandardMaterial({map:floorT,roughness:.85,envMapIntensity:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S1.add(floor);
   /* бюро от орех */
@@ -340,6 +341,9 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
   const key=new T.SpotLight(0xffe2c0,3.2,6,.65,.55,1.4);key.position.set(-.6,1.65,-.4);key.target.position.set(.05,DY,.05);key.castShadow=true;key.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);key.shadow.bias=-.0002;key.shadow.radius=4;S1.add(key,key.target);
   const win=new T.DirectionalLight(0xcfe0ff,.9);win.position.set(2.5,3.2,1.2);win.castShadow=true;win.shadow.mapSize.set(1024,1024);win.shadow.camera.left=-1.2;win.shadow.camera.right=1.2;win.shadow.camera.top=1.2;win.shadow.camera.bottom=-1.2;win.shadow.bias=-.0003;win.shadow.radius=6;S1.add(win);
   S1.add(new T.HemisphereLight(0xffffff,0x1a1b1e,.35));
+  /* кино: конус от настолната лампа в лека мъгла, прах в светлината, студен контражур по главата и раменете */
+  {const rl=new T.DirectionalLight(0xbcd0ff,.6);rl.position.set(-1.5,1.7,-1.6);S1.add(rl)}
+  let dust1=null,dust2=null;if(HX){S1.add(HX.beam(T,V(-.56,DY+.39,-.32),V(.05,DY-.02,.05),.045,.5,0xffe6dc,.09));dust1=HX.dust(T,V(-.15,DY+.32,-.1),V(1.1,.7,.9),170,0xffffff,.006,.55);S1.add(dust1)}
 
   if(!brain){const c=$(".cr .crb");if(c)c.remove()}
   /* ================= мозък (отделна тъмна сцена) ================= */
@@ -347,7 +351,7 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
   SB.add(new T.HemisphereLight(0xfff2f0,0x121216,.45));{const k=new T.DirectionalLight(0xfff4ee,1.3);k.position.set(3,6,5);SB.add(k);const b=new T.DirectionalLight(0xff9aa8,1.1);b.position.set(-4,1,-6);SB.add(b)}
   const brainPivot=new T.Group();SB.add(brainPivot);if(brain)brainPivot.add(brain);
   /* ================= 2. невронна мрежа: сигналът минава от неврон на неврон ================= */
-  const S2=new T.Scene();S2.background=new T.Color(0x0a0a0d);S2.fog=new T.FogExp2(0x0a0a0d,.042);S2.environment=ENV;
+  const S2=new T.Scene();S2.background=new T.Color(0x0a0a0d);S2.fog=new T.FogExp2(0x110e13,.042);if(HX)S2.background=HX.backdrop(T,{top:"#141117",bot:"#060608",y:.45,r:.75,glow:"rgba(112,58,72,.24)",glow2:"rgba(58,38,50,.12)"});S2.environment=ENV;
   S2.add(new T.HemisphereLight(0xfff0ee,0x0e0e12,.22));{const k=new T.DirectionalLight(0xfff2ec,.75);k.position.set(5,8,6);S2.add(k);const b=new T.DirectionalLight(0xff8fa0,1.1);b.position.set(-6,-3,-9);S2.add(b)}
   const R2=(()=>{let s=17;return()=>(s=(s*16807)%2147483647)/2147483647})(),rr=(a,b)=>a+R2()*(b-a);
   const rp=d=>{const a=V(R2()-.5,R2()-.5,R2()-.5);return a.sub(d.clone().multiplyScalar(a.dot(d))).normalize()};
@@ -378,19 +382,22 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
   /* импулси: светеща точка с опашка, която тича по аксона */
   const dotT=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.22,"rgba(255,140,160,.95)");r.addColorStop(1,"rgba(255,60,90,0)");g.fillStyle=r;g.fillRect(0,0,w,h)});
   const PN=600,pG=new T.BufferGeometry(),pP=new Float32Array(PN*3),pC=new Float32Array(PN*3);pG.setAttribute("position",new T.BufferAttribute(pP,3));pG.setAttribute("color",new T.BufferAttribute(pC,3));
-  const pM=new T.PointsMaterial({size:1.0,map:dotT,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});const pts=new T.Points(pG,pM);pts.frustumCulled=false;pts.renderOrder=5;S2.add(pts);
-  const halo=NEU.map(n=>{const s=new T.Sprite(new T.SpriteMaterial({map:dotT,color:0xff6680,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,opacity:0}));s.position.copy(n.c);s.scale.setScalar(3.2);S2.add(s);return s});
+  const pM=new T.PointsMaterial({size:.6,map:dotT,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});const pts=new T.Points(pG,pM);pts.frustumCulled=false;pts.renderOrder=5;S2.add(pts);
+  const hz=(sc)=>NEU.map(n=>{const s=new T.Sprite(new T.SpriteMaterial({map:dotT,color:0xff6680,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));s.position.copy(n.c);s.scale.setScalar(sc);S2.add(s);return s});const halo=hz(1.6),halo2=hz(5.2);
+  if(HX){dust2=HX.dust(T,V(0,0,-7),V(30,14,18),300,0xd8b8c0,.07,.32);S2.add(dust2)}
   const pulses=[];const SPEED=7;
   const fire=(i,t)=>{const n=NEU[i];if(t-n.fire<.6)return;n.fire=t;n.glow=1;click(.45);spikeT=1;n.out.forEach(o=>pulses.push({o,t0:t+.05}))};
   /* фонови неврони в далечината за дълбочина */
   {const fG=new T.BufferGeometry(),fp=[];for(let i=0;i<260;i++)fp.push(rr(-26,26),rr(-14,14),rr(-40,-14));fG.setAttribute("position",new T.Float32BufferAttribute(fp,3));S2.add(new T.Points(fG,new T.PointsMaterial({size:.5,map:dotT,color:0x6a4048,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6})))}
+  const CO=HX?HX.callouts(ov,T,[{t:"Neuron",s:"\u221270 mV at rest",dx:170,dy:-140,get:v=>v.copy(NEU[2].c)},
+    {t:"Synapse",s:"\u2248 0.5 ms delay",dx:-170,dy:-120,noMob:true,get:v=>v.copy(NEU[0].out[0].bt.position)}]):null;
   let netT=0,nextSeed=0,netWarm=0;
   function netStep(dt){netT+=dt;const t=netT;if(t>nextSeed){fire([0,10,5][Math.floor(R2()*3)],t);nextSeed=t+rr(.7,1.3)}
     let k=0;for(let i=pulses.length-1;i>=0;i--){const p=pulses[i],a=t-p.t0;if(a<0)continue;const u=a*SPEED/p.o.len;
       if(u>=1){p.o.bt.material.emissiveIntensity=1.6;const to=p.o.to;pulses.splice(i,1);fire(to,t+.12);continue}
       for(let tr=0;tr<10&&k<PN;tr++){const uu=u-tr*.01;if(uu<0)break;const q=p.o.cv.getPointAt(uu);pP[k*3]=q.x;pP[k*3+1]=q.y;pP[k*3+2]=q.z;const f=1-tr/10;pC[k*3]=f;pC[k*3+1]=f*.55;pC[k*3+2]=f*.62;k++}}
     for(;k<PN;k++){pP[k*3+1]=-999}pG.attributes.position.needsUpdate=true;pG.attributes.color.needsUpdate=true;
-    NEU.forEach((n,i)=>{n.glow=Math.max(0,n.glow-dt*1.6);n.m.emissiveIntensity=n.glow*1.4;halo[i].material.opacity=n.glow*.9;n.out.forEach(o=>{o.bt.material.emissiveIntensity=Math.max(0,o.bt.material.emissiveIntensity-dt*2.5)})})}
+    NEU.forEach((n,i)=>{n.glow=Math.max(0,n.glow-dt*1.6);n.m.emissiveIntensity=n.glow*.4;if(n.m.userData.rimI)n.m.userData.rimI.value=.55+n.glow*1.8;halo[i].material.opacity=n.glow*.42;halo2[i].material.opacity=n.glow*.1;n.out.forEach(o=>{o.bt.material.emissiveIntensity=Math.max(0,o.bt.material.emissiveIntensity-dt*2.5)})})}
 
   /* ---------- размер ---------- */
   function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?60:36;cam.updateProjectionMatrix()}
@@ -414,7 +421,7 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
     if(spikeT>0)spikeT=Math.max(0,spikeT-dt*4);
     /* дишане и леко движение на главата */
     const br=Math.sin(tt*1.35);doc.scale.set(1+.004*br,1+.003*br,1+.004*br);if(docAnim&&cur===1)docAnim(window.__nxDocT!=null?window.__nxDocT:tt+2.5);
-    let fade=0;
+    if(window.__nxT!=null){tt=window.__nxT;window.__nxT=null}let fade=0;
     if(diveT<0){/* кабинетът отгоре */
       const u=ease(cl(tt/DUR,0,1));cam.position.copy(A.p).lerp(B.p,u);const lk=A.l.clone().lerp(B.l,u);const k=u>=1?1:0;cam.position.x+=Math.sin(tt*.3)*.02*k;cam.lookAt(lk);cur=1}
     else{diveT+=dt;const d=diveT;
@@ -422,7 +429,7 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
         if(!hpFix)hpFix=headW().clone();const hp=hpFix;
         if(d<t1){cur=1;const x=cl(d/D.head,0,1),u=x*x*(2-x)*(.4+.6*x)+(1-(.4+.6*x))*x*x*(3-2*x);
           const to=hp.clone().add(V(.012,.06,.05));cam.position.copy(B.p).lerp(to,u);const lk=B.l.clone().lerp(hp,Math.min(1,u*1.25));cam.lookAt(lk);
-          const k=sm(.45,1,x);S1.background.lerpColors(C1,C0,k);S1.fog.color.copy(S1.background);S1.fog.near=lerp(3.2,.02,k);S1.fog.far=lerp(6.5,.12,Math.pow(k,.7));
+          const k=sm(.45,1,x);(S1.background.isColor?S1.background:(S1.background=new T.Color())).lerpColors(C1,C0,k);S1.fog.color.copy(S1.background);S1.fog.near=lerp(3.2,.02,k);S1.fog.far=lerp(6.5,.12,Math.pow(k,.7));
           fade=Math.max(fade,sm(.88,1,x)*.8);setText(x<.86?"office":"neuron")}
         else{cur=4;const v=cl((d-t1)/D.brain,0,1);cam.position.set(Math.sin(v*1.1-.5)*6.5,1.6-.6*v,Math.cos(v*1.1-.5)*6.5);cam.lookAt(0,0,0);brainPivot.rotation.y=.2*v;
           if(brainM.userData.uW)brainM.userData.uW.value=-3+((d-t1)*2.4%1)*6;setText("brain");fade=Math.max(fade,(1-sm(0,.35,d-t1))*.85,sm(.85,1,v)*.85)}}
@@ -433,6 +440,8 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
       if(d>t6&&phase==="dive"){phase="hold2";$(".hint em").textContent="Scroll to enter";setC("hinted")}
     }
     fadeEl.style.opacity=fade.toFixed(3);
+    if(dust1&&cur===1)dust1.userData.tick(dt);if(dust2&&cur===2)dust2.userData.tick(dt);
+    if(CO){const nt=diveT-t3,on=cur===2&&nt>2.2&&nt<D.neu+30;CO.show(0,on);CO.show(1,on&&nt>3);CO.update(cam,dt)}
     if(cur===2){if(!netWarm){netWarm=1;for(let w=0;w<70;w++)netStep(.05)}netStep(dt)}
     R.render(cur===1?S1:cur===2?S2:SB,cam);if(cur===2&&!ov.classList.contains("ecg"))setC("ecg");if(ov.classList.contains("ecg"))ecDraw(dt)}
   raf=requestAnimationFrame(frame);
