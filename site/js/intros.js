@@ -1,12 +1,15 @@
 /* ===== Избор на въведение =====
    При всяко отваряне се избира различно въведение (не се повтаря предишното).
-   За проверка: ?intro=heart, ?intro=neuro или ?intro=lung в адреса. */
+   За проверка: ?intro=heart, ?intro=neuro, ?intro=lung или ?intro=digestion в адреса. */
 (function(){"use strict";
-const ALL=["heart","neuro","lung"];
+const ALL=["heart","neuro","lung","digestion"];
 let q=null;try{q=new URLSearchParams(location.search).get("intro")}catch(e){}
-// Preview only. Do not change the default rotation or its last-played entry.
-if(q==="digestion" && document.getElementById("hxo")){
-  window.__introPick=q;
+let last=null;try{last=localStorage.getItem("pn_intro_last")}catch(e){}
+let pick=ALL.includes(q)?q:null;
+if(!pick){const opts=ALL.filter(x=>x!==last);pick=opts[Math.floor(Math.random()*opts.length)]||ALL[0]}
+try{localStorage.setItem("pn_intro_last",pick)}catch(e){}
+window.__introPick=pick;
+if(window.__introPick==="digestion" && document.getElementById("hxo")){
   window.__hxo=true;
   const host=document.getElementById("hxo");
   const frame=document.createElement("iframe");
@@ -39,11 +42,5 @@ if(q==="digestion" && document.getElementById("hxo")){
   window.addEventListener("message",receive);
   frame.onerror=close;
   host.replaceChildren(frame);
-  return;
 }
-let last=null;try{last=localStorage.getItem("pn_intro_last")}catch(e){}
-let pick=ALL.includes(q)?q:null;
-if(!pick){const opts=ALL.filter(x=>x!==last);pick=opts[Math.floor(Math.random()*opts.length)]||ALL[0]}
-try{localStorage.setItem("pn_intro_last",pick)}catch(e){}
-window.__introPick=pick;
 })();
