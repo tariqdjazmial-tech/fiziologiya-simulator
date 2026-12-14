@@ -7250,16 +7250,15 @@ const BF=(()=>{
  (()=>{const {S,t,tt,box,ln,ar,cr,pth}=BF._,F=BF,NA="#f76707",KV="#7950f2",CL="#4dabf7",CA="#74c0fc",INK="var(--ink)",MU="var(--muted)",GR="var(--grid)",PR="var(--pri)";
   const circ=(x,y,r,f,s,w)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="${w||1.2}"`:""}/>`;
   // nka: електрогенна стехиометрия 3 Na⁺ навън / 2 K⁺ навътре → нетен +1 заряд, ≈ −4 mV
-  F.nkaStoich=()=>{const xo=196,xi=244;let b="";
-   b+=box(xo,20,xi-xo,170,{f:"color-mix(in srgb,#f0a39b 26%,var(--panel))",st:"var(--line)"});
-   b+=t(xo-12,16,"извън клетката",{fs:11.5,a:"end",w:600})+t(xi+12,16,"в клетката",{fs:11.5,a:"start",w:600});
-   for(let i=0;i<3;i++){const y=44+i*20;b+=circ(xo-40,y,8,NA)+ar([[xo-28,y],[xi+30,y]],{c:NA,w:2})}
-   b+=t(xo-40,112,"3 Na⁺",{fs:12,w:700,c:NA});
-   for(let i=0;i<2;i++){const y=132+i*20;b+=circ(xi+40,y,8,KV)+ar([[xi+28,y],[xo-30,y]],{c:KV,w:2})}
-   b+=t(xi+40,184,"2 K⁺",{fs:12,w:700,c:KV});
-   b+=t(220,112,"ATP",{fs:11,w:700,c:CL})+t(220,126,"→ ADP+Pᵢ",{fs:9.5,c:MU});
-   b+=box(300,36,132,120,{f:"var(--chip)"})+tt(366,60,["нетно +1 заряд","навън на цикъл"],{fs:12,w:700,lh:16})+t(366,104,"≈ −4 mV",{fs:18,w:800,c:PR})+t(366,126,"електрогенен",{fs:10.5,c:MU})+t(366,140,"принос",{fs:10.5,c:MU});
-   return S(448,200,b,"Помпата изнася 3 Na⁺ и внася 2 K⁺ — нетно +1 заряд навън, около −4 mV")};
+  F.nkaStoich=()=>{const R=BF._real,my=54,mh=104,cx=150,W=252;let b=R.sphDefs([NA,KV]);
+   b+=t(16,my-12,"извън клетката",{fs:10.5,a:"start",w:600,c:MU})+t(16,my+mh+22,"в клетката",{fs:10.5,a:"start",c:MU});
+   b+=R.bilayerH(30,my,W-30,mh)+R.prot(cx,my,64,mh);
+   b+=ar([[cx-15,my+mh-4],[cx-15,my+2]],{c:NA,w:2.4})+R.sph(cx-15,my+mh+2,7,NA);   // 3 Na⁺ навън (нагоре)
+   b+=ar([[cx+15,my+2],[cx+15,my+mh-4]],{c:KV,w:2.4})+R.sph(cx+15,my-4,7,KV);      // 2 K⁺ навътре (надолу)
+   b+=t(cx-15,my+mh+22,"3 Na⁺ ↑",{fs:11,w:700,c:NA})+t(cx+15,my-16,"2 K⁺ ↓",{fs:11,w:700,c:KV});
+   b+=t(cx,my+mh/2+4,"ATP",{fs:9.5,w:700,c:CL});
+   b+=box(278,my+6,170,96,{f:"var(--chip)"})+tt(363,my+34,["нетно +1 заряд","навън на цикъл"],{fs:12,w:700,lh:16})+t(363,my+70,"≈ −4 mV",{fs:19,w:800,c:PR})+t(363,my+90,"електрогенен принос",{fs:10,c:MU});
+   return S(460,my+mh+34,b,"Помпата изнася 3 Na⁺ и внася 2 K⁺ — нетно +1 заряд навън, около −4 mV")};
   // chemsyn: времева и пространствена сумация до прага
   F.summation=()=>{const x0=48,x1=412,y0=18,yb=166,X=t=>x0+t*(x1-x0),Y=v=>yb-v/40*(yb-y0);let b="";
    b+=ln(x0,Y(0),x1,Y(0),{c:GR})+ln(x0,Y(25),x1,Y(25),{c:PR,w:1.4,dash:"5 4"})+t(x1,Y(25)-5,"праг ≈ −55 mV",{fs:10.5,w:700,c:PR,a:"end"});
@@ -7280,23 +7279,34 @@ const BF=(()=>{
  })();
 
  /* ——— раздел I: още теоретични фигури (channels, transport, neuron3d) ——— */
- (()=>{const {S,t,tt,box,ln,ar,cr,pth}=BF._,F=BF,NA="#f76707",KV="#7950f2",CL="#4dabf7",CA="#74c0fc",INK="var(--ink)",MU="var(--muted)",GR="var(--grid)",PR="var(--pri)",WALL="color-mix(in srgb,#c2566b 20%,var(--panel))";
+ (()=>{const {S,t,tt,box,ln,ar,cr,pth}=BF._,F=BF,NA="#f76707",KV="#7950f2",CL="#4dabf7",CA="#74c0fc",INK="var(--ink)",MU="var(--muted)",GR="var(--grid)",PR="var(--pri)",HEAD="#ff8787";
   const circ=(x,y,r,f,s,w)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="${w||1.2}"`:""}/>`;
+  // —— realism kit (общ за новите фигури): 3D-сферни йони, липиден двуслой, белтъчна капсула ——
+  const sphDefs=cols=>`<defs>${[...new Set(cols)].map(c=>`<radialGradient id="sph${c.slice(1)}" cx="34%" cy="28%" r="82%"><stop offset="0" stop-color="#fff" stop-opacity=".78"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join("")}</defs>`;
+  const sph=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#sph${c.slice(1)})"/><ellipse cx="${(x-r*0.32).toFixed(1)}" cy="${(y-r*0.36).toFixed(1)}" rx="${(r*0.34).toFixed(1)}" ry="${(r*0.24).toFixed(1)}" fill="#fff" fill-opacity=".55"/>`;
+  // хоризонтален липиден двуслой: глави (корал) към двете лица, опашки навътре
+  const bilayerH=(x,y,w,h)=>{let g="",step=11,r=4,mid=y+h/2,n=Math.floor(w/step),x0=x+(w-(n-1)*step)/2;
+    for(let i=0;i<n;i++){const cx=x0+i*step;
+      g+=`<line x1="${cx}" y1="${y+6}" x2="${cx}" y2="${mid-1}" stroke="${HEAD}" stroke-width="1.3" stroke-opacity=".5"/><line x1="${cx}" y1="${y+h-6}" x2="${cx}" y2="${mid+1}" stroke="${HEAD}" stroke-width="1.3" stroke-opacity=".5"/>`;
+      g+=`<circle cx="${cx}" cy="${y+5}" r="${r}" fill="${HEAD}"/><circle cx="${cx}" cy="${y+h-5}" r="${r}" fill="${HEAD}"/>`;}
+    return g;};
+  // белтъчна капсула през мембраната (прикрива двуслоя на мястото на преносителя)
+  const prot=(cx,y,w,h)=>box(cx-w/2,y-7,w,h+14,{f:"color-mix(in srgb,#c2566b 32%,var(--panel))",st:"color-mix(in srgb,#c2566b 55%,var(--panel))",rx:w/2.4,sw:1.4});
+  BF._real={sphDefs,sph,bilayerH,prot,HEAD};
   // transport: вторичен активен транспорт — симпорт и антипорт, задвижвани от Na⁺ градиента
-  F.secondary=()=>{const my=60,mh=112,cx1=170,cx2=370;let b="";
-   b+=t(16,my-10,"извън · високо Na⁺",{fs:10.5,a:"start",w:600,c:NA})+t(16,my+mh+16,"вътре · ниско Na⁺",{fs:10.5,a:"start",c:MU});
-   b+=box(36,my,440,mh,{f:WALL,rx:6});
-   b+=t(cx1,30,"симпорт (SGLT)",{fs:12,w:700})+t(cx2,30,"антипорт (NCX)",{fs:12,w:700});
-   const down=(x,c)=>ar([[x,my+6],[x,my+mh-6]],{c,w:2.2}),up=(x,c)=>ar([[x,my+mh-6],[x,my+6]],{c,w:2.2});
-   const glu=x=>`<polygon points="${x},${my-9} ${x+8},${my-2} ${x+5},${my+7} ${x-5},${my+7} ${x-8},${my-2}" fill="#ff8787" stroke="var(--line)" stroke-width="1"/>`;
+  F.secondary=()=>{const my=60,mh=104,cx1=170,cx2=372,W=470;let b=sphDefs([NA,CA,HEAD]);
+   b+=t(16,my-12,"извън · високо Na⁺",{fs:10.5,a:"start",w:600,c:NA})+t(16,my+mh+36,"вътре · ниско Na⁺",{fs:10.5,a:"start",c:MU});
+   b+=bilayerH(30,my,W-30,mh);
+   b+=t(cx1,24,"симпорт (SGLT)",{fs:12,w:700})+t(cx2,24,"антипорт (NCX)",{fs:12,w:700});
+   const down=(x,c)=>ar([[x,my+2],[x,my+mh-2]],{c,w:2.4}),up=(x,c)=>ar([[x,my+mh-2],[x,my+2]],{c,w:2.4});
+   const glu=x=>`<polygon points="${x},${my-11} ${x+9},${my-3} ${x+5.5},${my+7} ${x-5.5},${my+7} ${x-9},${my-3}" fill="url(#sph${HEAD.slice(1)})" stroke="#e8706f" stroke-width="1"/>`;
    // симпорт: Na⁺ + глюкоза в една посока (навътре)
-   b+=circ(cx1-22,my-2,7,NA)+down(cx1-22,NA)+glu(cx1+22)+down(cx1+22,"#ff8787");
+   b+=prot(cx1,my,54,mh)+sph(cx1-13,my-4,7,NA)+down(cx1-13,NA)+glu(cx1+13)+down(cx1+13,HEAD);
+   b+=t(cx1,my+mh+22,"Na⁺ + глюкоза ↓",{fs:11,w:700});
    // антипорт: Na⁺ навътре, Ca²⁺ навън (срещуположно)
-   b+=circ(cx2-22,my-2,7,NA)+down(cx2-22,NA)+circ(cx2+22,my+mh+2,7,CA)+up(cx2+22,CA);
-   // етикети долу
-   b+=t(cx1-22,my+mh+16,"Na⁺",{fs:11,w:700,c:NA})+t(cx1+22,my+mh+16,"глюкоза",{fs:10.5,w:600});
-   b+=t(cx2-22,my+mh+16,"Na⁺",{fs:11,w:700,c:NA})+t(cx2+22,my+mh+16,"Ca²⁺",{fs:11,w:700,c:CA});
-   return S(492,my+mh+30,b,"Вторичен активен транспорт: градиентът на Na⁺ движи глюкоза навътре (симпорт) и Ca²⁺ навън (антипорт)")};
+   b+=prot(cx2,my,54,mh)+sph(cx2-13,my-4,7,NA)+down(cx2-13,NA)+sph(cx2+13,my+mh+4,7,CA)+up(cx2+13,CA);
+   b+=t(cx2,my+mh+22,"Na⁺ ↓ · Ca²⁺ ↑",{fs:11,w:700});
+   return S(W+22,my+mh+44,b,"Вторичен активен транспорт: градиентът на Na⁺ движи глюкоза навътре (симпорт) и Ca²⁺ навън (антипорт)")};
   // neuron3d: локални (градуирани) потенциали срещу акционен потенциал
   F.graded=()=>{const y0=20,yb=150,x0=44;let b="";
    // панел А: градуиран, затихва с разстоянието, зависи от стимула
