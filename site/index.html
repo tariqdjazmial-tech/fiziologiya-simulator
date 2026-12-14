@@ -6256,7 +6256,7 @@ function orgKidneyFit(T,tgt,o={}){return ORG.load("kidney",o.mat).then(g=>{g.upd
         sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying float vKP;uniform vec2 uKeep;").replace("#include <map_fragment>","if((vKP>0.5&&vKP<1.5&&uKeep.x<0.5)||(vKP>1.5&&uKeep.y<0.5))discard;\n#include <map_fragment>")}}});
   const ax=Q=>{let cx=0,cy=0;Q.forEach(p=>{cx+=p.x;cy+=p.y});cx/=Q.length;cy/=Q.length;let xx=0,yy=0,xy=0;Q.forEach(p=>{const x=p.x-cx,y=p.y-cy;xx+=x*x;yy+=y*y;xy+=x*y});return 0.5*Math.atan2(2*xy,xx-yy)};
   const ext=(Q,a)=>{const d=[Math.cos(a),Math.sin(a)];let lo=1e9,hi=-1e9;Q.forEach(p=>{const u=p.x*d[0]+p.y*d[1];lo=Math.min(lo,u);hi=Math.max(hi,u)});return hi-lo};
-  tgt.updateMatrixWorld(true);const ta=tgt.geometry.attributes.position,TP=[];for(let i=0;i<ta.count;i+=2)TP.push(new T.Vector3().fromBufferAttribute(ta,i).applyMatrix4(tgt.matrixWorld));
+  tgt.updateWorldMatrix(true,true);const ta=tgt.geometry.attributes.position,TP=[];for(let i=0;i<ta.count;i+=2)TP.push(new T.Vector3().fromBufferAttribute(ta,i).applyMatrix4(tgt.matrixWorld));
   const fy=(o.medial||-1)>0?Math.PI:0;if(fy)P.forEach(p=>{p.x=-p.x;p.z=-p.z});
   let rz=ax(TP)-ax(P);while(rz>Math.PI/2)rz-=Math.PI;while(rz<-Math.PI/2)rz+=Math.PI;
   const R=new T.Matrix4().makeRotationZ(rz);P.forEach(p=>p.applyMatrix4(R));

@@ -339,11 +339,11 @@ vec3 capCol(vec3 P,inout float rf,inout vec3 em){
  float Rt=texture2D(uKT,vec2(th/6.2831853+.5,.5)).r*uKR;
  float rel=atan(sin(th-uKH),cos(th-uKH)),ar=abs(rel);
  float n=kn(q*7.)*.6+kn(q*19.)*.4;
- vec3 cCx=vec3(.38,.085,.07),cPy=vec3(.19,.035,.05),cPa=vec3(.48,.2,.21),cFat=vec3(.72,.56,.56),cPel=vec3(.74,.58,.62),cLum=vec3(.26,.15,.17),cA=vec3(.45,.02,.03),cV=vec3(.09,.1,.26);
+ vec3 cCx=vec3(.38,.085,.07),cPy=vec3(.19,.035,.05),cPa=vec3(.48,.2,.21),cFat=vec3(.6,.43,.44),cPel=vec3(.74,.58,.62),cLum=vec3(.26,.15,.17),cA=vec3(.45,.02,.03),cV=vec3(.09,.1,.26);
  float dc=uKD,dS=Rt-rho;                       // глъбина от повърхността
  float rs=Rt*.46;                              // граница на синуса
  vec3 c=cCx*(.82+.36*n);rf=.42;
- float hil=1.-smoothstep(.62,.8,ar);           // хилусът: синусът стига до ръба
+ float hil=1.-smoothstep(.36,.52,ar);           // хилусът: синусът стига до ръба
  if(dS<.06){c=vec3(.62,.42,.44)*(.9+.2*n);rf=.35;return c;}   // капсула
  // кортекс: гломерули (тъмни точки) и интерлобуларни съдове (радиални линии)
  vec2 gq=q*9.;vec2 gi=floor(gq);float gd=length(fract(gq)-.5-.3*(vec2(kh(gi),kh(gi+3.1))-.5));
@@ -394,8 +394,10 @@ vec3 capCol(vec3 P,inout float rf,inout vec3 em){
       const pts = []; for (let b = 0; b < NB; b++) if (S[4 * b + 3] > 0) pts.push(new T.Vector3(S[4 * b] / S[4 * b + 3], S[4 * b + 1] / S[4 * b + 3], S[4 * b + 2] / S[4 * b + 3]));
       if (axis < 0) pts.reverse(); return spaced(T, pts, 0.1);
     };
-    ld("m/bp_renA.txt", gg => { gg.computeVertexNormals(); const m = new T.Mesh(gg, vM(C.art, "va")); m.renderOrder = 4; g.add(m); vMs.push(m.material); vess.a = center(gg, -1); });
-    ld("m/bp_renV.txt", gg => { gg.computeVertexNormals(); const m = new T.Mesh(gg, vM(C.ven, "vv")); m.renderOrder = 4; g.add(m); vMs.push(m.material); vess.v = center(gg, 1); });
+    // BodyParts3D дава реалния ход на съдовете, но стената им е ≈3× по-дебела → тръба по средната им линия с истински радиус (a. renalis ≈5–6 mm, v. renalis ≈10–12 mm)
+    const smooth = pa => { let q = []; for (let i = 0; i <= 24; i++) q.push(pa.crv.getPointAt(i / 24)); for (let it = 0; it < 4; it++) q = q.map((p, i) => i === 0 || i === q.length - 1 ? p : p.clone().add(q[i - 1]).add(q[i + 1]).multiplyScalar(1 / 3)); return spaced(T, q, 0.1); };
+    ld("m/bp_renA.txt", gg => { const pa = smooth(center(gg, -1)); gg.dispose(); const m = new T.Mesh(taper(T, pa.crv, 0.3, 0.26, 64, 14), vM(C.art, "va")); m.renderOrder = 4; g.add(m); vMs.push(m.material); vess.a = pa; });
+    ld("m/bp_renV.txt", gg => { const pa = smooth(center(gg, 1)); gg.dispose(); const m = new T.Mesh(taper(T, pa.crv, 0.48, 0.56, 64, 16), vM(C.ven, "vv")); m.renderOrder = 4; g.add(m); vMs.push(m.material); vess.v = pa; });
     const ureM = pMat(ctx, C.ure, { ns: 2, na: 0.25, bump: 0.3, ro: 0.5, cc: 0.3, sss: 0.2, edge: 0.25 }); ld("m/bp_ureR.txt", gg => { gg.computeVertexNormals(); g.add(new T.Mesh(gg, ureM)); });
     // кръв в артерията и вената: брой и скорост ∝ RBF
     const NB = low ? 26 : 40, bA = mInst(ctx, new T.SphereGeometry(0.11, 8, 6), new T.MeshPhysicalMaterial({ color: lin(T, "#c92a2a"), roughness: 0.5, emissive: lin(T, "#c92a2a"), emissiveIntensity: 0.25 }), NB, g);
@@ -424,7 +426,7 @@ vec3 capCol(vec3 P,inout float rf,inout vec3 em){
         st.t += dt; const RBF = num(S.RBF, 1100), fl = clamp(RBF / 1100, 0, 2.2); U.uT.value = st.t; U.uFl.value = 0.25 + 0.75 * fl;
         const P = ctx._c, nb = Math.round(NB * clamp(fl, 0.08, 1.3) / 1.3);
         [[bA, vess.a], [bV, vess.v]].forEach(([im, pa]) => { if (!pa) { im.count = 0; return; } let n = 0;
-          for (let k = 0; k < nb; k++) { const u = (bp[3 * k] + st.t * 0.12 * fl * (im === bA ? 1.4 : 1)) % 1; pathAt(pa, u, P); P.y += bp[3 * k + 1] * 0.9; P.z += bp[3 * k + 2] * 0.9; ctx._s.set(1, 1, 1); ctx._m.compose(P, ctx._q.identity(), ctx._s); im.setMatrixAt(n++, ctx._m); }
+          for (let k = 0; k < nb; k++) { const u = (bp[3 * k] + st.t * 0.12 * fl * (im === bA ? 1.4 : 1)) % 1; pathAt(pa, u, P); const sp = im === bA ? 0.42 : 0.9; P.y += bp[3 * k + 1] * sp; P.z += bp[3 * k + 2] * sp; ctx._s.set(1, 1, 1); ctx._m.compose(P, ctx._q.identity(), ctx._s); im.setMatrixAt(n++, ctx._m); }
           im.count = n; im.instanceMatrix.needsUpdate = true; });
       },
       lab(ctx) { if (!st.ready) return; const W = p => ctx._d.copy(p); label(ctx, TT(TX.cortex), W(lab.cortex)); label(ctx, TT(TX.pyr), W(lab.pyr)); label(ctx, TT(TX.pelvis), W(lab.pelvis));
@@ -444,9 +446,9 @@ vec3 capCol(vec3 P,inout float rf,inout vec3 em){
     // хилус: най-медиалната точка на контура около височината на центъра (медиалното е +x); центърът на синуса е изместен към него
     let hx = -1e9, hy = cy; seg.forEach(s => { for (let e = 0; e < 4; e += 2) { if (Math.abs(s[e + 1] - cy) < 1.6 && s[e] > hx) { hx = s[e]; hy = s[e + 1]; } } });
     const Sx = cx + (hx - cx) * 0.32, Sy = cy + (hy - cy) * 0.32, N = 128, R = new Float32Array(N); let Rm = 0;
-    for (let i = 0; i < N; i++) { const th = (i / N - 0.5) * Math.PI * 2, dx = Math.cos(th), dy = Math.sin(th); let best = 1e9;
-      for (const s of seg) { const ex = s[2] - s[0], ey = s[3] - s[1], den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue; const wx = s[0] - Sx, wy = s[1] - Sy, t = (wx * ey - wy * ex) / den, u = (wx * dy - wy * dx) / den; if (t > 0.05 && u >= 0 && u <= 1 && t < best) best = t; }
-      R[i] = best < 1e8 ? best : 0; Rm = Math.max(Rm, R[i]); }
+    for (let i = 0; i < N; i++) { const th = (i / N - 0.5) * Math.PI * 2, dx = Math.cos(th), dy = Math.sin(th); let best = 1e9, far = 0;
+      for (const s of seg) { const ex = s[2] - s[0], ey = s[3] - s[1], den = dx * ey - dy * ex; if (Math.abs(den) < 1e-9) continue; const wx = s[0] - Sx, wy = s[1] - Sy, t = (wx * ey - wy * ex) / den, u = (wx * dy - wy * dx) / den; if (t > 0.05 && u >= 0 && u <= 1) { if (t < best) best = t; if (t > far) far = t; } }
+      R[i] = kp ? (best < 1e8 ? best : 0) : far; /* bp_kidR (опростен) има кухина на синуса → външният контур е най-далечното пресичане */ Rm = Math.max(Rm, R[i]); }
     for (let i = 0; i < N; i++) if (!R[i]) R[i] = (R[(i + N - 1) % N] + R[(i + 1) % N]) / 2;
     const D = tex.image.data; for (let i = 0; i < N; i++) { const v = Math.round(255 * R[i] / Rm); D[4 * i] = D[4 * i + 1] = D[4 * i + 2] = v; D[4 * i + 3] = 255; } tex.needsUpdate = true;
     const thH = Math.atan2(hy - Sy, hx - Sx);

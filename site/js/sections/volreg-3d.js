@@ -707,7 +707,7 @@ vec3 capCol(vec3 P,inout float rf){vec2 q=P.zy/3.;   /* 3 = SCL[1] */float n=e3f
     // ---- частици: еритроцити (скорост ∝ MAP), ренин (честота ∝ renN) ----
     const blP = affP.concat([V(10.6, 1.8, 0.8), V(13.4, 3.1, 1.2), V(16.2, 0.6, -0.6), V(13.6, -2.9, -1.2), V(10.6, -1.8, 0.6)], effP), blT = mkPath(T, blP, 90);
     const rbc = mInst(ctx, sc, rbcGeo(T, 0.95, low ? 10 : 14), pMat(ctx, C.rbc, { ns: 3, na: 0.2, bump: 0.15, ro: 0.65, cc: 0.1, env: 0.25 }), 34), ren = molMesh(ctx, sc, "gran", C.renin, 70, 0.2);
-    const mdT = V(7.3, -0.7, 1.6), lb = { kid: V(KP.x - 1, KP.y + 10.5, 0), aff: V(1.2, 9.6, 1.5), eff: V(1.4, -9.4, 1.5), md: V(4.2, -6.5, 6), jg: V(8.2, 4.6, 1.5), glom: V(G0.x + 2.5, 6.6, 0), nv: V(1.2, 13.6, 3) };
+    const mdT = V(7.3, -0.7, 1.6), lb = { kid: V(KP.x - 2.2, KP.y - 3.2, 3), aff: V(1.2, 9.6, 1.5), eff: V(1.4, -9.4, 1.5), md: V(4.2, -6.5, 6), jg: V(8.2, 4.6, 1.5), glom: V(G0.x + 2.5, 6.6, 0), nv: V(1.2, 13.6, 3) };
     return Object.assign(sc, { st,
       upd(ctx, S, dt, t) {
         st.t += dt; const map = clamp(num(S.MAP, 92.2), 30, 160), ren0 = clamp(num(S.renN, 1), 0, 6); st.ren = ease(st.ren, ren0, 2, dt);
