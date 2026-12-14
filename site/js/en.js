@@ -30,3 +30,5 @@ Object.assign(window.__EN,{"Вторичен активен транспорт: 
 Object.assign(window.__EN,{"електрогенен принос":"electrogenic contribution","Na⁺ + глюкоза ↓":"Na⁺ + glucose ↓"});
 
 Object.assign(window.__EN,{"липиден двуслой ≈ 5 nm":"lipid bilayer ≈ 5 nm"});
+Object.assign(window.__EN,{"глюкоза (GLUT1)":"glucose (GLUT1)","Na⁺ + глюкоза (SGLT1)":"Na⁺ + glucose (SGLT1)","липиден":"lipid","двуслой":"bilayer","Основни начини на транспорт през мембраната: проста дифузия, канал, улеснена дифузия, първичен и вторичен активен транспорт":"Main routes across the membrane: simple diffusion, channel, facilitated diffusion, primary and secondary active transport","Na⁺/K⁺-ATP-аза изнася 3 Na⁺ и внася 2 K⁺ — нетно +1 заряд навън, около −4 mV":"Na⁺/K⁺-ATPase exports 3 Na⁺ and imports 2 K⁺ — net +1 charge out, about −4 mV"});
+Object.assign(window.__EN,{"Междуклетъчна връзка: конексоните на две съседни клетки":"Gap junction: the connexons of two neighbouring cells","K⁺ канал в разрез: филтър за избирателност":"K⁺ channel in section: the selectivity filter"});

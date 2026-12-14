@@ -7281,6 +7281,64 @@ const BF=(()=>{
    R.forEach(([lab,a,c],i)=>{const y=top+i*rh;b+=ln(30,y+rh-6,450,y+rh-6,{c:GR})+t(40,y+8,lab,{fs:11,w:600,a:"start",c:MU})+t(cA,y+8,a,{fs:11.5,w:700})+t(cB,y+8,c,{fs:11.5,w:700})});
    return S(470,top+R.length*rh+6,b,"Сравнение между електричен и химичен синапс")};
  })();
+ /* ——— раздел I: фотореалистични фигури (рендер с истинските PDB модели и S1K; design/tools/figrender) ———
+    Изображението е <image> в SVG, надписите са SVG текст → превеждат се както останалите фигури. */
+ (()=>{const {S,t,tt,box,ln,ar}=BF._,F=BF,NA="#f76707",KV="#7950f2",BL="#1c7ed6",MU="var(--muted)",PR="var(--pri)";
+  // name: файл в img/fig; iw×ih: размер на рендера; W: ширина на viewBox; y0..y1: видимата ивица (0..1); bot: място отдолу
+  const PH=(name,iw,ih,o,draw,lab)=>{const W=o.W||600,H=W*ih/iw,y0=o.y0||0,y1=o.y1==null?1:o.y1,vh=(y1-y0)*H,P=(ax,ay)=>[+(ax*W).toFixed(1),+((ay-y0)*H).toFixed(1)];
+   return S(W,Math.round(vh+(o.bot||0)),`<image href="img/fig/${name}.webp" x="0" y="${(-y0*H).toFixed(1)}" width="${W}" height="${H.toFixed(1)}"/>`+draw(P,W,vh),lab)};
+  const pill=(x,y,s,o={})=>{const fs=o.fs||12,n=s.replace(/<[^>]+>/g,"").length,w=Math.max(22,n*fs*0.58+14),h=fs+9,a=o.a||"middle",x0=a==="start"?x:a==="end"?x-w:x-w/2;
+   return `<rect x="${x0.toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="${h/2}" fill="var(--panel)" fill-opacity=".92" stroke="var(--line)"/>`+t(+(x0+w/2).toFixed(1),+(y+fs*0.36).toFixed(1),s,{fs,w:o.w||650,c:o.c})};
+  const lead=(a,b)=>ln(a[0],a[1],b[0],b[1],{c:"var(--ink)",w:1.1})+`<circle cx="${b[0]}" cy="${b[1]}" r="2.4" fill="var(--ink)"/>`;
+  const side=(x,y,s)=>pill(x,y-4,s,{a:"start",fs:11,w:600,c:MU});
+  // transport: пет пътя през един и същ липиден двуслой
+  F.mech=()=>PH("transport",1600,600,{y0:0.16,y1:0.84,bot:72},(P,W,vh)=>{let b=side(8,16,"извън")+side(8,vh-8,"вътре");
+    [[0.1948,"проста","дифузия","O₂, CO₂"],[0.3372,"канал","(K⁺, Na⁺)","K⁺ (K2P)"],[0.4797,"улеснена","дифузия","глюкоза (GLUT1)"],[0.6357,"първичен","активен","Na⁺/K⁺-ATP-аза"],[0.8052,"вторичен","активен","Na⁺ + глюкоза (SGLT1)"]].forEach(([ax,l1,l2,l3])=>{const x=P(ax,0)[0];
+     b+=t(x,vh+14,l1,{fs:12,w:700})+t(x,vh+28,l2,{fs:12,w:700})+t(x,vh+42,l3,{fs:10.5,c:MU})});
+    const xa=P(0.1948,0)[0]-40,xb=P(0.4797,0)[0]+44,xc=P(0.6357,0)[0]-46,xd=P(0.8052,0)[0]+56;
+    b+=ln(xa,vh+52,xb,vh+52,{c:BL,w:2})+t((xa+xb)/2,vh+66,"по градиента, без ATP",{fs:11,w:600,c:BL})+ln(xc,vh+52,xd,vh+52,{c:PR,w:2})+t((xc+xd)/2,vh+66,"срещу градиента, с енергия",{fs:11,w:600,c:PR});
+    return b},"Основни начини на транспорт през мембраната: проста дифузия, канал, улеснена дифузия, първичен и вторичен активен транспорт");
+  // ghk: дифузионен потенциал на K⁺
+  F.nernst=()=>PH("ghkdiff",1600,700,{y0:0.04,y1:0.92,bot:24},(P,W,vh)=>{let b=side(8,16,"извън клетката")+side(8,vh-6,"в клетката");
+    const top=P(0,0.30)[1]-8,bot=P(0,0.5245)[1]+14;
+    const ax0=P(0.6012,0)[0];for(let x=60;x<W-40;x+=28){if(Math.abs(x-W/2)<34||Math.abs(x-ax0)<14)continue;b+=t(x,top,"+",{fs:15,w:800,c:PR})+t(x,bot,"−",{fs:15,w:800,c:BL})}
+    const ch=P(0.5,0.2312),arw=P(0.6012,0.4342);
+    b+=pill(arw[0]+22,arw[1]-6,"концентрационен градиент",{a:"start",c:KV});
+    b+=ar([[ch[0]-40,top+6],[ch[0]-40,bot-12]],{c:BL,w:2.4})+pill(ch[0]-50,(top+bot)/2,"електрично привличане",{a:"end",c:BL});
+    const an=P(0.2265,0.6945);b+=lead([an[0]+70,an[1]+26],an)+pill(an[0]+72,an[1]+26,"белтъчни аниони A⁻",{a:"start",fs:11});
+    b+=t(W/2,vh+18,"E<tspan font-size=\"9\" dy=\"3\">K</tspan><tspan dy=\"-3\"> = −61 · log(140/4) ≈ −94 mV</tspan>",{fs:13,w:700});
+    return b},"Дифузионен потенциал на калия");
+  // ap, channels: трите състояния на волтаж-зависимия Na⁺ канал
+  F.nach=()=>PH("navgates",1600,700,{y0:0.06,y1:0.86,bot:40},(P,W,vh)=>{let b=side(8,16,"извън")+side(8,vh-8,"вътре");
+    [[0.2061,"покой","m затворена, h отворена"],[0.5,"активиран","Na⁺ нахлува"],[0.7939,"инактивиран","h запушва отвътре"]].forEach(([ax,a,c])=>{const x=P(ax,0)[0];b+=t(x,vh+14,a,{fs:12.5,w:700})+t(x,vh+29,c,{fs:11,c:MU})});
+    const m=P(0.1687,0.6157),h=P(0.8238,0.7042);b+=lead([m[0]-46,m[1]+12],m)+pill(m[0]-46,m[1]+12,"m",{fs:12});b+=lead([h[0]+46,h[1]+4],h)+pill(h[0]+46,h[1]+4,"h",{fs:12});
+    return b},"Трите състояния на волтаж-зависимия Na⁺ канал");
+  // channels: K⁺ канал в разрез, филтърът за избирателност
+  F.kch=()=>{const W=640,IW=380,IH=285,X=130,y0=0.03,vh=(1-y0)*IH,P=(ax,ay)=>[+(X+ax*IW).toFixed(1),+((ay-y0)*IH).toFixed(1)];
+   let b=`<image href="img/fig/kfilter.webp" x="${X}" y="${(-y0*IH).toFixed(1)}" width="${IW}" height="${IH}"/>`;
+   const f=P(0.5111,0.4682),ko=P(0.4237,0.1451),fd=P(0.5,0.52),mem=P(0.0938,0.5294);
+   b+=lead([X+IW+14,f[1]-6],[f[0]+12,f[1]-2])+tt(X+IW+20,f[1]-10,["филтър:","карбонилни","кислороди"],{fs:12.5,w:700,a:"start",lh:15,w2:400,c2:MU});
+   b+=lead([X+IW+14,ko[1]],[ko[0]+14,ko[1]])+tt(X+IW+20,ko[1]-4,["K⁺ с водна","обвивка"],{fs:12.5,w:700,a:"start",lh:15,w2:400,c2:MU});
+   b+=lead([X-14,fd[1]],[fd[0]-10,fd[1]])+tt(X-20,fd[1]-4,["K⁺","без вода"],{fs:12.5,w:700,a:"end",lh:15,w2:400,c2:MU});
+   b+=t(X-20,mem[1]+40,"липиден",{fs:11,a:"end",c:MU})+t(X-20,mem[1]+54,"двуслой",{fs:11,a:"end",c:MU});
+   b+=t(8,16,"извън",{fs:11.5,a:"start",c:MU,w:600})+t(8,vh-6,"вътре",{fs:11.5,a:"start",c:MU,w:600});
+   return S(W,Math.round(vh),b,"K⁺ канал в разрез: филтър за избирателност")};
+  // elecsyn: междуклетъчна връзка (gap junction)
+  F.gap=()=>PH("gapjx",1600,760,{y0:0.02,y1:0.97,bot:24},(P,W,vh)=>{let b=side(8,14,"клетка 1")+side(8,vh-6,"клетка 2");
+    const cx=P(0.8278,0.2223),g1=P(0.97,0.4428),g2=P(0.97,0.6155);b+=lead([cx[0]-40,14],cx)+pill(cx[0]-40,14,"конексон = 6 конексина",{a:"end",fs:11.5});
+    b+=ln(W-12,g1[1],W-12,g2[1],{c:"var(--ink)",w:1.4})+ln(W-18,g1[1],W-6,g1[1],{c:"var(--ink)",w:1.4})+ln(W-18,g2[1],W-6,g2[1],{c:"var(--ink)",w:1.4})+pill(W-22,(g1[1]+g2[1])/2,"2–4 nm",{a:"end",fs:11.5});
+    b+=t(W/2,vh+17,"йони и малки молекули минават направо от клетка в клетка",{fs:12,c:MU});
+    return b},"Междуклетъчна връзка: конексоните на две съседни клетки");
+  // nka: електрогенна стехиометрия — рендер на помпата + извод
+  F.nkaStoich=()=>{const W=520,IW=300,IH=250,y0=0.1,vh=(1-y0)*IH,P=(ax,ay)=>[+(ax*IW).toFixed(1),+((ay-y0)*IH).toFixed(1)];
+   let b=`<image href="img/fig/nka.webp" x="0" y="${(-y0*IH).toFixed(1)}" width="${IW}" height="${IH}"/>`;
+   const na=P(0.4408,0.1655),k=P(0.3544,0.6514),atp=P(0.5846,0.8978),al=P(0.3657,0.7826),be=P(0.6007,0.2894);
+   b+=t(56,34,"3 Na⁺",{fs:12.5,w:800,c:NA,a:"end"})+t(56,49,"навън",{fs:10.5,c:MU,a:"end"})+t(232,150,"2 K⁺",{fs:12.5,w:800,c:KV,a:"start"})+t(232,165,"навътре",{fs:10.5,c:MU,a:"start"});
+   b+=lead([atp[0]+56,atp[1]],atp)+pill(atp[0]+58,atp[1],"ATP",{a:"start",fs:11.5})+lead([al[0]-62,al[1]+18],al)+pill(al[0]-62,al[1]+18,"α",{fs:12.5})+lead([be[0]+60,be[1]-12],be)+pill(be[0]+60,be[1]-12,"β",{fs:12.5});
+   b+=t(322,30,"извън клетката",{fs:10.5,a:"start",c:MU})+t(322,vh-8,"в клетката",{fs:10.5,a:"start",c:MU});
+   b+=box(322,52,186,112,{f:"var(--chip)"})+tt(415,82,["нетно +1 заряд","навън на цикъл"],{fs:12.5,w:700,lh:16})+t(415,124,"≈ −4 mV",{fs:21,w:800,c:PR})+t(415,148,"електрогенен принос",{fs:10.5,c:MU});
+   return S(W,Math.round(vh),b,"Na⁺/K⁺-ATP-аза изнася 3 Na⁺ и внася 2 K⁺ — нетно +1 заряд навън, около −4 mV")};
+ })();
 
  /* ——— раздел I: още теоретични фигури (channels, transport, neuron3d) ——— */
  (()=>{const {S,t,tt,box,ln,ar,cr,pth}=BF._,F=BF,NA="#f76707",KV="#7950f2",CL="#4dabf7",CA="#74c0fc",INK="var(--ink)",MU="var(--muted)",GR="var(--grid)",PR="var(--pri)",HEAD="#ff8787";
