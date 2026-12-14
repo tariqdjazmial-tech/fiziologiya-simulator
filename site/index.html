@@ -725,7 +725,7 @@ function viewNeuron3D(main){
   <div class="card" style="padding:10px">
     <div class="btns"><button class="b primary" id="stim">Стимул</button><button class="b" id="rep">↻ Повтаряй: изкл.</button><button class="b" id="pause">${SVI.pause}Пауза</button><button class="b" id="myel">Миелин: изкл.</button><button class="b" id="rst">Нулирай</button><a class="b" href="#channels" style="text-decoration:none">Канали отблизо</a></div>
     <div id="w3" style="position:relative;width:100%;height:440px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at center,var(--chip),var(--bg))">
-      <canvas id="cN" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div id="lbN" style="position:absolute;inset:0;pointer-events:none"></div>
+      <canvas id="cN" style="width:100%;height:100%;display:block;touch-action:pan-y"></canvas><div id="lbN" style="position:absolute;inset:0;pointer-events:none"></div>
       <div id="load3" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)">Зареждане на 3D…</div>
     </div>
     <div class="legend" style="margin-top:8px"><span style="display:inline-flex;align-items:center;gap:6px">−80 mV <i style="width:160px;height:10px;background:linear-gradient(90deg,#6f7fd8,#d8a294 12.5%,#ff9a8a 33%,#ff4d6d 67%,#c8102e)"></i> +40 mV</span><span>покой ≈ −65 mV = цвят на тъканта</span><span>бял пръстен = сонда</span><span>t = <b id="tsim">0,0</b> ms</span></div>
@@ -739,7 +739,7 @@ function viewNeuron3D(main){
   <div class="card" style="padding:10px">
     <h3 style="margin:4px 0 8px">Мембраната на мястото на сондата</h3>
     <div id="w4" style="position:relative;width:100%;height:400px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,rgba(247,103,7,.08),rgba(247,103,7,.02) 45%,rgba(123,75,176,.03) 55%,rgba(123,75,176,.12))">
-      <canvas id="cM" style="width:100%;height:100%;display:block;touch-action:none"></canvas><div id="lbM" style="position:absolute;inset:0;pointer-events:none"></div>
+      <canvas id="cM" style="width:100%;height:100%;display:block;touch-action:pan-y"></canvas><div id="lbM" style="position:absolute;inset:0;pointer-events:none"></div>
       <div id="myelMsg" style="display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;max-width:90%">Интернодий: под миелина почти няма йонни канали. Токът минава пасивно до следващия възел.</div>
     </div>
     <div class="stats" id="gst" style="margin-top:10px"></div>
@@ -969,7 +969,7 @@ function viewChannels(main){
   <div class="card" style="padding:10px">
     <div class="btns"><button class="b primary" id="stim">Стимул</button><button class="b" id="pause">⏸︎ Пауза</button>
       <span class="small" style="align-self:center;margin-left:6px">Лупа:</span><button class="b" data-z="all">Цяла картина</button><button class="b" data-z="na">Na⁺ канал</button><button class="b" data-z="k">K⁺ канал</button><button class="b" data-z="leak">Изтичане</button><button class="b" data-z="pump">Помпа</button></div>
-    <canvas id="cv" style="width:100%;display:block;touch-action:none;border-radius:10px;background:var(--panel);border:1px solid var(--line)"></canvas>
+    <canvas id="cv" style="width:100%;display:block;touch-action:pan-y;border-radius:10px;background:var(--panel);border:1px solid var(--line)"></canvas>
     <div class="legend" style="margin-top:6px"><span><i style="background:#f76707;height:10px;width:10px;border-radius:50%"></i>Na⁺</span><span><i style="background:#9c36b5;height:10px;width:10px;border-radius:50%"></i>K⁺</span><span><i style="background:#e8590c"></i>химична сила</span><span><i style="background:#1c7ed6"></i>електрична сила</span><span><i style="background:${css("--ink")}"></i>нетна сила (V<sub>m</sub> − E)</span></div>
     <div class="stats" id="st"></div>
     <div class="note" id="phase"></div>
@@ -1183,7 +1183,7 @@ function show3DError(wrap,err){if(!wrap)return;const msg=String(err&&err.message
   l.innerHTML=`<b style="color:var(--ink)">${!window.THREE?"3D библиотеката не се зареди — провери интернет връзката.":noGL?"Браузърът не позволи още един 3D изглед (WebGL).":"3D сцената не успя да се изгради."}</b><span class="small">${noGL?"Затвори други раздели с 3D или презареди страницата.":""}</span><button class="b" type="button">Опитай отново</button><span class="small" style="opacity:.7;max-width:46ch">${msg.replace(/[<>&]/g,"").slice(0,160)}</span>`;
   l.querySelector("button").onclick=()=>{try{if(window.__fs)window.__fs.exit();route()}catch(e){location.reload()}}}
 function make3D(wrap,o){
-  const T=THREE;const cv=document.createElement("canvas");cv.style.cssText="width:100%;height:100%;display:block;touch-action:none";wrap.appendChild(cv);
+  const T=THREE;const cv=document.createElement("canvas");cv.style.cssText="width:100%;height:100%;display:block;touch-action:pan-y";wrap.appendChild(cv);
   const lb=document.createElement("div");lb.style.cssText="position:absolute;inset:0;pointer-events:none;overflow:hidden";wrap.appendChild(lb);
   const ren=new T.WebGLRenderer({canvas:cv,antialias:!LOWGPU,alpha:true,powerPreference:LOWGPU?"default":"high-performance"});ren.setPixelRatio(Math.min(LOWGPU?1.5:2,window.devicePixelRatio||1));
   {let lt=0;cv.addEventListener("webglcontextlost",e=>{e.preventDefault();clearTimeout(lt);lt=setTimeout(()=>{if(cv.isConnected&&!cv._gone)show3DError(cv.parentElement,new Error("WebGL context lost"))},2500)});cv.addEventListener("webglcontextrestored",()=>clearTimeout(lt))}
