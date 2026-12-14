@@ -57,8 +57,8 @@
     pds: L("Пендрин", "Pendrin"), idle: L("Почти неактивна", "Nearly inactive"),
     hNorm: L("× норма", "× normal"), mm: " mmol/L", nm: " nmol/L",
     sPH: L("pH на артериалната кръв", "Arterial pH"), sHCO: L("HCO₃⁻ в плазмата", "Plasma HCO₃⁻"), sCO2: L("Разтворен CO₂", "Dissolved CO₂"), sRat: L("HCO₃⁻ : CO₂", "HCO₃⁻ : CO₂"), sH: L("Свободен H⁺", "Free H⁺"), sAG: L("Анионна разлика", "Anion gap"), sCl: L("Cl⁻ в плазмата", "Plasma Cl⁻"),
-    sPco: L("P_CO₂ в артериалната кръв", "Arterial P_CO₂"), sHb: L("Хемоглобин", "Haemoglobin"), sBeta: L("Буферна сила (без HCO₃⁻)", "Non-bicarbonate buffer value"), sVA: L("Алвеоларна вентилация", "Alveolar ventilation"),
-    sResp: L("Дихателна компенсация", "Respiratory compensation"), sWin: L("Очакван P_CO₂ (Winter)", "Expected P_CO₂ (Winter)"), sRen: L("Бъбречна компенсация", "Renal compensation"), sBE: L("Излишък на основи", "Base excess"), sHrel: L("H⁺ спрямо нормата", "H⁺ relative to normal"),
+    sPco: L("PCO₂ в артериалната кръв", "Arterial PCO₂"), sHb: L("Хемоглобин", "Haemoglobin"), sBeta: L("Буферна сила (без HCO₃⁻)", "Non-bicarbonate buffer value"), sVA: L("Алвеоларна вентилация", "Alveolar ventilation"),
+    sResp: L("Дихателна компенсация", "Respiratory compensation"), sWin: L("Очакван PCO₂ (Winter)", "Expected PCO₂ (Winter)"), sRen: L("Бъбречна компенсация", "Renal compensation"), sBE: L("Излишък на основи", "Base excess"), sHrel: L("H⁺ спрямо нормата", "H⁺ relative to normal"),
     bU: " mmol/L·pH", hyper: L("хипервентилация", "hyperventilation"), hypo: L("хиповентилация", "hypoventilation"), none: L("няма", "none"), kept: L("задържан HCO₃⁻", "HCO₃⁻ retained"), lost: L("изхвърлен HCO₃⁻", "HCO₃⁻ excreted"),
     pumps: L("Помпи в мембраната", "Pumps in the membrane"), act: L("Клетка тип B", "Type B cell"), amm: L("Амониогенеза", "Ammoniagenesis"),
     lv0: L("базална", "basal"), lv1: L("повишена", "raised"), lv2: L("силно повишена", "strongly raised"), b0: L("почти неактивна", "nearly idle"), b1: L("активна", "active"), b2: L("силно активна", "highly active")
@@ -72,9 +72,9 @@
     ["Еритроцитът: карбоанхидраза и Cl⁻ обмен", "The red cell: carbonic anhydrase and the Cl⁻ shift", "Еритроцит", "Red cell", "Cl⁻ shift",
       "CO₂ влиза в еритроцита и <b>карбоанхидразата</b> го превръща в H₂CO₃ около 5000 пъти по-бързо. H⁺ се свързва с <b>хемоглобина</b> (буфер), а HCO₃⁻ излиза през band 3 срещу Cl⁻ — хлоридният обмен. Така ≈ 70 % от CO₂ се пренася като HCO₃⁻.",
       "CO₂ enters the red cell and <b>carbonic anhydrase</b> converts it to H₂CO₃ about 5000 times faster. H⁺ binds to <b>haemoglobin</b> (a buffer), while HCO₃⁻ leaves through band 3 in exchange for Cl⁻ — the chloride shift. In this way ≈ 70 % of CO₂ is carried as HCO₃⁻.", "Cl⁻ shift"],
-    ["Хеморецептори и дишане: P_CO₂", "Chemoreceptors and breathing: P_CO₂", "Дишане", "Breathing", "минути",
-      "H⁺ и CO₂ дразнят <b>централните хеморецептори</b> в продълговатия мозък и периферните в каротидните телца. При метаболитна ацидоза вентилацията расте и P_CO₂ пада (Кусмаул); при алкалоза дишането леко се потиска. Компенсацията е 50–75 % ефективна.",
-      "H⁺ and CO₂ stimulate the <b>central chemoreceptors</b> in the medulla and the peripheral ones in the carotid bodies. In metabolic acidosis ventilation rises and P_CO₂ falls (Kussmaul); in alkalosis breathing is slightly depressed. The compensation is 50–75 % effective.", "minutes"],
+    ["Хеморецептори и дишане: PCO₂", "Chemoreceptors and breathing: PCO₂", "Дишане", "Breathing", "минути",
+      "H⁺ и CO₂ дразнят <b>централните хеморецептори</b> в продълговатия мозък и периферните в каротидните телца. При метаболитна ацидоза вентилацията расте и PCO₂ пада (Кусмаул); при алкалоза дишането леко се потиска. Компенсацията е 50–75 % ефективна.",
+      "H⁺ and CO₂ stimulate the <b>central chemoreceptors</b> in the medulla and the peripheral ones in the carotid bodies. In metabolic acidosis ventilation rises and PCO₂ falls (Kussmaul); in alkalosis breathing is slightly depressed. The compensation is 50–75 % effective.", "minutes"],
     ["Проксимален тубул: връщане на HCO₃⁻", "Proximal tubule: reclaiming HCO₃⁻", "Проксимален", "Proximal", "80–90 %",
       "<b>NHE3</b> изнася H⁺ в лумена срещу Na⁺. H⁺ + филтриран HCO₃⁻ дават CO₂ и вода (карбоанхидраза IV); CO₂ влиза в клетката и пак става H⁺ + HCO₃⁻. HCO₃⁻ излиза към кръвта с <b>NBCe1</b>. Тук се връщат 80–90 % от филтрирания HCO₃⁻.",
       "<b>NHE3</b> exports H⁺ into the lumen in exchange for Na⁺. H⁺ + filtered HCO₃⁻ give CO₂ and water (carbonic anhydrase IV); CO₂ enters the cell and again becomes H⁺ + HCO₃⁻. HCO₃⁻ leaves to the blood through <b>NBCe1</b>. 80–90 % of the filtered HCO₃⁻ is reclaimed here.", "80–90 %"],
@@ -95,8 +95,8 @@
   const MZD = [
     L("В 3D: артериола в надлъжен разрез. Броят на частиците следва концентрациите: 5 частици на 3 mmol/L за Na⁺, Cl⁻, HCO₃⁻, CO₂ и неизмерените аниони (Na⁺ = Cl⁻ + HCO₃⁻ + A⁻). H⁺ е в nmol/L — в този мащаб не би се виждал; показана е 1 частица на 5 nmol/L. Оттенъкът на плазмата следва pH, броят на еритроцитите — хемоглобина.",
       "In 3D: an arteriole in longitudinal section. Particle numbers follow the concentrations: 5 particles per 3 mmol/L for Na⁺, Cl⁻, HCO₃⁻, CO₂ and the unmeasured anions (Na⁺ = Cl⁻ + HCO₃⁻ + A⁻). H⁺ is in nmol/L — at this scale it would be invisible; 1 particle per 5 nmol/L is shown. The plasma tint follows pH; the number of red cells follows haemoglobin."),
-    L("В 3D: еритроцит в разрез в тъканен капиляр. CO₂ идва от тъканта (поток ∝ P_CO₂), карбоанхидразата реагира: 1 CO₂ + 1 H₂O → 1 H⁺ + 1 HCO₃⁻. H⁺ каца върху хемоглобин (тетрамери ∝ Hb), HCO₃⁻ излиза през band 3, а 1 Cl⁻ влиза. Показани са ≈ 30 от ≈ 270 милиона молекули Hb; белтъците и мембраната са увеличени ≈ 80×.",
-      "In 3D: a red cell in section inside a tissue capillary. CO₂ arrives from the tissue (flux ∝ P_CO₂) and carbonic anhydrase reacts: 1 CO₂ + 1 H₂O → 1 H⁺ + 1 HCO₃⁻. H⁺ lands on haemoglobin (tetramers ∝ Hb), HCO₃⁻ leaves through band 3 and 1 Cl⁻ enters. About 30 of ≈ 270 million Hb molecules are shown; proteins and membrane are enlarged ≈ 80×."),
+    L("В 3D: еритроцит в разрез в тъканен капиляр. CO₂ идва от тъканта (поток ∝ PCO₂), карбоанхидразата реагира: 1 CO₂ + 1 H₂O → 1 H⁺ + 1 HCO₃⁻. H⁺ каца върху хемоглобин (тетрамери ∝ Hb), HCO₃⁻ излиза през band 3, а 1 Cl⁻ влиза. Показани са ≈ 30 от ≈ 270 милиона молекули Hb; белтъците и мембраната са увеличени ≈ 80×.",
+      "In 3D: a red cell in section inside a tissue capillary. CO₂ arrives from the tissue (flux ∝ PCO₂) and carbonic anhydrase reacts: 1 CO₂ + 1 H₂O → 1 H⁺ + 1 HCO₃⁻. H⁺ lands on haemoglobin (tetramers ∝ Hb), HCO₃⁻ leaves through band 3 and 1 Cl⁻ enters. About 30 of ≈ 270 million Hb molecules are shown; proteins and membrane are enlarged ≈ 80×."),
     L("В 3D: вентралната повърхност на продълговатия мозък и каротидното телце светят ∝ H⁺. Импулсите по n. IX вървят към ствола, а по n. phrenicus — към диафрагмата. Дълбочината и честотата на дишането и издишаният CO₂ следват алвеоларната вентилация. Каротидното телце е увеличено ≈ 3×.",
       "In 3D: the ventral surface of the medulla and the carotid body glow ∝ H⁺. Impulses travel along CN IX to the brainstem and along the phrenic nerve to the diaphragm. The depth and rate of breathing and the exhaled CO₂ follow alveolar ventilation. The carotid body is enlarged ≈ 3×."),
     L("В 3D: три проксимални клетки с четкова граница (луменът е горе, кръвта долу). За един цикъл на клетка: 3 Na⁺ влизат и 3 H⁺ излизат през NHE3; 3 HCO₃⁻ + 1 Na⁺ излизат през NBCe1; помпата изнася 3 Na⁺ срещу 2 K⁺. Скоростта следва филтрирания HCO₃⁻. NHE3 е нарисуван в основата на микровилите, а не по тях.",
@@ -439,7 +439,7 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
           seg(ctx, im.h, q.hT, ph, 0.42, 0.62, 1); seg(ctx, im.hco3, q.out, ph, 0.42, 0.82, 1); seg(ctx, im.cl, q.cl, ph, 0.5, 0.9, 1);
           if (rx !== caK[j] || st.t < 0.5) { caK[j] = rx; fset(ctx, F.ca, j, c.x, c.y, c.z, rx, 0, j * 1.1); } }
         fdone(F.ca);
-        // CO₂ от тъканта (поток ∝ P_CO₂) и йони в плазмата
+        // CO₂ от тъканта (поток ∝ PCO₂) и йони в плазмата
         for (let k = 0; k < bg.length; k++) run(ctx, im.co2, bg[k], clamp(3.2 * kp, 0, 9), t * 0.035 * clamp(kp, 0.4, 2), 1, 0.35, k + 11);
         const tt = t * 0.012; drift(ctx, im.cl, clamp(e.cl / 104 * 4, 0, 8), tt, -11.5, 11.5, 1.9, 3.7, -3, -0.4, 0.85, 3); drift(ctx, im.cl, clamp(e.cl / 104 * 3, 0, 6), tt, -11.5, 11.5, -3.8, -2.0, -3, -0.4, 0.85, 4);
         drift(ctx, im.hco3, clamp(e.hc / 24 * 2, 0, 5), tt, -11.5, 11.5, 1.9, 3.7, -3, -0.4, 1, 5); drift(ctx, im.hco3, clamp(e.hc / 24 * 2, 0, 5), tt, -11.5, 11.5, -3.8, -2.0, -3, -0.4, 1, 6);
@@ -797,7 +797,7 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     return { pH: fx(n(S.pH, 7.4), 2), hc: fx(n(S.hco3, 24), 1), co2: fx(n(S.CO2d, 1.2), 2), rat: fx(n(S.ratio, 20), 1) + " : 1", H: fx(n(S.H, 40), 0), ag: fx(n(S.ag, 12), 0), cl: fx(n(S.cl, 104), 0), na: fx(n(S.Na, 140), 0),
       pc: fx(n(S.PaCO2, 40), 0), hb: fx(n(S.p && S.p.hb, 15), 1), be: fx(n(S.beta, 25.25), 1), va: fx(n(S.VArel, 1), 2), hr: fx(n(S.Hrel, 1), 2), BE: sgn(n(S.BE, 0), 1), win: fx(n(S.winter, 44), 0), cmp: fx(n(S.p && S.p.comp, 0), 0),
       ren: Math.abs(ren) < 0.05 ? TT(TX.none) : sgn(ren, 1) + TX.mm + " (" + TT(ren > 0 ? TX.kept : TX.lost) + ")", rsp: Math.abs(rsp) < 0.5 ? TT(TX.none) : sgn(rsp, 0) + " mmHg (" + TT(rsp < 0 ? TX.hyper : TX.hypo) + ")",
-      renS: Math.abs(ren) < 0.05 ? "0" : sgn(ren, 1), rspS: Math.abs(rsp) < 0.5 ? "" : (rsp < 0 ? "↓ " : "↑ ") + "P_CO₂ " + sgn(rsp, 0) + " mmHg" };
+      renS: Math.abs(ren) < 0.05 ? "0" : sgn(ren, 1), rspS: Math.abs(rsp) < 0.5 ? "" : (rsp < 0 ? "↓ " : "↑ ") + "PCO₂ " + sgn(rsp, 0) + " mmHg" };
   }
   // визуалните индекси (амониогенеза, клетка B) не са числа от модела → показват се с думи
   const lvA = e => TT(!e || e.amm == null || e.amm < 1.15 ? TX.lv0 : e.amm < 2 ? TX.lv1 : TX.lv2), lvB = e => TT(!e || e.actB == null || e.actB < 0.15 ? TX.b0 : e.actB < 1 ? TX.b1 : TX.b2);
@@ -821,8 +821,8 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     const H = ctx.hud; if (!H || ctx.fr % 6) return;
     const nar = ctx.G.cv.clientWidth < 520, q = fmt(ctx, S), e = ctx.sc[3] && ctx.sc[3].st; let a = "", b = "";
     if (i === 0) { a = "pH " + q.pH + " · HCO₃⁻ " + q.hc + " : CO₂ " + q.co2 + " = " + q.rat; b = "Na⁺ " + q.na + " = Cl⁻ " + q.cl + " + HCO₃⁻ " + fx(num(S.hco3, 24), 0) + " + A⁻ " + q.ag; }
-    else if (i === 1) { a = "P_CO₂ " + q.pc + " mmHg · HCO₃⁻ " + q.hc + TX.mm; b = "Hb " + q.hb + " g/dL · β " + q.be + TX.bU; }
-    else if (i === 2) { a = "H⁺ " + q.hr + " × · " + TT(TX.sVA) + " " + q.va + " ×"; b = "P_CO₂ " + q.pc + " mmHg" + (q.rspS ? " · " + q.rspS : ""); }
+    else if (i === 1) { a = "PCO₂ " + q.pc + " mmHg · HCO₃⁻ " + q.hc + TX.mm; b = "Hb " + q.hb + " g/dL · β " + q.be + TX.bU; }
+    else if (i === 2) { a = "H⁺ " + q.hr + " × · " + TT(TX.sVA) + " " + q.va + " ×"; b = "PCO₂ " + q.pc + " mmHg" + (q.rspS ? " · " + q.rspS : ""); }
     else if (i === 3) { a = "HCO₃⁻ " + q.hc + TX.mm + " · pH " + q.pH; b = TT(TX.sRen) + ": " + q.renS + TX.mm; }
     else if (i === 4) { a = "H⁺ " + q.hr + " × · " + TT(TX.pumps) + " " + (e && e.nIns != null ? Math.min(4, Math.round(e.nIns)) : 2) + " / 4"; b = TT(TX.sRen) + ": " + q.renS + TX.mm; }
     else if (i === 5) { a = "H⁺ " + q.hr + " × · " + TT(TX.amm) + ": " + lvA(e); b = "pH " + q.pH + " · " + TT(TX.sRen) + ": " + q.renS + TX.mm; }
