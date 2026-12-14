@@ -18,7 +18,7 @@
    S1K.ions(T,kind,n,{shell,scale}) → InstancedMesh с .put([{x,y,z,s}]) (като MK.pool, без заделяне на памет в кадъра).
         Форма по вид: Na⁺ малка сфера, K⁺ по-голяма сфера, Cl⁻ сфера с вдлъбнат пояс (анион), Ca²⁺/Mg²⁺ сфера с двоен пръстен (2+).
         shell:true добавя бледа хидратна обвивка (im.shell), която се мести заедно с йоните.
-   S1K.protein(T,url,{s,ry,pore:{hex|ion,r,y0,y1,x,z},sites:[[x,y,z,hex,r]],fallback:{r,h,n}})
+   S1K.protein(T,url|[url…],{s,ry,pore:{hex|ion,r,y0,y1,x,z},sites:[[x,y,z,hex,r]],fallback:{r,h,n,seg,rad,off,a0,lump}})
         → Group; реалната PDB повърхност (MK.loadMesh) в неутрална глина с AO по върховете; пората е оцветена в цвета на йона.
         userData.setGate(u 0..1) (графит → цвят на йона, тапата се свива), userData.setSite(i,a 0..1), userData.ready.
         В режим „Опростен“ (MK.real=false) остава схематичното тяло (същите цветове и същите setGate/setSite).
@@ -221,8 +221,14 @@
     // схематично тяло (режим „Опростен“ и докато PDB се зарежда): n субединици около оста
     const sch = new T.Group();
     for (let k = 0; k < fb.n; k++) {
-      const a = k / fb.n * Math.PI * 2 + 0.4, ge = new T.SphereGeometry(1, low ? 14 : 22, low ? 10 : 16), rr = fb.r * 0.62;
-      ge.scale(rr, fb.h / 2, rr); ge.translate(Math.cos(a) * fb.r * 0.58 + (P ? P.x : 0), 0, Math.sin(a) * fb.r * 0.58 + (P ? P.z : 0));
+      // по избор: fb.seg [w,h] (гладкост), fb.rad / fb.off (радиус и отместване на субединицата, × r), fb.a0 (начален ъгъл), fb.lump (неравна „молекулна“ повърхност, nm)
+      const sg = fb.seg || [low ? 14 : 22, low ? 10 : 16], a = k / fb.n * Math.PI * 2 + (fb.a0 != null ? fb.a0 : 0.4), ge = new T.SphereGeometry(1, sg[0], sg[1]), rr = fb.r * (fb.rad || 0.62), of = fb.r * (fb.off || 0.58);
+      ge.scale(rr, fb.h / 2, rr);
+      if (fb.lump) { ge.computeVertexNormals(); const q = ge.attributes.position, nn = ge.attributes.normal, f = 1.55, ph = k * 1.7;
+        for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), d = fb.lump * (Math.sin(x * f + ph) * Math.cos(y * f * 1.3 - z * f) + 0.62 * Math.sin(y * f * 2.3 + z * f * 1.9 + ph) + 0.42 * Math.cos(x * f * 3.1 - y * f * 2.7 + z * f * 3.7) + 0.22 * Math.sin((x + y - z) * f * 5.3 + ph) + 1.5 * Math.sin(y * 0.62 + ph * 2.3) * Math.cos((x - z) * 0.5 + ph));   // последният член: едра, различна за всяка субединица деформация
+          q.setXYZ(i, x + nn.getX(i) * d, y + nn.getY(i) * d, z + nn.getZ(i) * d); }
+        ge.computeVertexNormals(); }
+      ge.translate(Math.cos(a) * of + (P ? P.x : 0), 0, Math.sin(a) * of + (P ? P.z : 0));
       sch.add(new T.Mesh(paint(T, ge, P), bm));
     }
     g.add(sch); U.schema = sch;
@@ -250,10 +256,13 @@
     U.setSite = (i, a) => { const me = U.sites[i]; if (!me) return; a = Math.min(1, Math.max(0, a)); me.material.opacity = 0.22 + 0.5 * a; me.material.emissiveIntensity = 0.35 * a; };
     g.userData = U;
     if (url && HAS && MK.real && MK.loadMesh) {
-      MK.loadMesh(T, url).then(g0 => {
+      // url може да е масив (многочастна структура, напр. k2p_a + k2p_b): всяка част е отделна мрежа със същата боя; ready след последната
+      const urls = Array.isArray(url) ? url : [url]; let left = urls.length, topY = -1e9; U.parts = [];
+      urls.forEach(u1 => MK.loadMesh(T, u1).then(g0 => {
         if (U.dead || !g0) return; const ge = g0.clone(); if (s !== 1) ge.scale(s, s, s); if (o.ry) ge.rotateY(o.ry);
-        const me = new T.Mesh(paint(T, outward(ge), P), bm); if (P && ge.userData.poreTop != null) U.setMouth(ge.userData.poreTop - P.r * 0.5); me.userData.prot = true; g.add(me); sch.visible = false; U.body = me; U.ready = true; if (o.onReady) o.onReady(g);
-      }).catch(e => console.warn("S1K.protein", url, e && e.message));
+        const me = new T.Mesh(paint(T, outward(ge), P), bm); if (P && ge.userData.poreTop != null) topY = Math.max(topY, ge.userData.poreTop); me.userData.prot = true; me.visible = false; g.add(me); U.parts.push(me);
+        if (--left === 0) { if (P && topY > -1e8) U.setMouth(topY - P.r * 0.5); U.parts.forEach(x => (x.visible = true)); sch.visible = false; U.body = U.parts[0]; U.ready = true; if (o.onReady) o.onReady(g); }
+      }).catch(e => console.warn("S1K.protein", u1, e && e.message)));
     }
     return g;
   }
@@ -326,5 +335,5 @@
     if (HAS && MK._bil) MK._bil = MK._bil.filter(b => b !== root && !b.userData.dead);
   }
 
-  window.S1K = { C, ION, env, clip, mat, wet, membrane, ions, protein, arrow, flow, text, scale, leaders, legend, dispose, version: 1 };
+  window.S1K = { C, ION, env, clip, mat, wet, membrane, ions, protein, arrow, flow, text, scale, leaders, legend, dispose, version: 2 };
 })();
