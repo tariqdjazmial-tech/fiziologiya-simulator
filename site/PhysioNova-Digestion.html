@@ -23,8 +23,73 @@ body.play article{top:auto;bottom:12%;transform:none}
 body.play h1{font-size:clamp(32px,4.7vw,72px);margin:10px 0}
 @media(max-aspect-ratio:1/1){article{top:auto;bottom:16%;transform:none;right:4%}h1{font-size:clamp(36px,8.7vw,70px);margin:9px 0}footer{bottom:4%}body.play article{bottom:10%}small{font-size:10px}}
 @media(max-height:500px){article{top:48%}h1{font-size:32px;margin:6px 0}p{font-size:14px;max-width:21em}footer{bottom:3%}header{top:2%}}
+
+#ov:not(.ready) .skip,#ov.zoom .skip{color:#1D1D1F;background:rgba(255,255,255,.6);border-color:rgba(29,29,31,.14)}
+#ov .pre{position:absolute;inset:0;display:grid;place-items:center;font:600 13px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#5E5E63;transition:opacity .6s}
+#ov.ready .pre{opacity:0}
+#ov .side{text-shadow:0 2px 18px rgba(0,0,0,.85);position:absolute;top:50%;transform:translate(0,-50%);max-width:min(30vw,340px);opacity:0;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#ov .side.l{left:max(28px,env(safe-area-inset-left,0px))}
+#ov .side.r{right:max(28px,env(safe-area-inset-right,0px));text-align:right}
+#ov.texts .side{opacity:1}
+#ov.zoom .side{opacity:0}
+#ov .side small{display:block;font:600 11.5px/1.2 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ff4d5a;margin-bottom:12px}
+#ov .side b{display:block;font-weight:800;font-size:clamp(26px,3.2vw,44px);line-height:1.02;letter-spacing:-.02em;color:#f3f1ec;text-wrap:balance}
+#ov .side span{display:block;margin-top:12px;font:400 15px/1.45 system-ui,sans-serif;color:#c3c8c4}
+#ov .mon{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom,0px));width:min(760px,calc(100% - 40px));height:110px;transform:translate(-50%,40px);opacity:0;
+  background:rgba(14,15,17,.72);border:1px solid rgba(255,255,255,.12);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1),width 1.2s cubic-bezier(.6,0,.2,1),height 1.2s cubic-bezier(.6,0,.2,1),bottom 1.2s cubic-bezier(.6,0,.2,1),border-color 1s,background 1s}
+#ov.ecg .mon{opacity:1;transform:translate(-50%,0)}
+#ov.zoom .mon{bottom:calc(50% - 21vh);width:100%;height:42vh;border-color:transparent;background:transparent;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+#ov.zoom .mon{transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1),width 1.2s cubic-bezier(.6,0,.2,1),height 1.2s cubic-bezier(.6,0,.2,1),bottom 1.2s cubic-bezier(.6,0,.2,1),border-color .25s,background .25s} /* без сив правоъгълник при зуума */
+#ov .mon canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov .mon .lab{position:absolute;left:12px;top:9px;font:600 11px/1 ui-monospace,monospace;letter-spacing:.12em;color:#ff4d5a;opacity:.85;transition:opacity .6s}
+#ov.zoom .mon .lab{opacity:0}
+#ov .brandx{position:absolute;left:0;right:0;top:calc(50% - 21vh - 10px);transform:translateY(-100%);text-align:center;opacity:0;transition:opacity .9s ease .5s}
+#ov .brandx b{display:block;font-weight:800;font-size:clamp(44px,8vw,104px);letter-spacing:-.03em;color:#1D1D1F;line-height:1}
+#ov .brandx b i{font-style:normal;color:#C8102E}
+#ov .brandx span{display:block;margin-top:12px;font:600 12px/1 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#5E5E63}
+#ov.zoom .brandx{opacity:1}
+#ov .load{position:absolute;left:50%;top:calc(50% + 21vh + 26px);transform:translateX(-50%);width:min(320px,70vw);opacity:0;transition:opacity .6s ease .8s;text-align:center;font:500 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5E5E63}
+#ov .load i{display:block;height:2px;margin-top:12px;background:rgba(29,29,31,.12);overflow:hidden;border-radius:2px}
+#ov .load i::after{content:"";display:block;height:100%;width:var(--lp,0%);background:#C8102E;transition:width .25s linear}
+#ov.zoom .load{opacity:1}
+#ov .hint{position:absolute;left:50%;bottom:calc(max(26px,env(safe-area-inset-bottom,0px)) + 40px);transform:translateX(-50%);opacity:0;transition:opacity .8s,bottom .8s;
+  font:600 12px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e9ece8;border:0;background:none;cursor:pointer;padding:12px 16px;min-height:44px;pointer-events:none;white-space:nowrap}
+#ov .hint span{display:inline-block;animation:hxb 1.6s ease-in-out infinite}
+@keyframes hxb{50%{transform:translateY(5px)}}
+#ov.hinted .hint{opacity:.9;pointer-events:auto}
+#ov.ecg .hint{bottom:calc(max(26px,env(safe-area-inset-bottom,0px)) + 124px)}
+#ov.zoom .hint{opacity:0;pointer-events:none}
+#ov .skip{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));font:600 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#cfd4cf;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:12px 16px;min-height:44px;cursor:pointer}
+#ov .skip:focus-visible,#ov .hint:focus-visible{outline:2px solid #ff4d5a;outline-offset:3px}
+#ov .cr{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:max(16px,env(safe-area-inset-top,0px));font:500 10px/1.35 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a918c;max-width:52ch;opacity:0;transition:opacity .6s}
+#ov .cr a{color:inherit}
+#ov.crok .cr{opacity:1}
+#ov.zoom .cr{opacity:0}
+@media (max-width:700px){
+  #ov .side{top:auto;transform:none!important;max-width:none;left:20px!important;right:20px!important;text-align:left!important}
+  #ov .side.l{top:max(64px,calc(env(safe-area-inset-top,0px) + 52px))}
+  #ov .side.r{display:none}
+  #ov .side b{font-size:28px}
+  #ov .mon{height:90px}
+  #ov .hint{bottom:calc(max(26px,env(safe-area-inset-bottom,0px)) + 34px)}
+  #ov.zoom .mon{bottom:calc(50% - 15vh);height:30vh}
+  #ov .cr{top:auto;bottom:6px;left:20px;font-size:9px}
+  #ov .brandx{top:calc(50% - 15vh - 10px)}#ov .load{top:calc(50% + 15vh + 22px)}#ov.ecg .hint{bottom:calc(max(26px,env(safe-area-inset-bottom,0px)) + 100px)}
+}
+@media (prefers-reduced-motion:reduce){#ov .hint span{animation:none}}
+
+#ov{position:fixed;inset:0;pointer-events:none;color:#eef0ee;font-family:Commissioner,sans-serif}
+#ov button{pointer-events:auto}
+#ov::before{content:"";position:absolute;inset:0;opacity:1;transition:opacity .8s ease;background:radial-gradient(120% 80% at 20% 0%,#FBFBFC 0%,rgba(251,251,252,0) 55%),linear-gradient(115deg,#D9DCE0 0%,#F4F5F6 28%,#C9CDD2 46%,#EEF0F2 64%,#D3D7DB 82%,#F6F7F8 100%)}
+#ov.ready::before{opacity:0}#ov.ready.zoom::before{opacity:1}
+#ov .pre{background:none}
+#ov .side b{font-family:Piazzolla,serif;font-weight:700}
+#ov.zoom .skip{display:none}
+header,article,footer,#pre,#progress{display:none!important}
 </style>
-<body><canvas></canvas><div id="shade"></div>
+<body><canvas></canvas><div id="shade"></div><div id="ov" lang="en"><div class="pre">Preparing the digestive tract…</div><div class="side l"></div><div class="side r"></div><div class="mon"><canvas aria-hidden="true"></canvas><span class="lab">ECG · II · 25 mm/s</span></div><div class="brandx"><b>Physio<i>Nova</i></b><span>Physiology simulator</span></div><div class="load">Opening the home page<i></i></div><button class="hint" type="button"><em>Scroll to look inside</em> <span>↓</span></button><button class="skip" type="button">Skip</button><div class="cr">Anatomy — <a href="https://github.com/Kevin-Mattheus-Moerman/BodyParts3D" target="_blank" rel="noopener">BodyParts3D, © DBCLS</a>, CC BY-SA 2.1 JP · Head — MakeHuman, CC0</div></div>
 <header><span>Physio<b>Nova</b></span><div><button hidden id="pause">Pause</button> <button id="skip">Skip</button></div></header>
 <article aria-live="polite"><small>Digestive system</small><h1>Inside<br>digestion</h1><p></p></article>
 <footer><button id="go">Scroll to open　↓</button></footer><div id="progress"></div>
@@ -42,27 +107,34 @@ body.play h1{font-size:clamp(32px,4.7vw,72px);margin:10px 0}
 'use strict';
 const $=s=>document.querySelector(s), T=THREE, V=T.Vector3;
 let ready=false,playing=false,done=false,paused=false,t=0,raf,prev,sceneNo=-1;
-const embedded=parent!==window, duration=17.37;
+const embedded=parent!==window, duration=17.37, reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function notify(msg){if(embedded)parent.postMessage('physionova:intro-'+msg,location.origin==='null'?'*':location.origin)}
+const ov=$('#ov'),setC=(c,on=true)=>ov.classList.toggle(c,on),SP=1.6;
+let zooming=false;
+function enter(){
+ if(zooming||done)return;zooming=true;setC('hinted',false);setC('texts',false);setC('ecg');setC('zoom');
+ const t0=performance.now(),D=reduceM?700:1700;
+ (function tick(){const k=Math.min(1,(performance.now()-t0)/D);ov.querySelector('.load').style.setProperty('--lp',Math.round(k*100)+'%');if(k<1&&!done)requestAnimationFrame(tick);else end()})();
+}
 function end(){
  if(done)return;
  done=true;cancelAnimationFrame(raf);
  $('#pre').style.opacity=0;$('#out').style.visibility='visible';$('#out').style.opacity=1;
  $('header').inert=$('footer').inert=true;
- if(embedded){$('#again').hidden=true;setTimeout(()=>notify('complete'),650)}else $('#again').focus();
+ if(embedded){$('#again').hidden=true;notify('complete')}else{$('#out').style.zIndex=5;$('#again').focus()}
 }
 $('#again').onclick=()=>{
  if(!ready){location.reload();return}
- done=paused=playing=false;t=0;prev=0;
+ done=paused=playing=zooming=false;t=0;prev=0;ov.className='ready crok hinted';window.__digReset&&__digReset();
  document.body.className='';$('#go').hidden=false;$('#pause').hidden=true;$('#pause').textContent='Pause';
  $('#out').style.visibility='hidden';$('#out').style.opacity=0;
  $('header').inert=$('footer').inert=false;$('#go').focus();restart();
 };
 let restart;
-$('#skip').onclick=end;
+$('#skip').onclick=end;ov.querySelector('.skip').onclick=end;ov.querySelector('.hint').onclick=()=>playing?(sceneNo>=5&&enter()):start();
 function start(){
  if(done||!ready||playing)return;
- playing=true;document.body.className='play';$('#go').hidden=true;$('#pause').hidden=false;
+ playing=true;document.body.className='play';$('#go').hidden=true;$('#pause').hidden=false;setC('hinted',false);
 }
 function toggle(){if(!playing||done)return;paused=!paused;$('#pause').textContent=paused?'Resume':'Pause'}
 $('#pause').onclick=toggle;
@@ -73,8 +145,8 @@ onpointerdown=e=>{touchY=e.clientY};
 onpointermove=e=>{dx=e.clientX/innerWidth-.5;dy=e.clientY/innerHeight-.5;if(e.buttons&&touchY-e.clientY>26)start()};
 addEventListener('touchstart',e=>touchY=e.touches[0].clientY,{passive:true});
 addEventListener('touchmove',e=>{if(touchY-e.touches[0].clientY>26)start()},{passive:true});
-onwheel=e=>{if(e.deltaY>0)start()};
-onkeydown=e=>{if(e.key==='Escape')end();if(e.key==='ArrowDown')start();if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();playing?toggle():start()}};
+onwheel=e=>{if(e.deltaY>0){if(playing&&sceneNo>=5)enter();else start()}};
+onkeydown=e=>{if(e.key==='Escape')end();if(e.key==='ArrowDown'){if(playing&&sceneNo>=5)enter();else start()}if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();playing?toggle():start()}};
 function init(){
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const low=innerWidth<900||navigator.hardwareConcurrency<=4;
@@ -451,17 +523,39 @@ const copy=[
  ['Stomach','Gastric juice','Acid and the enzyme pepsin help digest proteins.'],
  ['Stomach','Mixing','Muscle contractions mix food with gastric juice.']
 ];
+const TXT=[
+ [["Digestive system","Food starts its journey","The GI tract is a muscular tube about 9 m long, run by smooth muscle and the enteric nervous system."],["Mastication","Chewing builds the bolus","Saliva, about 1–1.5 L a day at pH 6–7, moistens food; its α-amylase starts digesting starch."]],
+ [["Oral cavity","Swallowing","The tongue pushes the bolus back into the pharynx: the voluntary stage hands over to a reflex."],["Pharyngeal stage","The airway closes","The soft palate seals the nose, the epiglottis covers the larynx and breathing stops for a moment."]],
+ [["Esophagus","Peristalsis","A ring of contraction travels down the 25 cm esophagus and pushes the bolus toward the stomach."],["Primary wave","About 8–10 seconds","The wave moves at 3–4 cm/s. If food sticks, local stretch starts a secondary wave."]],
+ [["Gastroesophageal junction","The gateway","The lower esophageal sphincter relaxes ahead of the wave and lets the bolus pass."],["Lower sphincter","Tone of about 30 mmHg","Between swallows it stays closed and keeps acid gastric juice out of the esophagus."]],
+ [["Stomach","Gastric juice","Parietal cells secrete hydrochloric acid at pH about 0.8; the stomach makes about 1.5 L of juice a day."],["Pepsin","Acid starts protein digestion","Chief cells release pepsinogen; acid turns it into pepsin, active at pH 1.8–3.5."]],
+ [["Stomach","Mixing","Constrictor waves every 15–20 s sweep toward the antrum and mix food with gastric juice into chyme."],["Pyloric pump","Chyme leaves a little at a time","Strong antral peristalsis squirts a few millilitres through the pylorus into the duodenum."]]];
+let txtKey=null;
+function hintText(k){ov.querySelector('.hint em').textContent=k>=5?'Scroll to enter':'Scroll to look inside';setC('hinted',!zooming&&(!playing||k>=5))}
+function setText(k){if(txtKey===k)return;txtKey=k;setC('texts',false);setTimeout(()=>{if(txtKey!==k||zooming)return;const [l,r]=TXT[k];
+ ov.querySelector('.side.l').innerHTML=`<small>${l[0]}</small><b>${l[1]}</b><span>${l[2]}</span>`;ov.querySelector('.side.r').innerHTML=`<small>${r[0]}</small><b>${r[1]}</b><span>${r[2]}</span>`;setC('texts')},playing?260:0)}
 function caption(k){
- if(sceneNo===k)return;sceneNo=k;
- $('article small').textContent=copy[k][0];$('article h1').innerHTML=copy[k][1];$('article p').textContent=copy[k][2];
+ if(sceneNo===k)return;sceneNo=k;setText(k);hintText(k);if(k>=5)setC('ecg');
 }
+/* ECG monitor (same as the other intros) */
+const ec=ov.querySelector('.mon canvas'),ex=ec.getContext('2d');let ew=0,eh=0,ecX=0,ecLastY=null,ecT=0,ecRaf=0,ecPrev=0;
+function ecSize(){const b=ec.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);ew=Math.max(1,b.width);eh=Math.max(1,b.height);ec.width=ew*d;ec.height=eh*d;ex.setTransform(d,0,0,d,0,0);ex.clearRect(0,0,ew,eh);ecX=0;ecLastY=null}
+new ResizeObserver(ecSize).observe(ec);
+const g1=(p,m,s,a)=>a*Math.exp(-((p-m)*(p-m))/(2*s*s));
+function ecgV(t){const T=60/72,p=((t%T)+T)%T/T;return g1(p,.10,.025,.13)+g1(p,.185,.008,-.12)+g1(p,.21,.010,1)+g1(p,.235,.010,-.27)+g1(p,.46,.045,.32)-.15}
+function ecDraw(dt){if(!ew)return;const pxs=Math.max(150,ew/2.6);let adv=pxs*dt;const amp=eh*.34,base=eh*.58;ex.lineJoin=ex.lineCap='round';
+ while(adv>0){const st=Math.min(adv,1.5);adv-=st;ecT+=st/pxs;const x0=ecX;ecX+=st;if(ecX>ew){ecX=0;ecLastY=null;continue}
+  ex.clearRect(ecX,0,Math.min(28,ew-ecX)+1,eh);const y=base-ecgV(ecT)*amp;
+  if(ecLastY!=null){ex.strokeStyle='#ff4d5a';ex.lineWidth=Math.max(1.6,eh/70);ex.shadowColor='rgba(255,77,90,.6)';ex.shadowBlur=6;ex.beginPath();ex.moveTo(x0,ecLastY);ex.lineTo(ecX,y);ex.stroke();ex.shadowBlur=0}ecLastY=y}}
+function ecLoop(){cancelAnimationFrame(ecRaf);ecPrev=0;(function f(now){if(done)return;const dt=ecPrev?Math.min(.05,(now-ecPrev)/1000):0;ecPrev=now;if(ov.classList.contains('ecg'))ecDraw(dt);ecRaf=requestAnimationFrame(f)})(performance.now())}
+ecLoop();window.__digReset=()=>{txtKey=null;sceneNo=-1;ecLoop()};
 let elapsed=0;
 function frame(now){
  if(done)return;
  const dt=prev?Math.min(.1,(now-prev)/1000):0;prev=now;
  if(paused){raf=requestAnimationFrame(frame);return}
- if(!document.hidden){elapsed+=reduce?0:dt;if(playing)t+=dt}
- if(t>=duration){end();return}
+ if(!document.hidden){elapsed+=reduce?0:dt;if(playing&&!zooming)t+=dt*SP}
+ if(t>=duration-.45&&!zooming)enter();if(t>=duration)t=duration;
  const open=reduce?Number(playing):smooth(t/1.18);
  openJaw(open);wet.visible=open>0;
  const q=Math.max(0,t-1.37);
@@ -501,12 +595,12 @@ function frame(now){
   aim.set(offset,portrait?-1.38:0,0);
   light.position.set(1,1.4,3.8);light.distance=8;light.intensity=.78;
  }
- const fade=Math.min(1,Math.abs(q-13)*3.9,(duration-t)*2);
+ const fade=Math.min(1,Math.abs(q-13)*3.9);
  $('canvas').style.opacity=fade;
  $('article').style.opacity=playing&&t<1.37?1-smooth(t/.45):playing?Math.min(fade,smooth(q*3),...[4.2,7.1,8.95].map(n=>smooth(abs(q-n)*4))):1;
  $('#progress').style.transform='scaleX('+t/duration+')';
  cam.lookAt(aim);if(scene)optics();r.render(scenes[scene],cam);
- if(!ready){ready=true;$('#pre').style.opacity=0;notify('ready')}
+ if(!ready){ready=true;$('#pre').style.opacity=0;setC('ready');setC('crok');caption(0);notify('ready')}
  raf=requestAnimationFrame(frame);
 }
 r.domElement.addEventListener('webglcontextlost',end);
