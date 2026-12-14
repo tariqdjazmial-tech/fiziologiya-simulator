@@ -22,7 +22,7 @@ window.PHYS_SECTIONS = [
   "respreg-3d", "respreg",
   "gfr-3d", "gfr", "tubule-3d", "tubule",
   "volreg-3d", "volreg",
-  "energy-3d", "energy",
+  "energy-3d", "energy", "thermo-3d", "thermo",
 ].concat(window.__SECTIONS_EXTRA || []); // __SECTIONS_EXTRA: само за тест (addInitScript), преди темата да се включи за всички
 (function () {
   "use strict";
