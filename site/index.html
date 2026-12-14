@@ -3929,7 +3929,7 @@ const MK={
     const sg=o.seg||(LOWGPU?[6,4]:[10,7]),hm=new T.InstancedMesh(new T.SphereGeometry(0.43,sg[0],sg[1]),MK.mat(T,0xffffff,{roughness:0.35,clearcoat:0.5}),H.length);const m=new T.Matrix4(),c=new T.Color();
     const pal=o.pal||[[0xf0a39b,0xf3b6ad,0xe58f88],[0xf0a39b,0xd8807b,0xf3b6ad]];
     H.forEach((h,i)=>{m.makeTranslation(h[0],h[1],h[2]);hm.setMatrixAt(i,m);const p=pal[h[3]>0?0:1];c.copy(LIN(T,p[i%p.length]));hm.setColorAt(i,c)});g.add(hm);
-    const tm=new T.InstancedMesh(new T.CylinderGeometry(0.11,0.09,1.55,LOWGPU?3:5,1,true),MK.mat(T,o.tail||0xf3e6c4,{roughness:0.7,clearcoat:0}),Tl.length);
+    const tm=new T.InstancedMesh(new T.CylinderGeometry(0.11,0.09,1.55,LOWGPU?3:5,1,true),MK.mat(T,o.tail||0xc48e8c,{roughness:0.7,clearcoat:0}),Tl.length);
     Tl.forEach((t,i)=>{m.makeTranslation(t[0],t[1]*1.0,t[2]);tm.setMatrixAt(i,m)});g.add(tm);g.userData={heads:hm,tails:tm};(MK._bil=MK._bil||[]).push(g);return g},
   // белтъчна повърхност от метатопки: balls=[[x,y,z,r,hex?]]
   blob(T,balls,o={}){const res=o.res||44;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];balls.forEach(b=>{for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],b[k]-b[3]*1.8);mx[k]=Math.max(mx[k],b[k]+b[3]*1.8)}});
