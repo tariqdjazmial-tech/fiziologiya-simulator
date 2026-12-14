@@ -150,7 +150,12 @@ table.t th{color:var(--muted);font-weight:600;font-size:13px}
 .exp .opts{display:flex;flex-direction:column;gap:6px}
 .exp .opts button{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:9px 12px;font:inherit;font-size:15px;cursor:pointer}
 .exp .opts button:hover{border-color:var(--ink)}
-.exp .opts button.right{border-color:var(--accent3);background:var(--shade3)}
+.exp .opts button.right{border-color:var(--ok,#0A60D6);background:var(--ok-50,rgba(10,96,214,.10))}
+.exp .opts button[data-l]::before{content:attr(data-l);display:inline-block;min-width:1.5em;font-weight:700;color:inherit;opacity:.7}
+.exp .whys{display:none;margin-top:8px;font-size:14px}.exp.done .whys{display:block}
+.exp .whys .wy{border-left:3px solid var(--ok,#0A60D6);padding:3px 10px;margin:6px 0}.exp .whys .wy.bad{border-left-color:var(--err,#C2410C)}
+.exp .whys .wl{font-weight:650;font-size:13px;color:var(--muted)}.exp .whys .wl[data-l]:not([data-l=""])::before{content:attr(data-l) " · "}
+.exp .qstg{margin-top:8px}
 .exp .opts button.wrong{border-color:var(--accent);background:var(--shade2)}
 .exp .expl{display:none;margin-top:8px;font-size:14px}
 .exp.done .expl{display:block}
@@ -393,20 +398,37 @@ function slider(parent,o,onchange){
   return {get:()=>+inp.value,set:v=>{inp.value=v;show()}};
 }
 
-/* Експерименти с предсказване */
-function experiments(parent,list,key,apply,label="Експеримент"){
-  const done=store.get("exp_"+key,{});
+/* Тестов формат (общ за TESTS, __EXTRA_EXP и експериментите):
+   {q, opts:[...], a, expl (или стар e), why?:[по един ред на опция], lvl?:"R|U|A", stg?:N}
+   opts може да са и обекти {t, why}. a и why са по ОРИГИНАЛНИЯ ред; при показване отговорите се разбъркват,
+   етикетите А/Б/В/Г са по позиция, в store се пази оригиналният индекс (съвместимо с expStats). */
+const QLBL=()=>window.PHYS_LANG==="en"?"ABCDEFGH":"АБВГДЕЖЗ";
+const qTxt=o=>o&&typeof o==="object"?o.t:o;
+const qWhy=(q,j)=>{const o=q.opts[j];return (q.why&&q.why[j])||(o&&typeof o==="object"&&o.why)||""};
+const qExpl=q=>q.expl!=null?q.expl:(q.e||"");
+function qOrder(n,shuf){const o=[...Array(n).keys()];if(shuf)for(let i=n-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[o[i],o[k]]=[o[k],o[i]]}return o}
+function qEN(){const E=window.__EN;if(E&&!E["Защо е верен"])Object.assign(E,{"Защо е верен":"Why it is right","Защо е грешен твоят отговор":"Why your answer is wrong","Виж в 3D":"See in 3D"})}  // en.js се зарежда по-късно и заменя __EN, затова се добавя при показване
+function qWhyHTML(q,pos,chosen){const L=QLBL(),ra=pos.indexOf(q.a),rc=pos.indexOf(chosen);let h="";
+  if(chosen!==q.a&&qWhy(q,chosen))h+=`<div class="wy bad"><div class="wl" data-l="${L[rc]||""}">Защо е грешен твоят отговор</div><div class="wt">${qWhy(q,chosen)}</div></div>`;
+  if(qWhy(q,q.a))h+=`<div class="wy"><div class="wl" data-l="${L[ra]||""}">Защо е верен</div><div class="wt">${qWhy(q,q.a)}</div></div>`;
+  return h}
+function qStgBtn(q,key){if(!q.stg||!key)return null;const b=el("button",{class:"b qstg"},"Виж в 3D");
+  b.onclick=()=>{const t=document.querySelector('.booktabs [data-tab="sim"]');if(t)t.click();let n=0;const go=()=>{const g=window.__stg&&window.__stg[key];if(g&&g.go){g.go(q.stg-1);const w=document.getElementById("simBody");if(w)w.scrollIntoView({behavior:"smooth",block:"start"})}else if(++n<30)setTimeout(go,200)};setTimeout(go,300)};return b}
+/* Експерименти с предсказване (и тестът в таба на темата: opt.shuf разбърква отговорите, opt.stg = id за „Виж в 3D“) */
+function experiments(parent,list,key,apply,label="Експеримент",opt={}){
+  qEN();const done=store.get("exp_"+key,{}),L=QLBL();
   list.forEach((e,i)=>{
     const box=el("div",{class:"exp"+(done[i]!=null?" done":"")});
-    box.innerHTML=`<div class="tag">${label} ${i+1}</div><div class="q">${e.q}</div><div class="opts"></div><div class="expl">${e.expl}</div>`;
-    const opts=$(".opts",box);
-    e.opts.forEach((t,j)=>{
-      const btn=el("button",{},t);
-      const mark=()=>{[...opts.children].forEach((c,k)=>{c.classList.toggle("right",k===e.a);c.classList.toggle("wrong",k===done[i]&&k!==e.a)})};
+    box.innerHTML=`<div class="tag">${label} ${i+1}</div><div class="q">${e.q}</div><div class="opts"></div><div class="whys"></div><div class="expl">${qExpl(e)}</div>`;
+    const opts=$(".opts",box),whys=$(".whys",box),pos=qOrder(e.opts.length,!!opt.shuf);
+    const mark=()=>{[...opts.children].forEach((c,k)=>{const j=pos[k];c.classList.toggle("right",j===e.a);c.classList.toggle("wrong",j===done[i]&&j!==e.a)});
+      if(done[i]!=null){whys.innerHTML=qWhyHTML(e,pos,done[i]);const sb=qStgBtn(e,opt.stg);if(sb&&!$(".qstg",box))box.appendChild(sb)}};
+    pos.forEach((j,k)=>{
+      const btn=el("button",{"data-l":L[k]||""},qTxt(e.opts[j]));
       btn.onclick=()=>{done[i]=j;store.set("exp_"+key,done);box.classList.add("done");mark();if(e.set)apply(e.set);updateProgress()};
       opts.appendChild(btn);
-      if(done[i]!=null) setTimeout(mark);
     });
+    if(done[i]!=null) setTimeout(mark);
     parent.appendChild(box);
   });
 }
@@ -3932,14 +3954,14 @@ const MK={
     pool.put(L.map(q=>{const p=q.p.clone();p.s=Math.max(.001,Math.min(1,q.a));return p}))},
   // малки молекули като групи сфери
   mol(T,kind){const g=new T.Group();const S=(x,y,z,r,h)=>{const me=new T.Mesh(new T.SphereGeometry(r,14,10),MK.mat(T,h,{roughness:0.3,clearcoat:0.6}));me.position.set(x,y,z);g.add(me);return me};
-    if(kind==="atp"){S(-0.55,0.15,0,0.28,0x4dabf7);S(-0.3,0.42,0,0.24,0x4dabf7);S(-0.05,0.1,0,0.27,0xff922b);[0.4,0.8,1.2].forEach((x,i)=>{S(x,0.0,0,0.2,0xfd7e14);S(x,0.22,0.12,0.11,0xfa5252);S(x,-0.2,-0.1,0.11,0xfa5252)})}
-    else if(kind==="pi"){S(0,0,0,0.2,0xfd7e14);[[0.2,0.1,0],[-0.18,0.12,0.05],[0,-0.2,0.08],[0.02,0.05,-0.22]].forEach(p=>S(p[0],p[1],p[2],0.11,0xfa5252))}
+    if(kind==="atp"){S(-0.55,0.15,0,0.28,0x4dabf7);S(-0.3,0.42,0,0.24,0x4dabf7);S(-0.05,0.1,0,0.27,0xadb5bd);[0.4,0.8,1.2].forEach((x,i)=>{S(x,0.0,0,0.2,0xff8787);S(x,0.22,0.12,0.11,0xc92a2a);S(x,-0.2,-0.1,0.11,0xc92a2a)})} // аденин син, рибоза неутрално сива, фосфати коралови (ATP #ff8787), O тъмночервени — без жълто/оранжево-златисто
+    else if(kind==="pi"){S(0,0,0,0.2,0xff8787);[[0.2,0.1,0],[-0.18,0.12,0.05],[0,-0.2,0.08],[0.02,0.05,-0.22]].forEach(p=>S(p[0],p[1],p[2],0.11,0xc92a2a))}
     else if(kind==="glc"){for(let i=0;i<6;i++){const a=i*Math.PI/3;S(0.32*Math.cos(a),0,0.32*Math.sin(a),0.15,i===5?0xfa5252:0xf8f9fa)}S(0.55,0.15,0,0.12,0xfa5252)}
     else if(kind==="o2"){S(-0.14,0,0,0.17,0xfa5252);S(0.14,0,0,0.17,0xfa5252)}
     else if(kind==="ach"){S(-0.3,0,0,0.17,0xadb5bd);S(-0.05,0.08,0,0.15,0xfa5252);S(0.2,0,0,0.15,0xadb5bd);S(0.45,0.05,0,0.2,0x4dabf7)}
     else if(kind==="glu"){S(-0.3,0,0,0.15,0xfa5252);S(-0.08,0.05,0,0.16,0xadb5bd);S(0.15,0,0,0.16,0x4dabf7);S(0.36,0.06,0,0.15,0xadb5bd);S(0.56,0,0,0.15,0xfa5252)}
     else if(kind==="gaba"){S(-0.3,0,0,0.15,0x4dabf7);S(-0.08,0.05,0,0.15,0xadb5bd);S(0.15,0,0,0.15,0xadb5bd);S(0.38,0.05,0,0.16,0xfa5252)}
-    else if(kind==="camp"){S(-0.25,0.1,0,0.22,0x4dabf7);S(0.05,0,0,0.2,0xff922b);S(0.32,-0.05,0,0.18,0xfd7e14)}
+    else if(kind==="camp"){S(-0.25,0.1,0,0.22,0x4dabf7);S(0.05,0,0,0.2,0xadb5bd);S(0.32,-0.05,0,0.18,0xff8787)}
     else if(kind==="h2o"){S(0,0,0,0.13,0xfa5252);S(0.12,0.08,0,0.07,0xf8f9fa);S(-0.12,0.08,0,0.07,0xf8f9fa)}
     return g},
   // спрайт със знак (+, −, текст)
@@ -5474,7 +5496,7 @@ const TESTS={
 const MOD_NAMES={ghk:"Мембранен потенциал на покой",ap:"Акционен потенциал",neuron3d:"3D неврон: провеждане",channels:"Йонни канали",cardio:"Сърдечен цикъл"};
 const EXP_OF=()=>({ghk:EXP_GHK,ap:EXP_AP,neuron3d:EXP_N3D,channels:EXP_CH,cardio:EXP_CARDIO,transport:EXP_TR,nka:EXP_NKA,synapse:EXP_SYN,skeletal:EXP_SK,smooth:EXP_SM,chemsyn:EXP_CS,elecsyn:EXP_ES,xb:EXP_XB,heart3d:EXP_HA.concat(EXP_HR),ecg:EXP_ECG,cardap:EXP_CAP,hemo:EXP_HEMO,baro:EXP_BARO,starling:EXP_STAR,lungmech:EXP_LM,gasx:EXP_GX,respreg:EXP_RR,...(window.__EXTRA_EXP||{})});
 function testCard(main,key){const T=TESTS[key];if(!T)return;main.insertAdjacentHTML("beforeend",`<h3>Тест по темата <span class="small">(${T.length} въпроса)</span></h3><div id="tst"></div>`);
-  experiments($("#tst",main),T,"t_"+key,()=>{},"Въпрос");}
+  experiments($("#tst",main),T,"t_"+key,()=>{},"Въпрос",{shuf:true,stg:key});}
 function viewTest(main){
   window.onresize=null;
   const best=store.get("best",{});
@@ -5494,13 +5516,13 @@ function viewTest(main){
     const show=()=>{
       if(idx>=pool.length){const b=store.get("best",{});if(!b.n||ok/pool.length>b.ok/b.n)store.set("best",{ok,n:pool.length});
         $("#run").innerHTML=`<div class="card"><h3 style="margin-top:0">Резултат: ${ok}/${pool.length} (${Math.round(ok/pool.length*100)} %)</h3><div class="progress"><div style="width:${ok/pool.length*100}%"></div></div>
-        ${wrong.length?`<h3>За преговор</h3>`+wrong.map(w=>`<div class="exp done"><div class="tag">${MOD_NAMES[w.mod]} · <a href="#${w.mod}">към симулатора</a></div><div class="q">${w.q}</div><div class="small">Верен отговор: <b>${w.opts[w.a]}</b></div><div class="expl" style="display:block">${w.expl}</div></div>`).join(""):"<p>Без грешки!</p>"}
+        ${wrong.length?`<h3>За преговор</h3>`+wrong.map(w=>`<div class="exp done"><div class="tag">${MOD_NAMES[w.mod]} · <a href="#${w.mod}">към симулатора</a></div><div class="q">${w.q}</div><div class="small">Верен отговор: <b>${qTxt(w.opts[w.a])}</b></div>${qWhy(w,w.a)?`<div class="expl" style="display:block">${qWhy(w,w.a)}</div>`:""}<div class="expl" style="display:block">${qExpl(w)}</div></div>`).join(""):"<p>Без грешки!</p>"}
         <button class="b primary" id="again">Нов тест</button></div>`;$("#again").onclick=()=>viewTest(main);linkTerms($("#run"));return}
       const q=pool[idx];
-      $("#run").innerHTML=`<div class="card"><div class="small">Въпрос ${idx+1} от ${pool.length} · ${MOD_NAMES[q.mod]} · верни: ${ok}</div><div class="progress"><div style="width:${idx/pool.length*100}%"></div></div>
-        <div class="exp" id="qq"><div class="q">${q.q}</div><div class="opts"></div><div class="expl">${q.expl}</div></div><button class="b primary" id="nx" style="display:none">Следващ →</button></div>`;
-      const o=$("#qq .opts");q.opts.forEach((t,j)=>{const b=el("button",{},t);b.onclick=()=>{if($("#qq").classList.contains("done"))return;$("#qq").classList.add("done");
-        [...o.children].forEach((c,k)=>{c.classList.toggle("right",k===q.a);c.classList.toggle("wrong",k===j&&j!==q.a)});if(j===q.a)ok++;else wrong.push(q);$("#nx").style.display="inline-block";linkTerms($("#qq"))};o.appendChild(b)});
+      $("#run").innerHTML=`<div class="card"><div class="small">${window.PHYS_LANG==="en"&&window.T?`Question ${idx+1} of ${pool.length} · ${window.T(MOD_NAMES[q.mod])} · correct: ${ok}`:`Въпрос ${idx+1} от ${pool.length} · ${MOD_NAMES[q.mod]} · верни: ${ok}`}</div><div class="progress"><div style="width:${idx/pool.length*100}%"></div></div>
+        <div class="exp" id="qq"><div class="q">${q.q}</div><div class="opts"></div><div class="whys"></div><div class="expl">${qExpl(q)}</div></div><button class="b primary" id="nx" style="display:none">Следващ →</button></div>`;
+      qEN();const o=$("#qq .opts"),pos=qOrder(q.opts.length,true),LB=QLBL();pos.forEach((j,kk)=>{const b=el("button",{"data-l":LB[kk]||""},qTxt(q.opts[j]));b.onclick=()=>{if($("#qq").classList.contains("done"))return;$("#qq").classList.add("done");
+        [...o.children].forEach((c,k)=>{c.classList.toggle("right",pos[k]===q.a);c.classList.toggle("wrong",pos[k]===j&&j!==q.a)});$("#qq .whys").innerHTML=qWhyHTML(q,pos,j);if(j===q.a)ok++;else wrong.push(q);$("#nx").style.display="inline-block";linkTerms($("#qq"))};o.appendChild(b)});
       $("#nx").onclick=()=>{idx++;show();window.scrollTo(0,0)};
     };show();
   };
