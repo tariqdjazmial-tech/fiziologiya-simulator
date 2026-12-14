@@ -348,6 +348,8 @@
   //   stages:[{foc:[x,y,z,r,th,phi]|"<obj id>", nar, show:[id], act, dens, el:[a,b], clearX, bar, barAt, anchors:[{a,…}], labels:[{t,at,d,to|p,if}], hud:[a,b], stats:[[име,стойност]]}]}
   //  Текстове: низ или [bg,en]; шаблони {Var:d} {p.X:d} {|Var} (модул) {+Var} (знак) {%Var} (×100 %) {/Var} (≈1/N) {@need} (вътрешно) {?усл|текст|усл|текст|иначе}.
   //  Условия: "Var>0.02", "~A-B>0.3" (модул на разликата). Котви: forces, flux, balance, charges, leaflet, conc, pump321, vscale (батерии в паралел).
+  //  Волтаж-зависими канали: kind:"vchannel" + s4, s4range, inact, inactRange, open, openMax, flux, fluxK. Котви: electrode {tip,dir,len,v,imax,n},
+  //  trace {y,yr,tmax,curves:[[var,hex,max,label]]}, lamps {vars:[[var,hex,label]]}; charges {q:"Vm",abs:1}. replay {keys,n,dt} + етап tw:[t0,t1], rdur (s) → показва записания прозорец.
   //  3D само рендерира: всичко идва от getState(); нищо не се пише в състоянието.
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x), sm = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x)), num = (v, d) => (typeof v === "number" && isFinite(v) ? v : d);
   const frc = x => x - Math.floor(x), hsh = (k, s) => frc(Math.sin(k * 127.1 + s * 311.7) * 43758.5453);
@@ -356,7 +358,7 @@
   const fx = (x, d) => { let s = (isFinite(x) ? +x : 0).toFixed(d); if (+s === 0) s = s.replace("-", ""); return (isEN() ? s : s.replace(".", ",")).replace(/^-/, "−"); };
   const frac = q => { const N = 1 / Math.max(1e-9, num(q, 2e-5)), p10 = Math.pow(10, Math.floor(Math.log10(N)) - 1); return String(Math.round(N / p10) * p10).replace(/\B(?=(\d{3})+(?!\d))/g, " "); };
   const RNG = seed => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
-  const val = (S, k, X) => (k[0] === "@" ? num(X && X.sh[k.slice(1)], 0) : k.slice(0, 2) === "p." ? num((S.p || {})[k.slice(2)], 0) : num(S[k], 0));
+  const val = (S, k, X) => (typeof k === "number" ? k : !k ? 0 : k[0] === "@" ? num(X && X.sh[k.slice(1)], 0) : k.slice(0, 2) === "p." ? num((S.p || {})[k.slice(2)], 0) : num(S[k], 0));
   const CRX = /^(~)?([@\w.]+)(?:-([@\w.]+))?([<>])(-?[\d.]+)$/;
   function cond(c, S, X) { if (!c) return true; const m = CRX.exec(c); if (!m) return false; let v = val(S, m[2], X) - (m[3] ? val(S, m[3], X) : 0); if (m[1]) v = Math.abs(v); return m[4] === ">" ? v > +m[5] : v < +m[5]; }
   function tpl(s, S, X) {
@@ -380,7 +382,9 @@
   // легенда: само реално ползваното (ключовете се попълват от етапа)
   const LEGR = {
     lipid: () => [css(C.head[0]), ["липиди (мембрана)", "lipids (membrane)"]],
-    prot: () => [["#7950f2", "#f76707", "#4dabf7", "#c2566b"], ["канал в цвета на йона си; помпата е розова", "each channel in its ion's colour; the pump is rose"], "box"],
+    prot: X => { const c = []; X.chans.forEach(R => { const h = ION[R.ion].css; if (c.indexOf(h) < 0) c.push(h); }); if (X.pumps.length) c.push("#c2566b"); return [c.length ? c : ["#7950f2"], X.pumps.length ? ["канал в цвета на йона си; помпата е розова", "each channel in its ion's colour; the pump is rose"] : ["канал в цвета на йона си", "each channel in its ion's colour"], "box"]; },
+    gates: () => [[css(RC.el), css(RC.chem)], ["S4 сензори (m, n); топка h (IFM)", "S4 sensors (m, n); h ball (IFM)"], "box"],
+    elec: () => [css(RC.ax), ["микроелектрод (стимул)", "microelectrode (stimulus)"], "box"],
     anion: () => [css(C.clay), ["белтъчни аниони A⁻", "protein anions A⁻"], "box"],
     atp: () => [css(RC.atp), ["ATP", "ATP"]],
     chem: () => [css(RC.chem), ["химична сила (1 nm ≈ 40 mV)", "chemical force (1 nm ≈ 40 mV)"], "box"],
@@ -396,7 +400,9 @@
     if (A.forces || A.balance) R.push("chem");
     if ((A.forces && A.forces.some(f => f.el)) || A.balance) R.push("el"); else if (A.charges) R.push("q");
     if (A.leaflet || A.vscale) R.push("vm");
-    R.forEach((k, j) => { const r = LEGR[k](); rows.push(r); if (j === 1 && ions.length) rows.push([ions.map(n => ION[n].css), [ions.map(n => ION[n].label).join(", ") + "; стрелка = нетен поток", ions.map(n => ION[n].label).join(", ") + "; arrow = net flux"]]); });
+    if (X.chans.some(c => c.vc && st._show[c.id] && (c.s4.length || c.ball))) R.push("gates");
+    if (A.electrode) R.push("elec");
+    R.forEach((k, j) => { const r = LEGR[k](X); rows.push(r); if (j === 1 && ions.length) rows.push([ions.map(n => ION[n].css), [ions.map(n => ION[n].label).join(", ") + "; стрелка = нетен поток", ions.map(n => ION[n].label).join(", ") + "; arrow = net flux"]]); });
     return rows.slice(0, 7);
   }
 
@@ -435,6 +441,37 @@
         const on = !!st._show[R.id], gt = !on ? 0 : typeof o.gate === "string" ? gateOf(val(S, o.gate.replace(/^logP:/, ""), X)) : num(o.gate, 1);
         R.gs += (gt - R.gs) * Math.min(1, dt * 3); g.visible = on; R.U.setGate(R.gs);
         const U = R.U, a = o.schem ? Math.min(1, R.gs * 1.6) : R.gs; U.lumen.material.color.copy(X.gc).lerp(R.ci, a); U.lumen.material.opacity = (o.schem ? 0.1 : 0.02) + (o.schem ? 0.34 : 0.12) * a; if (o.schem) U.plug.visible = false;
+      };
+      return R;
+    },
+
+    // волтаж-зависим канал (Nav, Kv, Cav …): тялото и поток като channel + по избор
+    //   s4:"m"|"n" (4 сензора S4 се вдигат ∝ променливата; s4range:[ниско,високо]), inact:"h" (топка IFM на верига: запушва пората ∝ 1−h; inactRange:[отворено,запушено]),
+    //   open:"m3h"|"n4" + openMax (пора: графит → цвят на йона, плътност ∝ open/openMax), flux:"INa"|"IK" + fluxK (+ = навън).
+    //   Сензорите са в предната дъга (за да се виждат); в белтъка VSD са в 4-те ъгъла — опростено.
+    vchannel(X, o) {
+      const T = X.T, low = X.low, R = recipe.channel(X, Object.assign({}, o, { gate: 0 })), g = R.g, P = (o.pore || {}), fr = (o.fallback || {}).r || 3;
+      R.vc = 1; R.be = 0; R.se = 0;
+      const cap = (r, h) => { const pts = [], n = low ? 5 : 8; for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + i / n * Math.PI / 2; pts.push(new T.Vector2(r * Math.cos(a), -h / 2 + r + r * Math.sin(a))); } for (let i = 0; i <= n; i++) { const a = i / n * Math.PI / 2; pts.push(new T.Vector2(r * Math.cos(a), h / 2 - r + r * Math.sin(a))); } return new T.LatheGeometry(pts, low ? 10 : 16); };
+      R.s4 = [];
+      if (o.s4) { const rg = cap(0.36, o.s4h || 2.4), rm = mat(T, RC.el, { roughness: 0.42, envMapIntensity: 0.7 }), rs = o.s4r || fr * 0.98, y0 = o.s4y != null ? o.s4y : -1.1;
+        rm.emissive = lin(T, RC.el); rm.emissiveIntensity = 0.14;
+        for (let k = 0; k < 4; k++) { const a = Math.PI * (0.12 + 0.76 * k / 3), me = new T.Mesh(rg, rm); me.position.set(Math.cos(a) * rs, y0, Math.sin(a) * rs); me.userData.y0 = y0; me.rotation.z = -Math.cos(a) * 0.12; g.add(me); R.s4.push(me); } }
+      if (o.inact) { const bm = mat(T, RC.chem, { roughness: 0.55, envMapIntensity: 0.6 }); bm.emissive = lin(T, RC.chem); bm.emissiveIntensity = 0.16;
+        R.ball = new T.Mesh(new T.SphereGeometry(o.ballR || 0.62, low ? 14 : 22, low ? 10 : 16), bm); g.add(R.ball);
+        const lg = new T.SphereGeometry(0.17, low ? 6 : 10, low ? 5 : 8); R.link = []; for (let k = 0; k < 7; k++) { const me = new T.Mesh(lg, bm); g.add(me); R.link.push(me); }
+        const yb = (P.y0 != null ? P.y0 : -2.2); R.bA = [fr * 0.62, yb - 0.2, fr * 0.5]; R.bOut = o.ballOut || [fr * 0.95, yb - 2.4, fr * 0.55]; R.bIn = [0, yb - 0.45, 0]; }
+      R.upd = (S, st, dt) => {
+        const on = !!st._show[R.id], op = on && o.open ? clamp(val(S, o.open, X) / (o.openMax || 1), 0, 1) : 0, k = Math.min(1, dt * 8); g.visible = on;
+        R.gs += (op - R.gs) * k; R.U.setGate(R.gs); R.op = op;
+        const U = R.U, a = o.schem ? Math.min(1, R.gs * 1.6) : R.gs; U.lumen.material.color.copy(X.gc).lerp(R.ci, a); U.lumen.material.opacity = (o.schem ? 0.1 : 0.03) + (o.schem ? 0.34 : 0.2) * a; if (o.schem) U.plug.visible = false;
+        if (!on) return;
+        if (R.s4.length) { const rr = o.s4range || [0, 1], e = clamp((val(S, o.s4, X) - rr[0]) / (rr[1] - rr[0]), 0, 1); R.se += (e - R.se) * k;
+          R.s4.forEach((me, j) => { const ej = clamp(R.se * 1.15 - j * 0.05, 0, 1); me.position.y = me.userData.y0 + (o.s4trav || 1.0) * ej; }); }
+        if (R.ball) { const ir = o.inactRange || [0.6, 0.1], e = clamp((ir[0] - val(S, o.inact, X)) / (ir[0] - ir[1]), 0, 1), b = R.be += (e - R.be) * Math.min(1, dt * 5), q = sm(b), A = R.bA, O = R.bOut, I = R.bIn;
+          const bx = O[0] + (I[0] - O[0]) * q, by = O[1] + (I[1] - O[1]) * q, bz = O[2] + (I[2] - O[2]) * q; R.ball.position.set(bx, by, bz);
+          const cx = (A[0] + bx) / 2, cy = Math.min(A[1], by) - 1.0 + 0.6 * q, cz = (A[2] + bz) / 2 + 0.4;
+          R.link.forEach((me, j) => { const t = (j + 1) / (R.link.length + 1), u1 = 1 - t; me.position.set(u1 * u1 * A[0] + 2 * u1 * t * cx + t * t * bx, u1 * u1 * A[1] + 2 * u1 * t * cy + t * t * by, u1 * u1 * A[2] + 2 * u1 * t * cz + t * t * bz); }); }
       };
       return R;
     },
@@ -644,13 +681,24 @@
         const me = new T.Mesh(bg, mat(T, ION[b[0]].hex, { roughness: 1, envMapIntensity: 0.05 })); me.material.color.multiplyScalar(0.66); me.position.set(-MW / 2 - 1.3 - 1.2 * j, side * 2.45, ZF - 0.9); me.userData = { side, e, h: 1 }; g.add(me); X.cbar[b[0] + sfx] = me; }));
       const base = new T.Mesh(new T.BoxGeometry(2.6, 0.08, 1.1), mat(T, RC.ax, { roughness: 0.8 })); base.position.set(-MW / 2 - 1.9, 2.45, ZF - 0.9); const b2 = base.clone(); b2.position.y = -2.45; g.add(base, b2); }
     // заряди: два реда до канала (∝ Q), „−“ на всеки A⁻, един „+“ на цикъл през помпата
-    { const DQ = (SC.anchors || {}).charges || {}, NQ = X.NQ = DQ.max || 30, NCH = X.NCH = 2 * NQ + AN.length + X.pumps.length;
+    { const DQ = (SC.anchors || {}).charges || {}, NQ = X.NQ = DQ.max || 30, NE = X.NE = used.electrode ? (((SC.anchors || {}).electrode || {}).n || 12) : 0, NCH = X.NCH = 2 * NQ + AN.length + X.pumps.length + NE;
       const chips = X.chips = new T.InstancedMesh(new T.CircleGeometry(0.3, low ? 14 : 22), new T.MeshBasicMaterial({ color: 0x0d0f13, toneMapped: false, transparent: true, opacity: 0.32, depthWrite: false }), NCH);
       const bars = X.bars = new T.InstancedMesh(new T.BoxGeometry(0.4, 0.105, 0.02), new T.MeshBasicMaterial({ color: lin(T, 0x3d8fe0), toneMapped: false }), NCH * 2);
       chips.frustumCulled = bars.frustumCulled = false; chips.renderOrder = 10; bars.renderOrder = 11; root.add(chips, bars);
       const P = X.chP = new Float32Array(NCH * 3), xc = X.obj[DQ.obj] ? X.obj[DQ.obj].x : 0, holes = (SC.objects || []).map(o => [o.pos[0], (o.fallback || {}).r || 2.6]), XS = []; X.chS = new Float32Array(NCH);
       for (let j = 0; XS.length < NQ && j < 200; j++) { const x = xc + (j % 2 ? -1 : 1) * (3.5 + (j >> 1) * 0.9); if (Math.abs(x) > MW / 2 - 0.6 || holes.some(h => Math.abs(x - h[0]) < h[1] + 0.8)) continue; XS.push(x); }
       for (let s = 0; s < 2 * NQ; s++) { P[s * 3] = XS[s % NQ] != null ? XS[s % NQ] : 0; P[s * 3 + 1] = (s < NQ ? 1 : -1) * 2.9; P[s * 3 + 2] = ZF + 0.3; } }
+    // котва „микроелектрод“: стъклена пипета в цитозола; от върха излизат „+“ заряди ∝ Iext
+    if (used.electrode) { const D = (SC.anchors || {}).electrode || {}, tip = D.tip || [0, -4.4, 2], dir = new T.Vector3(...(D.dir || [0.35, -1, 0.5])).normalize(), L = D.len || 9, e = X.el = { g: new T.Group(), tip, D };
+      const gm = new T.MeshStandardMaterial({ color: lin(T, RC.ax), transparent: true, opacity: 0.38, roughness: 0.15, metalness: 0, depthWrite: false, side: T.DoubleSide }), cg = new T.CylinderGeometry(0.06, 0.62, L, low ? 12 : 20, 1, true); cg.translate(0, L / 2, 0);
+      const wm = mat(T, 0x868e96, { roughness: 0.4, metalness: 0.6 }), wg = new T.CylinderGeometry(0.035, 0.12, L * 0.92, 6); wg.translate(0, L * 0.92 / 2 + L * 0.06, 0);
+      const pip = new T.Mesh(cg, gm), wire = new T.Mesh(wg, wm); pip.renderOrder = 3; e.g.add(pip, wire); e.g.position.set(tip[0], tip[1], tip[2]); e.g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir); e.g.visible = false; root.add(e.g); }
+    // котви „trace“ (мини-графика: y + до 2 криви, курсор при t) и „lamps“ (лампи на вратите): 2D панел горе вдясно
+    if (used.trace || used.lamps) { const w = G.cv.parentNode, cv = document.createElement("canvas"), D = (SC.anchors || {}).trace || {}, nar = G.cv.clientWidth < 520, cw = nar ? 150 : 196, chh = (used.trace ? (nar ? 74 : 96) : 0) + (used.lamps ? 26 : 0), dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = cw * dpr; cv.height = chh * dpr; cv.style.cssText = `position:absolute;right:10px;top:54px;z-index:2;pointer-events:none;width:${cw}px;height:${chh}px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:10px`;
+      w.appendChild(cv); const cs = getComputedStyle(w); X.tp = { cv, g: cv.getContext("2d"), w: cw, h: chh, dpr, D, ink: cs.getPropertyValue("--ink").trim() || "#1d1d1f", mut: cs.getPropertyValue("--muted").trim() || "#5e5e63", hasT: !!used.trace }; }
+    // запис на историята (за replay на прозорците tw и за мини-графиката); само чете getState()
+    if (SC.replay) { const K = ["t", ...(SC.replay.keys || [])], HN = SC.replay.n || 1400, mk = () => ({ n: 0, t: new Float32Array(HN), v: new Float32Array(HN * K.length) }); X.rp = { K, HN, rec: mk(), play: mk(), last: -1e9, dtm: SC.replay.dt || 0.03 }; X.Sr = {}; }
     // мащабни ленти, водещи линии, HUD
     X.sc5 = scale(T, 5, "5 nm", { size: 0.9 }); X.sc2 = scale(T, 2, "2 nm", { size: 0.5, th: 0.05 }); root.add(X.sc5, X.sc2);
     if (G.cv.clientWidth < 520) { ((X.vs && X.vs.tkL) || []).forEach(t => { t.scale.multiplyScalar(2.1); t.position.y -= 0.6; }); [X.sc5, X.sc2].forEach(g => { const l = g.userData.label; if (l) { l.scale.multiplyScalar(2.1); l.position.y *= 1.9; } }); }
@@ -669,7 +717,7 @@
     const d = mv > 0 ? 1 : -1, len = Math.abs(mv) * MVN; X._a.set(x, y + d * sep, z); X._b.set(x, y + d * (sep + len), z); a.set(X._a, X._b); a.visible = true; a.fit(X.G.cam, X.vh, 4.5);
   }
   function sceneUpd(X, i, u, dt) {
-    const SC = X.SC, st = SC.stages[i] || SC.stages[0], S = X.S = X.get() || {}, p = S.p || {}, T = X.T, G = X.G, A = st._A, sh = X.sh; dt = clamp(dt, 0, 0.05); X.t += dt; X.fr++; const t = X.t;
+    const SC = X.SC, st = SC.stages[i] || SC.stages[0], S = X.S = replay(X, i, st, X.get() || {}, dt), p = S.p || {}, T = X.T, G = X.G, A = st._A, sh = X.sh; dt = clamp(dt, 0, 0.05); X.t += dt; X.fr++; const t = X.t;
     X.vh = G.cv.clientHeight || 460;
     if (i !== X.si) { X.si = i; X.lk.length = 0; const lg = G.cv.closest(".stage-card"), el = lg && lg.querySelector(".legend"); if (el) el.innerHTML = legRows(X, st).map(([c, l, s]) => `<span>${sw(c, s)}${LG(l)}</span>`).join(""); }
     const Vm = num(S.Vm, -90), r4 = Math.min(1, dt * 3);
@@ -682,18 +730,21 @@
     const I = SC.ions || {}, amp = 0.36 * (num(val(S, I.temp || "p.T", X), 37) + 273.15) / 310.15, fI = (st.dens != null ? st.dens : 1) * (I.perMM || 0.3), exX = st.clearX != null ? st.clearX : -1e9, kk = {};
     Object.keys(X.pts).forEach(k => (kk[k] = 0));
     X.baths.forEach((b, j) => { let c = val(S, b.e, X); if (b.cl) c = clamp(c, b.cl[0], b.cl[1]); kk[b.ion] = bulk(X.pts[b.ion], kk[b.ion], b.hm, b.bs, clamp(Math.round(c * fI), 1, b.max), t, amp, dt, j + 1, b.side > 0 ? exX : -1e9); });
-    X.chans.forEach(R => { kk[R.ion] = transit(X.pts[R.ion], kk[R.ion], R.ch, val(S, R.o.flux, X), R.gs, dt, R.slots); });
+    X.chans.forEach(R => { kk[R.ion] = transit(X.pts[R.ion], kk[R.ion], R.ch, val(S, R.o.flux, X) * (R.o.fluxK || 1), R.gs, dt, R.slots); });
     X.pumps.forEach(R => { kk[R.out[0]] = R.ions(X.pts[R.out[0]], kk[R.out[0]], R.out[0], true); kk[R.inn[0]] = R.ions(X.pts[R.inn[0]], kk[R.inn[0]], R.inn[0], false); });
     Object.keys(X.pool).forEach(k => X.pool[k].put(X.pts[k]));
     if (X.anI) { const im = X.anI, m = X._m, a = X._a, sc = X._s;
       for (let j = 0; j < X.AN.length; j++) { const Q = X.AN[j]; a.set(Q[0] + 0.12 * Math.sin(t * 0.5 + j), Q[1] + 0.1 * Math.cos(t * 0.43 + j * 2), Q[2]); sc.set(Q[3] * 1.1, Q[3] * 0.9, Q[3]); m.makeRotationY(j * 1.9 + 0.08 * Math.sin(t * 0.3 + j)); m.scale(sc); m.setPosition(a); im.setMatrixAt(j, m); }
       im.instanceMatrix.needsUpdate = true; }
     // заряди: брой ∝ Q × „разказа“; при Vm > 0 знаците си разменят страните
-    { const DQ = A.charges ? A.charges[0] : null, NQ = X.NQ, n = DQ ? clamp(Math.round(Math.max(0, val(S, DQ.q || "Q", X)) / (DQ.q0 || 5676) * (DQ.n || 14) * el), 0, NQ) : 0, P = X.chP, cs = X.chS, neg = Vm < 0, rr = Math.min(1, dt * 5);
+    { const DQ = A.charges ? A.charges[0] : null, NQ = X.NQ, n = DQ ? clamp(Math.round(Math.max(0, DQ.abs ? Math.abs(val(S, DQ.q || "Q", X)) : val(S, DQ.q || "Q", X)) / (DQ.q0 || 5676) * (DQ.n || 14) * el), 0, NQ) : 0, P = X.chP, cs = X.chS, neg = Vm < 0, rr = Math.min(1, dt * 5);
       for (let s = 0; s < 2 * NQ; s++) { const on = (s < NQ ? s : s - NQ) < n; cs[s] += ((on ? 1 : 0) - cs[s]) * rr; chip(X, s, P[s * 3], P[s * 3 + 1], P[s * 3 + 2], cs[s] < 0.02 ? 0 : cs[s], (s < NQ) === neg); }
       for (let j = 0; j < X.AN.length; j++) { const Q = X.AN[j]; chip(X, 2 * NQ + j, Q[0] + 0.12 * Math.sin(t * 0.5 + j) + Q[3] * 0.55, Q[1] + Q[3] * 0.62, Q[2] + Q[3] * 0.8, 1.25, false, true); }
       const pc = (A.pump321 || []).filter(d => d.chg).map(d => d.obj);
       X.pumps.forEach((R, j) => { const f = R.f, on = pc.indexOf(R.id) >= 0 && R.on, e = sm((f - 0.37) / 0.17), s = on && f > 0.3 && f < 0.66 ? sm((f - 0.3) / 0.05) * (1 - sm((f - 0.58) / 0.08)) : 0; chip(X, 2 * NQ + X.AN.length + j, R.x - 5.6, -3.15 + 6.3 * e, X.ZF + 0.3, s * 1.3, true); });   // един „+“ на цикъл излиза
+      if (X.NE) { const E = X.el, D = A.electrode ? A.electrode[0] : null, base = X.NCH - X.NE, on = !!D, iv = on ? val(S, D.v || "Iext", X) : 0, ne = clamp(Math.round(Math.abs(iv) / (D ? D.imax || 10 : 10) * X.NE), 0, X.NE), tp = E.tip, sp = (D && D.spread) || 4.5, yl = (D && D.yTo) != null ? D.yTo : -2.9; E.g.visible = on;
+        for (let j = 0; j < X.NE; j++) { const ph = frc(t * 0.45 + j / X.NE), an = (j * 2.399) % 6.283, r = sp * sm(ph), s = j < ne ? sm(ph / 0.12) * (1 - sm((ph - 0.8) / 0.2)) : 0;
+          chip(X, base + j, tp[0] + r * Math.cos(an), tp[1] + (yl - tp[1]) * sm(ph / 0.5), tp[2] + 0.5 * r * Math.sin(an) + 0.3, s * 1.15, true); } }
       X.chips.instanceMatrix.needsUpdate = true; X.bars.instanceMatrix.needsUpdate = true; }
     // вътрешният лист: оттенък по Vm (× „разказа“)
     { const vS = Vm * el, a = A.leaflet ? 0.42 : 0, I2 = X.inner;
@@ -738,11 +789,49 @@
     // мащабна лента
     { const big = (st.bar || "5 nm") === "5 nm", F = focOf(SC, st), nar = G.cv.clientWidth < 520, kx = nar ? 0.2 : big ? 0.42 : 0.33; X.sc5.visible = big; X.sc2.visible = !big;
       const b = big ? X.sc5 : X.sc2; if (st.barAt && !nar) b.position.set(st.barAt[0], st.barAt[1], X.ZF + 0.4); else b.position.set(F[0] + F[3] * kx, F[1] - F[3] * (nar ? 0.34 : big ? 0.275 : 0.2), X.ZF + 0.4); }
+    if (X.tp && !(X.fr % 3)) drawPanel(X, st, S);
     labels(X, i, st, S);
     if (X.hud && !(X.fr % 6)) { const Hh = X.hud, h = st.hud || [], a = tpl(h[0] || "V<sub>m</sub> = {Vm:1} mV", S, X), b = tpl(h[1] || "", S, X), nar = G.cv.clientWidth < 520, k = a + "|" + b + "|" + nar;
       if (k !== Hh.key) { Hh.key = k; Hh.t.innerHTML = a; Hh.s.innerHTML = b; Hh.d.style.fontSize = nar ? "11.5px" : "12.5px"; } }
   }
-  // точка на котва: id на обект, "anion:N", "bal:c|e", "vm:Var" / "vm:A~B" (среда), "bat:<йон>", "conc:<ключ>" или [x,y,z]
+
+  // ---- replay: запис на getState() по t; в етап с tw:[t0,t1] се показва записаният прозорец (бавно, в цикъл), иначе живото състояние ----
+  function rpAt(B, K, tq, out) { let lo = 0, hi = B.n - 1; if (hi < 1) return; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (B.t[m] <= tq) lo = m; else hi = m; }
+    const f = clamp((tq - B.t[lo]) / Math.max(1e-6, B.t[hi] - B.t[lo]), 0, 1), nk = K.length; for (let j = 0; j < nk; j++) { const a = B.v[lo * nk + j]; out[K[j]] = a + (B.v[hi * nk + j] - a) * f; } }
+  function replay(X, i, st, S, dt) {
+    const P = X.rp; if (!P) return S;
+    const t = num(S.t, NaN), K = P.K, nk = K.length; if (isFinite(t)) {
+      if (t < P.last - 0.2) { if (P.rec.n > 10) { const q = P.play; P.play = P.rec; P.rec = q; } P.rec.n = 0; P.last = -1e9; }
+      if (t >= P.last + P.dtm && P.rec.n < P.HN) { const B = P.rec, o = B.n * nk; B.t[B.n] = t; for (let j = 0; j < nk; j++) B.v[o + j] = num(S[K[j]], 0); B.n++; P.last = t; } }
+    if (X.rpi !== i) { X.rpi = i; X.rpt = 0; } X.rpt += dt;
+    const tw = st.tw, cov = B => B.n > 2 && B.t[0] <= tw[0] + 0.05 && B.t[B.n - 1] >= tw[1] - 0.05;
+    P.use = P.rec.n > 2 && P.rec.t[P.rec.n - 1] >= (P.play.n ? P.play.t[P.play.n - 1] : 0) ? P.rec : P.play.n > 2 ? P.play : P.rec;
+    if (!tw) { P.tq = t; return S; }
+    const B = cov(P.rec) ? P.rec : cov(P.play) ? P.play : null; if (!B) { P.tq = t; return S; }
+    P.use = B; const D = st.rdur || 7, ph = clamp(frc(X.rpt / (D + 1.5)) * (D + 1.5) / D, 0, 1), tq = tw[0] + (tw[1] - tw[0]) * ph, R = X.Sr;
+    for (const k in S) R[k] = S[k]; rpAt(B, K, tq, R); R.t = tq; P.tq = tq; return R;
+  }
+  // ---- 2D панел: мини-графика (y по t + криви, курсор, прозорец на етапа) и лампи на вратите ----
+  function drawPanel(X, st, S) {
+    const Q = X.tp, A = st._A, onT = !!A.trace, onL = !!A.lamps; Q.cv.style.display = onT || onL ? "" : "none"; if (!onT && !onL) return;
+    const g = Q.g, D = Q.D, w = Q.w, h = Q.h, P = X.rp; g.setTransform(Q.dpr, 0, 0, Q.dpr, 0, 0); g.clearRect(0, 0, w, h);
+    if (Q.hasT && onT) { const yr = D.yr || [-90, 50], tm = typeof D.tmax === "number" ? D.tmax : num(val(S, D.tmax || "p.tmax", X), 50) || 50, x0 = 26, x1 = w - 6, y0 = 6, y1 = (h - (X.tp && onL ? 26 : 0)) - 14;
+      const XX = v => x0 + clamp(v / tm, 0, 1) * (x1 - x0), YY = v => y1 - clamp((v - yr[0]) / (yr[1] - yr[0]), 0, 1) * (y1 - y0);
+      g.font = "600 10px Commissioner, sans-serif"; g.fillStyle = Q.mut; g.textAlign = "right"; g.fillText(String(yr[1]), x0 - 3, y0 + 8); g.fillText(String(yr[0]).replace("-", "−"), x0 - 3, y1); g.textAlign = "left"; g.fillText((D.unit || "mV") + " · " + (D.tl || "ms"), x0 + 2, h - (onL ? 28 : 3));
+      g.strokeStyle = Q.mut; g.globalAlpha = 0.35; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0, y1); g.lineTo(x1, y1); g.stroke(); g.globalAlpha = 1;
+      if (st.tw) { g.fillStyle = Q.ink; g.globalAlpha = 0.08; g.fillRect(XX(st.tw[0]), y0, Math.max(2, XX(st.tw[1]) - XX(st.tw[0])), y1 - y0); g.globalAlpha = 1; }
+      const B = P && P.use, K = P ? P.K : [], nk = K.length;
+      const line = (key, col, mx, lw) => { const j = K.indexOf(key); if (!B || j < 0 || B.n < 2) return; g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); const st2 = Math.max(1, Math.floor(B.n / 220));
+        for (let s = 0; s < B.n; s += st2) { const v = B.v[s * nk + j], yy = mx ? y1 - clamp(v / mx, 0, 1) * (y1 - y0) : YY(v); if (s) g.lineTo(XX(B.t[s]), yy); else g.moveTo(XX(B.t[s]), yy); } g.stroke(); };
+      (D.curves || []).slice(0, 2).forEach(c => line(c[0], c[1], c[2] || 1, 1.6)); line(D.y || "Vm", Q.ink, 0, 1.8);
+      const tq = P && isFinite(P.tq) ? P.tq : num(S.t, 0); g.strokeStyle = RCc; g.lineWidth = 1.4; g.beginPath(); g.moveTo(XX(tq), y0); g.lineTo(XX(tq), y1); g.stroke();
+      let lx = x1; (D.curves || []).slice(0, 2).reverse().forEach(c => { const tx = LG(c[3] || c[0]); g.fillStyle = c[1]; g.textAlign = "right"; g.fillText(tx, lx, y0 + 9); lx -= g.measureText(tx).width + 8; }); g.textAlign = "left"; }
+    if (onL) { const L = (((X.SC.anchors || {}).lamps || {}).vars || []), yy = h - 13, dx = (w - 12) / Math.max(1, L.length); g.font = "600 11px Commissioner, sans-serif";
+      L.forEach((c, j) => { const v = clamp(val(S, c[0], X), 0, 1), cx = 14 + j * dx; g.globalAlpha = 0.18 + 0.82 * v; g.fillStyle = c[1]; g.beginPath(); g.arc(cx, yy, 6.5, 0, 6.283); g.fill(); g.globalAlpha = 1; g.strokeStyle = c[1]; g.lineWidth = 1.2; g.stroke();
+        g.fillStyle = Q.ink; g.fillText(LG(c[2] || c[0]) + " " + fx(v, 2), cx + 10, yy + 4); }); }
+  }
+  const RCc = "#c8102e";
+  // точка на котва: "s4:<id>", "ball:<id>", "tip" (електрод), id на обект, "anion:N", "bal:c|e", "vm:Var" / "vm:A~B" (среда), "bat:<йон>", "conc:<ключ>" или [x,y,z]
   function anchorPt(X, at, S, out) {
     if (Array.isArray(at)) return out.set(at[0], at[1], at[2]);
     const [k, q] = String(at).split(":"), B = X.vs;
@@ -751,6 +840,8 @@
     if (k === "vm" && B) { const v = q.indexOf("~") > 0 ? q.split("~").reduce((s, n) => s + val(S, n, X) / 2, 0) : val(S, q, X); return out.set(B.ox + B.k * B.sx(v), B.oy, B.z); }
     if (k === "bat" && B && B.E[q]) { const D = X.SC.stages[X.si]._A.vscale[0]; return out.set(B.ox + B.k * B.sx(val(S, D.E[q], X)), B.oy + B.E[q].row, B.z); }
     if (k === "conc" && X.cbar && X.cbar[q]) { const me = X.cbar[q], h = me.userData.h || 1; return out.set(me.position.x, me.userData.side > 0 ? 2.5 + h : -2.5 - h, me.position.z); }
+    if (k === "tip" && X.el) { const p = X.el.tip; return out.set(p[0], p[1], p[2]); }
+    if ((k === "s4" || k === "ball") && X.obj[q]) { const R = X.obj[q], me = k === "s4" ? R.s4 && R.s4[1] : R.ball; if (me) return out.set(R.x + me.position.x, me.position.y, R.z + me.position.z); }
     const R = X.obj[k]; return R ? out.set(R.x, 0, R.z) : out.set(0, 0, 0);
   }
   function labels(X, i, st, S) { // ≤ 5 етикета на етап (на тесен екран ≤ 4); числата се опресняват на всеки 10 кадъра
@@ -767,7 +858,7 @@
     try { const G = X.G; if (!G) return; Object.keys(X.obj || {}).forEach(k => { const U = X.obj[k].U; if (U) U.dead = true; });
       dispose(X.root); G.scene.remove(X.root); if (X.ntex) X.ntex.dispose();
       G.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); });
-      if (X.hud && X.hud.d) X.hud.d.remove(); } catch (e) { /* вече изчистено */ }
+      if (X.hud && X.hud.d) X.hud.d.remove(); if (X.tp && X.tp.cv) X.tp.cv.remove(); } catch (e) { /* вече изчистено */ }
   }
 
   window.S1K = { C, ION, env, clip, mat, wet, membrane, ions, protein, arrow, flow, text, scale, leaders, legend, dispose, recipe, scene, tpl, vcol, enrich: (T, g, low) => enrich(T, g, (() => { const w = wet(T, 0xffffff, { rep: 1 }), t = w.bumpMap; w.dispose(); return t; })(), low), version: 3 };
