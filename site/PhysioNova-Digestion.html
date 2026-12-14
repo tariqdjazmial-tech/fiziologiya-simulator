@@ -84,8 +84,8 @@ onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.s
 onresize();
 const scenes=[0,1].map((_,i)=>{
  const s=new T.Scene();s.background=new T.Color([0x160d1b,0x120910,0x310916][i]);s.fog=new T.FogExp2(s.background,[.041,.17,.19][i]);
- s.add(new T.HemisphereLight(0xffdde1,0x792049,.55));
- const rim=new T.DirectionalLight(0xff9090,.98);rim.position.set(1,1,-1);s.add(rim);
+ s.add(new T.HemisphereLight(0xffe6e9,0x722e38,.48));
+ const rim=new T.DirectionalLight(0xffb3a5,.70);rim.position.set(1,1,-1);s.add(rim);
  return s
 });
 let seed=89;
@@ -150,8 +150,41 @@ function surface(n,m,mat,point){
  g.computeVertexNormals();mat.vertexColors=true;
  const obj=new T.Mesh(g,mat);tract.add(obj);return obj;
 }
-const wet=tissue(0xc14d5c);
-wet.bumpScale=.005;
+// Tileable capillary plexus. Layer it below the fine-scale wet surface.
+function vascularMap(){
+ const c=document.createElement('canvas');c.width=c.height=768;
+ const ctx=c.getContext('2d');ctx.fillStyle='#ffefef';ctx.fillRect(0,0,768,768);
+ for(let scale=6;scale<=192;scale*=2){
+  const tile=document.createElement('canvas');tile.width=tile.height=scale;
+  const pen=tile.getContext('2d');
+  for(let i=0;i<scale;i++)for(let j=0;j<scale;j++){
+   pen.fillStyle=rand()<.5?'#ffced2':'#fff';pen.fillRect(j,i,1,1);
+  }
+  ctx.globalAlpha=.35;ctx.drawImage(tile,0,0,768,768);
+ }
+ ctx.globalAlpha=1;
+ function vessel(x,y,angle,d,w){
+  const start=angle;
+  for(let j=0;j<d;j++){
+   angle+=(rand()-.5)*.81+.16*(start-angle);
+   const X=x+cos(angle)*5,Y=y+sin(angle)*5;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);
+   ctx.lineWidth=w*3;ctx.strokeStyle='rgba(166,49,71,.09)';ctx.stroke();
+   ctx.lineWidth=w;ctx.strokeStyle='rgba(141,48,74,.27)';ctx.stroke();
+   x=X;y=Y;w*=.973;
+   if(w>.55 && rand()<.19)vessel(x,y,angle+(rand()<.5?-1:1)*.84,Math.floor(d*.49),w*.58);
+  }
+ }
+ for(let i=0;i<43;i++)vessel(rand()*768,rand()*768,rand()*6.28,24+rand()*30,.9+rand()*1.35);
+ const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;
+ return tex;
+}
+const plexus=vascularMap();
+const wallMap=plexus.clone();wallMap.repeat.set(3,10);wallMap.needsUpdate=true;
+const relief=grain.clone();relief.repeat.set(3,12);relief.needsUpdate=true;
+const wet=tissue(0xe28878);
+wet.map=wallMap;wet.bumpMap=relief;wet.shininess=47;wet.specular.setHex(0x4c3538);
+wet.bumpScale=.0014;
 wet.side=T.BackSide;
 const travel={value:0};
 wet.onBeforeCompile=shader=>{
@@ -167,46 +200,62 @@ wet.onBeforeCompile=shader=>{
  `);
 };
 // Soft palate, longitudinal mucosal folds, lower sphincter and the gastric reservoir.
-surface(low?100:156,low?300:440,wet,(u,v)=>{
+const lumen=surface(low?144:192,low?370:530,wet,(u,v)=>{
  const a=2*PI*u,s=v*26,oral=1-smooth((s-2.75)/2.45),st=smooth((s-17.35)/2.95);
- const fold=.5+.5*cos(8*a+.68*sin(2*a+s*.87)+.28*sin(3.2*s+a*4));
- const ruga=pow(.5+.5*cos(17*a+2.35*sin(2.45*s+4*a)+1.4*cos(2*a+.94*s)+.57*sin(5*s-3*a)),1.55);
+ const fold=.5+.5*cos(7*a+.94*sin(3*a+s*.67)+.37*sin(2.6*s+a*3)+.25*sin(2.1*s-a));
+ const ruga=pow(.5+.5*cos(13*a+1.91*sin(1.62*s+3*a)+1.4*cos(2*a+.94*s)+.48*sin(3*s-3*a)),1.55);
  const cap=Math.sqrt(Math.max(0,1-pow(Math.max(0,(s-22)/4),2)));
  const narrowing=.21*bell((s-17.24)/.47);
  const radius=(.652+(.79+.18*sin(s*1.25))*oral+st*(2.15+.48*cos(a-.85))-narrowing
-  -(1-oral)*(1-st)*(.112*fold+.021*cos(19*a+.76*s))-.45*st*ruga*(1-smooth((s-23)/2))+.004*sin(a*37+s*4))*cap;
+  -(1-oral)*(1-st)*(.163*fold+.026*cos(16*a+1.24*s)+.014*sin(7*s+cos(4*a)))-.45*st*ruga*(1-smooth((s-23)/2))+.004*sin(a*37+s*4))*cap;
  const x=radius*cos(a)+st*1.06, y=radius*sin(a)*(1-.24*oral-.14*st)
   -.23*bell((s-3.54)/.45)*Math.max(0,sin(a))+.16*st;
- return [path(s,x,y),.74+.12*fold*(1-st)+.23*ruga*st+.045*sin(a*14+s*2)+.05*rand()];
+ return [path(s,x,y),.69+.21*fold*(1-st)+.26*ruga*st+.04*sin(a*14+s*2)+.017*rand()];
 });
 function oval(x,y,z,w,h,d,color,rough=.001){
  const g=new T.SphereGeometry(1,w>.9?100:46,w>.9?72:32),mat=tissue(color);
  mat.bumpScale=rough;
  const mesh=new T.Mesh(g,mat);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);tract.add(mesh);return mesh
 }
-const tongue=oval(0,-.8,-2.04,.915,.61,1.37,0xcd6170,.003);
+const tongue=oval(0,-.8,-2.04,.965,.65,1.41,0xd57b79,.002);
 const tp=tongue.geometry.attributes.position;
 for(let i=0;i<tp.count;i++){
- tp.setY(i,tp.getY(i)-.049*bell(tp.getX(i)*13)+.079*tp.getZ(i)+.017*rand());
+ tp.setY(i,tp.getY(i)-.026*bell(tp.getX(i)*14)+.055*tp.getZ(i)+.006*rand()+.065*tp.getX(i)**2);
 }
-tongue.geometry.computeVertexNormals();
+tongue.geometry.computeVertexNormals();tongue.material.bumpMap=relief;tongue.material.bumpScale=.0004;
 
-const uvula=oval(0,.525,-3.61,.111,.263,.119,0xc34054);
-const soft=surface(90,36,tissue(0xc64757),(u,v)=>{
- const x=2*u-1, arch=.66-.95*pow(abs(x),2.65)-.172*bell(x*5);
- return [new V(1.13*x,arch+(1.45-arch)*v,-3.64+.57*x*x+.19*sin(PI*v)+.095*bell(x*6)),.77+.2*sin(v*PI)];
+// The fauces form a continuous draped soft palate around the tongue root.
+// Tapered, staggered papillae across the dorsal surface of the tongue.
+const buds=new T.InstancedMesh(new T.SphereGeometry(1,6,4),new T.MeshPhongMaterial({color:0xcd737d,specular:0x44202a,shininess:23}),low?2400:4600);
+const bud=new T.Object3D();
+for(let i=0;i<buds.count;i++){
+ const a=rand()*2*PI,r=Math.sqrt(rand())*.93,x=r*cos(a),z=r*sin(a);
+ const y=Math.sqrt(1-r*r)-.026*bell(x*14)+.055*z+.065*x*x+.0005;
+ bud.position.set(x,y,z);
+ const w=.003+.005*rand();
+ bud.scale.set(w,.007+.004*rand(),.67*w);bud.updateMatrix();buds.setMatrixAt(i,bud.matrix);
+ buds.setColorAt(i,new T.Color(1,.78+rand()*.14,.83+rand()*.14));
+}
+buds.frustumCulled=false;tongue.add(buds);
+const uvula=surface(48,38,tissue(0xc96b6a),(u,v)=>{
+ const a=2*PI*u,r=(.095+.078*v**4+.032*bell((v-.22)*7))*Math.sqrt(1-(1-v)**8);
+ return [new V(r*cos(a)+.025*v,.204+.51*v,-3.53+r*sin(a)-.054*v),.67+.20*v];
 });
-for(let side of [-1,1]){
- surface(36,44,tissue(0xb14250),(u,v)=>{
-  const f=2*u-1;
-  return [new V(side*(.91-.63*v*v+.255*f),-.64+1.29*v,-3.32-.3*v+.19*cos(f*PI/2)+.14*f),.76+.15*cos(f*PI/2)];
+const soft=surface(132,54,tissue(0xcb7169),(u,v)=>{
+ const x=2*u-1, arch=.63-1.45*abs(x)**2.83-.155*bell(x*5);
+ return [new V(1.13*x,arch+(1.45-arch)*v,-3.77+.64*x*x+.16*sin(PI*v)+.12*bell(x*5)),.67+.27*sin(v*PI)];
+});
+for(const side of [-1,1]){
+ surface(48,68,tissue(0xcd756c),(u,v)=>{
+  const w=1.27+.29*sin(PI*v);
+  const x=.56+.24*sin(PI*v)-.48*v*v;
+  return [new V(side*(x+w*u),-1.08+1.95*v,-3.78+.54*(1-v)+.39*sin(PI*u)+.062*sin(3*PI*u)+.8*u**3),.47+.29*sin(PI*u)];
  });
- oval(side*1.08,-.06,-3.38,.29,.44,.28,0x9a334a);
 }
 const jaw=new T.Group();jaw.position.set(0,0,-3.35);tract.add(jaw);
 // Gingiva follows the dental arc.
 for(const row of [-1,1]){
- const gum=surface(88,22,tissue(0xc75160),(u,v)=>{
+ const gum=surface(88,22,tissue(0xd27473),(u,v)=>{
   const a=(u-.5)*3.18,b=v*PI*2;
   return [new V((1.18+.26*cos(b))*sin(a),row*(1.015+.285*sin(b)-.16*abs(sin(a))),-.275-2.38*(1-cos(a))+.208*cos(b)*cos(a))];
  });
@@ -218,13 +267,13 @@ for(let side of [-1,1])for(let row of [-1,1]){
  let a=0;
  for(let i=0;i<8;i++){
   const w=[.235,.198,.187,.178,.18,.21,.21,.21][i]*(row===1?1:.91);
-  const half=w/(1.18+1.23*sin(a)**2);a+=half;
+  const half=w/(1.205+1.26*sin(a)**2);a+=half;
   const h=(row===1?.298:.246)*(i===2?1.09:1);
-  const tooth=surface(26,18,new T.MeshPhongMaterial({color:0xf1edee,specular:0x434149,shininess:54,side:T.DoubleSide}),(u,v)=>{
+  const tooth=surface(26,18,new T.MeshPhongMaterial({color:0xc8c3c6,specular:0x171516,shininess:38,side:T.DoubleSide}),(u,v)=>{
    const lat=(v-.5)*PI,lon=2*PI*u,k=sp(cos(lat),.36);
-   return [new V(w*k*sp(cos(lon),.55)*(1-.065*row*sin(lat)),h*sp(sin(lat),.42)-row*(i===2?.059:.013)*bell(3*cos(lon))*k,(.136+.09*sin(a))*k*sp(sin(lon),.66)),.75+.23*cos(lat)-.075*sin(a)];
+   return [new V(w*k*sp(cos(lon),.46)*(1-.11*row*sin(lat)),h*sp(sin(lat),.36)-row*(i===2?.059:.013)*bell(3*cos(lon))*k,(.126+.09*sin(a))*k*sp(sin(lon),.58)*(1-.37*smooth(-row*sin(lat)))),.79+.16*cos(lat)-.193*sin(a)-.072*row*sin(lat)];
   });
-  tooth.position.set(side*(row===1?1.24:1.16)*sin(a),row*(.855-.084*sin(a)),(row===1?-.22:-.32)-2.38*(1-cos(a)));
+  tooth.position.set(side*(row===1?1.197:1.122)*sin(a),row*(.855-.084*sin(a)),(row===1?-.22:-.32)-2.38*(1-cos(a)));
   tooth.rotation.y=side*Math.atan2(2.38*sin(a),1.24*cos(a));tooth.rotation.x=-row*.09;
   if(row<0)jaw.attach(tooth);
   a+=half;
@@ -235,45 +284,67 @@ for(let side of [-1,1])for(let row of [-1,1]){
 const lips=[];
 for(const side of [1,-1]){
  const top=side===1,n=144,m=32;
- const mat=tissue(top?0xb64c5d:0xd06875);
+ const mat=tissue(top?0xb36566:0xcc7b79);
  mat.bumpScale=.001;mat.shininess=28;mat.specular.setHex(0x29121a);
  const lip=surface(n,m,mat,(u,v)=>{
   const x=2*u-1;
   return [new V(),(.52+.48*pow(sin(PI*v),.55))*(.96-.19*x*x+.025*cos(81*x)+.018*rand())];
  });
  lip.frustumCulled=false;
- const mask=surface(n,1,new T.MeshBasicMaterial({color:tract.background,side:T.DoubleSide,fog:false}),(u,v)=>[new V()]);
- mask.frustumCulled=false;
- const cheek=surface(n,14,tissue(0x9f3848),(u,v)=>[new V(),.66+.23*sin(v*PI)]);
+
+
+ // The perioral tissue forms a single patch from the vermilion to the cheeks and chin.
+ const dermis=tissue(0xc99081);
+ dermis.specular.setHex(0x160d10);dermis.shininess=14;dermis.bumpScale=.0009;
+ dermis.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 skinPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n skinPos=position;');
+  shader.fragmentShader='varying vec3 skinPos;\n'+shader.fragmentShader.replace('#include <fog_fragment>',`
+   #include <fog_fragment>
+   vec2 off=(skinPos.xy-vec2(0.,.04))/vec2(3.21,2.52);
+   float shadow=smoothstep(.57,1.04,length(off));
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.0706,.0353,.0627),shadow);`);
+ };
+ const skin=surface(n,40,dermis,(u,v)=>[new V()]);
+ skin.frustumCulled=false;
+ const sk=skin.geometry.attributes.position,sc=skin.geometry.attributes.color;
+ const cheek=surface(n,14,tissue(0xaa5252),(u,v)=>[new V(),.66+.23*sin(v*PI)]);
  cheek.frustumCulled=false;
  lips.push(open=>{
-  const cp=cheek.geometry.attributes.position,p=lip.geometry.attributes.position,mp=mask.geometry.attributes.position;
+  const cp=cheek.geometry.attributes.position,p=lip.geometry.attributes.position;
   for(let i=0;i<=n;i++){
-   const a=PI*(i/n-.5),x=sin(a),h=cos(a),X=(1.96-.18*open)*x;
+   const a=PI*(i/n-.5),x=sin(a),h=cos(a),X=(1.84-.20*open)*x;
    const seam=.34+.042*bell((abs(x)-.27)*6)-.019*bell(x*8)-.084*x*x;
-   const gap=(top?.79:1.41)*open*pow(h,1.58);
+   const gap=(top?.69:1.30)*open*pow(h,1.77);
    const inner=seam*(1-open*.55)+side*(gap-.012)+open*.064*x*x;
-   const thick=pow(h,1.1)*(top?.36+.108*bell((abs(x)-.24)*5)-.067*bell(x*8):.508-.13*x*x)*(1-.18*open);
+   const thick=pow(h,1.1)*(top?.31+.085*bell((abs(x)-.24)*5)-.051*bell(x*8):.417-.105*x*x)*(1-.18*open);
    const z=.23-.45*x*x-.095*open;
    for(let j=0;j<=m;j++){
     const v=j/m,d=sin(PI*v),roll=sin(PI*(v+.07*sin(PI*v)));
-    const ridges=.008*sin(138*x+v*2)+.004*sin(215*x-v*5)+.003*cos(365*x);
+    const ridges=.006*sin(135*x+v*2+sin(x*42))+.004*sin(218*x-v*5)+.003*cos(347*x);
     p.setXYZ(j*(n+1)+i,X,inner+side*thick*(.5-.5*cos(v*PI)),
-     z+h*((top?.27:.29)*roll+ridges*d-.08*pow(v,5)-.21*pow(1-v,7)+.035*bell(x*6)));
+     z+h*((top?.21:.232)*roll+ridges*d-.08*pow(v,5)-.21*pow(1-v,7)+.035*bell(x*6)));
    }
    for(let j=0;j<=14;j++){
     const f=j/14,edge=inner+side*thick*.36;
-    cp.setXYZ(j*(n+1)+i,X*(1-f)+1.46*x*f,edge*(1-f)+side*1.14*h*f,z-.105-f*.55);
+    cp.setXYZ(j*(n+1)+i,X*(1-f)+x*f*(1.34+.42*f**3),edge*(1-f)+side*h*f*(1.19+.23*f**3),z-.082-f*2.35);
    }
-   mp.setXYZ(i,X,inner+side*thick*.46,z-.07);
-   mp.setXYZ(n+1+i,X*3,side*12,z-.09);
+   for(let j=0;j<=40;j++){
+    const f=j/40,ix=j*(n+1)+i;
+    const edge=inner+side*thick*.92;
+    const xx=X+(4.5*x-X)*f,yy=edge*(1-f)+(side*3.9*h+inner*x*x)*f;
+    const r=abs(xx),ridge=bell((r-.21-.06*yy)*6),dip=bell(xx*5);
+    const outer=top?.14*ridge-.049*dip+.31*bell((yy-1.85)*3)*bell(r*1.52):-.13*bell((yy+ .49+open)*4)+.16*bell((yy+.98+open)*2.1);
+    const crease=bell(8*(r-1.71+yy*.43))*bell((yy-.55)*1.02);
+    const faceZ=.16-.108*xx*xx+outer*bell(xx*.68)-.055*crease-.073*yy*yy;
+    const junction=z-.025*h-.03*abs(x)**6;
+    const blend=smooth(f*5);
+    const shade=(.74+.18*blend-.09*crease-.11*bell(f*32)-.12*abs(x)**4)*(.98+.016*sin(i*1.9+j));
+    sk.setXYZ(ix,xx,yy,junction*(1-blend)+faceZ*blend);
+    sc.setXYZ(ix,shade,shade*.97,shade);
+   }
   }
-  cp.needsUpdate=true;cheek.geometry.computeVertexNormals();p.needsUpdate=mp.needsUpdate=true;lip.geometry.computeVertexNormals();
+  sk.needsUpdate=sc.needsUpdate=true;skin.geometry.computeVertexNormals();cp.needsUpdate=true;cheek.geometry.computeVertexNormals();p.needsUpdate=true;lip.geometry.computeVertexNormals();
  });
-}
-for(const sign of [-1,1]){
- const flank=new T.Mesh(new T.PlaneGeometry(10,12),new T.MeshBasicMaterial({color:tract.background,side:T.DoubleSide,fog:false}));
- flank.position.set(sign*6.79,0,-.52);tract.add(flank);
 }
 // Palatal rugae sweep laterally either side of the median raphe.
 surface(80,100,tissue(0xb74856),(u,v)=>{
@@ -288,6 +359,15 @@ function openJaw(open){
  jaw.rotation.x=-.298*(1-open);
  for(const update of lips)update(open);
 }
+// Limit the visible wall to the section reached by the endoscope.
+const oralParts=tract.children.filter(o=>o!==lumen&&!o.isLight);
+function visibleRegion(s){
+ const stride=(low?144:192)*6,perUnit=(low?370:530)/26;
+ const start=Math.floor(Math.max(0,s-4)*perUnit);
+ const stop=Math.ceil(Math.max(5.5,Math.min(26,s+10))*perUnit);
+ lumen.geometry.setDrawRange(start*stride,(stop-start)*stride);
+ for(const part of oralParts)part.visible=s<4.6;
+}
 // A rippling, translucent free surface below the cardia in the upright stomach.
 const fluid=new T.Group();tract.add(fluid);fluid.position.set(1,-17.38,-5.55);
 const seconds={value:0};
@@ -298,8 +378,24 @@ const waves=`
          .019*cos(5.4*p.y-seconds*2.45)+.012*sin(dot(p,vec2(8.,7.))+seconds*3.1)
          +.005*sin(15.*p.x-13.*p.y+seconds*4.);
  }`;
+const reflectCam=new T.PerspectiveCamera(),resolution=new T.Vector2();
+const reflected=new T.WebGLRenderTarget(low?320:640,low?240:400);
+const refracted=new T.WebGLRenderTarget(low?320:640,low?240:400);
+const mirrorAim=new V();
+function optics(){
+ if(!fluid.visible||!tract.visible)return;
+ fluid.visible=false;
+ r.getDrawingBufferSize(resolution);
+ reflectCam.copy(cam);
+ reflectCam.position.y=2*fluid.position.y-cam.position.y;
+ mirrorAim.copy(aim);mirrorAim.y=2*fluid.position.y-aim.y;
+ reflectCam.up.set(-cam.up.x,cam.up.y,-cam.up.z);reflectCam.lookAt(mirrorAim);
+ r.setRenderTarget(reflected);r.render(tract,reflectCam);
+ r.setRenderTarget(refracted);r.render(tract,cam);
+ r.setRenderTarget(null);fluid.visible=true;
+}
 const juice=new T.Mesh(new T.PlaneGeometry(8,7,low?74:112,low?66:96),new T.ShaderMaterial({
- uniforms:{seconds},transparent:true,side:T.DoubleSide,depthWrite:false,
+ uniforms:{seconds,resolution:{value:resolution},mirrorTex:{value:reflected.texture},floorTex:{value:refracted.texture}},transparent:true,side:T.DoubleSide,depthWrite:false,
  vertexShader:waves+`
  varying vec3 world;
  varying vec2 xy;
@@ -310,6 +406,7 @@ const juice=new T.Mesh(new T.PlaneGeometry(8,7,low?74:112,low?66:96),new T.Shade
   gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
  }`,
  fragmentShader:waves+`
+ uniform sampler2D mirrorTex,floorTex; uniform vec2 resolution;
  varying vec3 world;
  varying vec2 xy;
  void main(){
@@ -318,21 +415,26 @@ const juice=new T.Mesh(new T.PlaneGeometry(8,7,low?74:112,low?66:96),new T.Shade
   vec3 eye=normalize(cameraPosition-world);
   vec3 refl=reflect(-eye,n);
   float fres=pow(1.-clamp(dot(eye,n),0.,1.),3.);
-  vec3 col=mix(vec3(.39,.097,.14),vec3(.94,.59,.63),.44+.33*sin(8.*refl.z+sin(7.*refl.x)));
-  col+=vec3(.35,.25,.24)*fres;
+  // Planar reflection rendered from below the interface, plus refracted mucosa.
+  vec2 uv=gl_FragCoord.xy / resolution;
+  vec2 offset=(viewMatrix*vec4(n-vec3(0.,1.,0.),0.)).xy;
+  vec3 reflected=texture2D(mirrorTex,clamp(vec2(uv.x,1.-uv.y)+offset*.115,.005,.995)).rgb;
+  vec3 floorCol=texture2D(floorTex,clamp(uv-offset*.076,.005,.995)).rgb;
+  vec3 col=mix(floorCol*vec3(.9,.76,.8)+vec3(.064,.037,.055),reflected*1.15,.22+.76*fres);
   float spec=max(0.,dot(refl,normalize(vec3(.77,.58,-.35))));
-  col+=vec3(1.,.92,.94)*(pow(spec,220.)+.19*pow(spec,19.));
-  gl_FragColor=vec4(col,.78+.21*fres);
+  float spec2=max(0.,dot(refl,normalize(vec3(.85,.36,.33))));
+  col+=vec3(.99,.88,.86)*(pow(spec,290.)+.13*pow(spec,28.)+.9*pow(spec2,315.));
+  gl_FragColor=vec4(col,1.);
  }`
 }));
 juice.rotation.x=-PI/2;fluid.add(juice);
 const beads=new T.InstancedMesh(new T.SphereGeometry(1,12,9),new T.MeshPhongMaterial({
- color:0xffcece,shininess:85,specular:0xffffff,transparent:true,opacity:.59,depthWrite:false}),95);
+ color:0xe9aeb3,shininess:95,specular:0xffffff,transparent:true,opacity:.31,depthWrite:false}),95);
 beads.renderOrder=2;beads.frustumCulled=false;fluid.add(beads);
 const drops=[],bead=new T.Object3D();
 for(let i=0;i<beads.count;i++){
- const a=i%8*.83+rand()*.32,r=.56+rand()*1.5;
- drops.push([r*cos(a),r*sin(a),.012+.058*pow(rand(),3),rand()*6.28]);
+ const a=i%8*.83+rand()*.32,r=1.28+.32*sin(a*3)+rand()*.33;
+ drops.push([r*cos(a),r*sin(a),.009+.046*pow(rand(),3),rand()*6.28]);
 }
 function ripple(time){
  seconds.value=time;
@@ -343,6 +445,13 @@ function ripple(time){
  });
  beads.instanceMatrix.needsUpdate=true;
 }
+// The oral tissues share a fine subsurface vascular pattern.
+tract.traverse(obj=>{
+ if(obj.material?.bumpMap && obj.material!==wet && !obj.material.map)obj.material.map=plexus;
+});
+// Keep the exterior serosal layer softly lit.
+stomach.material.map=plexus;stomach.material.shininess=26;stomach.material.specular.setHex(0x391c20);
+stomach.material.color.setHex(0xb85858);
 const lamp=new T.DirectionalLight(0xffe6ef,1.05);lamp.position.set(-2,3,4);tract.add(lamp);
 const copy=[
  ['Digestive system','Inside<br>digestion',''],
@@ -376,20 +485,20 @@ function frame(now){
   const dist=portrait?Math.max(7,5.55/cam.aspect):Math.max(6,9/cam.aspect);
   const u=Math.min(1,q/2.3);
   const s=reduce&&t>1.37?[-dist,1,10,16,21.42][k]:q<2.3?-dist*(1-u*u*(3-2*u))+2.28*u*u:q<5?2.28+(q-2.3)*2.1:q<9?7.95+(q-5)*2.85:19.35+2.13*smooth((q-9)/2.65);
-  travel.value=s;
+  travel.value=s;visibleRegion(s);
   const wait=1-smooth((s+dist)/dist),inside=smooth((s-1)/2.7),gastric=smooth((s-17.4)/3);
   const x=0,y=.27*gastric+.30*(1-open);
   cam.setViewOffset(innerWidth,innerHeight,portrait?0:-innerWidth*.18*wait,portrait?innerHeight*.135*wait:0,innerWidth,innerHeight);
-  cam.fov=42+inside*35;cam.updateProjectionMatrix();
+  cam.fov=42+inside*29;cam.updateProjectionMatrix();
   path(s,x+.12*dx*open+.034*sin(elapsed)*wait*open,y+.075*dy*open,cam.position);
-  path(s+1.05-.33*gastric,x+.08*dx*open+1.49*gastric,y+.055*dy*open+.034*sin(elapsed)*wait*open-.19*gastric,aim);
+  path(s+1.05-.33*gastric,x+.08*dx*open+1.68*gastric,y+.055*dy*open+.034*sin(elapsed)*wait*open-.37*gastric,aim);
   cam.up.set(0,cos(bend(s))+gastric,-sin(bend(s))*(1-gastric));
   path(Math.max(-2.2,s+.13),-.13,.15,light.position);
-  light.distance=5+gastric*4;light.intensity=.87+inside*.4+.61*gastric;
-  lamp.intensity=.77*(1-smooth((s+1)/4));
-  tongue.position.y=-.81+.46*(1-open)+.11*bell((s-1.7)/1.15);
+  light.distance=5+gastric*4;light.intensity=.76+inside*.49+.45*gastric;
+  lamp.intensity=.58*(1-smooth((s+1)/4));
+  tongue.position.y=-.83+.46*(1-open)+.11*bell((s-1.7)/1.15);
   tongue.position.z=-2.04-.14*bell((s-2.7)/1.04);
-  uvula.position.y=.46+.136*inside;
+  uvula.position.y=.12*inside;
   tract.fog.density=.05+.29*inside-.13*gastric;
  }else{
   const u=q-13;
@@ -406,7 +515,7 @@ function frame(now){
  $('canvas').style.opacity=fade;
  $('article').style.opacity=playing&&t<1.37?1-smooth(t/.45):playing?Math.min(fade,smooth(q*3),...[4.2,7.1,8.95].map(n=>smooth(abs(q-n)*4))):1;
  $('#progress').style.transform='scaleX('+t/duration+')';
- cam.lookAt(aim);r.render(scenes[scene],cam);
+ cam.lookAt(aim);if(scene)optics();r.render(scenes[scene],cam);
  if(!ready){ready=true;$('#pre').style.opacity=0;notify('ready')}
  raf=requestAnimationFrame(frame);
 }
