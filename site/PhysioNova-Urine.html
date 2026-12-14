@@ -303,9 +303,12 @@ section(56,44,surface(0xbc655d,32),(u,v)=>{
  const a=2*PI*u,w=.205+.25*bell(v*7)+.035*sin(8*v);
  return [w*cos(a),-1.36-7*v,w*sin(a)-.36-.61*v];
 });
-// Transparent optical tint separates fluid from tissue in the sectional view.
-const liquid=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
- uniforms:{clock:{value:0}},vertexShader:`
+// Refract the posterior wall through the fluid in the sectional plane.
+// No free surface or air space. Short, alternating jets perturb the optical path.
+const refraction=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+const dims=new T.Vector2();
+const liquid=new T.ShaderMaterial({side:T.DoubleSide,
+ uniforms:{clock:{value:0},volume:{value:0},wallImage:{value:refraction.texture},pixels:{value:dims}},vertexShader:`
  #include <morphtarget_pars_vertex>
  varying vec2 st;
  void main(){
@@ -314,16 +317,42 @@ const liquid=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite
  #include <morphtarget_vertex>
  gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);
  }`,fragmentShader:`
- varying vec2 st;uniform float clock;
+ varying vec2 st;
+ uniform float clock,volume;
+ uniform sampler2D wallImage;
+ uniform vec2 pixels;
+ float sq(float x){return x*x;}
+ float jet(vec2 p,float side,float phase){
+  vec2 q=vec2(side*p.x-.43,p.y+.54);
+  float d=dot(q,vec2(-.52,.854));
+  float r=dot(q,vec2(.854,.52))+.022*sin(21.*d-6.*clock);
+  float pulse=mod(clock+phase,2.7);
+  float spread=.024+.14*max(d,0.);
+  return exp(-sq(r/spread)-sq((d-pulse*.63+.13)/.24))*smoothstep(-.05,.08,d)*(1.-smoothstep(.15,.71,d));
+ }
  void main(){
- float x=st.x*2.-1.,y=st.y;
- float edge=pow(abs(x),8.)+pow(abs(2.*y-1.),10.);
- float wave=sin(14.*y+2.*sin(4.*x+clock)+clock)+.39*sin(22.*x-11.*y-clock);
- float caustic=pow(max(0.,1.-abs(wave)*.87),5.);
- float glint=pow(max(0.,1.-abs(y-.82+.13*x*x+.026*sin(9.*x+clock))*55.),3.);
- vec3 col=mix(vec3(.20,.29,.49),vec3(.69,.82,.98),y*.84+.14*wave);
- col+=.18*caustic+.28*edge+.61*glint;
- gl_FragColor=vec4(col,.62+.23*edge+.13*caustic+.26*glint);
+  float a=3.141593*st.y;
+  vec2 p=vec2((2.*st.x-1.)*sin(a),cos(a));
+  float z=sqrt(max(0.,1.-dot(p,p)));
+  float time=clock;
+  float stream=jet(p,1.,0.)+jet(p,-1.,1.41);
+  vec2 ripple=vec2(sin(9.*p.x+4.*p.y+time)+.6*sin(15.*p.y-time),
+   .6*cos(10.*p.x-1.6*time)+sin(7.*p.y+time+.6*sin(6.*p.x)));
+  vec2 n=p+.035*ripple+.10*stream*vec2(sign(p.x),.55);
+  vec2 uv=gl_FragCoord.xy/pixels;
+  vec2 bend=(.045*n+.008*ripple+.022*stream)*z*pixels.y/pixels;
+  vec3 wall=texture2D(wallImage,uv-bend).rgb;
+  float depth=z*(.72+.28*volume);
+  vec3 transmitted=wall*exp(-depth*vec3(.47,.53,.73));
+  vec3 tint=mix(vec3(.72,.49,.35),vec3(1.,.845,.72),.5+.45*p.y);
+  vec3 col=mix(transmitted,tint,.32+.17*depth);
+  float rim=pow(1.-z,2.);
+  float soft=exp(-sq((n.y-.67+.35*n.x*n.x)/.16)-sq((n.x+.25)/.72));
+  float shine=exp(-sq((n.y-.72+.43*n.x*n.x)/.024)-sq((n.x+.36)/.27));
+  float sideLight=exp(-sq((n.x-.82+.63*n.y*n.y)/.047)-sq((n.y-.17)/.36));
+  float glimmer=exp(-sq((n.y+.85-.66*n.x*n.x)/.031)-sq((n.x+.27)/.42));
+  col+=vec3(.92,.9,.91)*(.46*rim+.23*soft+.53*shine+.33*sideLight+.28*glimmer+.23*stream);
+  gl_FragColor=vec4(col,1.);
  }`});
 section(64,68,liquid,(u,v,f)=>{
  const [w,y]=profile(v,f),x=u*2-1;
@@ -332,12 +361,18 @@ section(64,68,liquid,(u,v,f)=>{
 function exterior(f,zoom){
  const aspect=cam.aspect,portrait=aspect<=1;
  for(const mesh of moving)mesh.morphTargetInfluences[0]=f;
- liquid.uniforms.clock.value=elapsed+t*.45;
+ liquid.uniforms.clock.value=reduce?0:elapsed;
  organ.rotation.y=reduce?0:.065*sin(elapsed*.6)+dx*.17;
  organ.rotation.x=.066;
  eye.position.set(0,.15,((portrait?Math.max(11,8/aspect):Math.max(9.4,10.7/aspect))*(1-.84*zoom)));
  eye.setViewOffset(innerWidth,innerHeight,portrait?0:-.181*innerWidth*(1-zoom),innerHeight*(portrait?.116:.012)*(1-zoom),innerWidth,innerHeight);
- eye.lookAt(0,.12-.65*zoom,0);r.render(atlas,eye);
+ eye.lookAt(0,.12-.65*zoom,0);
+ const fluid=moving[moving.length-1];
+ liquid.uniforms.volume.value=f;
+ r.getDrawingBufferSize(dims);
+ refraction.setSize(dims.x,dims.y);
+ fluid.visible=false;r.setRenderTarget(refraction);r.render(atlas,eye);
+ fluid.visible=true;r.setRenderTarget(null);r.render(atlas,eye);
 }
 function caption(k){
  if(sceneNo===k)return;sceneNo=k;
@@ -391,7 +426,7 @@ function frame(now){
 }
 r.domElement.addEventListener('webglcontextlost',end);
 document.addEventListener('visibilitychange',()=>prev=0);
-addEventListener('pagehide',e=>{if(!e.persisted){cancelAnimationFrame(raf);r.dispose()}});
+addEventListener('pagehide',e=>{if(!e.persisted){cancelAnimationFrame(raf);refraction.dispose();r.dispose()}});
 restart=()=>raf=requestAnimationFrame(frame);restart();
 }
 try{init()}catch(e){console.warn(e);end()}
