@@ -405,6 +405,12 @@ const RUN=[
   optic.material.opacity=.38+.2*Math.max(0,Math.sin(lt*2.2-1));retina.rotation.z=RM?0:.05*Math.sin(lt*.28)},
  /* 2 — фоторецептори: фотон минава през клетката към външния сегмент; клетките отговарят (хиперполяризация, показана като светене) */
  (lt,dt)=>{
+  if(dive){ /* камерата е светлината: прелита ниско над фоторецепторите и ги „пали“ там, откъдето минава */
+   const u=Math.min(1.15,lt/CELLT),e=u*(1.25-.25*u),x=2.6-5.4*e+mx*.3,y=8.4-3.9*e+my*.2,z=13-15.5*e;
+   cam.position.set(x,y,z);aim.set(x-1.6,y-2.6,z-5.5);cam.lookAt(aim);
+   beam.position.set(x-.8,4.6,z-3);beam.material.opacity=.85;
+   for(const r of rods){const d2=(r.x-x+.8)**2+(r.z-z+3)**2;r.l.material.opacity=.04+.75*Math.exp(-d2*.18)}
+   return}
   const f=RM?.5:lt%3.4,response=S(f/.34)*Math.exp(-Math.max(0,f-.35)*2.1);
   beam.position.set(0,-5+10*cl(f*3),.65);beam.material.opacity=1-cl(f*1.8);
   for(const r of rods)r.l.material.opacity=(.035+.52*response)*Math.exp(-.32*(r.x*r.x+r.z*r.z));
@@ -436,10 +442,10 @@ function renderStage(i,dt,zoom,target){
 }
 const LTS=[0,0,0,0,0],TD=RM?.6:1.6;
 /* бързо гмуркане: след първото превъртане междинните етапи (дъно → рецептори → нерв) прелитат без пауза и без надписи, до мозъка */
-const TDF=RM?.4:1.0,TDL=RM?.6:1.4,FLY=2.0,FLYT=TDF+FLY;let dive=false,flash=null,flv=-1;
+const TDF=RM?.4:.8,TDL=RM?.6:1.1,FLY=1.5,FLYT=TDF+FLY,CELL=.7,CELLT=TDF*2+CELL;let dive=false,flash=null,flv=-1;
 goStage=next=>{const fin=next===lastStage();if(auto&&!RM)dive=true;tr={a:cur,b:next,k:0,d:auto?(fin?TDL:TDF):TD};cur=next;LTS[next]=0;if(!auto||fin)setText(KEYS[next]);else{txtKey=null;setC("texts",false)}setC("hinted",false);if(fin)setC("ecg")};
 function arrive(){hintText();if(pending){pending=false;setTimeout(advance,250);return}
-  if(auto){clearTimeout(autoT);autoT=setTimeout(()=>{if(!tr&&phase==="live")advance()},(cur<lastStage()?(dive&&cur===3?FLY:0):DWELL)*1000);return}
+  if(auto){clearTimeout(autoT);autoT=setTimeout(()=>{if(!tr&&phase==="live")advance()},(cur<lastStage()?(!dive?0:cur===3?FLY:cur===2?CELL:0):DWELL)*1000);return}
   setTimeout(()=>{if(!tr&&phase==="live")setC("hinted")},700)}
 
 let last=0;
