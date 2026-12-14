@@ -456,14 +456,15 @@ function step(n){
   if(tr){
     tr.k=Math.min(1,tr.k+dt/(tr.d||TD));LTS[tr.a]+=dt;LTS[tr.b]+=dt;
     const e=S(tr.k);
-    renderStage(tr.b,dt,RM?1:1/(1+.55*(1-e)),null);              /* входящият: отдалеч → на място */
-    renderStage(tr.a,0,RM?1:1+1.6*S(tr.k*1.15),rt);                /* изходящият: „влитаме“ в него */
-    quad.material.opacity=1-S((tr.k-.12)/.7);
+    const thru=dive&&tr.b<=3;   /* гмуркане: минаваме ПРЕЗ слоя — ускоряваме към него, кратко просветване, после сме от другата страна */
+    renderStage(tr.b,dt,RM?1:thru?1/(1+.8*(1-S((tr.k-.3)/.7))):1/(1+.55*(1-e)),null);   /* входящият: отдалеч → на място */
+    renderStage(tr.a,0,RM?1:thru?1+3.2*tr.k*tr.k*tr.k:1+1.6*S(tr.k*1.15),rt);          /* изходящият: „влитаме“ в него */
+    quad.material.opacity=thru?1-S((tr.k-.38)/.3):1-S((tr.k-.12)/.7);
     R.setRenderTarget(null);R.autoClear=false;R.render(quadS,quadC);R.autoClear=true;
     if(tr.k>=1){tr=null;arrive()}
   }else{LTS[cur]+=dt;renderStage(cur,dt,1,null)}
   if(dive){if(!flash)flash=$(".flash");let f=0;
-    if(tr&&tr.a===3)f=.96*(1-S(tr.k/.8));else if(!tr&&cur===3||tr&&tr.b===3)f=.96*S((LTS[3]-TDF-FLY*.4)/(FLY*.6));
+    if(tr&&tr.a===3)f=.96*(1-S(tr.k/.8));else if(tr&&tr.b<=3)f=.32*Math.exp(-Math.pow((tr.k-.52)/.13,2));else if(!tr&&cur===3||tr&&tr.b===3)f=.96*S((LTS[3]-TDF-FLY*.4)/(FLY*.6));
     f=Math.round(f*100)/100;if(f!==flv){flv=f;flash.style.opacity=f}}
   if(ov.classList.contains("ecg"))ecDraw(dt);
 }
