@@ -15,6 +15,7 @@
   const TT = s => (typeof window.T === "function" ? window.T(s) : s);
   const isEN = () => window.PHYS_LANG === "en";
   const fx = (x, d) => { let s = (isFinite(x) ? +x : 0).toFixed(d); if (+s === 0) s = s.replace("-", ""); return (isEN() ? s : s.replace(".", ",")).replace(/^-/, "−"); };
+  const frac = q => { const N = 1 / Math.max(1e-9, num(q, 2e-5)), p10 = Math.pow(10, Math.floor(Math.log10(N)) - 1); return String(Math.round(N / p10) * p10).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); };   // 49 514 → 50 000
   const fs = (x, d) => (x > 0 ? "+" : "") + fx(x, d);
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   const sm = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -39,10 +40,9 @@
   const KION = 0.3;                                          // йони на mmol/L (Na⁺ 142 → 43, K⁺ 140 → 42, Cl⁻ 103 → 31)
   const NQ = 30;                                             // най-много знаци на лист
   // камера за всеки етап: [x, y, z, r, th, phi] и множител за тесен екран
-  const FOC = [[-1.6, 0, 0, 41, 0.16, 1.4], [-11.4, 1.2, 0, 20, -0.34, 1.26], [-10.6, -0.5, 0, 23.5, 0.14, 1.52], [-13.4, 1.3, 0, 19, 0.1, 1.46],
-    [0, -3.8, 0, 39, 0.08, 1.46], [8.5, -5.0, 0, 36, 0.2, 1.45], [-1.4, -3.2, 0, 43.5, 0.1, 1.44]];
-  const XO5 = 20;                                            // етап 6: скалата е изместена, за да е областта около Vm под помпата
-  const FNAR = [1.36, 1.1, 1.1, 1.22, 1.26, 1.26, 1.3];
+  const FOC = [[-1.6, 0, 0, 41, 0.16, 1.4], [-11.4, 1.2, 0, 20, -0.34, 1.26], [-11.4, 1.2, 0, 20, -0.34, 1.26], [-13.6, 1.3, 0, 19, 0.06, 1.46],
+    [-3.5, -1.6, 0, 26, 0, 1.5], [12, -3.4, 0, 33, 0.1, 1.46], [-1.4, -3.2, 0, 43.5, 0.1, 1.44]];
+  const FNAR = [1.36, 1.1, 1.1, 1.25, 1.25, 1.2, 1.3];
 
   // ---------- текстове (BG → EN) ----------
   const TX = {
@@ -51,11 +51,11 @@
       "Real structures to scale: K2P1 (PDB 3UKM) and the Na⁺/K⁺-ATPase (2ZXE); the Na⁺ leak channel and ClC-1 are schematic. Ions are enlarged about 4-fold and their number is proportional to concentration. The “+” and “−” signs are proportional to Q: a patch this size really carries only 1–2."),
     introS: L("Опростени форми на белтъците в мащаб; пората е в цвета на йона. Йоните са уголемени около 4 пъти, а броят им е пропорционален на концентрацията. Знаците „+“ и „−“ са пропорционални на Q: на такъв участък реално са само 1–2.",
       "Simplified protein shapes to scale; the pore has the colour of its ion. Ions are enlarged about 4-fold and their number is proportional to concentration. The “+” and “−” signs are proportional to Q: a patch this size really carries only 1–2."),
-    out: L("Извън клетката", "Outside the cell"), cyt: L("Цитозол", "Cytosol"),
+    out: L("Вън", "Outside"), cyt: L("Вътре", "Inside"),
     nka: L("Na⁺/K⁺-ATP-аза", "Na⁺/K⁺-ATPase"), nkaOff: L("помпата е спряна", "pump blocked"),
-    k2pC: L("K2P (затворен)", "K2P (closed)"), k2p: L("K2P канал", "K2P channel"),
+    k2p: L("K2P канал", "K2P channel"),
     naL: L("Na⁺ теч (схема)", "Na⁺ leak (schematic)"), clc: L("ClC-1 (схема)", "ClC-1 (schematic)"),
-    chem: L("химична", "chemical"), elec: L("електрична", "electrical"),
+    chem: L("Химична сила", "Chemical force"), elec: L("Електрична сила", "Electrical force"), chemS: L("Химична", "Chemical"), elecS: L("Електрична", "Electrical"), mmol: L("mmol/L", "mmol/L"),
     kOut: L("K⁺ навън", "K⁺ outward"), kIn: L("K⁺ навътре", "K⁺ inward"), kEq: L("K⁺ в равновесие", "K⁺ at equilibrium"),
     aneg: L("A⁻ (белтъци)", "A⁻ (proteins)"), plus: L("„+“ отвън", "“+” outside"), minus: L("„−“ отвътре", "“−” inside"), plusI: L("„+“ отвътре", "“+” inside"), minusO: L("„−“ отвън", "“−” outside"),
     bal: L("везна", "balance"), balEq: L("везната е в равновесие", "balance is level"),
@@ -89,8 +89,8 @@
       "На всеки цикъл помпата изнася един положителен заряд повече, отколкото внася. Този малък изходящ ток прави V<sub>m</sub> с ≈ 4 mV по-отрицателен: от −87 до ≈ −91 mV. Уабаинът го маха веднага, а градиентите се стопяват много по-бавно.",
       "On every cycle the pump exports one more positive charge than it imports. This small outward current makes V<sub>m</sub> about 4 mV more negative: from −87 to ≈ −91 mV. Ouabain removes it at once, while the gradients run down far more slowly."],
     ["Обобщение: батерии в паралел", "Summary: batteries in parallel", "Обобщение", "Summary", "−91 mV",
-      "Всеки йон е батерия с напрежение E<sub>ion</sub>, свързана през своята проводимост. V<sub>m</sub> е претеглената им средна: K⁺ тежи ≈ 70 %, Cl⁻ ≈ 25 %, Na⁺ ≈ 4 %, плюс помпата. Затова V<sub>m</sub> е близо до E<sub>K</sub>; на върха на АП тежестта минава към Na⁺.",
-      "Each ion is a battery of voltage E<sub>ion</sub> connected through its own conductance. V<sub>m</sub> is their weighted mean: K⁺ weighs ≈ 70 %, Cl⁻ ≈ 25 %, Na⁺ ≈ 4 %, plus the pump. That is why V<sub>m</sub> sits close to E<sub>K</sub>; at the peak of the AP the weight shifts to Na⁺."]
+      "Всеки йон е батерия с напрежение E<sub>ion</sub>, свързана през своята проводимост. V<sub>m</sub> е претеглената им средна. В модела K⁺ тежи ≈ 70 %, Cl⁻ ≈ 25 %, Na⁺ ≈ 4 %, плюс помпата. Затова V<sub>m</sub> е близо до E<sub>K</sub>; на върха на АП тежестта минава към Na⁺.",
+      "Each ion is a battery of voltage E<sub>ion</sub> connected through its own conductance. V<sub>m</sub> is their weighted mean. In the model K⁺ weighs ≈ 70 %, Cl⁻ ≈ 25 %, Na⁺ ≈ 4 %, plus the pump. That is why V<sub>m</sub> sits close to E<sub>K</sub>; at the peak of the AP the weight shifts to Na⁺."]
   ];
   const STG = SD.map((a, i) => { L(a[0], a[1]); L(a[2], a[3]); L(a[5], a[6]); EN["#. " + a[0]] = "#. " + a[1]; [a[4], String(i + 1)].forEach(n => { EN[n + ". " + a[0]] = n + ". " + a[1]; EN[n + ". " + a[2]] = n + ". " + a[3]; EN["<span>" + n + "</span>" + a[2]] = "<span>" + n + "</span>" + a[3]; }); return { t: a[0], short: a[2], badge: a[4], d: a[5] }; });
   L("P_K ≈ 100·P_Na", "P_K ≈ 100·P_Na"); L("GHK −87 mV", "GHK −87 mV"); L("Q = C·V", "Q = C·V"); L("3 Na⁺ : 2 K⁺", "3 Na⁺ : 2 K⁺");
@@ -99,7 +99,8 @@
   const LIP = (window.S1K && S1K.C ? hx(S1K.C.head[0]) : "#f0a39b");
   const LR = {
     lipid: [LIP, L("липиди (мембрана)", "lipids (membrane)")],
-    prot: [hx(C.clay), L("белтъци и аниони A⁻", "proteins and anions A⁻"), "box"],
+    prot: [["#9486a8", "#7f8b9d", hx(C.clay)], L("канали; помпа; аниони A⁻", "channels; pump; anions A⁻"), "box"],
+    q: [hx(C.el), L("заряди „+“ / „−“", "“+” / “−” charges"), "box"],
     ions: [[hx(C.na), hx(C.k), hx(C.cl)], L("Na⁺, K⁺, Cl⁻ (с пояс); стрелка = нетен поток", "Na⁺, K⁺, Cl⁻ (belted); arrow = net flux")],
     atp: [hx(C.atp), L("ATP", "ATP")],
     chem: [hx(C.chem), L("химична сила (1 nm ≈ 40 mV)", "chemical force (1 nm ≈ 40 mV)"), "box"],
@@ -108,19 +109,16 @@
     vm: ["#7f8fc9", L("V_m: вътрешен лист и игла (−90 синьо-сиво → червено)", "V_m: inner leaflet and needle (−90 blue-grey → red)")]
   };
   const LEGS = [["lipid", "prot", "ions", "atp"], ["lipid", "prot", "ions", "chem"], ["lipid", "prot", "ions", "chem", "el", "vm"], ["lipid", "prot", "ions", "chem", "el", "vm"],
-    ["lipid", "prot", "ions", "chem", "el", "vm"], ["lipid", "prot", "ions", "atp", "chg", "vm"], ["lipid", "prot", "ions", "atp", "chem", "el", "vm"]];
+    ["lipid", "prot", "ions", "chem", "el", "vm"], ["lipid", "prot", "ions", "atp", "chg", "vm"], ["lipid", "prot", "ions", "atp", "q", "vm"]];
   const sw = (c, sh) => (Array.isArray(c) ? c : [c]).map(x => `<i class="${sh || "dot"}" style="background:${x}"></i>`).join("");
   Object.keys(LR).forEach(k => { const [c, bg, sh] = LR[k], i = sw(c, sh), i1 = sw(Array.isArray(c) ? c[0] : c, sh); EN[i + bg] = i + EN[bg]; EN[i1 + bg] = i1 + EN[bg]; });
 
-  // ---------- MOCK (spec.json → mock) + бавна вариация на Vm ----------
+  // ---------- MOCK (spec.json → mock) ----------
   const MOCKV = { t: 0, Vm: -90.93, RTF: 26.73, E_K: -95.02, E_Na: 61.92, E_Cl: -90.93, E_Ca: 125.5, Cli_eff: 3.43, Vghk: -86.93, Vpump: -4, Vss: -90.93, Ip: 2.652, IpN: 1,
     DF_K: 4.09, DF_Na: -152.8, DF_Cl: 0, chem_K: 95.02, el_K: -90.93, chem_Na: -61.92, el_Na: -90.93, chem_Cl: -90.93, el_Cl: 90.93, I_K: 2.33, I_Na: -4.98, I_Cl: 0, I_pass: -2.652,
     J_K: 2.33, J_Na: -4.98, J_Cl: 0, g_K: 0.569, g_Na: 0.0326, g_Cl: 0.203, w_K: 0.707, w_Na: 0.0405, w_Cl: 0.2525, V_MN: -89.36, Q: 5676, Qfrac: 2.02e-05 };
   const MOCKP = { Ko: 4, Ki: 140, Nao: 142, Nai: 14, Clo: 103, Cli: 4, Cao: 1.2, Cai: 0.0001, pNa: 0.01, pCl: 0.45, T: 37, pump: 1, clPas: 1, tau: 10, dcell: 20 };
-  function MOCK() {   // същите имена и стойности; Vm трепти ±0,4 mV около нормата (зависимите от Vm следват по дефиниция)
-    const o = Object.assign({}, MOCKV), w = 0.4 * Math.sin(performance.now() / 2600); o.Vm = MOCKV.Vm + w; o.el_K = o.el_Na = o.Vm; o.el_Cl = -o.Vm; o.DF_K = o.Vm - o.E_K; o.DF_Na = o.Vm - o.E_Na; o.DF_Cl = o.Vm - o.E_Cl;
-    o.Q = MOCKV.Q * Math.abs(o.Vm / MOCKV.Vm); o.p = Object.assign({}, MOCKP); return o;
-  }
+  function MOCK() { return Object.assign({}, MOCKV, { p: Object.assign({}, MOCKP) }); }   // фиксирана снимка на нормата (spec.json → mock), без формули
   function defGet() {
     try { const S = window.__S && window.__S[ID], M = window.__M && window.__M[ID]; if (S && S.s && M && M.derived) return Object.assign({}, S.s, M.derived(S.s, S.p), { p: S.p }); } catch (e) { /* MOCK */ }
     return MOCK();
@@ -157,10 +155,7 @@
     const mem = ctx.mem = S1.membrane(T, { w: MW, d: MD, sp: low ? 0.95 : 0.86 }); root.add(mem);
     { // вътрешният лист: индекси и основни цветове (Vm → полупрозрачен оттенък върху естествения корал)
       const hm = mem.userData.heads, n = hm.count, ic = hm.instanceColor, idx = [], m = ctx._m;
-      const FP = [[PX.k2p, PZ, 2.5], [PX.na, PZ, 2.9], [PX.cl, PZ + 1, 2.9], [PX.nka - 0.5, NZ + 0.8, 3.9]];   // „контактна сянка“ по липидите около белтъците
-      for (let i = 0; i < n; i++) { hm.getMatrixAt(i, m); const e = m.elements; if (e[13] < 0) idx.push(i);
-        if (ic) { let k = 1; for (const q of FP) { const d = Math.hypot(e[12] - q[0], e[14] - q[1]) - q[2]; k = Math.min(k, 0.5 + 0.5 * clamp(d / 1.7, 0, 1)); } if (k < 1) { ic.array[i * 3] *= k; ic.array[i * 3 + 1] *= k; ic.array[i * 3 + 2] *= k; } } }
-      if (ic) ic.needsUpdate = true;
+      for (let i = 0; i < n; i++) { hm.getMatrixAt(i, m); if (m.elements[13] < 0) idx.push(i); }
       ctx.inner = { hm, idx: Uint16Array.from(idx), base: ic ? Float32Array.from(ic.array) : null };
     }
 
@@ -180,20 +175,21 @@
     k2p.position.set(PX.k2p, 0, PZ); root.add(k2p);
     { const lu = k2p.userData.lumen; if (lu) { lu.material.depthTest = false; lu.renderOrder = 16; lu.scale.x = lu.scale.z = 0.7; } }   // просветът на пората прозира през белтъка като полупрозрачен слой
     const fbx = REAL ? { seg: [low ? 30 : 40, low ? 22 : 28], lump: 0.15 } : {};   // схематичните канали: неравна „молекулна“ повърхност; цепнатината между субединиците гледа към камерата и показва просвета
-    const nal = ctx.nal = S1.protein(T, null, { pore: { ion: "na", r: 0.75, y0: -3.4, y1: 3.5 }, open: 0, fallback: Object.assign({ r: 2.5, h: 7.6, n: 4, rad: 0.5, off: 0.86, a0: Math.PI / 4 }, fbx) }); nal.position.set(PX.na, 0, PZ); root.add(nal);
-    const clc = ctx.clc = S1.protein(T, null, { pore: { ion: "cl", r: 0.75, y0: -3.3, y1: 3.4 }, open: 0, fallback: Object.assign({ r: 2.8, h: 7.2, n: 2, rad: 0.6, off: 0.68, a0: 0 }, fbx) }); clc.position.set(PX.cl, 0, PZ + 1.0); root.add(clc);
+    const nal = ctx.nal = S1.protein(T, null, { pore: { ion: "na", r: 0.75, y0: -2.9, y1: 3.0 }, open: 0, fallback: Object.assign({ r: 2.5, h: 7.6, n: 4, rad: 0.5, off: 0.86, a0: Math.PI / 4 }, fbx) }); nal.position.set(PX.na, 0, PZ); root.add(nal);
+    const clc = ctx.clc = S1.protein(T, null, { pore: { ion: "cl", r: 0.75, y0: -2.8, y1: 2.9 }, open: 0, fallback: Object.assign({ r: 2.8, h: 7.2, n: 2, rad: 0.6, off: 0.68, a0: 0 }, fbx) }); clc.position.set(PX.cl, 0, PZ + 1.0); root.add(clc);
     ctx.gc = [lin(T, C.gr), lin(T, C.k), lin(T, C.na), lin(T, C.cl)];
     [nal, clc].forEach(g => { const U = g.userData; U.gate.visible = false; U.mouth.visible = false; g.children.forEach(c => { if (c.geometry && c.geometry.type === "CircleGeometry") c.visible = false; }); });   // в схемата вратата се чете от просвета в цепнатината
     const nkU = low ? "m/mol/pump_all.txt" : ["nka_tm", "nka_a", "nka_n", "nka_p", "nka_b", "nka_g"].map(n => "m/mol/" + n + ".txt");
     const nka = ctx.nka = S1.protein(T, nkU, { sites: [[-3.3, -6.3, 1.7, C.atp, 0.62]], fallback: { r: 3.3, h: 8.4, n: 3 }, onReady: enrich }); nka.position.set(PX.nka, 0, NZ); root.add(nka);
-    const tint = (g, r, gg, b) => { g.userData.tint = new T.Color(r, gg, b); g.userData.schema.children[0].material.color.copy(g.userData.tint); };   // лека разлика в тона на „глината“ между белтъците
-    tint(k2p, 1, 0.95, 0.92); tint(nal, 0.93, 0.95, 1); tint(clc, 0.96, 0.92, 0.97); tint(nka, 1, 0.93, 0.97); ctx.nkaT = nka.userData.tint;
+    // различими приглушени тонове: каналите лилаво-сиви (с лек нюанс), помпата студено сива; активният белтък леко свети
+    const tint = (g, r, gg, b) => { const m = g.userData.schema.children[0].material; g.userData.tint = new T.Color(r, gg, b); m.color.copy(g.userData.tint); m.emissive = new T.Color(r, gg, b).multiply(lin(T, C.clay)); m.emissiveIntensity = 0; return m; };
+    ctx.pm = [tint(k2p, 0.96, 0.84, 1.04), tint(nal, 1.04, 0.86, 0.94), tint(clc, 0.86, 0.9, 1.06), tint(nka, 0.8, 0.9, 0.97)]; ctx.nkaT = nka.userData.tint;
     if (REAL) [k2p, nal, clc, nka].forEach(enrich);
     ctx.nkaM = [nka.userData.schema.children[0].material];
-    if (!REAL) { const cy = S1.protein(T, null, { fallback: { r: 3.0, h: 5.6, n: 3 } }); cy.position.set(PX.nka - 1.2, -6.2, NZ); root.add(cy); ctx.nkaM.push(cy.userData.schema.children[0].material); }   // цитозолните домейни A/N/P (опростено)
+    if (!REAL) { const cy = ctx.nkaC = S1.protein(T, null, { fallback: { r: 3.0, h: 5.6, n: 3 } }); cy.position.set(PX.nka - 1.2, -6.2, NZ); root.add(cy); ctx.nkaM.push(cy.userData.schema.children[0].material); }   // цитозолните домейни A/N/P (опростено)
 
     // --- белтъчни аниони A⁻ (не минават през мембраната) ---
-    const AN = ctx.AN = [[-17, -5.7, 1.2, 1.25], [-8.8, -6.4, -1.8, 1.4], [-6.2, -5.0, 2.6, 1.05], [0.6, -6.7, 0.8, 1.35], [4.2, -5.3, -2.4, 1.1], [5.9, -7.2, 2.6, 1.2], [-14.3, -7.5, -2.6, 1.3]];
+    const AN = ctx.AN = [[-17, -5.7, 1.2, 1.25], [-8.8, -6.4, -1.8, 1.4], [-6.6, -4.5, 2.6, 1.0], [0.6, -6.7, 0.8, 1.35], [4.2, -5.3, -2.4, 1.1], [5.9, -7.2, 2.6, 1.2], [-14.3, -7.5, -2.6, 1.3]];
     { const ge = new T.SphereGeometry(1, low ? 16 : 28, low ? 12 : 20), p = ge.attributes.position;
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.16 * Math.sin(x * 3.1 + y * 1.7) * Math.cos(z * 2.9 - x * 1.3) + 0.1 * Math.sin(y * 5.3 + z * 4.1) + 0.07 * Math.cos(x * 7.7 - y * 6.1 + z * 3.3); p.setXYZ(i, x * k, y * k, z * k); }
       ge.computeVertexNormals();
@@ -230,13 +226,12 @@
 
     // --- заряди: чипове „+“ / „−“ по двата листа (∝ Q), „−“ на A⁻, един „+“ през помпата ---
     { const NCH = ctx.NCH = 2 * NQ + AN.length + 1;
-      const chips = ctx.chips = new T.InstancedMesh(new T.CircleGeometry(0.3, low ? 14 : 22), new T.MeshBasicMaterial({ color: 0x0d0f13, toneMapped: false, transparent: true, opacity: 0.5, depthWrite: false }), NCH);
+      const chips = ctx.chips = new T.InstancedMesh(new T.CircleGeometry(0.3, low ? 14 : 22), new T.MeshBasicMaterial({ color: 0x0d0f13, toneMapped: false, transparent: true, opacity: 0.32, depthWrite: false }), NCH);
       const bars = ctx.bars = new T.InstancedMesh(new T.BoxGeometry(0.4, 0.105, 0.02), new T.MeshBasicMaterial({ color: lin(T, 0x3d8fe0), toneMapped: false }), NCH * 2);
       chips.frustumCulled = bars.frustumCulled = false; chips.renderOrder = 10; bars.renderOrder = 11; root.add(chips, bars);
-      const R = RNG(97), P = ctx.chP = new Float32Array(NCH * 3); ctx.chS = new Float32Array(NCH); const used = [];
-      for (let s = 0; s < 2 * NQ; s++) { const side = s < NQ ? 1 : -1; let x = 0, z = 0;
-        for (let tr = 0; tr < 80; tr++) { x = -MW / 2 + 1 + R() * (MW - 2); z = ZF - 2.6 + R() * 2.5; if (holes.some(h => Math.abs(x - h[0]) < h[2] + 0.7)) continue; if (used.some(q => q[2] === side && Math.hypot(x - q[0], z - q[1]) < (tr < 50 ? 1.25 : 0.85))) continue; break; }
-        used.push([x, z, side]); P[s * 3] = x; P[s * 3 + 1] = side * 2.95; P[s * 3 + 2] = z; }
+      const P = ctx.chP = new Float32Array(NCH * 3); ctx.chS = new Float32Array(NCH); const X = [];   // два реда до K2P: местата се пълнят от канала навън
+      for (let j = 0; X.length < NQ && j < 200; j++) { const x = PX.k2p + (j % 2 ? -1 : 1) * (3.5 + (j >> 1) * 0.9); if (Math.abs(x) > MW / 2 - 0.6 || holes.some(h => Math.abs(x - h[0]) < h[2] + 0.8)) continue; X.push(x); }
+      for (let s = 0; s < 2 * NQ; s++) { const side = s < NQ ? 1 : -1; P[s * 3] = X[s % NQ] != null ? X[s % NQ] : 0; P[s * 3 + 1] = side * 2.9; P[s * 3 + 2] = ZF + 0.3; }   // пред среза, по ръба на всеки лист
     }
 
     // --- стрелки на силите и на нетния поток (S1K.arrow; приглушени, ≥ 4,5 px) ---
@@ -245,7 +240,7 @@
     ctx.ARR = [ctx.aCK, ctx.aEK, ctx.aCN, ctx.aEN, ctx.jK, ctx.jNa, ctx.aVp];
 
     // --- котва „везна на силите“ (до K2P): наклон ∝ DF_K, тежести ∝ |химична| и |електрична| ---
-    { const g = ctx.bal = new T.Group(), mg = S1.mat(T, C.ax, { roughness: 0.75 }); g.position.set(PX.k2p - 6.0, 2.5, ZF - 1.0); g.scale.setScalar(0.72);
+    { const g = ctx.bal = new T.Group(), mg = S1.mat(T, C.ax, { roughness: 0.75 }); g.position.set(PX.k2p - 6.6, 2.5, ZF - 0.6); g.scale.setScalar(0.8);
       const ful = new T.Mesh(new T.ConeGeometry(0.42, 1.7, low ? 10 : 18), mg); ful.position.y = 0.85; g.add(ful);
       const beam = ctx.beam = new T.Group(); beam.position.y = 1.72; g.add(beam);
       const bar = new T.Mesh(new T.BoxGeometry(3.7, 0.11, 0.42), mg); beam.add(bar); ctx.beamM = mg;
@@ -263,7 +258,7 @@
       const cg = new T.CylinderGeometry(0.5, 0.5, 1, low ? 14 : 24); cg.rotateZ(Math.PI / 2);
       const ng = new T.CylinderGeometry(0.26, 0.26, 0.3, low ? 10 : 16); ng.rotateZ(Math.PI / 2);
       const sg = new T.BoxGeometry(0.05, 1, 0.05); sg.translate(0, 0.5, 0);
-      ctx.E = {}; [["k", C.k, 3.1], ["cl", C.cl, 4.75], ["na", C.na, 3.1]].forEach(([k, c, row]) => {
+      ctx.E = {}; [["k", C.k, 5.6], ["cl", C.cl, 4.25], ["na", C.na, 2.9]].forEach(([k, c, row]) => {
         const tick = new T.Mesh(tg, bm(c)); g.add(tick);
         const bat = new T.Group(); bat.position.y = row; bat.visible = false; g.add(bat);
         const m = S1.mat(T, c, { roughness: 0.95, envMapIntensity: 0.08 }), body = new T.Mesh(cg, m), nub = new T.Mesh(ng, S1.mat(T, 0xadb5bd, { roughness: 0.9, envMapIntensity: 0.1 })), band = new T.Mesh(cg, S1.mat(T, C.gr, { roughness: 0.7 }));
@@ -283,28 +278,21 @@
         const me = new T.Mesh(bg, S1.mat(T, c, { roughness: 1, envMapIntensity: 0.05 })); me.material.color.multiplyScalar(0.66); me.position.set(x, side * 2.45, ZF - 0.9); me.userData.side = side; g.add(me); ctx.cbar[k] = me; });
       const base = new T.Mesh(new T.BoxGeometry(2.6, 0.08, 1.1), S1.mat(T, C.ax, { roughness: 0.8 })); base.position.set(-MW / 2 - 1.9, 2.45, ZF - 0.9); const b2 = base.clone(); b2.position.y = -2.45; g.add(base, b2); }
 
-    // --- котва „3 : 2 : 1“ (пръстен-брояч до помпата) ---
-    { const g = ctx.ring = new T.Group(); g.position.set(PX.nka + 6.3, -5.6, 2.5); g.visible = false; root.add(g);
-      const tor = new T.Mesh(new T.TorusGeometry(1.1, 0.045, 8, low ? 28 : 48), S1.mat(T, C.ax, { roughness: 0.8 })); g.add(tor); ctx.ringB = [];
-      const sg = new T.SphereGeometry(0.22, low ? 12 : 18, low ? 8 : 12);
-      [C.na, C.na, C.na, C.k, C.k, C.atp].forEach((c, k) => { const a = Math.PI / 2 - k * Math.PI / 3 - Math.PI / 6, me = new T.Mesh(sg, S1.mat(T, c, { roughness: 1, envMapIntensity: 0.05 })); me.material.color.multiplyScalar(0.75); me.position.set(1.1 * Math.cos(a), 1.1 * Math.sin(a), 0); g.add(me); ctx.ringB.push(me); });
-      const tx = S1.text(T, "3 : 2 : 1", { size: 0.52, color: "#ced4da" }); g.add(tx); }
-
     // --- мащабни ленти (в света) и водещи линии ---
     ctx.sc5 = S1.scale(T, 5, "5 nm", { size: 0.9 }); ctx.sc2 = S1.scale(T, 2, "2 nm", { size: 0.5, th: 0.05 }); root.add(ctx.sc5, ctx.sc2);
     if (G.cv.clientWidth < 520) { // тесен екран: по-едри числа по скалата и по мащабните ленти (≥ 11 px)
       (ctx.tkL || []).forEach(tx => { tx.scale.multiplyScalar(2.1); tx.position.y -= 0.6; }); [ctx.sc5, ctx.sc2].forEach(g => { const l = g.userData.label; if (l) { l.scale.multiplyScalar(2.1); l.position.y *= 1.9; } }); }
     ctx.lead = S1.leaders(T, 8); root.add(ctx.lead.obj);
-    ctx.LP = []; for (let k = 0; k < 8; k++) ctx.LP.push(["", V(0, 0, 0), V(0, 0, 0)]); ctx.LA = []; ctx.labOut = []; ctx.lk = [];
+    ctx.LP = []; for (let k = 0; k < 8; k++) ctx.LP.push(["", V(0, 0, 0), V(0, 0, 0)]); ctx.LA = []; ctx.labOut = []; ctx.lk = []; ctx.sv = { k: 1, ox: 0, oy: SC.y };
     buildHud(ctx);
   }
 
   // ================= кадър =================
   // бани: първите n от предварително разположените места; плавна поява; топлинно трептене ∝ (T + 273)
-  function bulk(P, k, hm, sArr, n, t, amp, dt, seed) {
+  function bulk(P, k, hm, sArr, n, t, amp, dt, seed, exX) {
     const N = sArr.length, r = Math.min(1, dt * 3.5);
     for (let j = 0; j < N; j++) {
-      const s = (sArr[j] += ((j < n ? 1 : 0) - sArr[j]) * r), p = P[k++], f = 0.9 + 0.13 * ((j * 7 + seed) % 9), q = j * 1.713 + seed;
+      const s = (sArr[j] += ((j < n && !(hm[j * 3] < exX) ? 1 : 0) - sArr[j]) * r), p = P[k++], f = 0.9 + 0.13 * ((j * 7 + seed) % 9), q = j * 1.713 + seed;
       p.x = hm[j * 3] + amp * (Math.sin(t * f + q) + 0.5 * Math.sin(t * f * 2.3 + q * 2.1));
       p.y = hm[j * 3 + 1] + amp * 0.8 * (Math.cos(t * f * 1.2 + q * 1.3) + 0.5 * Math.sin(t * f * 2.7 + q));
       p.z = hm[j * 3 + 2] + amp * (Math.sin(t * f * 0.8 + q * 0.7) + 0.5 * Math.cos(t * f * 1.9 + q * 1.9));
@@ -358,37 +346,42 @@
   }
 
   function lumen(ctx, U, ci, a, sch) { U.lumen.material.color.copy(ctx.gc[0]).lerp(ctx.gc[ci], a); U.lumen.material.opacity = (sch ? 0.1 : 0.02) + (sch ? 0.34 : 0.12) * a; if (sch) U.plug.visible = false; }
+  // „избраният“ йон минава през пората: фазата идва от потока (∝ |J|), посоката от знака
+  function mover(im, q, x, ph, J, on, arr) { im.visible = on; if (!on) return; const u = fr(ph * 1.5), d = J < -0.05 ? -1 : 1; q.x = x; q.y = d * (-3.1 + 6.2 * u); q.z = PZ; q.s = sm(Math.min(u / 0.12, (1 - u) / 0.12, 1)); im.put(arr); }
+  const SHOW = [[1, 0, 0, 1], [1, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [1, 1, 1, 1]];   // етап → K2P, Na⁺ теч, ClC-1, помпа
+  const ACT = [3, 0, 0, 0, 1, 3, -1];                                                                                // активният белтък (леко свети)
   function update(ctx, i, u, dt) {
     const S = ctx.S = ctx.get() || {}, p = S.p || MOCKP, T = ctx.T, G = ctx.G; dt = clamp(dt, 0, 0.05); ctx.t += dt; ctx.fr++; const t = ctx.t, sh = ctx.sh;
     if (i !== ctx.si) { ctx.si = i; legend(ctx, i); ctx.lk.length = 0; }
     ctx.vh = G.cv.clientHeight || 460;
     const Vm = num(S.Vm, -90.9), EK = num(S.E_K, -95), ENa = num(S.E_Na, 61.9), ECl = num(S.E_Cl, -90.9), Vghk = num(S.Vghk, -86.9), IpN = clamp(num(S.IpN, 1), 0, 3);
     const chK = num(S.chem_K, -EK), elK = num(S.el_K, Vm), chNa = num(S.chem_Na, -ENa), elNa = num(S.el_Na, Vm), JK = num(S.J_K, 0), JNa = num(S.J_Na, 0), JCl = num(S.J_Cl, 0), Q = Math.max(0, num(S.Q, 0));
-    const r4 = Math.min(1, dt * 3);
-    // „разказ“ по етапи: кои канали вече участват; зарядът и електричната сила растат до стойността от модела
-    sh.k += ((i >= 1 ? 1 : 0) - sh.k) * r4; sh.na += ((i >= 4 ? gateOf(num(p.pNa, 0.01)) : 0) - sh.na) * r4; sh.cl += ((i >= 6 ? gateOf(num(p.pCl, 0.45)) : 0) - sh.cl) * r4;
+    const r4 = Math.min(1, dt * 3), V = SHOW[i];
+    // видимост по етап: по един ясен обект; K2P е отворен винаги (канал на изтичане), Na⁺ течът и ClC-1 влизат в разказа в етапи 5 и 7
+    ctx.k2p.visible = !!V[0]; ctx.nal.visible = !!V[1]; ctx.clc.visible = !!V[2]; ctx.nka.visible = !!V[3]; if (ctx.nkaC) ctx.nkaC.visible = !!V[3];
+    for (let q = 0; q < 4; q++) { const m = ctx.pm[q], tg = ACT[i] === q ? 0.16 : 0; m.emissiveIntensity += (tg - m.emissiveIntensity) * r4; }
+    sh.k += ((V[0] ? 1 : 0) - sh.k) * r4; sh.na += ((V[1] ? gateOf(num(p.pNa, 0.01)) : 0) - sh.na) * r4; sh.cl += ((V[2] ? gateOf(num(p.pCl, 0.45)) : 0) - sh.cl) * r4;
+    // „разказ“: зарядът и електричната сила растат до стойността от модела (етапи 3–4)
     const elT = i < 2 ? 0 : i === 2 ? sm(u / 0.75) : i === 3 ? 0.5 + 0.5 * sm(u / 0.6) : 1; sh.el += (elT - sh.el) * Math.min(1, dt * 6); const el = sh.el;
     ctx.k2p.userData.setGate(sh.k); ctx.nal.userData.setGate(sh.na); ctx.clc.userData.setGate(sh.cl);
-    // затворена врата = графитен, едва видим просвет; отворена = просвет в цвета на йона (вижда се през цепнатината / през белтъка)
     lumen(ctx, ctx.k2p.userData, 1, sh.k, 0); lumen(ctx, ctx.nal.userData, 2, Math.min(1, sh.na * 1.6), 1); lumen(ctx, ctx.clc.userData, 3, Math.min(1, sh.cl * 1.6), 1);
 
-    // камера → ориентация на чиповете и на пръстена
+    // камера → ориентация на знаците
     ctx._q.copy(G.cam.quaternion); ctx._q2.copy(ctx._q).multiply(ctx._qz); ctx._cz.set(0, 0, 1).applyQuaternion(ctx._q);
 
-    // --- помпа: фаза ∝ IpN; при IpN = 0 спира и посивява ---
-    ctx.ph += dt * 0.26 * IpN; const f = fr(ctx.ph), pOn = IpN > 0.02, gk = 0.5 + 0.5 * Math.min(1, IpN);
+    // --- помпа: фаза ∝ IpN; при IpN = 0 спира и потъмнява ---
+    ctx.ph += dt * 0.26 * IpN; const f = fr(ctx.ph), pOn = IpN > 0.02 && !!V[3], gk = 0.5 + 0.5 * Math.min(1, IpN);
     if (ctx.nkaG !== gk) { ctx.nkaG = gk; ctx.nkaM.forEach(m => m.color.copy(ctx.nkaT).multiplyScalar(gk)); }
-    const showATP = (i === 0 || i >= 5) && pOn;
     { const g = ctx.atp, X = PX.nka; let s = 0, e = 0, dk = 0;
       if (f < 0.2) { e = sm(f / 0.18); s = sm(f / 0.05); } else if (f < 0.42) { e = 1; s = 1; dk = 1; } else if (f < 0.58) { e = 1 - sm((f - 0.42) / 0.16); s = 1 - sm((f - 0.5) / 0.08); }
-      g.visible = showATP && s > 0.02; g.position.set(X - 6.6 + 3.0 * e, -9.0 + 2.6 * e, 4.0 - 1.7 * e); g.scale.setScalar(1.25 * Math.max(0.01, s)); g.rotation.z = 0.5 + t * 0.4 * (1 - e); ctx.atpG.visible = f < 0.42;   // след хидролизата си тръгва ADP
-      ctx.nka.userData.setSite(0, showATP ? dk : 0); }
+      g.visible = pOn && s > 0.02; g.position.set(X - 6.6 + 3.0 * e, -9.0 + 2.6 * e, 4.0 - 1.7 * e); g.scale.setScalar(1.25 * Math.max(0.01, s)); g.rotation.z = 0.5 + t * 0.4 * (1 - e); ctx.atpG.visible = f < 0.42;   // след хидролизата си тръгва ADP
+      ctx.nka.userData.setSite(0, pOn ? dk : 0); }
 
-    // --- йони ---
-    const amp = 0.36 * (num(p.T, 37) + 273.15) / 310.15, Pn = ctx.pts.na, Pk = ctx.pts.k, Pc = ctx.pts.cl, MX = ctx.MAXN, cnt = (c, mx, mn) => clamp(Math.round(num(c, 0) * KION), mn, mx);
-    let kn = bulk(Pn, 0, ctx.hm.naO, ctx.bs.naO, cnt(p.Nao, MX.naO, 1), t, amp, dt, 1); kn = bulk(Pn, kn, ctx.hm.naI, ctx.bs.naI, cnt(p.Nai, MX.naI, 1), t, amp, dt, 2);
-    let kk = bulk(Pk, 0, ctx.hm.kO, ctx.bs.kO, cnt(p.Ko, MX.kO, 1), t, amp, dt, 3); kk = bulk(Pk, kk, ctx.hm.kI, ctx.bs.kI, cnt(p.Ki, MX.kI, 1), t, amp, dt, 4);
-    let kc = bulk(Pc, 0, ctx.hm.clO, ctx.bs.clO, cnt(p.Clo, MX.clO, 1), t, amp, dt, 5); kc = bulk(Pc, kc, ctx.hm.clI, ctx.bs.clI, cnt(clamp(num(S.Cli_eff, 3.4), 2, 40), MX.clI, 1), t, amp, dt, 6);
+    // --- йони: в близък план фоновите са наполовина (съотношенията се запазват) ---
+    const amp = 0.36 * (num(p.T, 37) + 273.15) / 310.15, Pn = ctx.pts.na, Pk = ctx.pts.k, Pc = ctx.pts.cl, MX = ctx.MAXN, fI = (i === 0 || i === 6 ? 1 : 0.5) * KION, exX = i === 3 ? -14.6 : -1e9;
+    let kn = bulk(Pn, 0, ctx.hm.naO, ctx.bs.naO, clamp(Math.round(num(p.Nao, 0) * fI), 1, MX.naO), t, amp, dt, 1, exX); kn = bulk(Pn, kn, ctx.hm.naI, ctx.bs.naI, clamp(Math.round(num(p.Nai, 0) * fI), 1, MX.naI), t, amp, dt, 2, -1e9);
+    let kk = bulk(Pk, 0, ctx.hm.kO, ctx.bs.kO, clamp(Math.round(num(p.Ko, 0) * fI), 1, MX.kO), t, amp, dt, 3, exX); kk = bulk(Pk, kk, ctx.hm.kI, ctx.bs.kI, clamp(Math.round(num(p.Ki, 0) * fI), 1, MX.kI), t, amp, dt, 4, -1e9);
+    let kc = bulk(Pc, 0, ctx.hm.clO, ctx.bs.clO, clamp(Math.round(num(p.Clo, 0) * fI), 1, MX.clO), t, amp, dt, 5, exX); kc = bulk(Pc, kc, ctx.hm.clI, ctx.bs.clI, clamp(Math.round(clamp(num(S.Cli_eff, 3.4), 2, 40) * fI), 1, MX.clI), t, amp, dt, 6, -1e9);
     kn = transit(Pn, kn, ctx.chan.na, JNa, sh.na, dt, 3); kk = transit(Pk, kk, ctx.chan.k, JK, sh.k, dt, 3); kc = transit(Pc, kc, ctx.chan.cl, JCl, sh.cl, dt, 4);
     pumpIons(ctx, Pn, kn, Pk, kk, f, pOn);
     ctx.pool.na.put(Pn); ctx.pool.k.put(Pk); ctx.pool.cl.put(Pc);
@@ -398,12 +391,11 @@
       for (let j = 0; j < ctx.AN.length; j++) { const A = ctx.AN[j]; a.set(A[0] + 0.12 * Math.sin(t * 0.5 + j), A[1] + 0.1 * Math.cos(t * 0.43 + j * 2), A[2]); sc.set(A[3] * 1.1, A[3] * 0.9, A[3]); m.makeRotationY(j * 1.9 + 0.08 * Math.sin(t * 0.3 + j)); m.scale(sc); m.setPosition(a); im.setMatrixAt(j, m); }
       im.instanceMatrix.needsUpdate = true; }
 
-    // --- заряди по листата: брой ∝ Q (× „разказа“); при Vm > 0 знаците си разменят страните ---
-    { const n = clamp(Math.round(Q / 5676 * 15 * el), 0, NQ), P = ctx.chP, cs = ctx.chS, neg = Vm < 0, rr = Math.min(1, dt * 5);
-      for (let s = 0; s < 2 * NQ; s++) { const on = (s < NQ ? s : s - NQ) < n; cs[s] += ((on ? 1 : 0) - cs[s]) * rr; const outer = s < NQ; chip(ctx, s, P[s * 3], P[s * 3 + 1] + 0.06 * Math.sin(t * 1.3 + s), P[s * 3 + 2], cs[s] < 0.02 ? 0 : cs[s] * 0.88, outer === neg); }
+    // --- заряди: два къси реда до K2P, брой ∝ Q (× „разказа“); при Vm > 0 знаците си разменят страните ---
+    { const n = clamp(Math.round(Q / 5676 * 14 * el), 0, NQ), P = ctx.chP, cs = ctx.chS, neg = Vm < 0, rr = Math.min(1, dt * 5);
+      for (let s = 0; s < 2 * NQ; s++) { const on = (s < NQ ? s : s - NQ) < n; cs[s] += ((on ? 1 : 0) - cs[s]) * rr; chip(ctx, s, P[s * 3], P[s * 3 + 1], P[s * 3 + 2], cs[s] < 0.02 ? 0 : cs[s], (s < NQ) === neg); }
       for (let j = 0; j < ctx.AN.length; j++) { const A = ctx.AN[j]; chip(ctx, 2 * NQ + j, A[0] + 0.12 * Math.sin(t * 0.5 + j) + A[3] * 0.55, A[1] + A[3] * 0.62, A[2] + A[3] * 0.8, 1.25, false, true); }
-      // един „+“ на цикъл напуска клетката през помпата (етапи 6–7)
-      { const k = 2 * NQ + ctx.AN.length, on = i >= 5 && pOn, e = sm((f - 0.37) / 0.17), s = on && f > 0.3 && f < 0.66 ? sm((f - 0.3) / 0.05) * (1 - sm((f - 0.58) / 0.08)) : 0; chip(ctx, k, PX.nka - 5.6, -3.15 + 6.3 * e, ZF + 0.3, s, true); }
+      { const k = 2 * NQ + ctx.AN.length, on = i >= 5 && pOn, e = sm((f - 0.37) / 0.17), s = on && f > 0.3 && f < 0.66 ? sm((f - 0.3) / 0.05) * (1 - sm((f - 0.58) / 0.08)) : 0; chip(ctx, k, PX.nka - 5.6, -3.15 + 6.3 * e, ZF + 0.3, s * 1.3, true); }   // един „+“ на цикъл излиза през помпата
       ctx.chips.instanceMatrix.needsUpdate = true; ctx.bars.instanceMatrix.needsUpdate = true; }
 
     // --- вътрешният лист: оттенък по Vm (× „разказа“) ---
@@ -412,101 +404,102 @@
         for (let k = 0; k < id.length; k++) { const o = id[k] * 3; arr[o] = b[o] + (c.r - b[o]) * a; arr[o + 1] = b[o + 1] + (c.g - b[o + 1]) * a; arr[o + 2] = b[o + 2] + (c.b - b[o + 2]) * a; }
         I.hm.instanceColor.needsUpdate = true; } }
 
-    // --- сили върху K⁺ в пората на K2P и върху Na⁺ в Na⁺ канала ---
-    const kF = i >= 1 && i <= 3, nF = i === 4, KY = 0.7, NY = 1.9;   // в обобщението силите се четат от везната
-    ctx.fK.visible = kF; if (kF) { const q = ctx.fP[0]; q.x = PX.k2p; q.y = KY + 0.05 * Math.sin(t * 2.1); q.z = PZ; ctx.fK.put(ctx.fP); }
-    ctx.fNa.visible = nF; if (nF) { const q = ctx.fP[0]; q.x = PX.na; q.y = NY + 0.05 * Math.sin(t * 2.4); q.z = PZ; ctx.fNa.put(ctx.fP); }
-    vArrow(ctx, ctx.aCK, PX.k2p - 0.85, KY, PZ, chK, kF, 0.05); vArrow(ctx, ctx.aEK, PX.k2p + 0.85, KY, PZ, elK * el, kF && i >= 2, 0.05);   // до оста на пората, не върху нея
-    vArrow(ctx, ctx.aCN, PX.na - 0.9, NY, PZ, chNa, nF, 0.05); vArrow(ctx, ctx.aEN, PX.na + 0.9, NY, PZ, elNa, nF, 0.05);
-    // нетен поток до канала: дължина ∝ |J|
-    { const a = ctx.jK, on = i === 1 && Math.abs(JK) > 0.05; a.visible = on; if (on) { const L2 = clamp(Math.abs(JK) * 0.55, 0.5, 4), d = JK > 0 ? 1 : -1; ctx._a.set(PX.k2p + 3.6, -d * L2 / 2, ZF + 0.3); ctx._b.set(PX.k2p + 3.6, d * L2 / 2, ZF + 0.3); a.set(ctx._a, ctx._b); a.fit(G.cam, ctx.vh, 4.5); } }
-    { const a = ctx.jNa, on = i === 4 && Math.abs(JNa) > 0.05 && sh.na > 0.15; a.visible = on; if (on) { const L2 = clamp(Math.abs(JNa) * 0.55, 0.5, 4), d = JNa > 0 ? 1 : -1; ctx._a.set(PX.na + 3.7, -d * L2 / 2, ZF + 0.3); ctx._b.set(PX.na + 3.7, d * L2 / 2, ZF + 0.3); a.set(ctx._a, ctx._b); a.fit(G.cam, ctx.vh, 4.5); } }
+    // --- един йон ясно минава през пората; силите са стрелки до оста (дължина ∝ mV) ---
+    const kF = i >= 1 && i <= 3, nF = i === 4, KY = 0.7, NY = 1.2;
+    mover(ctx.fK, ctx.fP[0], PX.k2p, ctx.chan.k.ph, JK, kF, ctx.fP); mover(ctx.fNa, ctx.fP[0], PX.na, ctx.chan.na.ph, JNa, nF && sh.na > 0.15, ctx.fP);
+    vArrow(ctx, ctx.aCK, PX.k2p - 0.95, KY, PZ, chK, kF, 0.05); vArrow(ctx, ctx.aEK, PX.k2p + 0.95, KY, PZ, elK * el, kF && i >= 2, 0.05);
+    vArrow(ctx, ctx.aCN, PX.na - 1.0, NY, PZ, chNa, nF, 0.05); vArrow(ctx, ctx.aEN, PX.na + 1.0, NY, PZ, elNa, nF, 0.05);
+    { const a = ctx.jK, on = i === 1 && Math.abs(JK) > 0.05; a.visible = on; if (on) { const L2 = clamp(Math.abs(JK) * 0.55, 0.5, 4), d = JK > 0 ? 1 : -1; ctx._a.set(PX.k2p + 3.8, -d * L2 / 2, ZF + 0.3); ctx._b.set(PX.k2p + 3.8, d * L2 / 2, ZF + 0.3); a.set(ctx._a, ctx._b); a.fit(G.cam, ctx.vh, 4.5); } }   // нетен поток: дължина ∝ |J|
+    ctx.jNa.visible = false;
 
-    // --- везна: наклон ∝ (химична + електрична) = DF_K, ограничен до ±30°; под 1 mV е хоризонтална и пората светва ---
-    { const on = i === 3 || i === 6; ctx.bal.visible = on; const df = chK + elK * el; ctx.dfS = df;
+    // --- везна (етап 4): наклон ∝ (химична + електрична) = DF_K, ограничен до ±30°; под 1 mV е хоризонтална и пората светва ---
+    { const on = i === 3; ctx.bal.visible = on; const df = chK + elK * el; ctx.dfS = df;
       const tg = clamp(df * 1.5, -30, 30) * Math.PI / 180 * (Math.abs(df) < 1 ? 0 : 1); sh.tilt += (tg - sh.tilt) * Math.min(1, dt * 5); ctx.beam.rotation.z = sh.tilt;
       ctx.wC.scale.y = Math.max(0.05, Math.abs(chK) * 0.014); ctx.wE.scale.y = Math.max(0.05, Math.abs(elK * el) * 0.014);
       const lv = on && Math.abs(df) < 1 ? 1 : 0; sh.glow += (lv - sh.glow) * Math.min(1, dt * 4); const mo = ctx.k2p.userData.mouth; if (mo) { mo.material.emissive.copy(mo.material.color); mo.material.emissiveIntensity = 0.9 * sh.glow; } ctx.level = lv; }
 
-    // --- скала на Vm и батерии ---
-    { const on = i >= 4, ox = i === 5 ? XO5 : 0; ctx.vs.visible = on; ctx.vs.position.x = ox; ctx.ox = ox;
-      if (on) { const nT = i === 4 ? EK + (Vghk - EK) * sm(u / 0.7) : i === 5 ? Vghk + (Vm - Vghk) * sm(u / 0.7) : Vm; sh.need += (nT - sh.need) * Math.min(1, dt * 8); ctx.need.position.x = sx(sh.need); vcol(T, sh.need, ctx.needM.color);
-        const W = { k: num(S.w_K, 0.7), cl: num(S.w_Cl, 0.25), na: num(S.w_Na, 0.04) }, EV = { k: EK, cl: ECl, na: ENa };
-        for (const k of ["k", "cl", "na"]) { const e = ctx.E[k], x = sx(EV[k]), w = clamp(W[k], 0, 1), bt = i === 6 && w > 0.002, show = k !== "cl" || i === 6; e.tick.position.x = x; e.tick.visible = show; e.bat.visible = bt; e.stem.visible = bt;
-          if (bt) { const len = 0.8 + 5.4 * w; e.bat.position.x = x; e.stem.position.x = x; e.body.scale.x = len; e.nub.position.x = len / 2 + 0.14; e.band.position.x = -len / 2 + 0.3; } }
-        const gh = i >= 5 && Math.abs(Vm - Vghk) > 0.3; ctx.ghost.visible = gh; ctx.ghost.position.x = sx(Vghk);
-        const av = ctx.aVp; av.visible = gh; if (gh) { ctx._a.set(ox + sx(Vghk), SC.y + 2.1, SC.z); ctx._b.set(ox + sx(sh.need), SC.y + 2.1, SC.z); if (Math.abs(ctx._b.x - ctx._a.x) < 0.08) av.visible = false; else { av.set(ctx._a, ctx._b); av.fit(G.cam, ctx.vh, 4.5); } }
+    // --- ос на Vm: етап 5 компактна под Na⁺ канала (E_K, GHK, E_Na); етап 6 увеличена ×3 под помпата (само GHK → Vm); етап 7 цяла с батериите ---
+    { const on = i >= 4, sv = ctx.sv; ctx.vs.visible = on;
+      if (on) { sv.k = i === 4 ? 0.62 : i === 5 ? 3 : 1; sv.ox = i === 4 ? PX.na - 0.62 * sx(-16) : i === 5 ? PX.nka + 3 - 3 * sx(-89) : 0; sv.oy = i === 4 ? -5.4 : i === 5 ? -9.8 : SC.y;
+        ctx.vs.scale.set(sv.k, 1, 1); ctx.vs.position.set(sv.ox, sv.oy, SC.z); const nk = i === 6 ? 1.5 : 1.1; ctx.need.scale.set(nk / sv.k, nk, nk); ctx.ghost.scale.set(1.2 / sv.k, 1.2, 1.2); ctx.E.k.tick.scale.x = ctx.E.na.tick.scale.x = ctx.E.cl.tick.scale.x = 1 / sv.k;   // оста се разтяга само по X
+        if (ctx.tkS !== (i === 6)) { ctx.tkS = i === 6; (ctx.tkL || []).forEach(x => (x.visible = i === 6)); }
+        const nT = i === 4 ? EK + (Vghk - EK) * sm(u / 0.7) : i === 5 ? Vghk + (Vm - Vghk) * sm(u / 0.7) : Vm; sh.need += (nT - sh.need) * Math.min(1, dt * 8); ctx.need.position.x = sx(sh.need); vcol(T, sh.need, ctx.needM.color);
+        const E = ctx.E, bt = i === 6;
+        setE(E.k, sx(EK), i !== 5, bt, num(S.w_K, 0)); setE(E.cl, sx(ECl), bt, bt, num(S.w_Cl, 0)); setE(E.na, sx(ENa), i !== 5, bt, num(S.w_Na, 0));
+        const gh = i === 5 && Math.abs(Vm - Vghk) > 0.3; ctx.ghost.visible = gh; ctx.ghost.position.x = sx(Vghk);
+        const av = ctx.aVp; av.visible = gh; if (gh) { ctx._a.set(sv.ox + sv.k * sx(Vghk), sv.oy + 2.3, SC.z); ctx._b.set(sv.ox + sv.k * sx(sh.need), sv.oy + 2.3, SC.z); if (Math.abs(ctx._b.x - ctx._a.x) < 0.15) av.visible = false; else { av.set(ctx._a, ctx._b); av.fit(G.cam, ctx.vh, 4.5); } }
       } else ctx.aVp.visible = false; }
 
-    // --- стълбове на концентрациите (∝ log₁₀ C) ---
+    // --- стълбове на концентрациите (етап 1): ЛИНЕЙНА скала, 0,04 nm на mmol/L ---
     { const on = i === 0; ctx.cb.visible = on;
-      if (on) { const hgt = c => 2.4 * Math.log10(Math.max(1.2, num(c, 1))), B = ctx.cbar; const set = (me, c) => { const h = hgt(c); me.scale.y = h; me.position.y = me.userData.side > 0 ? 2.5 : -2.5 - h; me.userData.h = h; }; set(B.naO, p.Nao); set(B.naI, p.Nai); set(B.kO, p.Ko); set(B.kI, p.Ki); } }
-
-    // --- пръстен „3 : 2 : 1“ ---
-    { const on = i >= 5; ctx.ring.visible = on; if (on) { ctx.ring.quaternion.copy(ctx._q); const B = ctx.ringB; for (let k = 0; k < 6; k++) { const act = pOn && (k < 3 ? f < 0.55 : k < 5 ? f >= 0.5 : f < 0.42); const s = B[k].scale.x + ((act ? 1.15 : 0.6) - B[k].scale.x) * Math.min(1, dt * 6); B[k].scale.setScalar(s); } } }
+      if (on) { const B = ctx.cbar; setBar(B.naO, p.Nao); setBar(B.naI, p.Nai); setBar(B.kO, p.Ko); setBar(B.kI, p.Ki); } }
 
     // --- мащабни ленти ---
-    { const big = i === 0 || i >= 4; ctx.sc5.visible = big; ctx.sc2.visible = !big; const F = FOC[i];
-      const nar = G.cv.clientWidth < 520, kx = nar ? 0.2 : big ? 0.42 : 0.33; if (i === 5 && !nar) ctx.sc5.position.set(PX.nka + 9.4, -0.8, ZF + 0.4); else (big ? ctx.sc5 : ctx.sc2).position.set(F[0] + F[3] * kx, F[1] - F[3] * (nar ? 0.42 : big ? 0.275 : 0.2), ZF + 0.4); }
+    { const big = i === 0 || i >= 5; ctx.sc5.visible = big; ctx.sc2.visible = !big; const F = FOC[i];
+      const nar = G.cv.clientWidth < 520, kx = nar ? 0.2 : big ? 0.42 : 0.33; if (i === 4 && !nar) ctx.sc2.position.set(PX.na + 9.6, -3.7, ZF + 0.4); else if (i === 5 && !nar) ctx.sc5.position.set(PX.nka + 10.6, -3.6, ZF + 0.4); else (big ? ctx.sc5 : ctx.sc2).position.set(F[0] + F[3] * kx, F[1] - F[3] * (nar ? 0.34 : big ? 0.275 : 0.2), ZF + 0.4); }
 
-    labels(ctx, i, S, p, { Vm, EK, ENa, ECl, Vghk, chK, elK, chNa, elNa, JK, IpN, el });
+    labels(ctx, i, S, p, Vm, EK, ENa, ECl, Vghk, chK, elK * el, chNa, elNa, JK, IpN);
     hudUpd(ctx, S, p, i);
   }
+  function setBar(me, c) { const h = Math.max(0.1, 0.04 * num(c, 0)); me.scale.y = h; me.position.y = me.userData.side > 0 ? 2.5 : -2.5 - h; me.userData.h = h; }
+  function setE(e, x, show, bt, w) { w = clamp(w, 0, 1); bt = bt && w > 0.002; e.tick.position.x = x; e.tick.visible = show; e.bat.visible = bt; e.stem.visible = bt;
+    if (bt) { const len = 0.8 + 5.4 * w; e.bat.position.x = x; e.stem.position.x = x; e.body.scale.x = len; e.nub.position.x = len / 2 + 0.14; e.band.position.x = -len / 2 + 0.3; } }
 
   // ---------- етикети с водещи линии (≤ 6; на тесен екран ≤ 4), подредени по важност ----------
-  function labels(ctx, i, S, p, v) {
-    const LA = ctx.LA, LP = ctx.LP, nar = ctx.G.cv.clientWidth < 520, max = nar ? 4 : 6; let n = 0; LA.length = 0;
-    const add = (key, mk, ax, ay, az, lx, ly, lz) => { if (n >= max) return; const e = LP[n]; if (ctx.lk[n] !== key) { ctx.lk[n] = key; e[0] = mk(); } e[1].set(ax, ay, az); e[2].set(lx, ly, lz != null ? lz : az); LA.push(e); n++; };
-    const lang = window.PHYS_LANG || "", mV = " mV", F = FOC[i], q = Math.floor(ctx.fr / 10);   // числата се обновяват на всеки 10 кадъра
-    const k = s => i + "|" + lang + "|" + s;
+  // Ключът на кеша е само етап + език + име; текстът с числата се опреснява на всеки 10 кадъра и се сменя само ако е различен.
+  function labels(ctx, i, S, p, Vm, EK, ENa, ECl, Vghk, chK, elK, chNa, elNa, JK, IpN) {
+    const LA = ctx.LA, LP = ctx.LP, nar = ctx.G.cv.clientWidth < 520, max = nar ? 4 : 6, tick = ctx.fr % 10 === 0, lang = window.PHYS_LANG || "", mV = " mV", sv = ctx.sv; let n = 0; LA.length = 0;
+    const add = (name, mk, ax, ay, az, lx, ly, lz) => { if (n >= max) return; const e = LP[n], key = i + lang + name; if (ctx.lk[n] !== key || tick) { ctx.lk[n] = key; const tx = mk(); if (e[0] !== tx) e[0] = tx; } e[1].set(ax, ay, az); e[2].set(lx, ly, lz != null ? lz : az); LA.push(e); n++; };
+    const X = v => sv.ox + sv.k * sx(v), Y = d => sv.oy + d, a0 = Math.abs;
     if (i === 0) {
-      const B = ctx.cbar, off = v.IpN < 0.02;
-      add(k("nka" + off), () => TT(TX.nka) + (off ? " — " + TT(TX.nkaOff) : ""), PX.nka - 1, 5.6, 1, PX.nka - 5.5, 9.4, 0);
-      add(k("na" + fx(num(p.Nao, 0), 0) + fx(num(p.Nai, 0), 0)), () => "Na⁺ " + fx(num(p.Nao, 0), 0) + " / " + fx(num(p.Nai, 0), 0), B.naO.position.x, 2.5 + (B.naO.userData.h || 5), ZF - 0.9, -MW / 2 + 0.6, 10.4, 0);
-      add(k("k" + fx(num(p.Ko, 0), 1) + fx(num(p.Ki, 0), 0)), () => "K⁺ " + fx(num(p.Ko, 0), 1) + " / " + fx(num(p.Ki, 0), 0), B.kI.position.x, -2.5 - (B.kI.userData.h || 5), ZF - 0.9, -MW / 2 + 0.6, -9.4, 0);
-      add(k("k2p"), () => TT(TX.k2pC), PX.k2p, 5.4, PZ, PX.k2p + 1, 9.6, 0);
-      add(k("out"), () => TT(TX.out), 1, 10.4, -ZF, 1, 10.4); add(k("cyt"), () => TT(TX.cyt), 1, -10.2, -ZF, 1, -10.2);
+      const B = ctx.cbar, off = IpN < 0.02;
+      add("nka", () => TT(TX.nka) + (off ? " — " + TT(TX.nkaOff) : ""), PX.nka - 1, 5.6, 1, PX.nka - 5.5, 9.6, 0);
+      add("na", () => "Na⁺ " + fx(num(p.Nao, 0), 0) + " / " + fx(num(p.Nai, 0), 0) + " " + TT(TX.mmol), B.naO.position.x, 2.5 + (B.naO.userData.h || 5), ZF - 0.9, -MW / 2 + 3.4, 9.6, 0);
+      add("k", () => "K⁺ " + fx(num(p.Ko, 0), 1) + " / " + fx(num(p.Ki, 0), 0) + " " + TT(TX.mmol), B.kI.position.x, -2.5 - (B.kI.userData.h || 5), ZF - 0.9, -MW / 2 + 1.5, -9.6, 0);
+      add("k2p", () => TT(TX.k2p), PX.k2p, 5.4, PZ, PX.k2p + 2.5, 8.6, 0);
+      add("out", () => TT(TX.out), 2, 7.4, -ZF, 2, 7.4); add("cyt", () => TT(TX.cyt), 2, -8.6, -ZF, 2, -8.6);
     } else if (i === 1) {
-      add(k("ch" + fx(v.chK, 0)), () => TT(TX.chem) + " " + fx(Math.abs(v.chK), 0) + mV, PX.k2p - 0.85, 0.7 + Math.sign(v.chK) * 1.6, PZ, PX.k2p - 5.6, 3.2, PZ);
-      add(k("k2p"), () => TT(TX.k2p), PX.k2p + 1.6, 4.6, PZ, PX.k2p + 5.4, 6.4, PZ);
-      add(k("j" + (v.JK > 0.05 ? 1 : v.JK < -0.05 ? -1 : 0)), () => TT(v.JK > 0.05 ? TX.kOut : v.JK < -0.05 ? TX.kIn : TX.kEq), PX.k2p + 3.6, 0, ZF + 0.3, PX.k2p + 6.4, -1.6, ZF + 0.3);
-      add(k("out"), () => TT(TX.out), -16, 5.7, -ZF, -16, 5.7); add(k("cyt"), () => TT(TX.cyt), -8, -4.5, -ZF, -8, -4.5);
+      add("ch", () => TT(TX.chem) + " " + fx(a0(chK), 0) + mV, PX.k2p - 0.95, 0.7 + Math.sign(chK) * 1.5, PZ, PX.k2p - 6.2, 3.4, PZ);
+      add("j", () => TT(JK > 0.05 ? TX.kOut : JK < -0.05 ? TX.kIn : TX.kEq), PX.k2p + 3.8, 0, ZF + 0.3, PX.k2p + 6.6, -1.4, ZF + 0.3);
+      add("k2p", () => TT(TX.k2p), PX.k2p + 1.6, 4.6, PZ, PX.k2p + 5.4, 6.2, PZ);
+      add("out", () => TT(TX.out), -4.6, 4.4, -ZF, -4.6, 4.4); add("cyt", () => TT(TX.cyt), -5.2, -4.2, -ZF, -5.2, -4.2);
     } else if (i === 2) {
-      const A = ctx.AN[2], neg = v.Vm < 0;
-      add(k("pl" + neg), () => TT(neg ? TX.plus : TX.minusO), -6.2, 3.2, 2, -4.4, 4.7, 2);
-      add(k("mi" + neg), () => TT(neg ? TX.minus : TX.plusI), -3.8, -3.2, 2, -1.2, -4.7, 2);
-      add(k("an"), () => TT(TX.aneg), A[0], A[1] - A[3] * 0.4, A[2], A[0] + 3.4, A[1] - 1.2, A[2]);
-      add(k("el" + fx(v.elK * v.el, 0)), () => TT(TX.elec) + " " + fx(Math.abs(v.elK * v.el), 0) + mV, PX.k2p + 0.85, 0.7 - 1.4, PZ, PX.k2p - 4.6, -3.6, PZ);
-      add(k("k2p"), () => TT(TX.k2p), PX.k2p + 1.6, 4.2, PZ, PX.k2p + 3.6, 4.9, PZ);
+      const A = ctx.AN[2];
+      add("el", () => TT(TX.elec) + " " + fx(a0(elK), 0) + mV, PX.k2p + 0.95, 0.7 + Math.sign(elK || -1) * 1.2, PZ, PX.k2p + 7.2, -1.9, PZ);
+      add("ch", () => TT(TX.chem) + " " + fx(a0(chK), 0) + mV, PX.k2p - 0.95, 0.7 + Math.sign(chK) * 1.5, PZ, PX.k2p - 6.2, 3.4, PZ);
+      add("an", () => TT(TX.aneg), A[0], A[1], A[2] + A[3], A[0] + 3.2, A[1] + 0.4, A[2]);
+      add("out", () => TT(TX.out), -4.6, 4.4, -ZF, -4.6, 4.4);
+      add("k2p", () => TT(TX.k2p), PX.k2p + 1.6, 4.6, PZ, PX.k2p + 5.4, 6.2, PZ);
     } else if (i === 3) {
-      const df = ctx.dfS || 0;
-      add(k("ch" + fx(v.chK, 0)), () => TT(TX.chem) + " " + fx(Math.abs(v.chK), 0) + mV, PX.k2p - 0.85, 0.7 + Math.sign(v.chK) * 1.9, PZ, PX.k2p + 4.6, 4.2, PZ);
-      add(k("el" + fx(v.elK * v.el, 0)), () => TT(TX.elec) + " " + fx(Math.abs(v.elK * v.el), 0) + mV, PX.k2p + 0.85, 0.7 + Math.sign(v.elK) * 1.7, PZ, PX.k2p + 4.6, -2.8, PZ);
-      add(k("bal" + (ctx.level ? "eq" : fs(df, 0))), () => (ctx.level ? TT(TX.balEq) : TT(TX.bal) + ": " + fs(df, 0) + mV), PX.k2p - 6.0, 5.6, ZF - 1.0, PX.k2p - 5.6, 6.6, ZF - 1.0);
-      add(k("k2p"), () => TT(TX.k2p), PX.k2p + 1.4, 4.9, PZ, PX.k2p + 3.6, 6.6, PZ);
-      add(k("out"), () => TT(TX.out), -6, 5.5, -ZF, -6, 5.5); add(k("cyt"), () => TT(TX.cyt), -6, -3.9, -ZF, -6, -3.9);
+      const b = ctx.bal.position, bs = ctx.bal.scale.x, by = b.y + 1.72 * bs;
+      add("wc", () => fx(a0(chK), 0) + mV, b.x - 1.35 * bs, by + 0.9, b.z, b.x - 1.9 * bs, by + 2.1, b.z);
+      add("we", () => fx(a0(elK), 0) + mV, b.x + 1.35 * bs, by + 0.9, b.z, b.x + 1.9 * bs, by + 2.1, b.z);
+      add("ch", () => TT(TX.chemS), PX.k2p - 0.95, 0.7 + Math.sign(chK) * 1.7, PZ, PX.k2p + 5.0, 4.4, PZ);
+      add("el", () => TT(TX.elecS), PX.k2p + 0.95, 0.7 + Math.sign(elK || -1) * 1.5, PZ, PX.k2p + 5.0, -2.4, PZ);
+      add("k2p", () => TT(TX.k2p), PX.k2p + 1.4, 4.9, PZ, PX.k2p + 4.2, 6.6, PZ);
     } else if (i === 4) {
-      const tot = Math.abs(v.chNa + v.elNa), dn = v.chNa + v.elNa < 0;
-      add(k("f" + fx(tot, 0) + dn), () => "Na⁺: " + fx(Math.abs(v.chNa), 0) + " + " + fx(Math.abs(v.elNa), 0) + mV + " " + TT(dn ? TX.inw : TX.outw), PX.na - 0.5, 0.6, PZ, PX.na - 5.2, 5.2, PZ);
-      add(k("vm" + q), () => "GHK " + fx(ctx.sh.need, 0) + mV, sx(ctx.sh.need), SC.y + 1.7, SC.z, sx(ctx.sh.need) + 3.2, SC.y + 3.6, SC.z);
-      add(k("ena" + fx(v.ENa, 0)), () => "E<sub>Na</sub> " + fs(v.ENa, 0) + mV, sx(v.ENa), SC.y + 1.4, SC.z, sx(v.ENa), SC.y + 3.1, SC.z);
-      add(k("ek" + fx(v.EK, 0)), () => "E<sub>K</sub> " + fx(v.EK, 0) + mV, sx(v.EK), SC.y + 1.4, SC.z, sx(v.EK) - 3.4, SC.y + 3.1, SC.z);
-      add(k("na"), () => TT(TX.naL), PX.na + 1.2, 3.6, PZ, PX.na + 3.6, 6.2, PZ);
+      // сумата със знаците: еднопосочните сили се събират, срещуположните се изваждат; резултатът е |DF_Na| и посоката му
+      const net = chNa + elNa, same = chNa * elNa >= 0, dn = net < 0;
+      add("f", () => "Na⁺: " + fx(a0(chNa), 0) + (same ? " + " : " − ") + fx(a0(elNa), 0) + " = " + fx(a0(num(S.DF_Na, net)), 0) + mV + " " + TT(dn ? TX.inw : TX.outw), PX.na - 1.0, 0.4, PZ, PX.na - 7.4, 3.9, PZ);
+      add("vm", () => "GHK " + fx(ctx.sh.need, 0) + mV, X(ctx.sh.need), Y(1.9), SC.z, X(ctx.sh.need) + 2.6, Y(1.9) + 1.5, SC.z);
+      add("ena", () => "E<sub>Na</sub> " + fs(ENa, 0) + mV, X(ENa), Y(1.4), SC.z, X(ENa), Y(1.4) + 1.3, SC.z);
+      add("ek", () => "E<sub>K</sub> " + fx(EK, 0) + mV, X(EK), Y(1.4), SC.z, X(EK) - 2.4, Y(1.4) + 1.3, SC.z);
+      add("na", () => TT(TX.naL), PX.na + 1.4, 3.6, PZ, PX.na + 5.6, 4.6, PZ);
     } else if (i === 5) {
-      const off = v.IpN < 0.02, dv = v.Vm - v.Vghk, ox = ctx.ox || 0, xn = ox + sx(ctx.sh.need), xg = ox + sx(v.Vghk);
-      add(k("vp" + fx(dv, 1)), () => TT(TX.pumpV) + " " + fx(dv, 1) + mV, (xg + xn) / 2, SC.y + 2.2, SC.z, xg - 6.6, SC.y + 3.9, SC.z);
-      add(k("nka" + off), () => TT(TX.nka) + (off ? " — " + TT(TX.nkaOff) : ""), PX.nka + 2.6, 4.4, NZ + 2, PX.nka + 8.0, 3.4, NZ + 2);
-      add(k("vm" + q), () => "V<sub>m</sub> " + fx(ctx.sh.need, 1) + mV, xn, SC.y + 1.3, SC.z, xn - 6.4, SC.y + 1.4, SC.z);
-      add(k("gh" + fx(v.Vghk, 0)), () => "GHK " + fx(v.Vghk, 0) + " (" + TT(TX.noPump) + ")", xg, SC.y + 0.6, SC.z, xg + 6.6, SC.y + 1.7, SC.z);
-      if (!off) { add(k("na3"), () => TT(TX.na3), PX.nka - 3.1, 6.2, 3.4, PX.nka - 8.4, 4.6, 3.4); add(k("k2"), () => TT(TX.k2), PX.nka - 4.6, -4.6, 4.2, PX.nka - 8.8, -4.4, 4.2); }
+      const off = IpN < 0.02, xn = X(ctx.sh.need), xg = X(Vghk);
+      if (!off) { add("na3", () => TT(TX.na3), PX.nka - 3.1, 6.2, 3.4, PX.nka - 8.6, 4.6, 3.4); add("k2", () => TT(TX.k2), PX.nka - 4.6, -4.6, 4.2, PX.nka - 9.4, -5.2, 4.2); }
+      add("vp", () => TT(TX.pumpV) + " " + fx(num(S.Vpump, 0), 1) + mV, (xg + xn) / 2, sv.oy + 2.5, SC.z, (xg + xn) / 2, sv.oy + 4.4, SC.z);
+      add("vm", () => fx(ctx.sh.need, 1) + mV, xn, sv.oy + 1.2, SC.z, xn - 4.2, sv.oy + 2.6, SC.z);
+      add("gh", () => fx(Vghk, 1) + mV, xg, sv.oy + 1.0, SC.z, xg + 4.2, sv.oy + 2.6, SC.z);
+      add("nka", () => TT(TX.nka) + (off ? " — " + TT(TX.nkaOff) : ""), PX.nka + 2.6, 4.4, NZ + 2, PX.nka + 7.6, 4.4, NZ + 2);
     } else {
-      const W = [num(S.w_K, 0), num(S.w_Cl, 0), num(S.w_Na, 0)], pc = x => fx(100 * x, 0) + " %", E = ctx.E;
-      add(k("vm" + q), () => "V<sub>m</sub> " + fx(v.Vm, 1) + mV, sx(v.Vm), SC.y + 1.1, SC.z, sx(v.Vm) + 5.4, SC.y + 1.5, SC.z);
-      add(k("wk" + pc(W[0]) + fx(v.EK, 0)), () => "K⁺ " + pc(W[0]) + " · " + fx(v.EK, 0) + mV, sx(v.EK) - 1.6, SC.y + E.k.row, SC.z, sx(v.EK) - 6.6, SC.y + E.k.row + 0.5, SC.z);
-      add(k("wna" + pc(W[2]) + fx(v.ENa, 0)), () => "Na⁺ " + pc(W[2]) + " · " + fs(v.ENa, 0) + mV, sx(v.ENa), SC.y + E.na.row + 0.6, SC.z, sx(v.ENa), SC.y + E.na.row + 2.2, SC.z);
-      add(k("wcl" + pc(W[1]) + fx(v.ECl, 0)), () => "Cl⁻ " + pc(W[1]) + " · " + fx(v.ECl, 0) + mV, sx(v.ECl) + 0.9, SC.y + E.cl.row, SC.z, sx(v.ECl) + 6.2, SC.y + E.cl.row + 0.5, SC.z);
-      add(k("clc"), () => TT(TX.clc), PX.cl, 3.6, PZ, PX.cl, 9.2, PZ);
-      add(k("nka" + fx(v.Vm - v.Vghk, 1)), () => TT(TX.pumpV) + " " + fx(v.Vm - v.Vghk, 1) + mV, PX.nka - 1, 5.6, 1, PX.nka - 1.5, 9.6, 0);
+      const pc = x => fx(100 * num(x, 0), 0) + " %", E = ctx.E;
+      add("vm", () => "V<sub>m</sub> " + fx(Vm, 1) + mV, X(Vm), Y(1.6), SC.z, X(Vm) + 5.6, Y(1.3), SC.z);
+      add("wk", () => "K⁺ " + pc(S.w_K) + " · " + fx(EK, 0) + mV, X(EK) - 1.6, Y(E.k.row), SC.z, X(EK) - 6.8, Y(E.k.row) + 0.4, SC.z);
+      add("wcl", () => "Cl⁻ " + pc(S.w_Cl) + " · " + fx(ECl, 0) + mV, X(ECl) + 0.9, Y(E.cl.row), SC.z, X(ECl) + 6.4, Y(E.cl.row) + 0.3, SC.z);
+      add("wna", () => "Na⁺ " + pc(S.w_Na) + " · " + fs(ENa, 0) + mV, X(ENa), Y(E.na.row + 0.6), SC.z, X(ENa), Y(E.na.row) + 2.2, SC.z);
+      add("clc", () => TT(TX.clc), PX.cl, 3.6, PZ, PX.cl + 2.4, 8.6, PZ);
+      add("na", () => TT(TX.naL), PX.na, 3.8, PZ, PX.na - 2.4, 8.6, PZ);
     }
     ctx.labOut = ctx.lead.set(LA);
   }
@@ -519,7 +512,7 @@
     const vm = ["V<sub>m</sub>", n(S.Vm, 1) + mV];
     if (i === 0) return [[TT(TX.sNao), n(p.Nao, 0) + " / " + n(p.Nai, 0) + mm], [TT(TX.sKo), n(p.Ko, 1) + " / " + n(p.Ki, 0) + mm], [TT(TX.sPump), n(100 * num(p.pump, 1), 0) + " %"], [TT(TX.sIp), n(S.IpN, 2) + " " + TT(TX.xN)]];
     if (i === 1) return [[TT(TX.sJK), fs(num(S.J_K, 0), 2) + u], [TT(TX.sChemK), n(S.chem_K, 1) + mV], ["E<sub>K</sub>", n(S.E_K, 1) + mV]];
-    if (i === 2) return [vm, [TT(TX.sQ), n(S.Q, 0) + " " + TT(TX.hQ)], [TT(TX.sFrac), "≈ 1/" + n(1 / Math.max(1e-9, num(S.Qfrac, 2e-5)), 0)], [TT(TX.sElK), n(S.el_K, 1) + mV]];
+    if (i === 2) return [vm, [TT(TX.sQ), n(S.Q, 0) + " " + TT(TX.hQ)], [TT(TX.sFrac), "≈ 1/" + frac(S.Qfrac)], [TT(TX.sElK), n(S.el_K, 1) + mV]];
     if (i === 3) return [vm, ["E<sub>K</sub>", n(S.E_K, 1) + mV], [TT(TX.sChemK), n(S.chem_K, 1) + mV], [TT(TX.sElK), n(S.el_K, 1) + mV], [TT(TX.sDFK), fs(num(S.DF_K, 0), 1) + mV]];
     if (i === 4) return [vm, [TT(TX.sGhk), n(S.Vghk, 1) + mV], ["E<sub>Na</sub>", fs(num(S.E_Na, 0), 1) + mV], [TT(TX.sDFNa), n(S.DF_Na, 1) + mV], [TT(TX.sJNa), fs(num(S.J_Na, 0), 2) + u]];
     if (i === 5) return [vm, [TT(TX.sGhk), n(S.Vghk, 1) + mV], [TT(TX.sVp), n(S.Vpump, 1) + mV], [TT(TX.sIp), n(S.IpN, 2) + " " + TT(TX.xN)]];
@@ -537,7 +530,7 @@
     const nar = ctx.G.cv.clientWidth < 520, n = (v, d) => fx(num(v, 0), d), mV = " mV"; let a = "V<sub>m</sub> = " + n(S.Vm, 1) + mV, b = "";
     if (i === 0) { a = "Na⁺ " + n(p.Nao, 0) + " / " + n(p.Nai, 0) + " · K⁺ " + n(p.Ko, 1) + " / " + n(p.Ki, 0); b = TT(TX.hConc) + " · " + TT(TX.hPump) + " " + n(100 * num(p.pump, 1), 0) + " %"; }
     else if (i === 1) { a = "J<sub>K</sub> = " + fs(num(S.J_K, 0), 2) + " " + TT(TX.hJ); b = TT(TX.hChem) + " " + n(S.chem_K, 0) + mV; }
-    else if (i === 2) b = "Q ≈ " + n(S.Q, 0) + " " + TT(TX.hQ) + " · ≈ 1/" + n(1 / Math.max(1e-9, num(S.Qfrac, 2e-5)), 0) + " " + TT(TX.hFrac);
+    else if (i === 2) b = "Q ≈ " + n(S.Q, 0) + " " + TT(TX.hQ) + " · ≈ 1/" + frac(S.Qfrac) + " " + TT(TX.hFrac);
     else if (i === 3) { a += " · E<sub>K</sub> = " + n(S.E_K, 1); b = TT(TX.hDF) + " V<sub>m</sub> − E<sub>K</sub> = " + fs(num(S.DF_K, 0), 1) + mV; }
     else if (i === 4) { b = "GHK " + n(S.Vghk, 1) + mV + " · Na⁺: " + n(Math.abs(num(S.DF_Na, 0)), 0) + mV + " " + TT(num(S.DF_Na, -1) > 0 ? TX.outw : TX.inw); }
     else if (i === 5) b = "GHK " + n(S.Vghk, 1) + " → " + TT(TX.hPump) + " " + n(S.Vpump, 1) + mV + " · " + TT(TX.cycles);
@@ -577,8 +570,10 @@
       if (!wrap || !wrap.parentNode || typeof stageViewer !== "function" || !window.S1K) return () => {};
       const par = wrap.parentNode, next = wrap.nextSibling, id = wrap.id || "w3" + ID, hpx = parseInt(wrap.style.height, 10) || 460, nar = (par.clientWidth || window.innerWidth) < 520;
       wrap.remove();
+      const CL = (window.__cleanups = window.__cleanups || []), n0 = CL.length;
       let sv = null; try { sv = stageViewer(par, mkCfg(H, id, hpx, nar), next); } catch (e) { console.error(e); }
-      return () => { H.dead = true; dispose(H.ctx); if (sv && sv.card && sv.card.parentNode) sv.card.remove(); };
+      const stop3 = CL.length > n0 ? CL[n0] : null;   // stop на mk3DView (rAF + WebGL), който stageViewer е записал
+      return () => { if (H.dead) return; H.dead = true; dispose(H.ctx); try { if (stop3) stop3(); } catch (e) { /* */ } if (window.__stg) delete window.__stg[id]; if (sv && sv.card && sv.card.parentNode) sv.card.remove(); };
     },
     _ctx: null
   };

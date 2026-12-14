@@ -257,12 +257,14 @@
     g.userData = U;
     if (url && HAS && MK.real && MK.loadMesh) {
       // url може да е масив (многочастна структура, напр. k2p_a + k2p_b): всяка част е отделна мрежа със същата боя; ready след последната
-      const urls = Array.isArray(url) ? url : [url]; let left = urls.length, topY = -1e9; U.parts = [];
-      urls.forEach(u1 => MK.loadMesh(T, u1).then(g0 => {
-        if (U.dead || !g0) return; const ge = g0.clone(); if (s !== 1) ge.scale(s, s, s); if (o.ry) ge.rotateY(o.ry);
-        const me = new T.Mesh(paint(T, outward(ge), P), bm); if (P && ge.userData.poreTop != null) topY = Math.max(topY, ge.userData.poreTop); me.userData.prot = true; me.visible = false; g.add(me); U.parts.push(me);
-        if (--left === 0) { if (P && topY > -1e8) U.setMouth(topY - P.r * 0.5); U.parts.forEach(x => (x.visible = true)); sch.visible = false; U.body = U.parts[0]; U.ready = true; if (o.onReady) o.onReady(g); }
-      }).catch(e => console.warn("S1K.protein", u1, e && e.message)));
+      const urls = Array.isArray(url) ? url : [url]; U.parts = [];
+      Promise.all(urls.map(u1 => MK.loadMesh(T, u1).catch(e => { console.warn("S1K.protein", u1, e && e.message); return null; }))).then(gs => {
+        if (U.dead || gs.some(x => !x)) return;   // при грешка в коя да е част остава схематичното тяло; няма скрити клонинги
+        let topY = -1e9;
+        gs.forEach(g0 => { const ge = g0.clone(); if (s !== 1) ge.scale(s, s, s); if (o.ry) ge.rotateY(o.ry);
+          const me = new T.Mesh(paint(T, outward(ge), P), bm); if (P && ge.userData.poreTop != null) topY = Math.max(topY, ge.userData.poreTop); me.userData.prot = true; g.add(me); U.parts.push(me); });
+        if (P && topY > -1e8) U.setMouth(topY - P.r * 0.5); sch.visible = false; U.body = U.parts[0]; U.ready = true; if (o.onReady) o.onReady(g);
+      });
     }
     return g;
   }
