@@ -46,30 +46,42 @@
   const diffusion = p => core(p.clPas ? Object.assign({}, p, { pCl: 0 }) : p);
   // калибриране: при нормата помпата добавя точно −4 mV (Guyton гл. 5)
   const P0 = params0(), C0 = diffusion(P0), Ip0 = -sumI(P0, C0.Vm - 4, C0.RTF);
+  // vss и derived се викат във всеки кадър (2D + 3D): резултатът се пази, докато параметрите (и Vm) не се променят
+  const PK = ["Ko", "Ki", "Nao", "Nai", "Clo", "Cli", "Cao", "Cai", "pNa", "pCl", "T", "pump", "clPas", "tau", "dcell"];
+  const cV = new Float64Array(PK.length); let cO = null, dO = null, dVm = NaN, dR = null;
   function vss(p) {
+    let same = cO !== null;
+    if (same) for (let i = 0; i < PK.length; i++) if (cV[i] !== p[PK[i]]) { same = false; break; }
+    if (same) return cO;
+    for (let i = 0; i < PK.length; i++) cV[i] = p[PK[i]];
     const c = diffusion(p), Ip = p.pump * Ip0, V = solveV(p, c.RTF, Ip);
-    return { c, Ip, Vss: V, Vpump: V - c.Vm };
+    return (cO = { c, Ip, Vss: V, Vpump: V - c.Vm });
   }
   function init(p) { return { t: 0, Vm: vss(p).Vss }; }
   function step(s, p, dt) {
     const V = vss(p).Vss;
-    s.Vm += (V - s.Vm) * dt / p.tau; // dVm/dt = (Vss − Vm)/τm
+    // dVm/dt = (Vss − Vm)/τ; τ е обобщена времеконстанта за плавен преход, а не отделен модел на RC веригата и на Cl⁻
+    s.Vm += (V - s.Vm) * dt / p.tau;
     s.t += dt;
     return s;
   }
   function derived(s, p) {
     const o = vss(p), c = o.c, RTF = c.RTF, Vm = s.Vm;
-    const Cli = p.clPas ? p.Clo * Math.exp(o.Vss / RTF) : p.Cli;      // пасивен Cl⁻: E_Cl = Vss
+    if (o === dO && Vm === dVm) return dR;                           // същите параметри и Vm → същият обект (само за четене)
+    // пасивен Cl⁻ следва текущия Vm (E_Cl = Vm, I_Cl = 0 и в преходния режим); теглата се смятат при Vss
+    const Cli = p.clPas ? p.Clo * Math.exp(Vm / RTF) : p.Cli, CliS = p.clPas ? p.Clo * Math.exp(o.Vss / RTF) : p.Cli;
+    const EClS = -RTF * Math.log(p.Clo / CliS);
     const ECl = -RTF * Math.log(p.Clo / Cli);
     const ECa = RTF / 2 * Math.log(p.Cao / p.Cai);
     const pp = Object.assign({}, p, { clPas: 0, Cli });
     const I = currents(pp, Vm, RTF);
     // хордови проводимости при Vss (за „батерии в паралел“): g = I/(V − E); при V ≈ E — наклонът
     const gch = (P, z, Ci, Co, E) => Math.abs(o.Vss - E) < 0.05 ? (ighk(P, z, Ci, Co, o.Vss + 0.01, RTF) - ighk(P, z, Ci, Co, o.Vss - 0.01, RTF)) / 0.02 : ighk(P, z, Ci, Co, o.Vss, RTF) / (o.Vss - E);
-    const gK = gch(1, 1, p.Ki, p.Ko, c.EK), gNa = gch(p.pNa, 1, p.Nai, p.Nao, c.ENa), gCl = gch(p.pCl, -1, Cli, p.Clo, ECl), gs = gK + gNa + gCl;
+    const gK = gch(1, 1, p.Ki, p.Ko, c.EK), gNa = gch(p.pNa, 1, p.Nai, p.Nao, c.ENa), gCl = gch(p.pCl, -1, CliS, p.Clo, EClS), gs = gK + gNa + gCl;
     const Q = Math.abs(Vm) * 1e-14 * 1e-3 / 1.602e-19;              // йона/µm² (Cm = 1 µF/cm²)
     const Kum2 = p.Ki * 1e-3 * 6.022e23 * (p.dcell / 6) * 1e-15;      // K⁺ в клетката на 1 µm² мембрана (сфера: V/A = d/6)
-    return {
+    dO = o; dVm = Vm;
+    return dR = {
       RTF, E_K: c.EK, E_Na: c.ENa, E_Cl: ECl, E_Ca: ECa, Cli_eff: Cli,
       Vghk: c.Vm, Vpump: o.Vpump, Vss: o.Vss, Ip: o.Ip, IpN: o.Ip / Ip0,
       DF_K: Vm - c.EK, DF_Na: Vm - c.ENa, DF_Cl: Vm - ECl,
@@ -96,7 +108,7 @@ const COL={k:"#7950f2",na:"#f76707",cl:"#4dabf7",chem:"#c2566b",el:"#1c7ed6"};  
 // ---------- СЪСТОЯНИЕ: единственият източник за 3D и 2D ----------
 const S=(window.__S=window.__S||{})[ID]={p:M.params0(),s:null,pre:"norm"};
 S.s=M.init(S.p);
-const D_=()=>M.derived(S.s,S.p);
+const D_=()=>M.derived(S.s,S.p),N0=M.params0();   // derived връща кеширан обект: само за четене
 
 const PRE={
  norm:{n:L("Нормално","Normal"),set:{},info:L("Голямо нервно или мускулно влакно. K⁺ тежи най-много, затова V<sub>m</sub> ≈ −91 mV е близо до E<sub>K</sub> ≈ −95 mV. Na⁺ течът го вдига с ≈ 8 mV, а помпата го връща с ≈ 4 mV. Cl⁻ е пасивно разпределен: E<sub>Cl</sub> = V<sub>m</sub>.","A large nerve or muscle fibre. K⁺ weighs the most, so V<sub>m</sub> ≈ −91 mV is close to E<sub>K</sub> ≈ −95 mV. The Na⁺ leak raises it by ≈ 8 mV and the pump brings it back by ≈ 4 mV. Cl⁻ is passively distributed: E<sub>Cl</sub> = V<sub>m</sub>.")},
@@ -112,9 +124,11 @@ const INFO={
  peak:L("P<sub>Na</sub> надвишава P<sub>K</sub>, както на върха на акционния потенциал: батерията на Na⁺ тежи най-много и V<sub>m</sub> отива към E<sub>Na</sub>.","P<sub>Na</sub> exceeds P<sub>K</sub>, as at the peak of the action potential: the Na⁺ battery weighs the most and V<sub>m</sub> moves towards E<sub>Na</sub>."),
  leak:L("По-голям Na⁺ теч: V<sub>m</sub> се отдалечава от E<sub>K</sub> към E<sub>Na</sub>.","A larger Na⁺ leak: V<sub>m</sub> moves away from E<sub>K</sub> towards E<sub>Na</sub>."),
  tight:L("Почти без Na⁺ теч: V<sub>m</sub> стига до E<sub>K</sub> и K⁺ е в равновесие.","Almost no Na⁺ leak: V<sub>m</sub> reaches E<sub>K</sub> and K⁺ is at equilibrium."),
+ low:L("Много малък Na⁺ теч: V<sub>m</sub> е почти до E<sub>K</sub>.","A very small Na⁺ leak: V<sub>m</sub> is almost at E<sub>K</sub>."),
+ noClF:L("Без Cl⁻ проводимост и при фиксиран [Cl⁻]ᵢ батерията на Cl⁻ вече не участва във V<sub>m</sub>. Липсва и шунтът, който го стабилизира.","Without Cl⁻ conductance and with fixed [Cl⁻]ᵢ the Cl⁻ battery no longer contributes to V<sub>m</sub>. The shunt that stabilises it is missing too."),
  pump0:L("Помпата е спряна: липсва електрогенният принос от ≈ −4 mV. Градиентите в модела остават.","The pump is stopped: the electrogenic contribution of ≈ −4 mV is missing. The gradients stay fixed in the model."),
  pumpP:L("Помпата работи частично, затова приносът ѝ към V<sub>m</sub> е по-малък.","The pump works partially, so its contribution to V<sub>m</sub> is smaller."),
- noCl:L("Без Cl⁻ проводимост V<sub>m</sub> не се мени, но липсва шунтът, който го стабилизира (миотония).","Without Cl⁻ conductance V<sub>m</sub> does not change, but the shunt that stabilises it is missing (myotonia)."),
+ noCl:L("Cl⁻ е пасивно разпределен, затова без Cl⁻ проводимост V<sub>m</sub> остава същият. Липсва обаче шунтът, който го стабилизира (миотония).","Cl⁻ is passively distributed, so without Cl⁻ conductance V<sub>m</sub> stays the same. But the shunt that stabilises it is missing (myotonia)."),
  clFix:L("[Cl⁻]ᵢ е фиксиран: E<sub>Cl</sub> вече не следва V<sub>m</sub> и Cl⁻ носи нетен ток.","[Cl⁻]ᵢ is fixed: E<sub>Cl</sub> no longer follows V<sub>m</sub> and Cl⁻ carries a net current."),
  cold:L("По-ниска температура: RT/F намалява и всички равновесни потенциали се свиват към нулата.","Lower temperature: RT/F falls and every equilibrium potential shrinks towards zero."),
  grad:L("Променен е градиентът на Na⁺ или K⁺ вътре в клетката: равновесният потенциал се мести с ≈ 61,5 mV на 10-кратна промяна.","The Na⁺ or K⁺ gradient inside the cell has been changed: the equilibrium potential shifts by ≈ 61.5 mV per 10-fold change.")
@@ -142,12 +156,12 @@ function beam(g,A,d){
   for(let v=-100;v<=50;v+=50){g.beginPath();g.moveTo(X(v),ya);g.lineTo(X(v),ya+4);g.stroke();Z.T(g,X(v),ya+17,(v>0?"+":"")+String(v).replace("-","−"),{fs:11,c:mu})}
   Z.T(g,X(hi)+px-2,ya+17,"mV",{a:"right",fs:11,c:mu});
   // дифузионният потенциал (без помпата): празна опора; истинският Vm: плътна опора
-  const xg=X(d.Vghk),xv=X(d.Vm),tri=(x,fill)=>{g.beginPath();g.moveTo(x,yb+3);g.lineTo(x-11,yb+22);g.lineTo(x+11,yb+22);g.closePath();if(fill){g.fillStyle=ink;g.fill()}else{g.strokeStyle=mu;g.lineWidth=1.5;g.setLineDash([3,3]);g.stroke();g.setLineDash([])}};
+  const xg=X(d.Vghk),xv=X(S.s.Vm),tri=(x,fill)=>{g.beginPath();g.moveTo(x,yb+3);g.lineTo(x-11,yb+22);g.lineTo(x+11,yb+22);g.closePath();if(fill){g.fillStyle=ink;g.fill()}else{g.strokeStyle=mu;g.lineWidth=1.5;g.setLineDash([3,3]);g.stroke();g.setLineDash([])}};
   if(Math.abs(xg-xv)>1.5)tri(xg,false);
   tri(xv,true);
-  Z.T(g,cl(xv,A.x+52,A.x+A.w-52),yb+38,"Vm "+f(d.Vm,1)+" mV",{fs:12.5,w:700});
+  Z.T(g,cl(xv,A.x+52,A.x+A.w-52),yb+38,"Vm "+f(S.s.Vm,1)+" mV",{fs:12.5,w:700});
   // гредата се накланя, докато Vm още не е стигнал равновесието, и се изравнява при Vm = Vss
-  g.save();g.translate(xv,yb);g.rotate(cl((d.Vss-d.Vm)/40,-1,1)*0.1);
+  g.save();g.translate(xv,yb);g.rotate(cl((d.Vss-S.s.Vm)/40,-1,1)*0.1);
   g.strokeStyle=ink;g.lineWidth=4;g.lineCap="round";g.beginPath();g.moveTo(X(lo)-xv-4,0);g.lineTo(X(hi)-xv+4,0);g.stroke();
   const bw=24,put=[];
   ION.map(q=>({k:q[0],n:q[1],x:X(E[q[0]])-xv,h:w[q[0]]>0.004?3+sc*w[q[0]]:0})).sort((a,b)=>a.x-b.x).forEach(b=>{
@@ -173,7 +187,7 @@ function forces(g,B,d){
   });
 }
 function draw(g,W,H,wide){
-  const d=Object.assign({Vm:S.s.Vm},D_());
+  const d=D_();
   if(wide){const a=Math.round(W*0.55);beam(g,{x:6,y:0,w:a-22,h:H},d);forces(g,{x:a+10,y:0,w:W-a-16,h:H},d);
     g.strokeStyle=css("--line");g.lineWidth=1;g.beginPath();g.moveTo(a-3,8);g.lineTo(a-3,H-8);g.stroke()}
   else{beam(g,{x:4,y:0,w:W-8,h:236},d);forces(g,{x:4,y:250,w:W-8,h:H-250},d)}
@@ -194,11 +208,11 @@ function tableHT(){
 }
 function noteHT(){
   if(S.pre&&PRE[S.pre])return T_(PRE[S.pre].info);
-  const p=S.p,n=M.params0(),a=[];
-  if(p.pNa>=1)a.push(INFO.peak);else if(p.pNa>=0.02)a.push(INFO.leak);else if(p.pNa<=0.006)a.push(INFO.tight);
+  const p=S.p,n=N0,a=[],d=D_();
+  if(p.pNa>=1)a.push(INFO.peak);else if(p.pNa>=0.02)a.push(INFO.leak);else if(p.pNa<=0.006)a.push(Math.abs(d.J_K)<0.1&&Math.abs(d.DF_K)<0.5?INFO.tight:INFO.low);
   if(p.Ko>5)a.push(INFO.hiK);else if(p.Ko<3.5)a.push(INFO.loK);
   if(p.pump<0.03)a.push(INFO.pump0);else if(p.pump<0.97)a.push(INFO.pumpP);
-  if(p.pCl<0.02)a.push(INFO.noCl);else if(!p.clPas)a.push(INFO.clFix);
+  if(p.pCl<0.02)a.push(p.clPas?INFO.noCl:INFO.noClF);else if(!p.clPas)a.push(INFO.clFix);
   if(p.T<34)a.push(INFO.cold);
   if(p.Ki!==n.Ki||p.Nai!==n.Nai||p.Nao!==n.Nao)a.push(INFO.grad);
   if(!a.length)a.push(INFO.ok);
@@ -233,7 +247,7 @@ const tests=[
    L("Помпата действа обратно: прави V<sub>m</sub> с ≈ 4 mV по-отрицателен.","The pump acts the other way: it makes V<sub>m</sub> ≈ 4 mV more negative."),
    L("Cl⁻ е почти в равновесие (E<sub>Cl</sub> ≈ V<sub>m</sub>); нетно навлизане на анион би хиперполяризирало.","Cl⁻ is almost at equilibrium (E<sub>Cl</sub> ≈ V<sub>m</sub>); net entry of an anion would hyperpolarise."),
    L("За потенциала излизат ≈ 1/50 000 от K⁺; концентрацията практически не се мени.","Only ≈ 1/50 000 of the K⁺ leaves to set the potential; the concentration practically does not change.")],
-  expl:L("GHK е претеглена средна на E<sub>K</sub> и E<sub>Na</sub> според пропускливостите. Малката тежест на Na⁺ измества V<sub>m</sub> от −95 към ≈ −87 mV; помпата връща ≈ 4 mV назад (Guyton гл. 5).","GHK is a weighted mean of E<sub>K</sub> and E<sub>Na</sub> according to the permeabilities. The small weight of Na⁺ shifts V<sub>m</sub> from −95 to ≈ −87 mV; the pump brings it back by ≈ 4 mV (Guyton ch. 5)."),lvl:"U",stg:5},
+  expl:L("GHK претегля концентрациите с пропускливостите и взема логаритъм от отношението им; при една преобладаваща пропускливост V<sub>m</sub> клони към нейния E. Малкият дял на Na⁺ измества V<sub>m</sub> от −95 към ≈ −87 mV; помпата връща ≈ 4 mV назад (Guyton гл. 5).","GHK weights the concentrations by the permeabilities and takes the logarithm of their ratio; when one permeability dominates, V<sub>m</sub> tends to that ion's E. The small share of Na⁺ shifts V<sub>m</sub> from −95 to ≈ −87 mV; the pump brings it back by ≈ 4 mV (Guyton ch. 5)."),lvl:"U",stg:5},
  {q:L("V<sub>m</sub> = −90 mV, E<sub>K</sub> = −95 mV. Нетният ток на K⁺ през каналите на изтичане е:","V<sub>m</sub> = −90 mV, E<sub>K</sub> = −95 mV. The net K⁺ current through the leak channels is:"),
   opts:[L("нулев","zero"),L("голям, навътре","large, inward"),L("малък, навън","small, outward"),L("малък, навътре","small, inward")],a:2,
   why:[L("Нулев е само при V<sub>m</sub> = E<sub>K</sub>.","It is zero only when V<sub>m</sub> = E<sub>K</sub>."),
@@ -254,20 +268,20 @@ const tests=[
    L("61 mV е само наклонът на декада, а съотношението е ≈ 26 пъти.","61 mV is only the slope per decade, and the ratio is ≈ 26-fold."),
    L("Нула е само при равни концентрации.","It is zero only with equal concentrations."),
    L("Знакът е за катион; за анион z = −1 и знакът се обръща.","That is the sign for a cation; for an anion z = −1 and the sign is reversed.")],
-  expl:L("За анион E = −61,5·log([Cl⁻]ₑ/[Cl⁻]ᵢ). Повече Cl⁻ вън означава отрицателна вътрешност в равновесие. E<sub>Cl</sub> ≈ V<sub>m</sub>, затова в мускула Cl⁻ е почти в равновесие.","For an anion E = −61.5·log([Cl⁻]ₑ/[Cl⁻]ᵢ). More Cl⁻ outside means a negative inside at equilibrium. E<sub>Cl</sub> ≈ V<sub>m</sub>, so in muscle Cl⁻ is almost at equilibrium."),lvl:"U",stg:7},
+  expl:L("За анион E = −61,5·log([Cl⁻]ₑ/[Cl⁻]ᵢ). Повече Cl⁻ вън означава отрицателна вътрешност в равновесие. В мускула Cl⁻ се разпределя пасивно: [Cl⁻]ᵢ се нагласява до ≈ 3,4 mmol/L и E<sub>Cl</sub> = V<sub>m</sub> ≈ −91 mV (както в симулацията).","For an anion E = −61.5·log([Cl⁻]ₑ/[Cl⁻]ᵢ). More Cl⁻ outside means a negative inside at equilibrium. In muscle Cl⁻ is passively distributed: [Cl⁻]ᵢ settles at ≈ 3.4 mmol/L and E<sub>Cl</sub> = V<sub>m</sub> ≈ −91 mV (as in the simulation)."),lvl:"U",stg:7},
  {q:L("Ако P<sub>Na</sub>/P<sub>K</sub> стане 20 (както на върха на АП), към коя стойност отива V<sub>m</sub>?","If P<sub>Na</sub>/P<sub>K</sub> becomes 20 (as at the peak of the AP), which value does V<sub>m</sub> approach?"),
-  opts:["E<sub>K</sub> ≈ −95 mV","E<sub>Cl</sub> ≈ −87 mV",L("0 mV (средата между K⁺ и Na⁺)","0 mV (midway between K⁺ and Na⁺)"),L("близо до E<sub>Na</sub> (≈ +50 mV)","close to E<sub>Na</sub> (≈ +50 mV)")],a:3,
+  opts:["E<sub>K</sub> ≈ −95 mV","E<sub>Cl</sub> ≈ −87 mV",L("0 mV (средата между K⁺ и Na⁺)","0 mV (midway between K⁺ and Na⁺)"),L("≈ +48 mV, близо до E<sub>Na</sub> (+62 mV)","≈ +48 mV, close to E<sub>Na</sub> (+62 mV)")],a:3,
   why:[L("Така е при доминираща P<sub>K</sub>, тоест в покой.","That holds when P<sub>K</sub> dominates, i.e. at rest."),
    L("Cl⁻ няма доминираща пропускливост тук.","Cl⁻ does not have the dominant permeability here."),
-   L("V<sub>m</sub> не е проста средна; тя е претеглена с пропускливостите.","V<sub>m</sub> is not a simple mean; it is weighted by the permeabilities."),
+   L("V<sub>m</sub> не е средата между E<sub>K</sub> и E<sub>Na</sub>; определя го йонът с по-голяма пропускливост.","V<sub>m</sub> is not the midpoint between E<sub>K</sub> and E<sub>Na</sub>; the ion with the greater permeability sets it."),
    L("Na⁺ вече тежи ≈ 90 %: V<sub>m</sub> ≈ +48 mV, под E<sub>Na</sub> ≈ +62 mV.","Na⁺ now weighs ≈ 90 %: V<sub>m</sub> ≈ +48 mV, below E<sub>Na</sub> ≈ +62 mV.")],
-  expl:L("GHK е претеглена средна: йонът с най-голяма пропускливост дърпа V<sub>m</sub> към своя E. В симулацията P<sub>Na</sub>/P<sub>K</sub> = 20 дава ≈ +48 mV (Guyton гл. 5).","GHK is a weighted mean: the ion with the greatest permeability pulls V<sub>m</sub> towards its own E. In the simulation P<sub>Na</sub>/P<sub>K</sub> = 20 gives ≈ +48 mV (Guyton ch. 5)."),lvl:"U",stg:7},
+  expl:L("GHK претегля концентрациите с пропускливостите и взема логаритъм от отношението им; при една преобладаваща пропускливост V<sub>m</sub> клони към нейния E. В симулацията P<sub>Na</sub>/P<sub>K</sub> = 20 дава ≈ +48 mV (Guyton гл. 5).","GHK weights the concentrations by the permeabilities and takes the logarithm of their ratio; when one permeability dominates, V<sub>m</sub> tends to that ion's E. In the simulation P<sub>Na</sub>/P<sub>K</sub> = 20 gives ≈ +48 mV (Guyton ch. 5)."),lvl:"U",stg:7},
  {q:L("Неврон в ЦНС има P<sub>Na</sub>/P<sub>K</sub> ≈ 0,05 (5 пъти повече от голямото влакно). Потенциалът му на покой е около:","A CNS neuron has P<sub>Na</sub>/P<sub>K</sub> ≈ 0.05 (5 times that of the large fibre). Its resting potential is about:"),
   opts:["−95 mV","−90 mV","−70 mV","−40 mV"],a:2,
   why:[L("Това е E<sub>K</sub>; V<sub>m</sub> е винаги по-положителен при Na⁺ теч.","This is E<sub>K</sub>; with a Na⁺ leak V<sub>m</sub> is always more positive."),
    L("Това е потенциалът при P<sub>Na</sub>/P<sub>K</sub> ≈ 0,01 (големи влакна).","This is the potential at P<sub>Na</sub>/P<sub>K</sub> ≈ 0.01 (large fibres)."),
    L("По-голямата тежест на Na⁺ го изтегля до ≈ −70 mV.","The greater weight of Na⁺ pulls it to ≈ −70 mV."),
-   L("Толкова голяма деполяризация изисква P<sub>Na</sub>/P<sub>K</sub> ≈ 0,3 и повече.","So large a depolarisation needs P<sub>Na</sub>/P<sub>K</sub> ≈ 0.3 or more.")],
+   L("Толкова голяма деполяризация изисква P<sub>Na</sub>/P<sub>K</sub> ≈ 0,2–0,3.","So large a depolarisation needs P<sub>Na</sub>/P<sub>K</sub> ≈ 0.2–0.3.")],
   expl:L("При P<sub>Na</sub>/P<sub>K</sub> = 0,05 GHK дава ≈ −69 mV, а с помпата ≈ −71 mV (пресет „Неврон в ЦНС“). Guyton дава ≈ −65 mV за сомата на гръбначномозъчния мотоневрон (гл. 46).","With P<sub>Na</sub>/P<sub>K</sub> = 0.05 GHK gives ≈ −69 mV, and ≈ −71 mV with the pump (preset “CNS neuron”). Guyton gives ≈ −65 mV for the soma of the spinal motor neuron (ch. 46)."),lvl:"U",stg:5},
  {q:L("Мъж с бъбречна недостатъчност: K⁺ 8 mmol/L, на ЕКГ широк QRS. Какъв е механизмът на забавеното провеждане?","A man with renal failure: K⁺ 8 mmol/L, wide QRS on the ECG. What is the mechanism of the slowed conduction?"),
   opts:[L("V<sub>m</sub> ≈ −75 mV и част от Na⁺ каналите се инактивират","V<sub>m</sub> ≈ −75 mV and some Na⁺ channels inactivate"),L("V<sub>m</sub> се хиперполяризира и клетките се отдалечават от прага","V<sub>m</sub> hyperpolarises and the cells move away from threshold"),L("Повече K⁺ изтича, защото градиентът за K⁺ е по-голям","More K⁺ leaks out because the K⁺ gradient is larger"),L("Помпата спира и Na⁺ се натрупва вътре","The pump stops and Na⁺ accumulates inside")],a:0,
@@ -293,13 +307,13 @@ const tests=[
  {q:L("Пациент с хипонатриемия ([Na⁺] 120 mmol/L). Какво става с потенциала на покой и с върха на АП?","A patient with hyponatraemia ([Na⁺] 120 mmol/L). What happens to the resting potential and to the AP peak?"),
   opts:[L("V<sub>m</sub> се деполяризира с ≈ 20 mV; върхът е по-висок","V<sub>m</sub> depolarises by ≈ 20 mV; the peak is higher"),L("V<sub>m</sub> се хиперполяризира с ≈ 20 mV; върхът не се мени","V<sub>m</sub> hyperpolarises by ≈ 20 mV; the peak does not change"),L("V<sub>m</sub> почти не се мени, а върхът на АП е по-нисък","V<sub>m</sub> hardly changes, but the AP peak is lower"),L("V<sub>m</sub> и върхът не се менят, защото E<sub>Na</sub> не зависи от [Na⁺]ₑ","V<sub>m</sub> and the peak do not change because E<sub>Na</sub> does not depend on [Na⁺]ₑ")],a:2,
   why:[L("При P<sub>Na</sub>/P<sub>K</sub> ≈ 0,01 Na⁺ тежи само ≈ 4 % в покой; промяната е ≈ 1 mV.","With P<sub>Na</sub>/P<sub>K</sub> ≈ 0.01 Na⁺ weighs only ≈ 4 % at rest; the change is ≈ 1 mV."),
-   L("Посоката и размерът са грешни; V<sub>m</sub> се мени с ≈ 1 mV.","The direction and the size are wrong; V<sub>m</sub> changes by ≈ 1 mV."),
+   L("Посоката е вярна, но V<sub>m</sub> се мени само с ≈ 1 mV, а върхът на АП пада с ≈ 5 mV (E<sub>Na</sub> +62 → +57).","The direction is right, but V<sub>m</sub> changes by only ≈ 1 mV, and the AP peak falls by ≈ 5 mV (E<sub>Na</sub> +62 → +57)."),
    L("E<sub>Na</sub> = 61,5·log(120/14) ≈ +57 mV; върхът на АП (тежест към Na⁺) пада.","E<sub>Na</sub> = 61.5·log(120/14) ≈ +57 mV; the AP peak (weight shifted to Na⁺) falls."),
    L("E<sub>Na</sub> зависи от [Na⁺]ₑ: пада от +62 на +57 mV.","E<sub>Na</sub> depends on [Na⁺]ₑ: it falls from +62 to +57 mV.")],
   expl:L("В покой тежестта на Na⁺ в GHK е малка, затова V<sub>m</sub> се мени с ≈ 1 mV. На върха на АП Na⁺ доминира и по-ниският E<sub>Na</sub> намалява амплитудата (Guyton гл. 5).","At rest the weight of Na⁺ in GHK is small, so V<sub>m</sub> changes by ≈ 1 mV. At the AP peak Na⁺ dominates and the lower E<sub>Na</sub> reduces the amplitude (Guyton ch. 5)."),lvl:"A",stg:5},
  {q:L("При вродена миотония мутация в ClC-1 почти премахва Cl⁻ проводимостта на скелетния мускул. Какво става с потенциала на покой?","In myotonia congenita a ClC-1 mutation almost abolishes the Cl⁻ conductance of skeletal muscle. What happens to the resting potential?"),
-  opts:[L("Хиперполяризира се до E<sub>Cl</sub>","It hyperpolarises to E<sub>Cl</sub>"),L("Почти не се мени","It hardly changes"),L("Деполяризира се до 0 mV","It depolarises to 0 mV"),L("Става равен на E<sub>K</sub>","It becomes equal to E<sub>K</sub>")],a:1,
-  why:[L("E<sub>Cl</sub> ≈ V<sub>m</sub>, затова няма към какво да се хиперполяризира.","E<sub>Cl</sub> ≈ V<sub>m</sub>, so there is nothing to hyperpolarise towards."),
+  opts:[L("Деполяризира се с ≈ 20 mV","It depolarises by ≈ 20 mV"),L("Почти не се мени","It hardly changes"),L("Деполяризира се до 0 mV","It depolarises to 0 mV"),L("Става равен на E<sub>K</sub>","It becomes equal to E<sub>K</sub>")],a:1,
+  why:[L("Cl⁻ не носи нетен ток в покой, затова премахването му не мести V<sub>m</sub>.","Cl⁻ carries no net current at rest, so removing it does not shift V<sub>m</sub>."),
    L("Cl⁻ е пасивно разпределен и няма нетна движеща сила; V<sub>m</sub> остава ≈ −91 mV.","Cl⁻ is passively distributed and has no net driving force; V<sub>m</sub> stays ≈ −91 mV."),
    L("K⁺ теча и градиентите остават; V<sub>m</sub> не отива до 0.","The K⁺ leak and the gradients remain; V<sub>m</sub> does not go to 0."),
    L("Na⁺ течът остава, затова V<sub>m</sub> е над E<sub>K</sub>.","The Na⁺ leak remains, so V<sub>m</sub> is above E<sub>K</sub>.")],
@@ -315,7 +329,7 @@ const EXP=[
  {q:L("Вдигни P<sub>Na</sub>/P<sub>K</sub> до 20 (връх на АП; Cl⁻ не успява да се преразпредели). Къде отива V<sub>m</sub>?","Raise P<sub>Na</sub>/P<sub>K</sub> to 20 (AP peak; Cl⁻ has no time to redistribute). Where does V<sub>m</sub> go?"),
   opts:[L("Към E<sub>K</sub>, както в покой","Towards E<sub>K</sub>, as at rest"),L("Около 0 mV, между E<sub>K</sub> и E<sub>Na</sub>","About 0 mV, between E<sub>K</sub> and E<sub>Na</sub>"),L("Близо до E<sub>Na</sub> (≈ +48 mV)","Close to E<sub>Na</sub> (≈ +48 mV)")],a:2,set:{"pre": "norm", "pNa": 20, "clPas": 0},
   why:[L("Това е при доминираща P<sub>K</sub>.","That is when P<sub>K</sub> dominates."),
-   L("V<sub>m</sub> не е проста средна, а е претеглена.","V<sub>m</sub> is not a simple mean; it is a weighted one."),
+   L("V<sub>m</sub> не е средата между E<sub>K</sub> и E<sub>Na</sub>; определя го йонът с по-голяма пропускливост.","V<sub>m</sub> is not the midpoint between E<sub>K</sub> and E<sub>Na</sub>; the ion with the greater permeability sets it."),
    L("Батерията на Na⁺ вече тежи ≈ 90 %.","The Na⁺ battery now weighs ≈ 90 %.")],
   expl:L("На скалата „батерии в паралел“ тежестта минава към Na⁺ и иглата отива близо до E<sub>Na</sub>. Помпата тук пряко почти не влияе, защото проводимостта е огромна.","On the “batteries in parallel” scale the weight shifts to Na⁺ and the needle moves close to E<sub>Na</sub>. Here the pump has almost no direct effect because the conductance is huge.")},
  {q:L("Блокирай помпата (уабаин). С колко се променя V<sub>m</sub> веднага?","Block the pump (ouabain). By how much does V<sub>m</sub> change at once?"),
@@ -328,7 +342,7 @@ const EXP=[
   opts:[L("≈ 20 mV деполяризация","≈ 20 mV depolarisation"),L("≈ 1 mV — почти нищо","≈ 1 mV — almost nothing"),L("≈ 20 mV хиперполяризация","≈ 20 mV hyperpolarisation")],a:1,set:{"pre": "norm", "Nao": 120},
   why:[L("Na⁺ тежи само ≈ 4 % в покой.","Na⁺ weighs only ≈ 4 % at rest."),
    L("E<sub>Na</sub> пада от +62 на +57 mV, но тежестта му е малка.","E<sub>Na</sub> falls from +62 to +57 mV, but its weight is small."),
-   L("Посоката е грешна; по-малко Na⁺ отвън дърпа V<sub>m</sub> леко надолу, с ≈ 1 mV.","The direction is wrong; less Na⁺ outside pulls V<sub>m</sub> slightly down, by ≈ 1 mV.")],
+   L("Посоката е вярна (V<sub>m</sub> става малко по-отрицателен), но промяната е ≈ 1 mV, не 20.","The direction is right (V<sub>m</sub> becomes slightly more negative), but the change is ≈ 1 mV, not 20.")],
   expl:L("Резката E<sub>Na</sub> се мести, но батерията на Na⁺ е тясна и иглата на V<sub>m</sub> почти стои. При P<sub>Na</sub> ≫ P<sub>K</sub> (АП) същата промяна би имала голям ефект.","The E<sub>Na</sub> mark moves, but the Na⁺ battery is narrow and the V<sub>m</sub> needle hardly moves. With P<sub>Na</sub> ≫ P<sub>K</sub> (AP) the same change would have a large effect.")},
  {q:L("Махни Cl⁻ проводимостта (P<sub>Cl</sub> = 0, блок на ClC-1). Какво става с V<sub>m</sub>?","Remove the Cl⁻ conductance (P<sub>Cl</sub> = 0, ClC-1 block). What happens to V<sub>m</sub>?"),
   opts:[L("Скача към E<sub>K</sub> (≈ −95 mV)","It jumps to E<sub>K</sub> (≈ −95 mV)"),L("Деполяризира се с ≈ 20 mV","It depolarises by ≈ 20 mV"),L("Почти не се променя","It hardly changes")],a:2,set:{"pre": "norm", "pCl": 0},
@@ -345,7 +359,7 @@ const EXP=[
 ];
 const gl=[
  {t:L("Равновесен (Нернстов) потенциал","Equilibrium (Nernst) potential"),re:"равновес[а-я]* потенциал[а-я]*|[Нн]ернстов[а-я]* потенциал[а-я]*",d:L("Напрежението, при което електричната сила точно уравновесява химичната за даден йон и нетният му поток е нула. E = (61,5/z)·log([X]ₑ/[X]ᵢ) mV при 37 °C. E<sub>K</sub> ≈ −95, E<sub>Na</sub> ≈ +62, E<sub>Cl</sub> ≈ −87 mV.","The voltage at which the electrical force exactly balances the chemical force for a given ion and its net flux is zero. E = (61.5/z)·log([X]ₑ/[X]ᵢ) mV at 37 °C. E<sub>K</sub> ≈ −95, E<sub>Na</sub> ≈ +62, E<sub>Cl</sub> ≈ −87 mV.")},
- {t:L("Уравнение на Goldman–Hodgkin–Katz","Goldman–Hodgkin–Katz equation"),re:"Goldman|GHK|[Гг]олдман[а-я]*",d:L("Дава мембранния потенциал при няколко пропускливи йона: средна на равновесните им потенциали, претеглена с пропускливостите. Затова V<sub>m</sub> е близо до E на най-пропускливия йон.","Gives the membrane potential with several permeant ions: a mean of their equilibrium potentials weighted by the permeabilities. So V<sub>m</sub> is close to E of the most permeant ion.")},
+ {t:L("Уравнение на Goldman–Hodgkin–Katz","Goldman–Hodgkin–Katz equation"),re:"Goldman|GHK|[Гг]олдман[а-я]*",d:L("Дава мембранния потенциал при няколко пропускливи йона: претегля концентрациите им с пропускливостите и взема логаритъм от отношението. При една преобладаваща пропускливост V<sub>m</sub> клони към равновесния потенциал на този йон.","Gives the membrane potential with several permeant ions: it weights their concentrations by the permeabilities and takes the logarithm of the ratio. When one permeability dominates, V<sub>m</sub> tends to the equilibrium potential of that ion.")},
  {t:L("Потенциал на покой","Resting potential"),re:"потенциал[а-я]* на покой",d:L("Мембранният потенциал на невъзбудена клетка: ≈ −90 mV в големи нервни влакна и скелетен мускул, ≈ −65…−70 mV в невроните на ЦНС. Създава се от K⁺ теча, малкия Na⁺ теч и електрогенната помпа.","The membrane potential of an unexcited cell: ≈ −90 mV in large nerve fibres and skeletal muscle, ≈ −65…−70 mV in CNS neurons. It is created by the K⁺ leak, the small Na⁺ leak and the electrogenic pump.")},
  {t:L("Движеща сила","Driving force"),re:"движещ[а-я]* сил[а-я]*",d:L("Разликата V<sub>m</sub> − E<sub>X</sub>. Определя посоката и големината на нетния поток на йона: I<sub>X</sub> = g<sub>X</sub>·(V<sub>m</sub> − E<sub>X</sub>). За Na⁺ в покой е ≈ −150 mV, за K⁺ само ≈ +4 mV.","The difference V<sub>m</sub> − E<sub>X</sub>. It sets the direction and size of the net flux of the ion: I<sub>X</sub> = g<sub>X</sub>·(V<sub>m</sub> − E<sub>X</sub>). For Na⁺ at rest it is ≈ −150 mV, for K⁺ only ≈ +4 mV.")},
  {t:L("Пропускливост","Permeability"),re:"пропускливост[а-я]*",d:L("Колко лесно даден йон минава през мембраната (P, cm/s); зависи от броя на отворените канали. В покой P<sub>K</sub> ≈ 100 × P<sub>Na</sub>; на върха на АП съотношението се обръща.","How easily an ion crosses the membrane (P, cm/s); it depends on the number of open channels. At rest P<sub>K</sub> ≈ 100 × P<sub>Na</sub>; at the AP peak the ratio is reversed.")},
@@ -431,7 +445,7 @@ function view(main){
   const box=document.createElement("div"),h=innerWidth<=700?Math.min(460,Math.round(innerHeight*0.62)):460;
   box.innerHTML=typeof wrap3D==="function"?wrap3D("w3"+ID,h):`<div id="w3${ID}" style="height:${h}px"></div>`;
   const w3=box.firstElementChild;card.parentNode.insertBefore(w3,card);
-  const get=()=>Object.assign({},S.s,D_(),{p:S.p});
+  const GS={},get=()=>{Object.assign(GS,S.s,D_());GS.p=S.p;return GS};   // един и същ обект във всеки кадър, без нови заделяния
   try{const stop=SEC3D[ID].mount(w3,get);if(typeof stop==="function")(window.__cleanups=window.__cleanups||[]).push(stop)}catch(e){console.error(e)}
 }
 
@@ -444,9 +458,10 @@ const book={
  adv:L("3D по етапи, везна на силите и батерии в паралел · Guyton & Hall, гл. 5","staged 3D, balance of forces and batteries in parallel · Guyton & Hall, ch. 5"),
  secs:[
   {h:L("Цел","Goal"),html:"<p>"+L("Да разбереш защо клетката в покой е на ≈ −90 mV, а не на E<sub>K</sub> или на 0 mV. Да смяташ равновесния потенциал по Нернст и да предвиждаш как V<sub>m</sub> се мени при хипер- и хипокалиемия, при блок на помпата и при промяна на пропускливостите.","To understand why a resting cell sits at ≈ −90 mV and not at E<sub>K</sub> or at 0 mV. To calculate the equilibrium potential with the Nernst equation and to predict how V<sub>m</sub> changes in hyper- and hypokalaemia, with pump block and when the permeabilities change.")+"</p>"},
-  {h:L("Норма","Normal values"),fig:fig("ions"),cap:L("Концентрации от двете страни на мембраната в mmol/L (Guyton, гл. 4).","Concentrations on the two sides of the membrane in mmol/L (Guyton, ch. 4)."),html:li([
+  {h:L("Норма","Normal values"),fig:fig("ions"),cap:L("Концентрации от двете страни на мембраната в mmol/L (Guyton, гл. 4; Na⁺ вътре 14 mmol/L е по гл. 5).","Concentrations on the two sides of the membrane in mmol/L (Guyton, ch. 4; intracellular Na⁺ 14 mmol/L is from ch. 5)."),html:li([
    L("Концентрации вън / вътре (mmol/L): Na⁺ 142 / 14, K⁺ 4 / 140, Cl⁻ 103 / 4, Ca²⁺ 1,2 / 0,0001.","Concentrations outside / inside (mmol/L): Na⁺ 142 / 14, K⁺ 4 / 140, Cl⁻ 103 / 4, Ca²⁺ 1.2 / 0.0001."),
    L("Равновесни потенциали при 37 °C: E<sub>K</sub> ≈ −95 mV, E<sub>Na</sub> ≈ +62 mV, E<sub>Cl</sub> ≈ −87 mV, E<sub>Ca</sub> ≈ +125 mV. Guyton закръгля до −94 и +61 mV.","Equilibrium potentials at 37 °C: E<sub>K</sub> ≈ −95 mV, E<sub>Na</sub> ≈ +62 mV, E<sub>Cl</sub> ≈ −87 mV, E<sub>Ca</sub> ≈ +125 mV. Guyton rounds to −94 and +61 mV."),
+   L("E<sub>Cl</sub> ≈ −87 mV е за [Cl⁻]ᵢ = 4 mmol/L. При пасивно разпределение [Cl⁻]ᵢ се нагласява до ≈ 3,4 mmol/L и E<sub>Cl</sub> = V<sub>m</sub> ≈ −91 mV (както в симулацията).","E<sub>Cl</sub> ≈ −87 mV is for [Cl⁻]ᵢ = 4 mmol/L. With passive distribution [Cl⁻]ᵢ settles at ≈ 3.4 mmol/L and E<sub>Cl</sub> = V<sub>m</sub> ≈ −91 mV (as in the simulation)."),
    L("Потенциал на покой: ≈ −90 mV в големите нервни влакна и скелетния мускул, ≈ −65…−70 mV в невроните на ЦНС, ≈ −55 mV в гладкия мускул.","Resting potential: ≈ −90 mV in large nerve fibres and skeletal muscle, ≈ −65…−70 mV in CNS neurons, ≈ −55 mV in smooth muscle."),
    L("Пропускливост в покой: P<sub>K</sub> ≈ 100 × P<sub>Na</sub>.","Permeability at rest: P<sub>K</sub> ≈ 100 × P<sub>Na</sub>."),
    L("RT/F = 26,7 mV при 37 °C; 2,303·RT/F = 61,5 mV на 10-кратна промяна на концентрацията. Мембранен капацитет ≈ 1 µF/cm².","RT/F = 26.7 mV at 37 °C; 2.303·RT/F = 61.5 mV per 10-fold change in concentration. Membrane capacitance ≈ 1 µF/cm².")])},
@@ -455,9 +470,9 @@ const book={
    L("<b>K⁺ изтича.</b> В покой са отворени главно K⁺ каналите на изтичане (K2P, Kir). K⁺ излиза по градиента си и оставя вътре аниони без двойка.","<b>K⁺ leaks out.</b> At rest mainly the K⁺ leak channels (K2P, Kir) are open. K⁺ leaves down its gradient and leaves unpaired anions inside."),
    L("<b>Везна на силите.</b> Химичната сила бута K⁺ навън, електричната го дърпа навътре. Двете се изравняват при равновесния потенциал: E = (61,5 / z)·log(Cₑ / Cᵢ) mV. За анион (z = −1) знакът се обръща.","<b>Balance of forces.</b> The chemical force pushes K⁺ out and the electrical force pulls it in. They balance at the equilibrium potential: E = (61.5 / z)·log(Cₑ / Cᵢ) mV. For an anion (z = −1) the sign is reversed."),
    L("<b>Малко йони, голям ефект.</b> Мембраната е кондензатор: Q = C·V. За −90 mV излизат ≈ 5 700 K⁺ на µm², около 1/50 000 от K⁺ в клетка с диаметър 20 µm. Концентрациите не се променят.","<b>Few ions, large effect.</b> The membrane is a capacitor: Q = C·V. For −90 mV ≈ 5 700 K⁺ per µm² leave, about 1/50 000 of the K⁺ in a cell 20 µm across. The concentrations do not change."),
-   L("<b>Na⁺ теч.</b> За Na⁺ и двете сили сочат навътре (движеща сила ≈ −150 mV). Затова и при P<sub>Na</sub>/P<sub>K</sub> ≈ 0,01 той изтегля V<sub>m</sub> от −95 до ≈ −87 mV (уравнение на GHK).","<b>Na⁺ leak.</b> For Na⁺ both forces point inward (driving force ≈ −150 mV). So even at P<sub>Na</sub>/P<sub>K</sub> ≈ 0.01 it pulls V<sub>m</sub> from −95 to ≈ −87 mV (GHK equation)."),
-   L("<b>Батерии в паралел.</b> Всеки йон е батерия с напрежение E. V<sub>m</sub> е средната им, претеглена с проводимостите: K⁺ ≈ 70 %, Cl⁻ ≈ 25 %, Na⁺ ≈ 4 %. Най-пропускливият йон определя V<sub>m</sub>.","<b>Batteries in parallel.</b> Each ion is a battery with voltage E. V<sub>m</sub> is their mean weighted by the conductances: K⁺ ≈ 70 %, Cl⁻ ≈ 25 %, Na⁺ ≈ 4 %. The most permeant ion sets V<sub>m</sub>."),
-   L("<b>Помпата добавя ≈ −4 mV.</b> На всеки цикъл излиза един положителен заряд повече: от −87 до ≈ −91 mV.","<b>The pump adds ≈ −4 mV.</b> Each cycle exports one more positive charge than it imports: from −87 to ≈ −91 mV."),
+   L("<b>Na⁺ теч.</b> За Na⁺ и двете сили сочат навътре (движеща сила ≈ −150 mV). Затова и при P<sub>Na</sub>/P<sub>K</sub> ≈ 0,01 той изтегля V<sub>m</sub> от −95 до ≈ −87 mV. Уравнението на GHK претегля концентрациите с пропускливостите и взема логаритъм от отношението им; при една преобладаваща пропускливост V<sub>m</sub> клони към нейния E.","<b>Na⁺ leak.</b> For Na⁺ both forces point inward (driving force ≈ −150 mV). So even at P<sub>Na</sub>/P<sub>K</sub> ≈ 0.01 it pulls V<sub>m</sub> from −95 to ≈ −87 mV. The GHK equation weights the concentrations by the permeabilities and takes the logarithm of their ratio; when one permeability dominates, V<sub>m</sub> tends to that ion's E."),
+   L("<b>Батерии в паралел.</b> Всеки йон е батерия с напрежение E. По хордовото уравнение V<sub>m</sub> е средната им, претеглена с проводимостите. В модела (P<sub>Cl</sub>/P<sub>K</sub> = 0,45, аксон на калмар): K⁺ ≈ 70 %, Cl⁻ ≈ 25 %, Na⁺ ≈ 4 %. В скелетния мускул Cl⁻ носи ≈ 70–80 % от проводимостта в покой (Boron, гл. 6).","<b>Batteries in parallel.</b> Each ion is a battery with voltage E. By the chord conductance equation V<sub>m</sub> is their mean weighted by the conductances. In the model (P<sub>Cl</sub>/P<sub>K</sub> = 0.45, squid axon): K⁺ ≈ 70 %, Cl⁻ ≈ 25 %, Na⁺ ≈ 4 %. In skeletal muscle Cl⁻ carries ≈ 70–80 % of the resting conductance (Boron, ch. 6)."),
+   L("<b>Помпата добавя ≈ −4 mV.</b> На всеки цикъл излиза един положителен заряд повече: от −87 до ≈ −91 mV. Стойността −4 mV е по Guyton; при строг баланс на потоците е ≈ −2…−3 mV.","<b>The pump adds ≈ −4 mV.</b> Each cycle exports one more positive charge than it imports: from −87 to ≈ −91 mV. The value −4 mV is from Guyton; with a strict flux balance it is ≈ −2…−3 mV."),
    L("<b>Cl⁻ следва.</b> В скелетния мускул Cl⁻ се разпределя пасивно: E<sub>Cl</sub> = V<sub>m</sub> и нетен ток няма. Cl⁻ не задава V<sub>m</sub>, а го стабилизира.","<b>Cl⁻ follows.</b> In skeletal muscle Cl⁻ is passively distributed: E<sub>Cl</sub> = V<sub>m</sub> and there is no net current. Cl⁻ does not set V<sub>m</sub>; it stabilises it.")])},
   {h:L("Регулация","Regulation"),fig:fig("rest"),cap:L("Три стъпки до потенциала на покой. Guyton закръгля: −94 → −86 → −90 mV; моделът дава −95 → −87 → −91 mV.","Three steps to the resting potential. Guyton rounds: −94 → −86 → −90 mV; the model gives −95 → −87 → −91 mV."),html:li([
    L("<b>[K⁺]ₑ</b> е най-силният фактор: V<sub>m</sub> следва E<sub>K</sub>. Затова плазменият K⁺ се държи в тесни граници (3,5–5,0 mmol/L).","<b>[K⁺]ₑ</b> is the strongest factor: V<sub>m</sub> follows E<sub>K</sub>. That is why plasma K⁺ is kept within narrow limits (3.5–5.0 mmol/L)."),
@@ -474,8 +489,8 @@ const book={
  ],
  key:[
   L("<b>Везна на силите:</b> химична срещу електрична. Изравняват се при E = (61,5 / z)·log(Cₑ / Cᵢ).","<b>Balance of forces:</b> chemical versus electrical. They balance at E = (61.5 / z)·log(Cₑ / Cᵢ)."),
-  L("<b>Числа:</b> E<sub>K</sub> ≈ −95, E<sub>Na</sub> ≈ +62, E<sub>Cl</sub> ≈ −87 mV; покой ≈ −90 mV.","<b>Numbers:</b> E<sub>K</sub> ≈ −95, E<sub>Na</sub> ≈ +62, E<sub>Cl</sub> ≈ −87 mV; rest ≈ −90 mV."),
-  L("<b>Батерии в паралел:</b> V<sub>m</sub> е претеглена средна. K⁺ тежи ≈ 70 %, затова V<sub>m</sub> е до E<sub>K</sub>.","<b>Batteries in parallel:</b> V<sub>m</sub> is a weighted mean. K⁺ weighs ≈ 70 %, so V<sub>m</sub> sits next to E<sub>K</sub>."),
+  L("<b>Числа:</b> E<sub>K</sub> ≈ −95, E<sub>Na</sub> ≈ +62, E<sub>Cl</sub> ≈ −87 mV; покой ≈ −90 mV. При пасивен Cl⁻ E<sub>Cl</sub> = V<sub>m</sub>.","<b>Numbers:</b> E<sub>K</sub> ≈ −95, E<sub>Na</sub> ≈ +62, E<sub>Cl</sub> ≈ −87 mV; rest ≈ −90 mV. With passive Cl⁻ E<sub>Cl</sub> = V<sub>m</sub>."),
+  L("<b>Батерии в паралел:</b> V<sub>m</sub> е средна на E, претеглена с проводимостите. В модела K⁺ тежи ≈ 70 %, затова V<sub>m</sub> е до E<sub>K</sub>.","<b>Batteries in parallel:</b> V<sub>m</sub> is a mean of the E values weighted by the conductances. In the model K⁺ weighs ≈ 70 %, so V<sub>m</sub> sits next to E<sub>K</sub>."),
   L("<b>−95 → −87 → −91 mV:</b> само K⁺ → с Na⁺ теч → с помпата (−4 mV).","<b>−95 → −87 → −91 mV:</b> K⁺ alone → with the Na⁺ leak → with the pump (−4 mV)."),
   L("<b>Q = C·V:</b> местят се ≈ 1/50 000 от йоните; концентрациите остават същите.","<b>Q = C·V:</b> ≈ 1/50 000 of the ions move; the concentrations stay the same.")
  ]
