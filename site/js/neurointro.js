@@ -93,7 +93,7 @@ ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="vig"></
  <button class="hint" type="button"><em>Scroll to look inside</em> <span>↓</span></button>
  <button class="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9a4 4 0 0 1 0 6"/><path class="w2" d="M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="t">Tap to hear the neurons</span></button>
  <button class="skip" type="button">Skip</button>
- <div class="cr">Models: doctor — <a href="http://www.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a> base mesh, CC0<span class="crb"> · brain — <a href="https://commons.wikimedia.org/wiki/File:Brain_AS.stl" target="_blank" rel="noopener">Agnieszka Starostecka</a>, CC BY 4.0</span></div>`;
+ <div class="cr">Models: doctor — <a href="http://www.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a> base mesh, CC0<span class="crn"> · neuron — <a href="https://sketchfab.com/3d-models/22fa9afe14724d9bbcffcc1160d6c447" target="_blank" rel="noopener">thatdudeart</a>, CC BY 4.0</span><span class="crb"> · brain — <a href="https://commons.wikimedia.org/wiki/File:Brain_AS.stl" target="_blank" rel="noopener">Agnieszka Starostecka</a>, CC BY 4.0</span></div>`;
 const $=s=>ov.querySelector(s);
 const HX=window.HXC;if(HX)HX.overlay(ov);
 
@@ -160,9 +160,16 @@ addEventListener("keydown",e=>{if(ended)return;if(["ArrowDown","PageDown"," ","E
 function noGL(){if(ended||phase!=="pre")return;$(".pre").textContent="";phase="hold2";setC("ready");setC("ecg");setText("neuron");setMode("ap");$(".hint em").textContent="Scroll to enter";setC("hinted");
   let last=performance.now();(function f(n){if(ended)return;const dt=Math.min(.05,(n-last)/1000);last=n;ecDraw(dt);raf=requestAnimationFrame(f)})(last)}
 
+const GLTF="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
+const waitG=()=>new Promise((res,rej)=>{const t0=Date.now();(function w(){if(window.THREE&&THREE.GLTFLoader)res();else if(Date.now()-t0>15000)rej(new Error("gltf"));else setTimeout(w,60)})()});
+/* неврон: моделът е от две допълващи се части (рисуваме и двете), сома в началото, аксонът по +X, дълъг 1 */
+const getNeuron=()=>load(GLTF).then(waitG).then(()=>fetch("m/cell_neuron.txt")).then(r=>{if(!r.ok)throw new Error("neuron");return r.text()})
+  .then(b64=>{const bin=atob(b64.trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new Promise((res,rej)=>new THREE.GLTFLoader().parse(u8.buffer,"",res,rej))})
+  .then(gl=>{gl.scene.updateMatrixWorld(true);let r=null;const geos=[];let axon=null;gl.scene.traverse(o=>{if(o.isMesh){geos.push(o.geometry.clone().applyMatrix4(o.matrixWorld));if(o.userData&&o.userData.axon){const mw=o.matrixWorld;axon=o.userData.axon.map(a=>new THREE.Vector3(a[0],a[1],a[2]).applyMatrix4(mw))}}});
+      return axon&&geos.length?{geos,axon}:null}).catch(e=>{console.warn(e);return null});
 const getMesh=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.text()}).then(decodeMesh).catch(()=>null);
 if(RM){noGL()}else{
-  load(THREE_URL).then(()=>Promise.all([Promise.resolve(null),Promise.resolve(null),getMesh("m/doctor.txt")])).then(([b,n,d])=>{if(!ended&&phase==="pre")build(b,n,d)}).catch(e=>{console.error(e);noGL()});
+  load(THREE_URL).then(()=>Promise.all([Promise.resolve(null),getNeuron(),getMesh("m/doctor.txt")])).then(([b,n,d])=>{if(!ended&&phase==="pre")build(b,n,d)}).catch(e=>{console.error(e);noGL()});
 }
 setTimeout(()=>{if(phase==="pre")noGL()},20000);
 
@@ -345,7 +352,7 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
   {const rl=new T.DirectionalLight(0xbcd0ff,.6);rl.position.set(-1.5,1.7,-1.6);S1.add(rl)}
   let dust1=null,dust2=null;if(HX){S1.add(HX.beam(T,V(-.56,DY+.39,-.32),V(.05,DY-.02,.05),.045,.5,0xffe6dc,.09));dust1=HX.dust(T,V(-.15,DY+.32,-.1),V(1.1,.7,.9),170,0xffffff,.006,.55);S1.add(dust1)}
 
-  if(!brain){const c=$(".cr .crb");if(c)c.remove()}
+  if(!brain){const c=$(".cr .crb");if(c)c.remove()}if(!(neuronG&&neuronG.geos)){const c=$(".cr .crn");if(c)c.remove()}
   /* ================= мозък (отделна тъмна сцена) ================= */
   const SB=new T.Scene();SB.background=new T.Color(0x09090c);SB.environment=ENV;SB.fog=new T.Fog(0x09090c,8,16);
   SB.add(new T.HemisphereLight(0xfff2f0,0x121216,.45));{const k=new T.DirectionalLight(0xfff4ee,1.3);k.position.set(3,6,5);SB.add(k);const b=new T.DirectionalLight(0xff9aa8,1.1);b.position.set(-4,1,-6);SB.add(b)}
@@ -357,7 +364,32 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
   const rp=d=>{const a=V(R2()-.5,R2()-.5,R2()-.5);return a.sub(d.clone().multiplyScalar(a.dot(d))).normalize()};
   /* тръба с променлив радиус (стеснява се към края) */
   const ptube=(curve,rf,seg,rad,mat)=>{const g=new T.TubeGeometry(curve,seg,1,rad,false),P=g.attributes.position;for(let i=0;i<=seg;i++){const c=curve.getPointAt(i/seg),r=rf(i/seg);for(let j=0;j<=rad;j++){const k=i*(rad+1)+j;P.setXYZ(k,c.x+(P.getX(k)-c.x)*r,c.y+(P.getY(k)-c.y)*r,c.z+(P.getZ(k)-c.z)*r)}}g.computeVertexNormals();return new T.Mesh(g,mat)};
-  const NEU=[];const NP=[[-7.5,1.8,-3],[-3.6,-1.6,-6],[0,1.4,-2.4],[3.8,-1.2,-5.4],[7.6,1.6,-3.2],[-5.2,3.6,-11],[1.6,4.2,-10],[6.4,-3.6,-11],[-1.4,-4.4,-12],[10,3,-9],[-10,-2.6,-9]];
+  const NEU=[];let SEEDS=[0,10,5];
+  if(neuronG&&neuronG.geos){SEEDS=[5,6,7];const KS=.7;
+    const NOISE="float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}";
+    /* мембрана: матова, леко петниста, с фина неравност; тънък светъл ръб (Френел); при импулс светла ивица тича по аксона, сомата светва по ръба */
+    const mkM=()=>{const m=new T.MeshPhysicalMaterial({color:0xb48a90,roughness:.5,clearcoat:.3,clearcoatRoughness:.45,sheen:new T.Color(0x4a2630),envMapIntensity:.22,emissive:0x000000});
+      const U={uRim:{value:new T.Color(0xffd0cc).convertSRGBToLinear()},uRimI:{value:.5},uP:{value:-9},uG:{value:0},uFc:{value:new T.Color(0xff7f96).convertSRGBToLinear()}};
+      m.userData.rimI=U.uRimI;m.userData.uP=U.uP;m.userData.uG=U.uG;
+      m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+        sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vOp;").replace("#include <begin_vertex>","#include <begin_vertex>\nvOp=position;");
+        sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform vec3 uRim;uniform float uRimI;uniform float uP;uniform float uG;uniform vec3 uFc;varying vec3 vOp;\n"+NOISE)
+          .replace("#include <color_fragment>","#include <color_fragment>\ndiffuseColor.rgb*=0.8+0.32*vn3(vOp*9.0)+0.1*vn3(vOp*31.0);")
+          .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n{vec3 q=vOp*42.0;normal=normalize(normal+(vec3(vn3(q),vn3(q+17.3),vn3(q+31.7))-0.5)*0.3);}")
+          .replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n{float fr=pow(1.0-clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0),2.4);totalEmissiveRadiance+=uRim*fr*uRimI;float dx=vOp.x-uP;float band=exp(-dx*dx*600.0)*step(0.12,vOp.x);float sg=exp(-dot(vOp,vOp)*40.0)*uG;totalEmissiveRadiance+=uFc*(band*(0.45+2.2*fr)+sg*(0.25+1.6*fr));}")};
+      m.customProgramCacheKey=()=>"nreal";return m};
+    /* подредба: кръг от 5 неврона (сигналът обикаля), 3 входни неврона отвън (конвергенция), 3 далечни за дълбочина */
+    const pos=[],tgt=[],CC=V(0,.4,-6.5);
+    for(let k=0;k<5;k++){const a=k/5*6.2832+.35;pos.push(V(CC.x+Math.cos(a)*6.2*KS,CC.y+Math.sin(a*2+.5)*1.6*KS,CC.z+Math.sin(a)*5.3*KS));tgt.push((k+1)%5)}
+    [2,3,1].forEach(f=>{const o=pos[f].clone().sub(CC).setY(0).normalize();pos.push(pos[f].clone().addScaledVector(o,6.2*KS).add(V(rr(-1,1),rr(-2.2,2.2),rr(-1,1)).multiplyScalar(KS)));tgt.push(f)});
+    if(!MOBILE)for(let k=0;k<3;k++){pos.push(V(rr(-15,15),rr(-5,5),rr(-25,-18)));tgt.push(-1)}
+    pos.forEach((P,i)=>{const g=new T.Group();S2.add(g);const to=tgt[i];const dir=to>=0?pos[to].clone().sub(P):V(rr(-1,1),rr(-.4,.4),rr(-1,1));const d=dir.length();dir.normalize();
+      const sc=to>=0?Math.max(2.4,(d-.6)/1.02):rr(3,4.2),q=new T.Quaternion().setFromUnitVectors(V(1,0,0),dir);q.premultiply(new T.Quaternion().setFromAxisAngle(dir,rr(0,6.28)));
+      const m=mkM(),me=new T.Group();neuronG.geos.forEach(ge=>me.add(new T.Mesh(ge,m)));me.position.copy(P);me.quaternion.copy(q);me.scale.setScalar(sc);g.add(me);me.updateMatrixWorld(true);
+      NEU.push({c:P.clone(),g,m,soma:me,tips:[],axDir:dir,out:[],fire:-9,glow:0,ax:neuronG.axon.map(p=>p.clone().applyMatrix4(me.matrixWorld))})});
+    NEU.forEach((n,i)=>{const to=tgt[i];if(to<0)return;const cv=new T.CatmullRomCurve3(n.ax);n.out.push({cv,to,bt:{position:n.ax[n.ax.length-1].clone(),material:{emissiveIntensity:0}},len:cv.getLength(),mU:n.m.userData.uP})});
+  }else{
+  const NP=[[-7.5,1.8,-3],[-3.6,-1.6,-6],[0,1.4,-2.4],[3.8,-1.2,-5.4],[7.6,1.6,-3.2],[-5.2,3.6,-11],[1.6,4.2,-10],[6.4,-3.6,-11],[-1.4,-4.4,-12],[10,3,-9],[-10,-2.6,-9]];
   const baseM=()=>rim(new T.MeshPhysicalMaterial({color:0xc4877d,roughness:.55,clearcoat:.35,clearcoatRoughness:.35,envMapIntensity:.18,emissive:0xff4d6d,emissiveIntensity:0}),0xffc4ba,.55,2.0);
   NP.forEach((p,i)=>{const c=V(...p),g=new T.Group();S2.add(g);const m=baseM();
     /* сома: неправилна, с конусовидни основи */
@@ -379,6 +411,7 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
     const cv=new T.CatmullRomCurve3([start,mid1,mid2,end]);A.g.add(ptube(cv,t=>.045-.015*t+(t<.05?.07*(1-t/.05):0),160,7,A.m));
     const bt=new T.Mesh(new T.SphereGeometry(.13,20,14),bm.clone());bt.position.copy(end);A.g.add(bt);
     A.out.push({cv,to:b,bt,len:cv.getLength()})});
+  }
   /* импулси: светеща точка с опашка, която тича по аксона */
   const dotT=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.22,"rgba(255,140,160,.95)");r.addColorStop(1,"rgba(255,60,90,0)");g.fillStyle=r;g.fillRect(0,0,w,h)});
   const PN=600,pG=new T.BufferGeometry(),pP=new Float32Array(PN*3),pC=new Float32Array(PN*3);pG.setAttribute("position",new T.BufferAttribute(pP,3));pG.setAttribute("color",new T.BufferAttribute(pC,3));
@@ -389,15 +422,14 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
   const fire=(i,t)=>{const n=NEU[i];if(t-n.fire<.6)return;n.fire=t;n.glow=1;click(.45);spikeT=1;n.out.forEach(o=>pulses.push({o,t0:t+.05}))};
   /* фонови неврони в далечината за дълбочина */
   {const fG=new T.BufferGeometry(),fp=[];for(let i=0;i<260;i++)fp.push(rr(-26,26),rr(-14,14),rr(-40,-14));fG.setAttribute("position",new T.Float32BufferAttribute(fp,3));S2.add(new T.Points(fG,new T.PointsMaterial({size:.5,map:dotT,color:0x6a4048,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6})))}
-  const CO=HX?HX.callouts(ov,T,[{t:"Neuron",s:"\u221270 mV at rest",dx:170,dy:-140,get:v=>v.copy(NEU[2].c)},
-    {t:"Synapse",s:"\u2248 0.5 ms delay",dx:-170,dy:-120,noMob:true,get:v=>v.copy(NEU[0].out[0].bt.position)}]):null;
+  const CO=HX?HX.callouts(ov,T,[{t:"Neuron",s:"\u221270 mV at rest",dx:170,dy:-170,get:v=>v.copy(NEU[2].c)}]):null;
   let netT=0,nextSeed=0,netWarm=0;
-  function netStep(dt){netT+=dt;const t=netT;if(t>nextSeed){fire([0,10,5][Math.floor(R2()*3)],t);nextSeed=t+rr(.7,1.3)}
+  function netStep(dt){netT+=dt;const t=netT;if(t>nextSeed){fire(SEEDS[Math.floor(R2()*SEEDS.length)],t);nextSeed=t+rr(.7,1.3)}
     let k=0;for(let i=pulses.length-1;i>=0;i--){const p=pulses[i],a=t-p.t0;if(a<0)continue;const u=a*SPEED/p.o.len;
-      if(u>=1){p.o.bt.material.emissiveIntensity=1.6;const to=p.o.to;pulses.splice(i,1);fire(to,t+.12);continue}
+      if(p.o.mU)p.o.mU.value=u<1?u:-9;if(u>=1){p.o.bt.material.emissiveIntensity=1.6;const to=p.o.to;pulses.splice(i,1);fire(to,t+.12);continue}
       for(let tr=0;tr<10&&k<PN;tr++){const uu=u-tr*.01;if(uu<0)break;const q=p.o.cv.getPointAt(uu);pP[k*3]=q.x;pP[k*3+1]=q.y;pP[k*3+2]=q.z;const f=1-tr/10;pC[k*3]=f;pC[k*3+1]=f*.55;pC[k*3+2]=f*.62;k++}}
     for(;k<PN;k++){pP[k*3+1]=-999}pG.attributes.position.needsUpdate=true;pG.attributes.color.needsUpdate=true;
-    NEU.forEach((n,i)=>{n.glow=Math.max(0,n.glow-dt*1.6);n.m.emissiveIntensity=n.glow*.4;if(n.m.userData.rimI)n.m.userData.rimI.value=.55+n.glow*1.8;halo[i].material.opacity=n.glow*.42;halo2[i].material.opacity=n.glow*.1;n.out.forEach(o=>{o.bt.material.emissiveIntensity=Math.max(0,o.bt.material.emissiveIntensity-dt*2.5)})})}
+    NEU.forEach((n,i)=>{n.glow=Math.max(0,n.glow-dt*1.6);n.m.emissiveIntensity=n.glow*.4;if(n.m.userData.rimI)n.m.userData.rimI.value=.5+n.glow*1.4;if(n.m.userData.uG)n.m.userData.uG.value=n.glow;halo[i].material.opacity=n.glow*.42;halo2[i].material.opacity=n.glow*.1;n.out.forEach(o=>{o.bt.material.emissiveIntensity=Math.max(0,o.bt.material.emissiveIntensity-dt*2.5)})})}
 
   /* ---------- размер ---------- */
   function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?60:36;cam.updateProjectionMatrix()}
@@ -441,7 +473,7 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
     }
     fadeEl.style.opacity=fade.toFixed(3);
     if(dust1&&cur===1)dust1.userData.tick(dt);if(dust2&&cur===2)dust2.userData.tick(dt);
-    if(CO){const nt=diveT-t3,on=cur===2&&nt>2.2&&nt<D.neu+30;CO.show(0,on);CO.show(1,on&&nt>3);CO.update(cam,dt)}
+    if(CO){const nt=diveT-t3,on=cur===2&&nt>2.2&&nt<D.neu+30;CO.show(0,on);CO.update(cam,dt)}
     if(cur===2){if(!netWarm){netWarm=1;for(let w=0;w<70;w++)netStep(.05)}netStep(dt)}
     R.render(cur===1?S1:cur===2?S2:SB,cam);if(cur===2&&!ov.classList.contains("ecg"))setC("ecg");if(ov.classList.contains("ecg"))ecDraw(dt)}
   raf=requestAnimationFrame(frame);
