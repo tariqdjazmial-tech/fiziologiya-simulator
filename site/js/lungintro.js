@@ -150,7 +150,7 @@ $(".skip").onclick=finish;$(".hint").onclick=()=>push(phase==="hold2"?1:.34);
 $(".snd").onclick=e=>{e.stopPropagation();if(!AC){sndMuted=false;audioInit().then(()=>setSound(true)).catch(()=>{});return}const on=!sndOn;sndMuted=!on;try{localStorage.setItem("pn_intro_sound",on?"on":"off")}catch(x){}audioInit().then(()=>setSound(on))};
 ov.addEventListener("pointerdown",e=>{if(!e.target.closest(".snd,.skip"))enableFromGesture()});addEventListener("keydown",()=>{if(!ended)enableFromGesture()});
 let ty=null,wheelLock=0;
-addEventListener("wheel",e=>{if(ended)return;if(e.cancelable)e.preventDefault();if(e.deltaY<=0)return;if(phase==="hold2"){if(performance.now()>wheelLock){wheelLock=performance.now()+900;enter()}}else push(Math.min(.25,Math.max(.03,e.deltaY*.0016)))},{passive:false});
+addEventListener("wheel",e=>{if(ended)return;if(e.deltaY<=0)return;if(phase==="hold2"){if(performance.now()>wheelLock){wheelLock=performance.now()+900;enter()}}else push(Math.min(.25,Math.max(.03,e.deltaY*.0016)))},{passive:true});
 
 /* плъзгане нагоре (пръст или мишка) придвижва слушалката; pointer събитията работят и в iframe, и на телефон */
 let pid=null,acc=0;
@@ -158,7 +158,8 @@ ov.addEventListener("pointerdown",e=>{if(ended||e.target.closest(".snd,.skip"))r
 ov.addEventListener("pointermove",e=>{if(ended||e.pointerId!==pid||ty==null)return;const d=ty-e.clientY;ty=e.clientY;if(d<=0)return;acc+=d;
   if(phase==="hold2"){if(acc>40){acc=0;ty=null;push(1)}}else push(d*(e.pointerType==="mouse"?.004:.005))});
 const pend=e=>{if(e.pointerId===pid){pid=null;ty=null}};ov.addEventListener("pointerup",pend);ov.addEventListener("pointercancel",pend);
-addEventListener("touchmove",e=>{if(!ended&&e.cancelable)e.preventDefault()},{passive:false});
+/* няма window touchmove preventDefault: прелистването на страницата е спряно от #hxo{touch-action:none} и html{overflow:hidden} по време на интрото.
+   По-рано тук имаше паразитен window-слушател, който оставаше закачен и блокираше скрола с пръст в цялото приложение, ако интрото не зададеше ended. */
 addEventListener("keydown",e=>{if(ended)return;if(["ArrowDown","PageDown"," ","Enter"].includes(e.key)&&!(e.target&&e.target.closest&&e.target.closest("button"))){e.preventDefault();push(phase==="hold2"?1:.34)}if(e.key==="Escape")finish()});
 
 function noGL(){if(ended||phase!=="pre")return;$(".pre").textContent="";phase="hold2";setC("ready");setC("ecg");setText("lungs");$(".hint em").textContent="Scroll to enter";setC("hinted");
