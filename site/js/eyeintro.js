@@ -430,9 +430,11 @@ function renderStage(i,dt,zoom,target){
   R.setRenderTarget(target);R.render(i===4?SB:scene,cam);
 }
 const LTS=[0,0,0,0,0],TD=RM?.6:1.6;
-goStage=next=>{tr={a:cur,b:next,k:0};cur=next;LTS[next]=0;setText(KEYS[next]);setC("hinted",false);if(next===lastStage())setC("ecg")};
+/* бързо гмуркане: след първото превъртане междинните етапи (дъно → рецептори → нерв) прелитат без пауза и без надписи, до мозъка */
+const TDF=RM?.4:.7,TDL=RM?.6:1.1;
+goStage=next=>{const fin=next===lastStage();tr={a:cur,b:next,k:0,d:auto?(fin?TDL:TDF):TD};cur=next;LTS[next]=0;if(!auto||fin)setText(KEYS[next]);else{txtKey=null;setC("texts",false)}setC("hinted",false);if(fin)setC("ecg")};
 function arrive(){hintText();if(pending){pending=false;setTimeout(advance,250);return}
-  if(auto){clearTimeout(autoT);autoT=setTimeout(()=>{if(!tr&&phase==="live")advance()},DWELL*1000);return}
+  if(auto){clearTimeout(autoT);autoT=setTimeout(()=>{if(!tr&&phase==="live")advance()},(cur<lastStage()?(RM?.1:.15):DWELL)*1000);return}
   setTimeout(()=>{if(!tr&&phase==="live")setC("hinted")},700)}
 
 let last=0;
@@ -441,7 +443,7 @@ function step(n){
   const dt=last?Math.min(.05,(n-last)/1000):0;last=n;
   const inertia=1-Math.exp(-dt*3);mx=mix(mx,px,inertia);my=mix(my,py,inertia);
   if(tr){
-    tr.k=Math.min(1,tr.k+dt/TD);LTS[tr.a]+=dt;LTS[tr.b]+=dt;
+    tr.k=Math.min(1,tr.k+dt/(tr.d||TD));LTS[tr.a]+=dt;LTS[tr.b]+=dt;
     const e=S(tr.k);
     renderStage(tr.b,dt,RM?1:1/(1+.55*(1-e)),null);              /* входящият: отдалеч → на място */
     renderStage(tr.a,0,RM?1:1+1.6*S(tr.k*1.15),rt);                /* изходящият: „влитаме“ в него */
