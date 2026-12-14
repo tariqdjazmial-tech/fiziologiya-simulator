@@ -7239,12 +7239,13 @@ const BF=(()=>{
    b+=t(232,y1+34,"[K⁺]ₑ (mmol/L)",{fs:11,c:MU})+t(16,102,"Vₘ (mV)",{fs:11,c:MU,r:-90});
    return S(440,220,b,"Потенциалът на покой зависи силно от извънклетъчния калий")};
   // мембраната като кондензатор
-  F.ghkCap=()=>{let b="";const xo=150,xi=250,y0=24,y1=196;
-   b+=box(xo,y0,xi-xo,y1-y0,{f:"color-mix(in srgb,#f0a39b 26%,var(--panel))",st:"var(--line)"})+t((xo+xi)/2,y0-6,"липиден слой ≈ 5 nm",{fs:10.5,c:MU});
-   b+=t(xo-12,18,"извън",{fs:11.5,w:600,a:"end"})+t(xi+12,18,"вътре",{fs:11.5,w:600,a:"start"});
-   for(let i=0;i<9;i++){const y=y0+14+i*20;b+=t(xo-14,y+4,"＋",{fs:13,w:700,c:NA,a:"end"})+t(xi+14,y+4,"－",{fs:14,w:700,c:CL,a:"start"})}
-   b+=t(220,214,"C ≈ 1 µF/cm² · разделят се < 10⁻⁶ от йоните",{fs:10.5,c:MU});
-   return S(440,226,b,"Мембраната пази заряд като тънък кондензатор")};
+  F.ghkCap=()=>{const R=BF._real,mx=206,mw=28,y0=30,mh=150;let b="";
+   b+=`<rect x="20" y="${y0}" width="${mx-20}" height="${mh}" fill="color-mix(in srgb,#74a7f0 7%,var(--panel))" rx="4"/><rect x="${mx+mw}" y="${y0}" width="${420-(mx+mw)}" height="${mh}" fill="color-mix(in srgb,#f2a65a 9%,var(--panel))" rx="4"/>`;
+   b+=R.bilayerV(mx,y0,mw,mh)+t(mx+mw/2,22,"липиден двуслой ≈ 5 nm",{fs:10.5,c:MU});
+   b+=t(mx-12,y0+2,"извън",{fs:11.5,w:600,a:"end"})+t(mx+mw+12,y0+2,"вътре",{fs:11.5,w:600,a:"start"});
+   for(let i=0;i<7;i++){const y=y0+20+i*19;b+=t(mx-13,y+4,"＋",{fs:13,w:700,c:NA})+t(mx+mw+13,y+4,"−",{fs:14,w:700,c:CL})}
+   b+=t(220,y0+mh+26,"C ≈ 1 µF/cm² · разделят се < 10⁻⁶ от йоните",{fs:10.5,c:MU});
+   return S(440,y0+mh+38,b,"Мембраната пази заряд като тънък кондензатор")};
  })();
  /* ——— раздел I: допълнителни теоретични фигури ——— */
  (()=>{const {S,t,tt,box,ln,ar,cr,pth}=BF._,F=BF,NA="#f76707",KV="#7950f2",CL="#4dabf7",CA="#74c0fc",INK="var(--ink)",MU="var(--muted)",GR="var(--grid)",PR="var(--pri)";
@@ -7292,7 +7293,13 @@ const BF=(()=>{
     return g;};
   // белтъчна капсула през мембраната (прикрива двуслоя на мястото на преносителя)
   const prot=(cx,y,w,h)=>box(cx-w/2,y-7,w,h+14,{f:"color-mix(in srgb,#c2566b 32%,var(--panel))",st:"color-mix(in srgb,#c2566b 55%,var(--panel))",rx:w/2.4,sw:1.4});
-  BF._real={sphDefs,sph,bilayerH,prot,HEAD};
+  // вертикален липиден двуслой: глави към лявото и дясното лице, опашки навътре
+  const bilayerV=(x,y,w,h)=>{let g="",step=11,r=4,mid=x+w/2,n=Math.floor(h/step),y0=y+(h-(n-1)*step)/2;
+    for(let i=0;i<n;i++){const cy=y0+i*step;
+      g+=`<line x1="${x+6}" y1="${cy}" x2="${mid-1}" y2="${cy}" stroke="${HEAD}" stroke-width="1.3" stroke-opacity=".5"/><line x1="${x+w-6}" y1="${cy}" x2="${mid+1}" y2="${cy}" stroke="${HEAD}" stroke-width="1.3" stroke-opacity=".5"/>`;
+      g+=`<circle cx="${x+5}" cy="${cy}" r="${r}" fill="${HEAD}"/><circle cx="${x+w-5}" cy="${cy}" r="${r}" fill="${HEAD}"/>`;}
+    return g;};
+  BF._real={sphDefs,sph,bilayerH,bilayerV,prot,HEAD};
   // transport: вторичен активен транспорт — симпорт и антипорт, задвижвани от Na⁺ градиента
   F.secondary=()=>{const my=60,mh=104,cx1=170,cx2=372,W=470;let b=sphDefs([NA,CA,HEAD]);
    b+=t(16,my-12,"извън · високо Na⁺",{fs:10.5,a:"start",w:600,c:NA})+t(16,my+mh+36,"вътре · ниско Na⁺",{fs:10.5,a:"start",c:MU});
