@@ -1144,7 +1144,23 @@
       ],
       "expl": "Филтърът и вратата са две отделни части: филтърът е тесен и неподвижен, а вратата (кръстосаните S6) се огъва при глицинова става (Doyle 1998; Guyton гл. 4).",
       "lvl": "R",
-      "stg": 2
+      "stg": 2,
+      "en": {
+        "q": "In a K⁺ channel, what decides <b>which</b> ion passes and what decides <b>when</b> the pore is open?",
+        "opts": [
+          "The gate decides the ion, and the filter the moment of opening",
+          "The filter decides the ion; the gate below decides when",
+          "The S4 sensor alone decides both the ion and the moment",
+          "The lipids around the pore decide which ion passes"
+        ],
+        "why": [
+          "It is the other way round: the filter is at the top and does not move on opening; the gate is at the lower end of S6.",
+          "The TVGYG filter selects K⁺; the crossed S6 helices below open and close.",
+          "S4 only drives the gate; KcsA has no S4 at all and is still selective.",
+          "The lipids do not line the pore; the ion passes through the protein."
+        ],
+        "expl": "The filter and the gate are two separate parts: the filter is narrow and fixed, while the gate (the crossed S6 helices) bends at a glycine hinge (Doyle 1998; Guyton ch. 4)."
+      }
     },
     {
       "q": "Кое е волтаж-сензорът на Kv и Nav каналите?",
@@ -1163,7 +1179,23 @@
       ],
       "expl": "S4 носи 4–7 положителни заряда. При деполяризация те се изместват навън и чрез линкера S4–S5 дърпат S6 (Guyton гл. 4; Long 2007).",
       "lvl": "R",
-      "stg": 6
+      "stg": 6,
+      "en": {
+        "q": "Which part is the voltage sensor of Kv and Nav channels?",
+        "opts": [
+          "The TVGYG selectivity filter in the upper part of the pore",
+          "The S6 helix with the glycine “hinge” of the gate",
+          "The auxiliary β subunit of the channel",
+          "S4 with its positive arginines"
+        ],
+        "why": [
+          "The filter selects the ion; it carries no charge that could move in the field.",
+          "S6 is the gate: it opens, but it does not sense the voltage.",
+          "The β subunits modulate, but the channel works without them too.",
+          "The arginines/lysines at every third position of S4 move in the electric field."
+        ],
+        "expl": "S4 carries 4–7 positive charges. On depolarisation they move outward and pull S6 through the S4–S5 linker (Guyton ch. 4; Long 2007)."
+      }
     },
     {
       "q": "Кое съчетание „канал → стимул за отваряне“ е вярно?",
@@ -1182,7 +1214,23 @@
       ],
       "expl": "По вида на вратата каналите са волтаж-зависими (S4), лиганд-зависими (място за свързване) и механочувствителни (PIEZO1/2, Coste 2010). Филтърът може да е еднакъв, различно е само „кога“ (Guyton гл. 4).",
       "lvl": "R",
-      "stg": 1
+      "stg": 1,
+      "en": {
+        "q": "Which pairing “channel → stimulus for opening” is correct?",
+        "opts": [
+          "Kv → depolarisation; nAChR → acetylcholine; PIEZO → stretch",
+          "Kv → acetylcholine; nAChR → depolarisation; PIEZO → stretch",
+          "Kv → stretch; nAChR → acetylcholine; PIEZO → depolarisation",
+          "Kv → depolarisation; nAChR → stretch; PIEZO → acetylcholine"
+        ],
+        "why": [
+          "A voltage-gated, a ligand-gated and a mechanosensitive gate: one for each type.",
+          "nAChR is ligand-gated; Kv has no binding site for ACh.",
+          "PIEZO is opened by tension in the membrane (mechanical), not by Vm.",
+          "nAChR is opened by ACh, and PIEZO by stretch."
+        ],
+        "expl": "By the type of gate, channels are voltage-gated (S4), ligand-gated (a binding site) and mechanosensitive (PIEZO1/2, Coste 2010). The filter may be the same; only the “when” differs (Guyton ch. 4)."
+      }
     },
     {
       "q": "K⁺ (0,133 nm) минава през K⁺ канала, а по-малкият Na⁺ (0,095 nm) почти не. Защо?",
@@ -1201,10 +1249,26 @@
       ],
       "expl": "Селективността е енергетична: загубата на вода трябва да се компенсира от 8-те карбонилни кислорода. За K⁺ компенсацията е пълна, за Na⁺ — не (Guyton гл. 4; Zhou 2001). Резултат: K⁺:Na⁺ > 1000:1.",
       "lvl": "U",
-      "stg": 3
+      "stg": 3,
+      "en": {
+        "q": "K⁺ (0.133 nm) passes through the K⁺ channel, while the smaller Na⁺ (0.095 nm) hardly does. Why?",
+        "opts": [
+          "Hydrated Na⁺ is larger than the opening of the pore",
+          "The filter is positively charged and repels Na⁺",
+          "The carbonyls do not replace the water of Na⁺",
+          "The gate closes as soon as Na⁺ enters the cavity"
+        ],
+        "why": [
+          "Hydrated K⁺ is also larger than the filter: both ions must leave their water behind.",
+          "The filter is lined with negative (oxygen) dipoles; a positive charge would stop K⁺ too.",
+          "The carbonyls are spaced exactly for K⁺; Na⁺ cannot touch them all at once and dehydration does not pay off.",
+          "The gate does not recognise ions; it is moved by S4 or a ligand."
+        ],
+        "expl": "Selectivity is energetic: the loss of water must be compensated by the 8 carbonyl oxygens. For K⁺ the compensation is complete, for Na⁺ it is not (Guyton ch. 4; Zhou 2001). Result: K⁺:Na⁺ > 1000:1."
+      }
     },
     {
-      "q": "K⁺ каналът свързва K⁺ здраво във филтъра, а провежда до ~10⁸ йона/s. Как?",
+      "q": "K⁺ каналът свързва K⁺ здраво във филтъра, а провежда до ≈ 10⁸ йона/s. Как?",
       "opts": [
         "Съседните K⁺ се отблъскват и се избутват",
         "Филтърът е широк и K⁺ минава заедно с водната си обвивка",
@@ -1220,7 +1284,23 @@
       ],
       "expl": "Във филтъра има 4 места, но заети са две (K⁺–вода–K⁺–вода). Влизането на трети K⁺ отдолу изтласква горния навън (Morais-Cabral/Zhou 2001). Затова скоростта е близо до свободната дифузия.",
       "lvl": "U",
-      "stg": 4
+      "stg": 4,
+      "en": {
+        "q": "The K⁺ channel binds K⁺ tightly in the filter, yet conducts up to ≈ 10⁸ ions/s. How?",
+        "opts": [
+          "Neighbouring K⁺ ions repel and push each other along",
+          "The filter is wide and K⁺ passes together with its water shell",
+          "The gate opens and closes 10⁸ times per second",
+          "Ions pass through the pore in both directions at once"
+        ],
+        "why": [
+          "Repulsion between neighbouring K⁺ ions in sites S1–S4 weakens binding and speeds up exit.",
+          "The filter is ≈ 0.3 nm wide: K⁺ passes without water, in single file with water molecules.",
+          "The gate stays open for milliseconds; thousands of ions pass in that time.",
+          "In a narrow pore ions cannot pass one another, hence “one after another”."
+        ],
+        "expl": "The filter has 4 sites, but two are occupied (K⁺–water–K⁺–water). Entry of a third K⁺ from below pushes the top one out (Morais-Cabral/Zhou 2001). That is why the rate is close to free diffusion."
+      }
     },
     {
       "q": "Записваш с patch clamp ЕДИН Kv канал при 0 mV. Как изглежда токът?",
@@ -1239,7 +1319,23 @@
       ],
       "expl": "Единичният канал работи „всичко или нищо“ (Neher & Sakmann 1976; Guyton гл. 4). В модела i ≈ 0,94 pA при 0 mV и каналът е отворен ≈ 68 % от времето (Po = n⁴).",
       "lvl": "U",
-      "stg": 4
+      "stg": 4,
+      "en": {
+        "q": "You record ONE Kv channel with patch clamp at 0 mV. What does the current look like?",
+        "opts": [
+          "A smooth rise in current, proportional to Vm",
+          "Continuous noise with no clear current levels",
+          "Steps whose height grows with recording time",
+          "Steps of ≈ 1 pA with varying duration"
+        ],
+        "why": [
+          "The smooth current is the sum of thousands of channels (the macroscopic current), not one channel.",
+          "A single-channel record has two clear levels: 0 and i.",
+          "The height i = γ(Vm − E) is constant at constant Vm; over time only how often it is open changes.",
+          "The channel is either open or closed; the duration is random."
+        ],
+        "expl": "A single channel works “all or none” (Neher & Sakmann 1976; Guyton ch. 4). In the model i ≈ 0.94 pA at 0 mV and the channel is open ≈ 68 % of the time (Po = n⁴)."
+      }
     },
     {
       "q": "Деполяризираш от −40 до 0 mV и I<sub>K</sub> = N·Po·i расте. Кое НЕ се променя?",
@@ -1252,13 +1348,29 @@
       "a": 2,
       "why": [
         "Po расте (≈ 0,21 → 0,68): повече S4 са горе.",
-        "i расте, защото расте движещата сила Vm − E_K (54 → 94 mV).",
+        "i расте, защото расте движещата сила Vm − E<sub>K</sub> (54 → 94 mV).",
         "γ е свойство на пората (≈ 10 pS) и не зависи от напрежението в това приближение.",
         "I е произведението и расте най-много (≈ 5×)."
       ],
       "expl": "Деполяризацията действа по два пътя: увеличава Po (вратата) и движещата сила (i = γ·(Vm − E)). Проводимостта на отворената пора остава същата.",
       "lvl": "U",
-      "stg": 4
+      "stg": 4,
+      "en": {
+        "q": "You depolarise from −40 to 0 mV and I<sub>K</sub> = N·Po·i rises. Which quantity does NOT change?",
+        "opts": [
+          "Po, the probability that the channel is open",
+          "The single-channel current i through the open channel",
+          "The conductance γ",
+          "The macroscopic current I of all channels"
+        ],
+        "why": [
+          "Po rises (≈ 0.21 → 0.68): more S4 sensors are up.",
+          "i rises because the driving force Vm − E<sub>K</sub> rises (54 → 94 mV).",
+          "γ is a property of the pore (≈ 10 pS) and does not depend on voltage in this approximation.",
+          "I is the product and rises the most (≈ 5-fold)."
+        ],
+        "expl": "Depolarisation acts in two ways: it raises Po (the gate) and the driving force (i = γ·(Vm − E)). The conductance of the open pore stays the same."
+      }
     },
     {
       "q": "Voltage clamp от −90 до 0 mV. В какъв ред реагират вратите?",
@@ -1271,13 +1383,29 @@
       "a": 1,
       "why": [
         "n е най-бавната активация: Kv се отваря последен.",
-        "m (≈ 0,5 ms) е най-бърза, h затваря за ≈ 1–2 ms, а n4 расте за няколко ms.",
+        "m (≈ 0,5 ms) е най-бърза, h затваря за ≈ 1–2 ms, а n⁴ расте за няколко ms.",
         "h не може да затвори канал, който още не се е отворил — инактивацията следва активирането.",
         "Времевите константи им се различават около 10 пъти."
       ],
       "expl": "В модела след 0,5 ms m³ ≈ 0,54, h ≈ 0,64, n⁴ ≈ 0,004; след 4 ms m³ ≈ 0,92, h ≈ 0,02, n⁴ ≈ 0,48 (Hodgkin–Huxley; Guyton гл. 5).",
       "lvl": "U",
-      "stg": 6
+      "stg": 6,
+      "en": {
+        "q": "Voltage clamp from −90 to 0 mV. In what order do the gates respond?",
+        "opts": [
+          "n (Kv) → m (Nav) → h (Nav)",
+          "m (Nav) → h (Nav) → n (Kv)",
+          "h (Nav) → m (Nav) → n (Kv)",
+          "The three gates change simultaneously"
+        ],
+        "why": [
+          "n is the slowest activation: Kv opens last.",
+          "m (≈ 0.5 ms) is the fastest, h closes within ≈ 1–2 ms, and n⁴ rises over several ms.",
+          "h cannot close a channel that has not opened yet: inactivation follows activation.",
+          "Their time constants differ about 10-fold."
+        ],
+        "expl": "In the model after 0.5 ms m³ ≈ 0.54, h ≈ 0.64, n⁴ ≈ 0.004; after 4 ms m³ ≈ 0.92, h ≈ 0.02, n⁴ ≈ 0.48 (Hodgkin–Huxley; Guyton ch. 5)."
+      }
     },
     {
       "q": "Мутация разрушава формата на K⁺ филтъра и P<sub>Na</sub> става равно на P<sub>K</sub>. Към колко се измества реверсионният потенциал на канала?",
@@ -1289,14 +1417,30 @@
       ],
       "a": 2,
       "why": [
-        "По-отрицателен от E_K би бил само при по-голям K⁺ градиент.",
-        "E_K се запазва само при висока селективност (P_Na/P_K ≤ 0,01).",
+        "По-отрицателен от E<sub>K</sub> би бил само при по-голям K⁺ градиент.",
+        "E<sub>K</sub> се запазва само при висока селективност (P<sub>Na</sub>/P<sub>K</sub> ≤ 0,01).",
         "По GHK: ln((4 + 142)/(140 + 14)) ≈ 0 — като неселективен катионен канал.",
-        "+61 mV е E_Na; би се получил само ако каналът пропуска единствено Na⁺."
+        "+61 mV е E<sub>Na</sub>; би се получил само ако каналът пропуска единствено Na⁺."
       ],
-      "expl": "E_rev = 26,7·ln((K⁺ₒ + r·Na⁺ₒ)/(K⁺ᵢ + r·Na⁺ᵢ)). При r = 1 сумите от двете страни са почти равни и E_rev ≈ −1 mV. Такъв канал деполяризира клетката вместо да я държи близо до E_K (Hille).",
+      "expl": "E<sub>rev</sub> = 26,7·ln((K⁺ₒ + r·Na⁺ₒ)/(K⁺ᵢ + r·Na⁺ᵢ)). При r = 1 сумите от двете страни са почти равни и E<sub>rev</sub> ≈ −1 mV. Такъв канал деполяризира клетката вместо да я държи близо до E<sub>K</sub> (Hille).",
       "lvl": "U",
-      "stg": 5
+      "stg": 5,
+      "en": {
+        "q": "A mutation destroys the shape of the K⁺ filter and P<sub>Na</sub> becomes equal to P<sub>K</sub>. Where does the reversal potential of the channel shift?",
+        "opts": [
+          "≈ −120 mV",
+          "≈ −94 mV (no change)",
+          "≈ 0 mV",
+          "≈ +61 mV"
+        ],
+        "why": [
+          "It would be more negative than E<sub>K</sub> only with a larger K⁺ gradient.",
+          "E<sub>K</sub> is kept only with high selectivity (P<sub>Na</sub>/P<sub>K</sub> ≤ 0.01).",
+          "By GHK: ln((4 + 142)/(140 + 14)) ≈ 0, like a non-selective cation channel.",
+          "+61 mV is E<sub>Na</sub>; it would result only if the channel passed Na⁺ alone."
+        ],
+        "expl": "E<sub>rev</sub> = 26.7·ln((K⁺ₒ + r·Na⁺ₒ)/(K⁺ᵢ + r·Na⁺ᵢ)). At r = 1 the sums on the two sides are almost equal and E<sub>rev</sub> ≈ −1 mV. Such a channel depolarises the cell instead of holding it close to E<sub>K</sub> (Hille)."
+      }
     },
     {
       "q": "Лидокаинът блокира по-силно бързо стрелящите (напр. болкови) неврони. Защо?",
@@ -1315,7 +1459,23 @@
       ],
       "expl": "Модел на модулирания рецептор (Hille): афинитетът е висок към отворени и инактивирани канали. В модела блокът преди импулса е ≈ 9 % при 1 Hz и ≈ 33 % при 10 Hz (Guyton гл. 5; Hille).",
       "lvl": "A",
-      "stg": 7
+      "stg": 7,
+      "en": {
+        "q": "Lidocaine blocks rapidly firing (e.g. pain) neurons more strongly. Why?",
+        "opts": [
+          "It binds from inside to open and inactivated channels",
+          "It blocks K⁺ channels and so prolongs the action potential",
+          "It hyperpolarises the membrane and so moves the AP threshold away",
+          "It plugs the filter from outside, regardless of impulse frequency"
+        ],
+        "why": [
+          "The more often the channel opens, the more drug enters and fails to leave.",
+          "The target is Nav, not Kv.",
+          "Lidocaine does not change the resting potential; it lowers the number of available Na⁺ channels.",
+          "Its site is in the cavity on the inner side; a block unrelated to frequency is not use-dependent."
+        ],
+        "expl": "Modulated receptor model (Hille): affinity is high for open and inactivated channels. In the model the block before the pulse is ≈ 9 % at 1 Hz and ≈ 33 % at 10 Hz (Guyton ch. 5; Hille)."
+      }
     },
     {
       "q": "Пациент с камерна тахикардия 200/min след инфаркт получава лидокаин. Синусовият ритъм 70/min почти не се засяга. Механизъм?",
@@ -1334,7 +1494,23 @@
       ],
       "expl": "Клас Ib (лидокаин, мексилетин) се свързва и отделя бързо (τ < 0,5 s). Затова блокира предимно при висока честота и в деполяризирана (исхемична) тъкан, където повече канали са инактивирани.",
       "lvl": "A",
-      "stg": 7
+      "stg": 7,
+      "en": {
+        "q": "A patient with ventricular tachycardia at 200/min after an infarction is given lidocaine. Sinus rhythm at 70/min is hardly affected. Mechanism?",
+        "opts": [
+          "In tachycardia the liver breaks lidocaine down more slowly",
+          "The interval is short and lidocaine has no time to dissociate",
+          "Lidocaine prolongs the AP only in healthy myocardial cells",
+          "Tachycardia opens K⁺ channels to which lidocaine binds"
+        ],
+        "why": [
+          "Metabolism is in the liver and does not depend on heart rate.",
+          "At 200/min the interval is 0.3 s ≈ the dissociation τ (≈ 0.3 s), so the block accumulates; at 70/min (0.86 s) it almost disappears.",
+          "Class Ib shortens the AP or leaves it unchanged; prolongation is a class III effect.",
+          "The target is the Na⁺ channels, not K⁺."
+        ],
+        "expl": "Class Ib drugs (lidocaine, mexiletine) bind and dissociate quickly (τ < 0.5 s). That is why they block mainly at high rates and in depolarised (ischaemic) tissue, where more channels are inactivated."
+      }
     },
     {
       "q": "25-годишен мъж получава пристъпи на слабост в покой след усилие; K⁺ при пристъп е 6,0 mmol/L. Мутация в SCN4A нарушава бързата инактивация на Na⁺ канала. Защо мускулът става <b>невъзбудим</b>?",
@@ -1347,13 +1523,29 @@
       "a": 3,
       "why": [
         "Обратното: те се отварят и не се затварят напълно (усилване на функцията).",
-        "Повишеният K⁺ₑ деполяризира (E_K става по-малко отрицателен) — грешен знак.",
+        "Повишеният K⁺ₑ деполяризира (E<sub>K</sub> става по-малко отрицателен) — грешен знак.",
         "Kv каналите са нормални; проблемът е в Nav.",
         "Трайната деполяризация затваря h вратите на здравите Na⁺ канали — няма АП, настъпва парализа."
       ],
       "expl": "Хиперкалиемична периодична парализа: няколко % неинактивиращи се канали дават постоянен Na⁺ ток. Повишеният K⁺ₑ деполяризира още повече. В модела при −30 mV персистиращият ток расте ≈ 3,5 пъти (Cannon 2006).",
       "lvl": "A",
-      "stg": 7
+      "stg": 7,
+      "en": {
+        "q": "A 25-year-old man has attacks of weakness at rest after exercise; K⁺ during an attack is 6.0 mmol/L. A mutation in SCN4A impairs fast inactivation of the Na⁺ channel. Why does the muscle become <b>inexcitable</b>?",
+        "opts": [
+          "The mutant Na⁺ channels do not open at all on depolarisation",
+          "Hyperkalaemia hyperpolarises the muscle membrane",
+          "The K⁺ channels are blocked and the membrane cannot repolarise",
+          "Persistent Na⁺ current → sustained depolarisation → inactivation"
+        ],
+        "why": [
+          "The opposite: they open and do not close completely (gain of function).",
+          "Raised extracellular K⁺ depolarises (E<sub>K</sub> becomes less negative): wrong sign.",
+          "The Kv channels are normal; the problem is in Nav.",
+          "Sustained depolarisation closes the h gates of the healthy Na⁺ channels: no AP, and paralysis follows."
+        ],
+        "expl": "Hyperkalaemic periodic paralysis: a few per cent of non-inactivating channels give a steady Na⁺ current. Raised extracellular K⁺ depolarises even more. In the model at −30 mV the persistent current rises ≈ 3.5-fold (Cannon 2006)."
+      }
     },
     {
       "q": "Жена с вроден удължен QT (QTc 520 ms) има мутация в SCN5A (LQT3), която пречи на инактивацията. Защо QT е удължен?",
@@ -1372,7 +1564,23 @@
       ],
       "expl": "LQT3 (напр. ΔKPQ, Bennett 1995) е усилване на функцията на Nav1.5: малък персистиращ ток през платото. Мексилетинът (клас Ib, като лидокаина) блокира късния ток и скъсява QT при тези пациенти.",
       "lvl": "A",
-      "stg": 7
+      "stg": 7,
+      "en": {
+        "q": "A woman with congenital long QT (QTc 520 ms) has a mutation in SCN5A (LQT3) that impairs inactivation. Why is QT prolonged?",
+        "opts": [
+          "A late Na⁺ current in the plateau slows repolarisation",
+          "The Na⁺ channels do not open and conduction is slow",
+          "The K⁺ channels conduct more current and so prolong the AP",
+          "The myocardium hyperpolarises during diastole"
+        ],
+        "why": [
+          "The non-inactivated channels bring in Na⁺ during the plateau, so the AP and QT lengthen.",
+          "Slow conduction widens QRS, not QT; here the channels open normally.",
+          "More K⁺ current would shorten the AP.",
+          "The diastolic potential does not set the duration of QT."
+        ],
+        "expl": "LQT3 (e.g. ΔKPQ, Bennett 1995) is a gain of function of Nav1.5: a small persistent current during the plateau. Mexiletine (class Ib, like lidocaine) blocks the late current and shortens QT in these patients."
+      }
     },
     {
       "q": "При множествена склероза далфампридин (4-аминопиридин) подобрява ходенето. Той блокира Kv каналите. Защо това помага?",
@@ -1391,7 +1599,23 @@
       ],
       "expl": "Ефектът е чрез канала: по-малко K⁺ ток → по-дълъг и по-голям АП → по-голям надпрагов ток към следващия възел (Goodman 2009). Механизмът на провеждането е в темата neuron3d.",
       "lvl": "A",
-      "stg": 6
+      "stg": 6,
+      "en": {
+        "q": "In multiple sclerosis dalfampridine (4-aminopyridine) improves walking. It blocks Kv channels. Why does this help?",
+        "opts": [
+          "It opens the Na⁺ channels in the demyelinated segments of the axon",
+          "It restores the myelin sheath around the damaged segment of the axon",
+          "Less K⁺ leaks through the exposed Kv channels and the AP reaches the node",
+          "It hyperpolarises the axon and so lowers the threshold for an AP"
+        ],
+        "why": [
+          "It does not act on Nav.",
+          "The drug does not remyelinate.",
+          "There are Kv1 channels under the myelin; with demyelination they “drain” the current, and blocking them prolongs the AP and restores conduction.",
+          "Blocking K⁺ channels depolarises slightly; it does not hyperpolarise."
+        ],
+        "expl": "The effect is through the channel: less K⁺ current → a longer and larger AP → more suprathreshold current to the next node (Goodman 2009). The mechanism of conduction is in the topic neuron3d."
+      }
     }
   ],
   "experiments": [
@@ -1406,7 +1630,16 @@
       "set": {
         "pre": "norm"
       },
-      "expl": "Един канал дава стъпала с височина i = γ(Vm − E_K) ≈ 10 pS × 94 mV ≈ 0,94 pA. Дялът отворено време клони към Po = n⁴ ≈ 0,68. Плавните 640 pA са I = N·Po·i за 1000 канала."
+      "expl": "Един канал дава стъпала с височина i = γ(Vm − E<sub>K</sub>) ≈ 10 pS × 94 mV ≈ 0,94 pA. Дялът отворено време клони към Po = n⁴ ≈ 0,68. Плавните 640 pA са I = N·Po·i за 1000 канала.",
+      "en": {
+        "q": "You record one Kv channel at 0 mV. What does the record show?",
+        "opts": [
+          "A smooth current of ≈ 640 pA",
+          "Steps of ≈ 0.9 pA; the channel is open ≈ 2/3 of the time",
+          "Steps that grow with time"
+        ],
+        "expl": "One channel gives steps of height i = γ(Vm − E<sub>K</sub>) ≈ 10 pS × 94 mV ≈ 0.94 pA. The fraction of open time tends to Po = n⁴ ≈ 0.68. The smooth 640 pA is I = N·Po·i for 1000 channels."
+      }
     },
     {
       "q": "Деполяризираш Na⁺ канала до −20 mV и задържаш 5 ms. Какво прави токът?",
@@ -1419,7 +1652,16 @@
       "set": {
         "pre": "nav"
       },
-      "expl": "m се отваря за част от милисекундата (пик при ≈ 1 ms, Po ≈ 0,24), после IFM капачето (h) затваря пората. На 5-ата ms Po < 0,02. Това е инактивацията (Guyton гл. 5)."
+      "expl": "m се отваря за част от милисекундата (пик при ≈ 1 ms, Po ≈ 0,24), после IFM капачето (h) затваря пората. На 5-ата ms Po < 0,02. Това е инактивацията (Guyton гл. 5).",
+      "en": {
+        "q": "You depolarise the Na⁺ channel to −20 mV and hold for 5 ms. What does the current do?",
+        "opts": [
+          "It stays constant as long as the depolarisation lasts",
+          "It rises slowly for 5 ms",
+          "It opens for ≈ 1 ms and stops by itself, despite the depolarisation"
+        ],
+        "expl": "m opens within a fraction of a millisecond (peak at ≈ 1 ms, Po ≈ 0.24), then the IFM lid (h) closes the pore. By the 5th ms Po < 0.02. This is inactivation (Guyton ch. 5)."
+      }
     },
     {
       "q": "Задаваш Vc = +62 mV (= E<sub>Na</sub>) и даваш импулс. Каналите се отварят. Какъв е токът?",
@@ -1433,7 +1675,16 @@
         "pre": "nav",
         "Vc": 62
       },
-      "expl": "При E_Na движещата сила Vm − E_Na = 0, затова i = γ·0 = 0. Po е ≈ 0,2, но нетен поток няма — гледай везната на силите."
+      "expl": "При E<sub>Na</sub> движещата сила Vm − E<sub>Na</sub> = 0, затова i = γ·0 = 0. Po е висока, но нетен поток няма: виж движещата сила и I–V кривата.",
+      "en": {
+        "q": "You set Vc = +62 mV (= E<sub>Na</sub>) and give a pulse. The channels open. What is the current?",
+        "opts": [
+          "Strongly inward",
+          "≈ 0: the chemical and the electrical force balance",
+          "Strongly outward"
+        ],
+        "expl": "At E<sub>Na</sub> the driving force Vm − E<sub>Na</sub> = 0, so i = γ·0 = 0. Po is high, but there is no net flow: look at the driving force and the I–V curve."
+      }
     },
     {
       "q": "Филтърът губи селективност (P<sub>Na</sub> = P<sub>K</sub>). Какво става с реверсионния потенциал на канала?",
@@ -1446,7 +1697,16 @@
       "set": {
         "pre": "nonsel"
       },
-      "expl": "По GHK: (4 + 142)/(140 + 14) ≈ 1, ln ≈ 0, E_rev ≈ −1 mV. Каналът вече не държи клетката към E_K; Na⁺ минава (вижда се през филтъра)."
+      "expl": "По GHK: (4 + 142)/(140 + 14) ≈ 1, ln ≈ 0, E<sub>rev</sub> ≈ −1 mV. Каналът вече не държи клетката към E<sub>K</sub>; Na⁺ минава (вижда се през филтъра).",
+      "en": {
+        "q": "The filter loses its selectivity (P<sub>Na</sub> = P<sub>K</sub>). What happens to the reversal potential of the channel?",
+        "opts": [
+          "It stays ≈ −94 mV",
+          "It becomes ≈ +61 mV",
+          "It falls towards ≈ 0 mV"
+        ],
+        "expl": "By GHK: (4 + 142)/(140 + 14) ≈ 1, ln ≈ 0, E<sub>rev</sub> ≈ −1 mV. The channel no longer holds the cell towards E<sub>K</sub>; Na⁺ passes (you can see it through the filter)."
+      }
     },
     {
       "q": "Лидокаин при 10 Hz. Как се променят пиковете на Na⁺ тока импулс след импулс?",
@@ -1459,7 +1719,16 @@
       "set": {
         "pre": "lido"
       },
-      "expl": "Всеки импулс отваря и инактивира каналите и лидокаинът влиза; за 100 ms между импулсите излиза само част от него (τ ≈ 300 ms). Блокът се натрупва до ≈ 33 % и пикът пада от ≈ −360 на ≈ −240 pA. При 1 Hz блокът е ≈ 9 %."
+      "expl": "Всеки импулс отваря и инактивира каналите и лидокаинът влиза; за 100 ms между импулсите излиза само част от него (τ ≈ 300 ms). Блокът се натрупва до ≈ 33 % и пикът пада от ≈ −360 на ≈ −240 pA. При 1 Hz блокът е ≈ 9 %.",
+      "en": {
+        "q": "Lidocaine at 10 Hz. How do the peaks of the Na⁺ current change pulse after pulse?",
+        "opts": [
+          "They fall to ≈ 2/3 and stay there",
+          "They do not change",
+          "They disappear from the very first pulse"
+        ],
+        "expl": "Every pulse opens and inactivates the channels and lidocaine enters; in the 100 ms between pulses only part of it leaves (τ ≈ 300 ms). The block accumulates to ≈ 33 % and the peak falls from ≈ −360 to ≈ −240 pA. At 1 Hz the block is ≈ 9 %."
+      }
     },
     {
       "q": "Дефектна инактивация (5 % канали без h) при −30 mV. Какво става с постоянния Na⁺ ток?",
@@ -1472,59 +1741,107 @@
       "set": {
         "pre": "hyperpp"
       },
-      "expl": "Нормално при −30 mV тече малък „прозоречен“ ток (Po ≈ 0,008). Неинактивиращите се канали добавят ≈ 0,05 × m³ и Po става ≈ 0,027 — ток ≈ −37 вместо ≈ −10 pA. Трайната деполяризация инактивира нормалните канали (парализа)."
+      "expl": "Нормално при −30 mV тече малък „прозоречен“ ток (Po ≈ 0,008). Неинактивиращите се канали добавят ≈ 0,05 × m³ и Po става ≈ 0,027 — ток ≈ −37 вместо ≈ −10 pA. Трайната деполяризация инактивира нормалните канали (парализа).",
+      "en": {
+        "q": "Defective inactivation (5 % of channels without h) at −30 mV. What happens to the steady Na⁺ current?",
+        "opts": [
+          "It disappears",
+          "It does not change",
+          "It rises ≈ 3.5-fold"
+        ],
+        "expl": "Normally a small “window” current flows at −30 mV (Po ≈ 0.008). The non-inactivating channels add ≈ 0.05 × m³ and Po becomes ≈ 0.027: a current of ≈ −37 instead of ≈ −10 pA. The sustained depolarisation inactivates the normal channels (paralysis)."
+      }
     }
   ],
   "terms": [
     {
       "t": "Селективен филтър",
       "re": "селективн[а-я]* филт[ъ]?р[а-я]*",
-      "d": "Най-тясната част на пората (при K⁺ каналите — TVGYG, ≈ 0,3 nm). Карбонилните кислороди заменят водната обвивка на K⁺ и така каналът избира йона."
+      "d": "Най-тясната част на пората (при K⁺ каналите — TVGYG, ≈ 0,3 nm). Карбонилните кислороди заменят водната обвивка на K⁺ и така каналът избира йона.",
+      "en": {
+        "t": "Selectivity filter",
+        "d": "The narrowest part of the pore (in K⁺ channels TVGYG, ≈ 0.3 nm). The carbonyl oxygens replace the water shell of K⁺, and this is how the channel selects the ion."
+      }
     },
     {
       "t": "Дехидратация",
       "re": "дехидратаци[яи]",
-      "d": "Загуба на водната обвивка на йона при влизане във филтъра. При K⁺ енергията се връща от карбонилите, при Na⁺ — не."
+      "d": "Загуба на водната обвивка на йона при влизане във филтъра. При K⁺ енергията се връща от карбонилите, при Na⁺ — не.",
+      "en": {
+        "t": "Dehydration",
+        "d": "Loss of the ion's water shell on entering the filter. For K⁺ the energy is returned by the carbonyls; for Na⁺ it is not."
+      }
     },
     {
       "t": "Вероятност за отваряне (Po)",
       "re": "вероятност[та]* за отваряне|\\bPo\\b",
-      "d": "Делът от времето, в който единичният канал е отворен. Напрежението, лигандът или разтягането мени Po, не височината на единичния ток."
+      "d": "Делът от времето, в който единичният канал е отворен. Напрежението, лигандът или разтягането мени Po, не височината на единичния ток.",
+      "en": {
+        "t": "Open probability (Po)",
+        "d": "The fraction of time a single channel is open. Voltage, a ligand or stretch changes Po, not the height of the single-channel current."
+      }
     },
     {
       "t": "Единичен ток",
       "re": "единичн[а-я]* ток[а-я]*|единичн[а-я]* канал[а-я]*",
-      "d": "Токът през един отворен канал: i = γ(Vm − E), от порядъка на 1 pA (≈ 6·10⁶ йона/s). Макроскопичният ток е I = N·Po·i."
+      "d": "Токът през един отворен канал: i = γ(Vm − E), от порядъка на 1 pA (≈ 6·10⁶ йона/s). Макроскопичният ток е I = N·Po·i.",
+      "en": {
+        "t": "Single-channel current",
+        "d": "The current through one open channel: i = γ(Vm − E), of the order of 1 pA (≈ 6·10⁶ ions/s). The macroscopic current is I = N·Po·i."
+      }
     },
     {
       "t": "Patch clamp",
       "re": "пач[- ]?кламп[а-я]*|patch[- ]clamp",
-      "d": "Метод (Neher и Sakmann, 1976), при който стъклена пипета изолира малко парче мембрана и записва тока през един канал — „стъпала“ от 0 до i."
+      "d": "Метод (Neher и Sakmann, 1976), при който стъклена пипета изолира малко парче мембрана и записва тока през един канал — „стъпала“ от 0 до i.",
+      "en": {
+        "d": "A method (Neher and Sakmann, 1976) in which a glass pipette isolates a small patch of membrane and records the current through one channel: “steps” from 0 to i."
+      }
     },
     {
       "t": "Волтаж-сензор (S4)",
       "re": "волтаж-сензор[а-я]*|сензор[а-я]* за напрежение|\\bS4\\b",
-      "d": "Спиралата S4 с положителни аргинини/лизини. При деполяризация се измества навън и през линкера S4–S5 отваря вратата S6."
+      "d": "Спиралата S4 с положителни аргинини/лизини. При деполяризация се измества навън и през линкера S4–S5 отваря вратата S6.",
+      "en": {
+        "t": "Voltage sensor (S4)",
+        "d": "The S4 helix with positive arginines/lysines. On depolarisation it moves outward and opens the S6 gate through the S4–S5 linker."
+      }
     },
     {
       "t": "Инактивация",
       "re": "инактиваци[яи][а-я]*|инактивира[а-я]*",
-      "d": "Затваряне на Na⁺ (и някои K⁺) канали въпреки продължаващата деполяризация. При Nav — капачето IFM (врата h); при Shaker Kv — „топка и верига“ (N-тип)."
+      "d": "Затваряне на Na⁺ (и някои K⁺) канали въпреки продължаващата деполяризация. При Nav — капачето IFM (врата h); при Shaker Kv — „топка и верига“ (N-тип).",
+      "en": {
+        "t": "Inactivation",
+        "d": "Closure of Na⁺ (and some K⁺) channels despite continuing depolarisation. In Nav it is the IFM lid (the h gate); in Shaker Kv a “ball and chain” (N-type)."
+      }
     },
     {
       "t": "Реверсионен потенциал",
       "re": "реверсионн[а-я]* потенциал[а-я]*",
-      "d": "Потенциалът, при който токът през канала сменя посоката си (нулев нетен ток). За селективен канал е равен на Нернстовия потенциал на йона."
+      "d": "Потенциалът, при който токът през канала сменя посоката си (нулев нетен ток). За селективен канал е равен на Нернстовия потенциал на йона.",
+      "en": {
+        "t": "Reversal potential",
+        "d": "The potential at which the current through the channel changes direction (zero net current). For a selective channel it equals the Nernst potential of the ion."
+      }
     },
     {
       "t": "Use-dependent блок",
       "re": "use-dependent|зависим[а-я]* от употребата|употребо-зависим[а-я]*",
-      "d": "Блок, който се засилва с честотата на отваряне — лекарството (напр. лидокаин) се свързва с отворени и инактивирани канали и не успява да се отдели между импулсите."
+      "d": "Блок, който се засилва с честотата на отваряне — лекарството (напр. лидокаин) се свързва с отворени и инактивирани канали и не успява да се отдели между импулсите.",
+      "en": {
+        "t": "Use-dependent block",
+        "d": "A block that grows with the frequency of opening: the drug (e.g. lidocaine) binds to open and inactivated channels and has no time to dissociate between pulses."
+      }
     },
     {
       "t": "Каналопатия",
       "re": "каналопати[яи][а-я]*",
-      "d": "Болест от мутация в йонен канал: напр. хиперкалиемична периодична парализа (SCN4A) и LQT3 (SCN5A) — и двете с нарушена инактивация на Na⁺ канала."
+      "d": "Болест от мутация в йонен канал: напр. хиперкалиемична периодична парализа (SCN4A) и LQT3 (SCN5A) — и двете с нарушена инактивация на Na⁺ канала.",
+      "en": {
+        "t": "Channelopathy",
+        "d": "A disease caused by a mutation in an ion channel: e.g. hyperkalaemic periodic paralysis (SCN4A) and LQT3 (SCN5A), both with impaired inactivation of the Na⁺ channel."
+      }
     }
   ]
 }
