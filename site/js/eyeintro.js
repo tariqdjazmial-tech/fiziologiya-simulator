@@ -86,7 +86,7 @@ const css=`
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 ov.lang="en";
-ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="vig"></div>
+ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="flash" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 60% at 50% 50%,#fff 0%,rgba(226,236,255,.96) 38%,rgba(178,200,255,.75) 72%,rgba(140,160,235,.5) 100%)"></div><div class="vig"></div>
  <div class="pre">Preparing the eye…</div>
  <div class="side l"></div><div class="side r"></div>
  <div class="mon"><canvas aria-hidden="true"></canvas><span class="lab">ECG · II · 25 mm/s</span></div>
@@ -412,6 +412,11 @@ const RUN=[
   cam.position.set((RM?0:1.6*Math.sin(lt*.16))+mx*.66,.3+(RM?0:.6*Math.sin(lt*.12))+my*.54,z);aim.set(0,0,-.5);cam.lookAt(aim)},
  /* 3 — зрителен нерв: камерата е в снопа; акционни потенциали текат по аксоните към мозъка */
  (lt,dt)=>{
+  if(dive){ /* полет по снопа към мозъка: ускорява се, импулсите летят напред с камерата */
+   const u=Math.min(1.3,lt/FLYT),z=5-44*(.3*u+.7*u*u),cx=q=>1.24*Math.sin((8-q)/8),cy=q=>.6*Math.sin((8-q)/4);
+   cam.position.set(cx(z)+mx*.25,cy(z)+my*.2,z);aim.set(cx(z-9),cy(z-9),z-9);cam.lookAt(aim);
+   for(const [path,l,a] of fibers){path.getPoint((a+lt*.32)%1,l.position);l.material.opacity=2.2*cl((z-l.position.z)/3)*cl((l.position.z-z+30)/12)}
+   tract.rotation.z=.12*lt;return}
   const z=-8+(RM?0:2.5*Math.sin(lt*.11));
   cam.position.set((RM?0:1.3*Math.sin(lt*.13))+mx*.5,Math.cos(lt*.67)*.3+my*.45,z);aim.set(Math.sin((20-z)/8)*1.24,0,z-13);cam.lookAt(aim);
   for(const [path,l,a] of fibers){path.getPoint((a+lt*.05)%1,l.position);l.material.opacity=1.9*cl((z-l.position.z)/4)*cl((l.position.z-z+32)/14)}
@@ -431,10 +436,10 @@ function renderStage(i,dt,zoom,target){
 }
 const LTS=[0,0,0,0,0],TD=RM?.6:1.6;
 /* бързо гмуркане: след първото превъртане междинните етапи (дъно → рецептори → нерв) прелитат без пауза и без надписи, до мозъка */
-const TDF=RM?.4:.7,TDL=RM?.6:1.1;
-goStage=next=>{const fin=next===lastStage();tr={a:cur,b:next,k:0,d:auto?(fin?TDL:TDF):TD};cur=next;LTS[next]=0;if(!auto||fin)setText(KEYS[next]);else{txtKey=null;setC("texts",false)}setC("hinted",false);if(fin)setC("ecg")};
+const TDF=RM?.4:1.0,TDL=RM?.6:1.4,FLY=2.0,FLYT=TDF+FLY;let dive=false,flash=null,flv=-1;
+goStage=next=>{const fin=next===lastStage();if(auto&&!RM)dive=true;tr={a:cur,b:next,k:0,d:auto?(fin?TDL:TDF):TD};cur=next;LTS[next]=0;if(!auto||fin)setText(KEYS[next]);else{txtKey=null;setC("texts",false)}setC("hinted",false);if(fin)setC("ecg")};
 function arrive(){hintText();if(pending){pending=false;setTimeout(advance,250);return}
-  if(auto){clearTimeout(autoT);autoT=setTimeout(()=>{if(!tr&&phase==="live")advance()},(cur<lastStage()?(RM?.1:.15):DWELL)*1000);return}
+  if(auto){clearTimeout(autoT);autoT=setTimeout(()=>{if(!tr&&phase==="live")advance()},(cur<lastStage()?(dive&&cur===3?FLY:0):DWELL)*1000);return}
   setTimeout(()=>{if(!tr&&phase==="live")setC("hinted")},700)}
 
 let last=0;
@@ -451,6 +456,9 @@ function step(n){
     R.setRenderTarget(null);R.autoClear=false;R.render(quadS,quadC);R.autoClear=true;
     if(tr.k>=1){tr=null;arrive()}
   }else{LTS[cur]+=dt;renderStage(cur,dt,1,null)}
+  if(dive){if(!flash)flash=$(".flash");let f=0;
+    if(tr&&tr.a===3)f=.96*(1-S(tr.k/.8));else if(!tr&&cur===3||tr&&tr.b===3)f=.96*S((LTS[3]-TDF-FLY*.4)/(FLY*.6));
+    f=Math.round(f*100)/100;if(f!==flv){flv=f;flash.style.opacity=f}}
   if(ov.classList.contains("ecg"))ecDraw(dt);
 }
 function onTextures(){
