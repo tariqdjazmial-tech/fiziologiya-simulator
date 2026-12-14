@@ -516,7 +516,7 @@ html body aside#nav .ns.open .nsl a{animation:mo-item .42s var(--mo-in) both}
 ${ST("html body aside#nav .ns.open .nsl a",12,0.022,0)}
 html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!important}
 /* табове Теория / Симулация / Тест / Речник */
-#main [role=tabpanel]:not([hidden]){animation:mo-rise .42s var(--mo-in) both}
+#main [role=tabpanel]:not([hidden]){animation:mo-rise .3s var(--mo-in) both}
 .booktabs [role=tab]{transition:background-color .3s var(--mo-in),color .3s var(--mo-in),box-shadow .3s var(--mo-in)}
 /* панел „Aa“ */
 .ft-pan:not([hidden]){animation:mo-pop .38s var(--mo-in) both;transform-origin:100% 100%}
@@ -536,10 +536,10 @@ html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!i
  st.textContent=`
 #boot{transition:opacity .7s var(--mo-in),visibility .7s,transform .7s var(--mo-in)!important}
 #boot.done{transform:scale(1.035)}
-#main.pz-in>*{animation:mo-rise .6s var(--mo-in) both!important}
-#main.pz-in>*:nth-child(2){animation-delay:.05s!important}#main.pz-in>*:nth-child(3){animation-delay:.1s!important}#main.pz-in>*:nth-child(n+4){animation-delay:.15s!important}
-#main .mo-pre{opacity:0;transform:translate3d(0,22px,0)}
-#main .mo-show{opacity:1;transform:none;transition:opacity .7s var(--mo-in),transform .7s var(--mo-in)}
+#main.pz-in>*{animation:mo-rise .34s var(--mo-in) both!important}
+#main.pz-in>*:nth-child(2){animation-delay:.02s!important}#main.pz-in>*:nth-child(3){animation-delay:.04s!important}#main.pz-in>*:nth-child(n+4){animation-delay:.06s!important}
+#main .mo-pre{opacity:0;transform:translate3d(0,14px,0)}
+#main .mo-show{opacity:1;transform:none;transition:opacity .38s var(--mo-in),transform .44s var(--mo-in)}
 .mo-ghost{pointer-events:none!important;animation:mo-ghost .45s var(--mo-out) both}
 @keyframes mo-ghost{to{opacity:0;transform:scale(.98)}}
 .mo-3din{animation:mo-3din .8s var(--mo-in) both}
@@ -549,10 +549,13 @@ html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!i
  const again=()=>{const m=document.getElementById("main");if(!m)return;m.classList.remove("pz-in");void m.offsetWidth;m.classList.add("pz-in");setTimeout(()=>m.classList.remove("pz-in"),900)};
  // след зареждащия екран съдържанието влиза наново (иначе анимацията му минава, докато още е скрито)
  const bt=document.getElementById("boot");if(bt)new MutationObserver((r,o)=>{if(bt.classList.contains("done")){o.disconnect();again()}}).observe(bt,{attributes:true,attributeFilter:["class"]});
- // карти при превъртане
- const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;io.unobserve(t);t.classList.add("mo-show");t.classList.remove("mo-pre");setTimeout(()=>t.classList.remove("mo-show"),800)}}),{rootMargin:"0px 0px -6% 0px",threshold:0.04}):null;
+ // карти при превъртане (12.2026: единственият механизъм за поява на картите; преди 0,7 s и чак при ≥4 % видимост над долните 6 % —
+ // картите стояха празни до 1,5 s. Сега: показват се в мига, в който влязат в екрана; не се скриват карти в скрити табове, вложени или с 3D)
+ const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;io.unobserve(t);t.classList.add("mo-show");t.classList.remove("mo-pre");setTimeout(()=>t.classList.remove("mo-show"),800)}}),{threshold:0}):null;
  const scan=()=>{const m=document.getElementById("main");if(!m||!io)return;const H=innerHeight;
-  m.querySelectorAll(".card:not([data-mo]),section.book:not([data-mo])").forEach(c=>{c.dataset.mo=1;if(c.closest("[hidden]"))return;const r=c.getBoundingClientRect();if(r.top>H*0.92&&r.height<H*1.6){c.classList.add("mo-pre");io.observe(c)}});
+  m.querySelectorAll(".card:not([data-mo]),section.book:not([data-mo])").forEach(c=>{c.dataset.mo=1;if(c.closest("[hidden]")||c.parentElement.closest(".card,section.book")||c.querySelector("canvas"))return;
+   const pn=c.closest("[role=tabpanel]");if(pn){const ps=getComputedStyle(pn);if(ps.visibility==="hidden"||ps.display==="none")return}
+   const r=c.getBoundingClientRect();if(r.top>H-8&&r.height<H*1.6){c.classList.add("mo-pre");io.observe(c)}});
   m.querySelectorAll("img:not([data-mo])").forEach(i=>{i.dataset.mo=1;if(i.complete&&i.naturalWidth)return;i.classList.add("mo-img");const ok=()=>i.classList.add("mo-ok");i.addEventListener("load",ok,{once:true});i.addEventListener("error",ok,{once:true});setTimeout(ok,4000)})};
  // 3D: когато надписът „Зареждане“ изчезне, сцената изплува, а надписът избледнява
  let pend=0;new MutationObserver(ms=>{let el=false;for(const m of ms){for(const a of m.addedNodes)if(a.nodeType===1){el=true;break}for(const n of m.removedNodes){if(n.nodeType===1&&n.classList&&n.classList.contains("load3")&&m.target.isConnected){

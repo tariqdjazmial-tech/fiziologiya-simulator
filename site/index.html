@@ -686,7 +686,19 @@ function viewCardio(main){
 }
 
 /* ================= 3D неврон ================= */
-let __threeP=null;function loadThree(){if(window.THREE)return Promise.resolve();if(__threeP)return __threeP;return __threeP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";s.onload=res;s.onerror=e=>{__threeP=null;rej(e)};document.head.appendChild(s)})}
+/* 12.2026: скритият, предварително построен таб „Симулация“ (#tab_sim.pz-pre) не рисува непрекъснато.
+   Старите 3D изгледи (напр. невронът) нямат своя проверка за видимост и рисуваха хиляди пъти в секунда, докато се чете
+   теорията — на iPad това бавеше скрола и появата на картите. Позволени са до 12 „затоплящи“ кадъра през ≥0,4 s
+   (шейдърите се компилират и „Симулация“ се отваря мигновено), и то само когато потребителят не превърта (≥0,8 s). */
+window.__pnUI=0;["scroll","touchmove","wheel"].forEach(e=>addEventListener(e,()=>{window.__pnUI=performance.now()},{passive:true,capture:true}));
+function __pnPatchThree(){const T=window.THREE;if(!T||T.__pnGate||!T.WebGLRenderer)return;T.__pnGate=1;const R=T.WebGLRenderer;
+  function W(p){const r=new R(p),or=r.render;let warm=0,lastW=0;
+    r.render=function(s,c){const el=r.domElement,sp=el&&el.closest&&el.closest("#tab_sim");
+      if(sp&&sp.classList.contains("pz-pre")){const now=performance.now();if(warm>=12||now-lastW<400||now-window.__pnUI<800)return;warm++;lastW=now}
+      return or.call(this,s,c)};
+    return r}
+  W.prototype=R.prototype;T.WebGLRenderer=W}
+let __threeP=null;function loadThree(){if(window.THREE){__pnPatchThree();return Promise.resolve()}if(__threeP)return __threeP;return __threeP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";s.onload=()=>{try{__pnPatchThree()}catch(e){}res()};s.onerror=e=>{__threeP=null;rej(e)};document.head.appendChild(s)})}
 const CAB_NS=6,CAB_NA=100;
 function makeCable(o){
   const N=CAB_NS+CAB_NA,c={N,V:new Float64Array(N).fill(-65),m:new Float64Array(N).fill(0.053),h:new Float64Array(N).fill(0.596),n:new Float64Array(N).fill(0.318),
@@ -7909,10 +7921,14 @@ function renderBook(mn,v){const B=BOOK[v];
   /* симулацията се строи предварително и невидимо (извън екрана), докато се чете теорията → моделите са готови при отваряне */
   const sp=$("#tab_sim",mn);let preT=0;const pre=()=>{if(built||cur==="sim"||!sp.isConnected)return;const w=$("#tab_th",mn).getBoundingClientRect().width;if(!w)return;
     sp.classList.add("pz-pre");sp.style.width=w+"px";sp.hidden=false;window.__pre3d=1;try{build()}finally{window.__pre3d=0}};
+  /* 12.2026: предварителното строене (3D модели, компилиране на шейдъри) замразява страницата за момент. Чака пауза
+     ≥1,2 s без превъртане, за да не накъсва скрола на теорията (на iPad няма requestIdleCallback). */
+  const prePause=()=>{if(built||cur==="sim"||!sp.isConnected)return;if(performance.now()-(window.__pnUI||0)<1200){preT=setTimeout(prePause,600);return}
+    window.requestIdleCallback?requestIdleCallback(pre,{timeout:2000}):pre()};
   let cur=null;const teardown=()=>{if(!built)return;if(window.__cleanup){try{window.__cleanup()}catch(e){}window.__cleanup=null}if(window.__cleanups){window.__cleanups.forEach(f=>{try{f()}catch(e){}});window.__cleanups=[]}window.onresize=null;body.innerHTML="";built=false};
   const show=k=>{if(!LTABS.some(t=>t[0]===k))k="th";if(cur==="sim"&&k!=="sim")teardown();cur=k;bar.querySelectorAll("button").forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
     LTABS.forEach(([t])=>$("#tab_"+t,mn).hidden=t!==k);$(".bt-hint",bar).textContent=HINT[k];
-    if(k==="sim"){clearTimeout(preT);sp.classList.remove("pz-pre");sp.style.width="";build();if(window.onresize)try{window.onresize()}catch(e){}}else if(!built&&!preT&&STAGES_PRE(v))preT=setTimeout(()=>(window.requestIdleCallback?requestIdleCallback(pre,{timeout:2000}):pre()),1200);store.set("tab_"+v,k)};
+    if(k==="sim"){clearTimeout(preT);sp.classList.remove("pz-pre");sp.style.width="";build();if(window.onresize)try{window.onresize()}catch(e){}}else if(!built&&!preT&&STAGES_PRE(v))preT=setTimeout(prePause,1200);store.set("tab_"+v,k)};
   bar.querySelectorAll("button").forEach(b=>b.onclick=()=>{const ld=$(".lead",mn),y=ld.getBoundingClientRect().bottom+window.scrollY-(document.querySelector("header.bar").offsetHeight||56)+4;show(b.dataset.tab);if(window.scrollY>y)window.scrollTo(0,y)});
   return show}
 function STAGES_PRE(v){return !window.__noPre3d&&!(navigator.connection&&navigator.connection.saveData)}
