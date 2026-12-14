@@ -380,7 +380,7 @@
   // легенда: само реално ползваното (ключовете се попълват от етапа)
   const LEGR = {
     lipid: () => [css(C.head[0]), ["липиди (мембрана)", "lipids (membrane)"]],
-    prot: () => [["#9486a8", "#7f8b9d", css(C.clay)], ["белтъци (глина); пората е в цвета на йона", "proteins (clay); the pore has its ion's colour"], "box"],
+    prot: () => [["#7950f2", "#f76707", "#4dabf7", "#c2566b"], ["канал в цвета на йона си; помпата е розова", "each channel in its ion's colour; the pump is rose"], "box"],
     anion: () => [css(C.clay), ["белтъчни аниони A⁻", "protein anions A⁻"], "box"],
     atp: () => [css(RC.atp), ["ATP", "ATP"]],
     chem: () => [css(RC.chem), ["химична сила (1 nm ≈ 40 mV)", "chemical force (1 nm ≈ 40 mV)"], "box"],
@@ -409,10 +409,16 @@
         const cs = 1 - 0.46 * Math.exp(-Math.pow((ya - 2.5) / 0.75, 2)), tm = ya < 2.1 ? 1 : 0, k = (0.82 + 0.3 * n) * cs;
         Cc.setXYZ(i, Cc.getX(i) * k * (1 - 0.03 * tm), Cc.getY(i) * k * (1 - 0.09 * tm), Cc.getZ(i) * k * (1 - 0.12 * tm)); uv[i * 2] = x * 0.42 + z * 0.23; uv[i * 2 + 1] = y * 0.42 + z * 0.17; }
       Cc.needsUpdate = true; ge.setAttribute("uv", new T.BufferAttribute(uv, 2));
-      const m = me.material; if (!m.bumpMap) { m.bumpMap = ntex; m.bumpScale = low ? 0.045 : 0.06; m.roughnessMap = ntex; m.roughness = 1; m.clearcoat = low ? 0.1 : 0.16; m.clearcoatRoughness = 0.45; m.envMapIntensity = 0.5; if (U.tint) m.color.copy(U.tint); m.needsUpdate = true; } });
+      const m = me.material; if (!m.bumpMap) { m.bumpMap = ntex; m.bumpScale = low ? 0.045 : 0.06; m.roughnessMap = ntex; m.roughness = 1; m.clearcoat = low ? 0.1 : 0.16; m.clearcoatRoughness = 0.45; m.envMapIntensity = 0.5; if (U.tint) { m.color.copy(U.tint); if (U.schema) { const sm = U.schema.children[0].material; m.emissive = sm.emissive.clone(); m.emissiveIntensity = sm.emissiveIntensity; } } m.needsUpdate = true; } });
   }
   const murl = n => (/\//.test(n) ? n : "m/mol/" + n + ".txt");
-  function tintP(T, g, t) { const m = g.userData.schema.children[0].material; g.userData.tint = new T.Color(t[0], t[1], t[2]); m.color.copy(g.userData.tint); m.emissive = new T.Color(t[0], t[1], t[2]).multiply(lin(T, C.clay)); m.emissiveIntensity = 0; return m; }
+  // цвят на белтъка: hex (напр. цветът на йона) → по-светъл множител върху „глината“ (vertexColors ≈0,6), + слабо собствено светене, за да се чете на тъмен фон
+  function tintP(T, g, t, glow) {
+    const m = g.userData.schema.children[0].material, c = typeof t === "string" || typeof t === "number" ? lin(T, t) : new T.Color(t[0], t[1], t[2]);
+    if (typeof t !== "object") { const k = 1.55 / Math.max(0.35, c.r, c.g, c.b); c.multiplyScalar(k); c.lerp(new T.Color(1, 1, 1), 0.18); }
+    g.userData.tint = c; m.color.copy(c); m.emissive = (typeof t !== "object" ? lin(T, t) : c.clone()); m.emissiveIntensity = glow == null ? 0.1 : glow;
+    g.userData.glow = m.emissiveIntensity; return m;
+  }
 
   // ---- рецепти: всяка връща обект {id, kind, g, x, z, …, upd(X, S, st, dt)} ----
   const recipe = {
@@ -424,7 +430,7 @@
       g.position.set(R.x, 0, R.z); X.root.add(g);
       if (o.schem) { R.U.gate.visible = false; R.U.mouth.visible = false; g.children.forEach(c => { if (c.geometry && c.geometry.type === "CircleGeometry") c.visible = false; }); }
       else { const lu = R.U.lumen; lu.material.depthTest = false; lu.renderOrder = 16; lu.scale.x = lu.scale.z = 0.7; }
-      R.pm = tintP(T, g, o.tint || [0.96, 0.86, 1.02]); if (real) enrich(T, g, X.ntex, X.low);
+      R.pm = tintP(T, g, o.color || ION[o.ion].hex); if (real) enrich(T, g, X.ntex, X.low);
       R.upd = (S, st, dt) => {
         const on = !!st._show[R.id], gt = !on ? 0 : typeof o.gate === "string" ? gateOf(val(S, o.gate.replace(/^logP:/, ""), X)) : num(o.gate, 1);
         R.gs += (gt - R.gs) * Math.min(1, dt * 3); g.visible = on; R.U.setGate(R.gs);
@@ -438,7 +444,7 @@
       const g = S1K.protein(T, urls, { sites: [[...(o.atpSite || [-3.3, -6.3, 1.7]), RC.atp, 0.62]], fallback: o.fallback || { r: 3.3, h: 8.4, n: 3 }, onReady: q => enrich(T, q, X.ntex, X.low) });
       const R = { id: o.id, kind: "pump", o, g, U: g.userData, x: o.pos[0], z: o.pos[1], ph: 0, f: 0, on: false, gk: -1, out: o.out || ["na", 3], inn: o.in || ["k", 2] };
       g.position.set(R.x, 0, R.z); X.root.add(g);
-      R.pm = tintP(T, g, o.tint || [0.8, 0.9, 0.97]); if (real) enrich(T, g, X.ntex, X.low); R.mats = [R.pm];
+      R.pm = tintP(T, g, o.color || "#c2566b"); if (real) enrich(T, g, X.ntex, X.low); R.mats = [R.pm];
       if (!real) { const cy = S1K.protein(T, null, { fallback: { r: 3.0, h: 5.6, n: 3 } }); cy.position.set(-1.2, -6.2, 0); g.add(cy); R.mats.push(cy.userData.schema.children[0].material); }   // цитозолни домейни A/N/P (опростено)
       // ATP: аденин и рибоза сиви, фосфатите #ff8787
       { const a = R.atp = new T.Group(), ma = S1K.mat(T, 0x868e96, { roughness: 0.9 }), mp = S1K.mat(T, RC.atp, { roughness: 0.85 }), sg = new T.SphereGeometry(1, low ? 10 : 16, low ? 8 : 12);
