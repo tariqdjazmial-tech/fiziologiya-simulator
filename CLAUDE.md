@@ -43,19 +43,8 @@
 - Чистене: `stop` от `mk3DView` отива в `window.__cleanups`. `dispose` на геометрии и материали, без заемане на памет във всеки кадър, `LOWGPU` за iPad и телефон.
 
 ## Конвейер за една тема (нова сесия за всяка тема)
-1. **Физиолог** (`physiology-spec`, Opus) пише `design/topics/<id>/spec.json`.
-2. **Паралелно:**
-   - **3D агентът** (`3d-simulation-developer`, Opus) пише `<id>-3d.js` по spec.json и 3D_API.md, засега с MOCK.
-   - **Главната сесия** пише модела в `<id>.js` и го тества: `node design/tools/spec-test.mjs <id>` трябва да мине изцяло. После добавя урока, теста, речника и английския (`en:{…}` в zRegister). Преводът може да го направи Codex.
-3. **Главната сесия** сглобява: добавя темата в `PHYS_SECTIONS` и проверява в браузъра (вж. Проверка).
-4. **Проверки само за четене, паралелно.** Всяка връща списък с находки `файл:ред`, без да редактира:
-   - Физиолог (`physiology-expert`, Opus): научна проверка на spec, модела, текстовете, въпросите и 3D етапите.
-   - Проверка на кода (`code-reviewer`, Sonnet): само промените, плюс конзола, производителност, iPad.
-   - Дизайн (`ui-ux-designer`, Sonnet): само скрийншоти.
-   - Реалистичност (`3d-realism-reviewer`, Opus): снимки на всички етапи срещу еталоните в `design/reference/realism/` (RUBRIC.md) + Codex с изображенията (`design/tools/realism-review.sh`). PASS = средно ≥ 7, нищо < 5.
-   - Codex (`codex-reviewer`, Sonnet): `design/tools/codex-review.sh <база> <SP>/codex/<id>` → `codex exec -s read-only`; агентът проверява всяка забележка и връща само потвърдените. Ако codex липсва или не е влязъл, стъпката се пропуска и това се пише в отчета.
-5. Главната сесия (за 3D — 3D агентът) поправя находките. **Най-много 2 кръга поправки.** Каквото остане, се записва в отчета.
-6. Commit, push, публикуване. Отчети разхода в токени за всеки агент и общо.
+Пестелив конвейер (12.2026): **скил `physionova-topic`** (стъпки, модели, лимит ≤300k на тема, отчет в `design/topics/<id>/cost.md`), после `physionova-qa` и `physionova-review`. Агентите получават `design/AGENT_BRIEF.md` + точни пътища/редове, а не този файл. Тест, експерименти, речник и EN се генерират от spec с `design/tools/gen-section.py <id>`; 3D се описва в `spec.scene3d` и се рисува с `S1.scene` / `S1.recipe.*` (s1-kit.js). Физиологът проверява само spec, преди кода. Без автоматичен цикъл за реализъм: потребителят гледа един контактен лист.
+Старият конвейер (5 прегледа, 3D агент на всяка тема): `design/HANDOFF_PIPELINE.md` обяснява защо е заменен.
 
 ## Проверка
 - Модел: `node design/tools/spec-test.mjs <id>` (стабилно състояние и пресети срещу `cases` в spec.json).
@@ -71,7 +60,7 @@
 - Английски: `fizsim_lang='"en"'` и `window.__HARVEST=1`, после `window.__miss` трябва да е празен за темата.
 
 ## Публикуване
-- `git commit` с attribution редовете, после `git push -u origin claude/beautiful-gates-8tw82o`.
+- `git commit` с attribution редовете, после `git push -u origin <работния клон на сесията>`.
 - Артефакт: **https://claude.ai/artifact/EpkssS9vo7pMhXrxjdJwi2** (тестовата версия, споделена с линк). Публикуваш `site/index.html` + променените `js/…` (вкл. `js/sections/…`) и модели. **Никога не публикувай `js/config.js`.** Старият `LQLiL1MqYJRMaS1EJF9A9c` (9d1fe3b8…, 12.11) не се обновява.
 - Codex в облачна сесия: `npm i -g @openai/codex`, после `codex login --device-auth` (потребителят потвърждава с код). Входът живее само в контейнера.
 
