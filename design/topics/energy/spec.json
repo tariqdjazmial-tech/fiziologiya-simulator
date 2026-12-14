@@ -1,0 +1,1665 @@
+{
+ "id": "energy",
+ "title": "Енергиен баланс и основна обмяна",
+ "en_title": "Energy balance and basal metabolic rate",
+ "upgrade": true,
+ "sources": [
+  "Guyton & Hall, 14 изд., гл. 68 (ATP, хемиосмоза, 38 ATP/глюкоза, ≈12 000 cal/mol ATP)",
+  "Guyton & Hall, 14 изд., гл. 72 (хранителен баланс, RQ)",
+  "Guyton & Hall, 14 изд., гл. 73 (ОО 65–70 kcal/h, ТЕХ, 4,825 kcal/L O₂)",
+  "Guyton & Hall, 14 изд., гл. 74 (кафява мазнина) и гл. 77 (тиреоидни хормони: ОО −40…50 % / +60…100 %)",
+  "Mifflin, St Jeor et al. Am J Clin Nutr 1990;51:241",
+  "Hall KD et al. Lancet 2011;378:826",
+  "Rolfe & Brown, Physiol Rev 1997;77:731 (изтичане H⁺ ≈20–25 %)",
+  "Lusk: RQ → kcal/L O₂",
+  "Jones et al. Sci Adv 2023;9:eadh4251 (UCP1, PDB 8G8W)"
+ ],
+ "state": [
+  {
+   "name": "W",
+   "unit": "kg",
+   "normal": 70,
+   "range": [
+    30,
+    200
+   ],
+   "desc": "телесна маса; интегрира се във времето (единица = 1 седмица)",
+   "en": "body mass, integrated over time (unit = 1 week)"
+  }
+ ],
+ "derived": [
+  {
+   "name": "bmr",
+   "unit": "kcal/ден",
+   "expr": "(10·W + 6,25·H − 5·age + (sex ? 5 : −161)) · thy · uf",
+   "desc": "основна обмяна"
+  },
+  {
+   "name": "aee",
+   "unit": "kcal/ден",
+   "expr": "bmr·(pal − 1)"
+  },
+  {
+   "name": "tef",
+   "unit": "kcal/ден",
+   "expr": "0,10·intake·uf"
+  },
+  {
+   "name": "tee",
+   "unit": "kcal/ден",
+   "expr": "bmr + aee + tef"
+  },
+  {
+   "name": "bal",
+   "unit": "kcal/ден",
+   "expr": "intake − tee"
+  },
+  {
+   "name": "dW",
+   "unit": "kg/седм.",
+   "expr": "7·bal/7700"
+  },
+  {
+   "name": "rq",
+   "unit": "—",
+   "expr": "0,70 + 0,30·carb/100",
+   "desc": "дихателен коефициент"
+  },
+  {
+   "name": "eq",
+   "unit": "kcal/L O₂",
+   "expr": "4,686 + (rq − 0,707)/0,293·0,361",
+   "desc": "калориен еквивалент на O₂"
+  },
+  {
+   "name": "vo2",
+   "unit": "mL/min",
+   "expr": "tee/eq/1,44",
+   "desc": "консумация на O₂ (среднодневна)"
+  },
+  {
+   "name": "vo2b",
+   "unit": "mL/min",
+   "expr": "bmr/eq/1,44",
+   "desc": "O₂ в покой (основна обмяна)"
+  },
+  {
+   "name": "vco2",
+   "unit": "mL/min",
+   "expr": "vo2·rq"
+  },
+  {
+   "name": "bmi",
+   "unit": "kg/m²",
+   "expr": "W/(H/100)²"
+  },
+  {
+   "name": "o2mol",
+   "unit": "mol/ден",
+   "expr": "tee/eq/22,4"
+  },
+  {
+   "name": "po_max",
+   "unit": "ATP/O",
+   "expr": "(4,6 + 0,73·carb/100)/2"
+  },
+  {
+   "name": "po",
+   "unit": "ATP/O",
+   "expr": "po_max·(1 − leak)",
+   "desc": "ефективен P/O"
+  },
+  {
+   "name": "atp_mol",
+   "unit": "mol/ден",
+   "expr": "o2mol·2·po",
+   "desc": "оборот на ATP"
+  },
+  {
+   "name": "atp_kg",
+   "unit": "kg/ден",
+   "expr": "atp_mol·0,507",
+   "desc": "оборот на ATP в kg (M = 507 g/mol)"
+  },
+  {
+   "name": "eff",
+   "unit": "%",
+   "expr": "100·atp_mol·12/tee",
+   "desc": "дял от енергията, уловен в ATP (ΔG ≈12 kcal/mol)"
+  },
+  {
+   "name": "heat",
+   "unit": "%",
+   "expr": "100 − eff",
+   "desc": "дял, който става топлина още при синтеза на ATP"
+  },
+  {
+   "name": "pw",
+   "unit": "W",
+   "expr": "tee·0,04843",
+   "desc": "метаболитна мощност (1 kcal/ден = 0,0484 W)"
+  }
+ ],
+ "params": [
+  {
+   "name": "intake",
+   "label": "Прием на енергия",
+   "en": "Energy intake",
+   "unit": "kcal/ден",
+   "normal": 2600,
+   "min": 1200,
+   "max": 4500,
+   "step": 50,
+   "slider": true,
+   "src": "G&H гл. 72"
+  },
+  {
+   "name": "pal",
+   "label": "Активност (PAL)",
+   "en": "Activity (PAL)",
+   "unit": "× ОО",
+   "normal": 1.4,
+   "min": 1.2,
+   "max": 2.2,
+   "step": 0.05,
+   "slider": true,
+   "src": "FAO/WHO PAL 1,4–2,4"
+  },
+  {
+   "name": "thy",
+   "label": "Тиреоиден фактор",
+   "en": "Thyroid factor",
+   "unit": "× нормата",
+   "normal": 1.0,
+   "min": 0.5,
+   "max": 2.0,
+   "step": 0.05,
+   "slider": true,
+   "src": "G&H гл. 77: липса → ОО −40…50 %"
+  },
+  {
+   "name": "leak",
+   "label": "Изтичане на H⁺ (UCP)",
+   "en": "H⁺ leak (UCP)",
+   "unit": "дял",
+   "normal": 0.2,
+   "min": 0.1,
+   "max": 0.5,
+   "step": 0.01,
+   "slider": true,
+   "src": "Rolfe & Brown 1997: ≈20–25 % от O₂ в покой (плъх)"
+  },
+  {
+   "name": "carb",
+   "label": "Въглехидрати в горивото",
+   "en": "Carbohydrate in fuel mix",
+   "unit": "%",
+   "normal": 40,
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "slider": true,
+   "src": "G&H гл. 72: RQ 0,70 (мазнини) – 1,00 (въглехидрати)"
+  },
+  {
+   "name": "W0",
+   "unit": "kg",
+   "normal": 70,
+   "min": 40,
+   "max": 150,
+   "src": "начално тегло (само в пресети)"
+  },
+  {
+   "name": "H",
+   "unit": "cm",
+   "normal": 175,
+   "min": 140,
+   "max": 205,
+   "src": "ръст"
+  },
+  {
+   "name": "age",
+   "unit": "г.",
+   "normal": 25,
+   "min": 18,
+   "max": 90,
+   "src": "възраст"
+  },
+  {
+   "name": "sex",
+   "unit": "1 = мъж, 0 = жена",
+   "normal": 1,
+   "min": 0,
+   "max": 1,
+   "src": "Mifflin–St Jeor"
+  }
+ ],
+ "constants": {
+  "L0": 0.2,
+  "rho": 7700,
+  "dG_ATP": 12,
+  "M_ATP": 507,
+  "Vm_O2": 22.4
+ },
+ "equations": [
+  {
+   "name": "основна обмяна",
+   "expr": "bmr = (10·W + 6,25·H − 5·age + 5 [мъж] / −161 [жена]) · thy · uf",
+   "src": "Mifflin–St Jeor 1990",
+   "note": "70 kg/175 cm/25 г./мъж → 1674 kcal/ден ≈ 70 kcal/h (G&H: 65–70)"
+  },
+  {
+   "name": "фактор на разпрягане",
+   "expr": "uf = (1 − L0)/(1 − leak), L0 = 0,2",
+   "src": "учебно приближение",
+   "note": "нуждата от ATP е фиксирана от работата; повече изтичане → повече O₂ за същия ATP"
+  },
+  {
+   "name": "общ разход",
+   "expr": "tee = bmr·pal + 0,10·intake·uf",
+   "src": "G&H гл. 73",
+   "note": "pal тук не включва ТЕХ"
+  },
+  {
+   "name": "тегло",
+   "expr": "dW/dt = 7·(intake − tee)/ρ, ρ = 7700 kcal/kg; t в седмици; W ≥ 30",
+   "src": "Hall 2011",
+   "note": "Ойлер, dt 0,1 седм.; τ ≈79 седм. Без адаптивна термогенеза: крайната промяна ≈1,5× тази по Hall (≈24 kcal/ден на kg)"
+  },
+  {
+   "name": "RQ и калориен еквивалент",
+   "expr": "rq = 0,70 + 0,30·c; eq = 4,686 + (rq − 0,707)/0,293·0,361",
+   "src": "G&H гл. 72–73",
+   "note": "c = carb/100; без белтъци; RQ > 1 не се моделира"
+  },
+  {
+   "name": "консумация на O₂",
+   "expr": "vo2 [mL/min] = tee/eq/1,44; o2mol = tee/eq/22,4",
+   "src": "косвена калориметрия, G&H гл. 73"
+  },
+  {
+   "name": "ATP на O₂",
+   "expr": "ATP/O₂ = (4,6 + 0,73·c)·(1 − leak); atp_mol = o2mol·ATP/O₂",
+   "src": "P/O 2,5/1,5: глюкоза 32 ATP/6 O₂; палмитат 106/23",
+   "note": "G&H гл. 68: 38 ATP (P/O 3); избрани са съвременните 30–32 ATP — дават оборот ≈ телесното тегло ATP/ден"
+  },
+  {
+   "name": "ефективност",
+   "expr": "eff = 100·atp_mol·12/tee; heat = 100 − eff",
+   "src": "G&H гл. 68: ≈12 000 cal/mol ATP",
+   "note": "P/O 2,5 без изтичане → 57 %; с изтичане 0,2 → ≈43 % (G&H: 66 % при 38 ATP)"
+  }
+ ],
+ "run": {
+  "dt": 0.1,
+  "t": 600,
+  "steady": true,
+  "tol": 0.0001
+ },
+ "presets": [
+  {
+   "key": "norm",
+   "label": "Равновесие",
+   "en": "Energy balance",
+   "set": {},
+   "info": "Прием ≈ разход",
+   "info_en": "Intake ≈ expenditure"
+  },
+  {
+   "key": "over",
+   "label": "Преяждане",
+   "en": "Overeating",
+   "set": {
+    "intake": 3100
+   },
+   "info": "+500 kcal/ден",
+   "info_en": "+500 kcal/day"
+  },
+  {
+   "key": "diet",
+   "label": "Хипокалорийна диета",
+   "en": "Low-calorie diet",
+   "set": {
+    "intake": 2000
+   },
+   "info": "Дефицит ≈500 kcal/ден",
+   "info_en": "Deficit ≈500 kcal/day"
+  },
+  {
+   "key": "hyper",
+   "label": "Хипертиреоидизъм",
+   "en": "Hyperthyroidism",
+   "set": {
+    "thy": 1.5,
+    "intake": 3200
+   },
+   "info": "ОО +50 %",
+   "info_en": "BMR +50 %"
+  },
+  {
+   "key": "cold",
+   "label": "Студ: кафява мазнина",
+   "en": "Cold: brown fat",
+   "set": {
+    "leak": 0.26
+   },
+   "info": "UCP1 пропуска H⁺ покрай ATP-синтазата",
+   "info_en": "UCP1 lets H⁺ bypass ATP synthase"
+  }
+ ],
+ "cases": [
+  {
+   "name": "равновесие",
+   "preset": "norm",
+   "expect": {
+    "W": [
+     69,
+     70.5
+    ],
+    "bmr": [
+     1600,
+     1720
+    ],
+    "tee": [
+     2550,
+     2650
+    ],
+    "bal": [
+     -20,
+     20
+    ],
+    "vo2b": [
+     220,
+     270
+    ],
+    "vo2": [
+     340,
+     400
+    ],
+    "rq": [
+     0.8,
+     0.84
+    ],
+    "eq": [
+     4.8,
+     4.85
+    ],
+    "bmi": [
+     22,
+     23.5
+    ],
+    "atp_kg": [
+     40,
+     65
+    ],
+    "tef": [
+     230,
+     290
+    ]
+   }
+  },
+  {
+   "name": "жена със същите мерки",
+   "set": {
+    "sex": 0
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "bmr": [
+     1480,
+     1540
+    ]
+   }
+  },
+  {
+   "name": "преяждане 10 седм.",
+   "preset": "over",
+   "run": {
+    "t": 10,
+    "steady": false
+   },
+   "expect": {
+    "W": [
+     73,
+     74.5
+    ],
+    "bal": [
+     300,
+     500
+    ]
+   }
+  },
+  {
+   "name": "преяждане до равновесие",
+   "preset": "over",
+   "expect": {
+    "bal": [
+     -5,
+     5
+    ],
+    "W": [
+     85,
+     110
+    ]
+   }
+  },
+  {
+   "name": "диета 12 седм.",
+   "preset": "diet",
+   "run": {
+    "t": 12,
+    "steady": false
+   },
+   "expect": {
+    "W": [
+     63.5,
+     65.5
+    ],
+    "bal": [
+     -560,
+     -380
+    ],
+    "dW": [
+     -0.55,
+     -0.3
+    ]
+   }
+  },
+  {
+   "name": "хипертиреоидизъм 12 седм.",
+   "preset": "hyper",
+   "run": {
+    "t": 12,
+    "steady": false
+   },
+   "expect": {
+    "W": [
+     62.5,
+     65
+    ],
+    "bmr": [
+     2300,
+     2550
+    ],
+    "vo2": [
+     480,
+     580
+    ]
+   }
+  },
+  {
+   "name": "студ",
+   "preset": "cold",
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "tee": [
+     2750,
+     2880
+    ],
+    "atp_mol": [
+     90,
+     98
+    ],
+    "eff": [
+     38,
+     42
+    ],
+    "heat": [
+     58,
+     62
+    ]
+   }
+  },
+  {
+   "name": "само мазнини",
+   "set": {
+    "carb": 0
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "rq": [
+     0.69,
+     0.71
+    ],
+    "eq": [
+     4.65,
+     4.72
+    ]
+   }
+  },
+  {
+   "name": "само въглехидрати",
+   "set": {
+    "carb": 100
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "rq": [
+     0.99,
+     1.01
+    ],
+    "eq": [
+     5,
+     5.1
+    ]
+   }
+  },
+  {
+   "name": "липса на тиреоидни хормони",
+   "set": {
+    "thy": 0.5
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "bmr": [
+     800,
+     880
+    ],
+    "dW": [
+     0.9,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "тиреоиден фактор 2",
+   "set": {
+    "thy": 2
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "bmr": [
+     3250,
+     3450
+    ]
+   }
+  },
+  {
+   "name": "изтичане 0,5 (DNP)",
+   "set": {
+    "leak": 0.5
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "tee": [
+     4000,
+     4300
+    ],
+    "eff": [
+     25,
+     30
+    ]
+   }
+  },
+  {
+   "name": "изтичане 0,1",
+   "set": {
+    "leak": 0.1
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "eff": [
+     47,
+     51
+    ],
+    "tee": [
+     2250,
+     2380
+    ]
+   }
+  },
+  {
+   "name": "PAL 2,2",
+   "set": {
+    "pal": 2.2
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "tee": [
+     3850,
+     4050
+    ],
+    "atp_kg": [
+     65,
+     80
+    ]
+   }
+  },
+  {
+   "name": "прием 1200 и 4500",
+   "set": {
+    "intake": 1200
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "bal": [
+     -1300,
+     -1200
+    ]
+   }
+  },
+  {
+   "name": "прием 4500",
+   "set": {
+    "intake": 4500
+   },
+   "run": {
+    "t": 0.1,
+    "steady": false
+   },
+   "expect": {
+    "bal": [
+     1650,
+     1750
+    ]
+   }
+  }
+ ],
+ "stages": [
+  {
+   "t": "Тялото: приход и разход",
+   "short": "Тяло",
+   "badge": "1",
+   "foc": "body",
+   "vars": [
+    "intake",
+    "tee",
+    "bal",
+    "pw"
+   ],
+   "d": "Храната внася енергия, тялото я харчи: <b>основна обмяна</b>, движение и <b>термичен ефект на храната</b>. Вдишваме O₂, издишваме CO₂ и отдаваме топлина (≈120 W в покой и при лек труд).",
+   "visual": "тяло (patient.txt); гориво влиза в корема ∝ intake; O₂ навътре/CO₂ навън през устата ∝ vo2, vco2; топлинен ореол ∝ pw",
+   "labels": [
+    "прием",
+    "O₂",
+    "CO₂",
+    "топлина"
+   ],
+   "en": {
+    "t": "The body: energy in and out",
+    "short": "Body",
+    "badge": "1",
+    "d": "Food brings energy in and the body spends it: <b>basal metabolism</b>, movement and the <b>thermic effect of food</b>. We inhale O₂, exhale CO₂ and give off heat (≈120 W at rest and light work).",
+    "labels": [
+     "intake",
+     "O₂",
+     "CO₂",
+     "heat"
+    ]
+   }
+  },
+  {
+   "t": "Мускулът поема гориво и кислород",
+   "short": "Мускул",
+   "badge": "2",
+   "foc": "muscle",
+   "vars": [
+    "vo2",
+    "carb",
+    "rq",
+    "aee"
+   ],
+   "d": "Зуум в бедрения мускул. От капиляра в мускулното влакно минават <b>глюкоза</b>, <b>мастни киселини</b> и O₂, а CO₂ излиза обратно. Делът на горивата определя <b>RQ</b>: 1,0 при въглехидрати, 0,7 при мазнини.",
+   "visual": "зуум в бедрото → влакна с капиляр; глюкоза : мастни к-ни = carb : (100−carb); O₂ в клетката, CO₂ обратно (CO₂/O₂ = rq); темпо ∝ vo2",
+   "labels": [
+    "капиляр",
+    "мускулно влакно",
+    "глюкоза",
+    "мастни киселини"
+   ],
+   "en": {
+    "t": "Muscle takes up fuel and oxygen",
+    "short": "Muscle",
+    "badge": "2",
+    "d": "Zoom into the thigh muscle. <b>Glucose</b>, <b>fatty acids</b> and O₂ pass from the capillary into the fibre and CO₂ returns. The fuel mix sets the <b>RQ</b>: 1.0 for carbohydrate, 0.7 for fat.",
+    "labels": [
+     "capillary",
+     "muscle fibre",
+     "glucose",
+     "fatty acids"
+    ]
+   }
+  },
+  {
+   "t": "Митохондрият: матрикс и кристи",
+   "short": "Митохондрий",
+   "badge": "3",
+   "foc": "mito",
+   "vars": [
+    "o2mol",
+    "carb"
+   ],
+   "d": "Между миофибрилите лежат <b>митохондрии</b>. В матрикса цикълът на Кребс и β-окислението откъсват водорода от горивото и пълнят <b>NADH</b>, а въглеродът излиза като CO₂. Кристите са нагъната вътрешна мембрана.",
+   "visual": "митохондрий (≈1×2 µm) между миофибрилите; външна/вътрешна мембрана, кристи; NADH в матрикса ∝ o2mol; CO₂ излиза",
+   "labels": [
+    "външна мембрана",
+    "криста",
+    "матрикс",
+    "NADH"
+   ],
+   "en": {
+    "t": "The mitochondrion: matrix and cristae",
+    "short": "Mitochondrion",
+    "badge": "3",
+    "d": "<b>Mitochondria</b> lie between the myofibrils. In the matrix the Krebs cycle and β-oxidation strip hydrogen from fuel to load <b>NADH</b>, and the carbon leaves as CO₂. The cristae are folds of the inner membrane.",
+    "labels": [
+     "outer membrane",
+     "crista",
+     "matrix",
+     "NADH"
+    ]
+   }
+  },
+  {
+   "t": "Веригата изпомпва H⁺, O₂ става вода",
+   "short": "Верига",
+   "badge": "4",
+   "foc": "etc",
+   "vars": [
+    "vo2",
+    "o2mol"
+   ],
+   "d": "NADH дава 2 e⁻ на <b>комплекс I</b>; те минават през Q, <b>комплекс III</b>, <b>цитохром c</b> и <b>комплекс IV</b>, където O₂ приема електроните. По пътя I, III и IV изпомпват 4 + 4 + 2 H⁺ към кристата.",
+   "visual": "криста с I, III, IV; cyt c се движи; e⁻ светлинка I→Q→III→c→IV; H⁺ навън 4/4/2 на NADH; O₂ изчезва в IV; скорост ∝ vo2",
+   "labels": [
+    "комплекс I",
+    "комплекс III",
+    "цитохром c",
+    "комплекс IV",
+    "H⁺"
+   ],
+   "en": {
+    "t": "The chain pumps H⁺, O₂ becomes water",
+    "short": "Chain",
+    "badge": "4",
+    "d": "NADH gives 2 e⁻ to <b>complex I</b>; they pass through Q, <b>complex III</b>, <b>cytochrome c</b> and <b>complex IV</b>, where O₂ accepts them. Along the way I, III and IV pump 4 + 4 + 2 H⁺ into the crista.",
+    "labels": [
+     "complex I",
+     "complex III",
+     "cytochrome c",
+     "complex IV",
+     "H⁺"
+    ]
+   }
+  },
+  {
+   "t": "ATP-синтазата: H⁺ въртят ротора",
+   "short": "ATP-синтаза",
+   "badge": "5",
+   "foc": "atps",
+   "vars": [
+    "atp_mol",
+    "atp_kg",
+    "po"
+   ],
+   "d": "H⁺ се връщат в матрикса през <b>ATP-синтазата</b> и въртят ротора ѝ; главата свързва ADP с фосфат. Около 2,5 ATP на NADH. Така за ден се оборотват ≈50 kg ATP — колкото тежи човек.",
+   "visual": "ATP-синтаза (статор + ротор); H⁺ през c-пръстена; ротор ∝ atp_mol; ADP (блед) навътре, ATP (ярък) навън; брояч atp_kg",
+   "labels": [
+    "ATP-синтаза",
+    "ротор",
+    "ATP",
+    "ADP"
+   ],
+   "en": {
+    "t": "ATP synthase: H⁺ turn the rotor",
+    "short": "ATP synthase",
+    "badge": "5",
+    "d": "H⁺ return to the matrix through <b>ATP synthase</b> and turn its rotor; the head joins ADP with phosphate. About 2.5 ATP per NADH. A person turns over ≈50 kg of ATP a day — roughly their own weight.",
+    "labels": [
+     "ATP synthase",
+     "rotor",
+     "ATP",
+     "ADP"
+    ]
+   }
+  },
+  {
+   "t": "Изтичане и UCP1: енергия като топлина",
+   "short": "Топлина",
+   "badge": "6",
+   "foc": "ucp",
+   "vars": [
+    "leak",
+    "eff",
+    "heat",
+    "tee"
+   ],
+   "d": "Част от H⁺ се връщат покрай синтазата. В кафявата мастна тъкан <b>UCP1</b> отваря този път при студ: веригата ускорява, гори се повече гориво, но ATP не нараства — енергията става <b>топлина</b>.",
+   "visual": "UCP1 до синтазата; дял leak от H⁺ минава през UCP1, тя свети ∝ heat; оборотът на синтазата не се мени; веригата ∝ tee",
+   "labels": [
+    "UCP1",
+    "H⁺",
+    "топлина",
+    "ATP-синтаза"
+   ],
+   "en": {
+    "t": "Leak and UCP1: energy as heat",
+    "short": "Heat",
+    "badge": "6",
+    "d": "Some H⁺ return bypassing the synthase. In brown fat <b>UCP1</b> opens this path in the cold: the chain speeds up and burns more fuel, but ATP does not rise — the energy becomes <b>heat</b>.",
+    "labels": [
+     "UCP1",
+     "H⁺",
+     "heat",
+     "ATP synthase"
+    ]
+   }
+  },
+  {
+   "t": "Обратно към тялото: баланс и тегло",
+   "short": "Баланс",
+   "badge": "7",
+   "foc": "body",
+   "vars": [
+    "bal",
+    "W",
+    "dW",
+    "bmi"
+   ],
+   "d": "При <b>положителен баланс</b> излишъкът се складира като мазнини (≈7700 kcal/kg) и тялото расте; при отрицателен — отслабва. С теглото се мени и разходът, затова то спира при ново равновесие.",
+   "visual": "обратно към цялото тяло; торс и корем ∝ W (BMI); ореол ∝ pw; гориво навътре ∝ intake срещу топлина ∝ tee; стрелка ∝ dW",
+   "labels": [
+    "баланс",
+    "тегло",
+    "ИТМ"
+   ],
+   "en": {
+    "t": "Back to the body: balance and weight",
+    "short": "Balance",
+    "badge": "7",
+    "d": "With a <b>positive balance</b> the surplus is stored as fat (≈7700 kcal/kg) and the body grows; with a negative one it slims. Expenditure changes with weight, so weight stops at a new equilibrium.",
+    "labels": [
+     "balance",
+     "weight",
+     "BMI"
+    ]
+   }
+  }
+ ],
+ "visual_map": [
+  {
+   "var": "intake",
+   "to": "плътност на потока гориво"
+  },
+  {
+   "var": "carb",
+   "to": "глюкоза : мастни к-ни"
+  },
+  {
+   "var": "vo2",
+   "to": "скорост на O₂ и на e⁻"
+  },
+  {
+   "var": "rq",
+   "to": "CO₂ на O₂"
+  },
+  {
+   "var": "o2mol",
+   "to": "брой NADH"
+  },
+  {
+   "var": "atp_mol",
+   "to": "скорост на ротора, поток ATP"
+  },
+  {
+   "var": "leak",
+   "to": "дял H⁺ през UCP1"
+  },
+  {
+   "var": "heat",
+   "to": "светене на UCP1 (#e8590c)"
+  },
+  {
+   "var": "pw",
+   "to": "топлинен ореол на тялото"
+  },
+  {
+   "var": "W",
+   "to": "обем на торса (BMI 18–40)"
+  },
+  {
+   "var": "dW",
+   "to": "стрелка на теглото"
+  }
+ ],
+ "scene3d": {
+  "levels": [
+   {
+    "key": "body",
+    "scale": "1,75 m",
+    "obj": "m/patient.txt, полупрозрачна кожа"
+   },
+   {
+    "key": "muscle",
+    "scale": "≈0,5 mm снопче; влакно ≈50–100 µm; капиляр ≈5–8 µm",
+    "obj": "бедрен мускул → влакна и капиляри (процедурно)"
+   },
+   {
+    "key": "cell",
+    "scale": "саркомер ≈2,5 µm",
+    "obj": "миофибрили и митохондрии"
+   },
+   {
+    "key": "mito",
+    "scale": "≈0,5–1 µm × 1–2 µm",
+    "obj": "мембрани (корал), кристи, матрикс"
+   },
+   {
+    "key": "etc",
+    "scale": "комплекс I ≈20 nm; cyt c ≈3 nm; мембрана ≈5 nm",
+    "obj": "mt_c1_x…mt_c4_x, cytc в кристата"
+   },
+   {
+    "key": "atps",
+    "scale": "F₁ глава ≈10 nm; общо ≈25 nm",
+    "obj": "mt_atp_stat + mt_atp_rot (върти се)"
+   },
+   {
+    "key": "ucp",
+    "scale": "≈4 nm",
+    "obj": "нов файл от 8G8W (pdbsurf.py); дотогава цилиндър"
+   }
+  ],
+  "zoom": "body → muscle → cell → mito → etc → atps → ucp → body; плавен преход с мащабна линийка (S1.scale) на всяко ниво",
+  "pdb": {
+   "mt_c4_x": "1OCC? (говежда COX; ID проверен, връзката с файла — не)",
+   "UCP1": "8G8W (проверено)"
+  },
+  "uncertain": "PDB ID на mt_c1–c3_x, cytc, mt_atp_* не е документиран в репото; rcsb.org недостъпен.",
+  "legend": {
+   "body,muscle": [
+    [
+     "#f06595",
+     "глюкоза"
+    ],
+    [
+     "#ff8a65",
+     "мастни киселини"
+    ],
+    [
+     "#ff6b6b",
+     "O₂"
+    ],
+    [
+     "#adb5bd",
+     "CO₂"
+    ],
+    [
+     "#e8590c",
+     "топлина"
+    ]
+   ],
+   "mito,etc,atps,ucp": [
+    [
+     "#4dabf7",
+     "NADH / e⁻"
+    ],
+    [
+     "#e03131",
+     "H⁺"
+    ],
+    [
+     "#ff6b6b",
+     "O₂"
+    ],
+    [
+     "#ff8787",
+     "ATP / ADP (блед)"
+    ],
+    [
+     "#4c6ef5",
+     "дихателна верига",
+     "box"
+    ],
+    [
+     "#9c36b5",
+     "ATP-синтаза",
+     "box"
+    ],
+    [
+     "#e8590c",
+     "UCP1 / топлина",
+     "box"
+    ]
+   ]
+  },
+  "note": "Мазнините са корал #ff8a65, не ZC.gold. H₂O не се показва (O₂ изчезва в IV). Комплекс II е част от „дихателна верига“ в легендата."
+ },
+ "questions": [
+  {
+   "q": "Колко е приблизително основната обмяна на здрав 70-килограмов млад мъж?",
+   "opts": [
+    "≈700 kcal/ден",
+    "≈1650 kcal/ден",
+    "≈3500 kcal/ден",
+    "≈5000 kcal/ден"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 1,
+   "why": [
+    "Твърде малко: под половината от нормата.",
+    "Вярно: ≈65–70 kcal/h.",
+    "Това е разход при тежък труд, не в покой.",
+    "Надхвърля дори разхода на маратонец за ден."
+   ],
+   "expl": "G&H: ≈65–70 kcal/h, т.е. 50–70 % от дневния разход при заседнал живот.",
+   "en": {
+    "q": "Roughly what is the basal metabolic rate of a healthy 70-kg young man?",
+    "opts": [
+     "≈700 kcal/day",
+     "≈1650 kcal/day",
+     "≈3500 kcal/day",
+     "≈5000 kcal/day"
+    ],
+    "why": [
+     "Too low: less than half the norm.",
+     "Correct: ≈65–70 kcal/h.",
+     "That is expenditure with heavy work, not at rest.",
+     "More than a marathon runner spends in a day."
+    ],
+    "expl": "G&H: ≈65–70 kcal/h, i.e. 50–70 % of daily expenditure in a sedentary person."
+   }
+  },
+  {
+   "q": "Колко е дихателният коефициент, ако се окисляват само мазнини?",
+   "opts": [
+    "1,0",
+    "0,82",
+    "0,7",
+    "1,3"
+   ],
+   "a": 2,
+   "lvl": "R",
+   "stg": 2,
+   "why": [
+    "Това е за въглехидрати.",
+    "Това е за смесена храна.",
+    "Вярно: мазнините са бедни на кислород.",
+    "RQ > 1 означава липогенеза, не окисление на мазнини."
+   ],
+   "expl": "RQ = V̇CO₂/V̇O₂; мазнините искат повече O₂ за същия CO₂.",
+   "en": {
+    "q": "What is the respiratory quotient when only fat is oxidised?",
+    "opts": [
+     "1.0",
+     "0.82",
+     "0.7",
+     "1.3"
+    ],
+    "why": [
+     "That is for carbohydrate.",
+     "That is for a mixed diet.",
+     "Correct: fat is poor in oxygen.",
+     "RQ > 1 means lipogenesis, not fat oxidation."
+    ],
+    "expl": "RQ = V̇CO₂/V̇O₂; fat needs more O₂ for the same CO₂."
+   }
+  },
+  {
+   "q": "Кой е крайният акцептор на електроните в дихателната верига?",
+   "opts": [
+    "NAD⁺",
+    "Цитохром c",
+    "O₂",
+    "ATP"
+   ],
+   "a": 2,
+   "lvl": "R",
+   "stg": 4,
+   "why": [
+    "NAD⁺ е в началото: NADH отдава електроните.",
+    "Подвижен преносител между III и IV.",
+    "Вярно: в комплекс IV O₂ + 4 e⁻ + 4 H⁺ → 2 H₂O.",
+    "ATP е продукт, не приема електрони."
+   ],
+   "expl": "Над 90 % от вдишания O₂ се използва в комплекс IV.",
+   "en": {
+    "q": "What is the final electron acceptor of the respiratory chain?",
+    "opts": [
+     "NAD⁺",
+     "Cytochrome c",
+     "O₂",
+     "ATP"
+    ],
+    "why": [
+     "NAD⁺ is at the start: NADH donates the electrons.",
+     "A mobile carrier between III and IV.",
+     "Correct: in complex IV O₂ + 4 e⁻ + 4 H⁺ → 2 H₂O.",
+     "ATP is a product, it accepts no electrons."
+    ],
+    "expl": "Over 90 % of inhaled O₂ is used at complex IV."
+   }
+  },
+  {
+   "q": "Защо цианидът спира синтеза на ATP в митохондриите?",
+   "opts": [
+    "Блокира директно ротора на ATP-синтазата",
+    "Блокира комплекс IV, веригата спира и H⁺ градиентът изчезва",
+    "Пренася H⁺ през мембраната като UCP1",
+    "Спира гликолизата в цитозола"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 4,
+   "why": [
+    "Така действа олигомицин, не цианид.",
+    "Вярно: без поток e⁻ няма изпомпване на H⁺.",
+    "Това е разпрягане (DNP), не цианид.",
+    "Гликолизата продължава — дори се ускорява (лактат)."
+   ],
+   "expl": "Цитохромоксидазата е мишената; клетките не могат да ползват O₂ въпреки нормалното му налягане.",
+   "en": {
+    "q": "Why does cyanide stop ATP synthesis in mitochondria?",
+    "opts": [
+     "It directly blocks the ATP synthase rotor",
+     "It blocks complex IV, the chain stops and the H⁺ gradient is lost",
+     "It carries H⁺ across the membrane like UCP1",
+     "It stops glycolysis in the cytosol"
+    ],
+    "why": [
+     "That is oligomycin, not cyanide.",
+     "Correct: no electron flow, no H⁺ pumping.",
+     "That is uncoupling (DNP), not cyanide.",
+     "Glycolysis continues — it even speeds up (lactate)."
+    ],
+    "expl": "Cytochrome oxidase is the target; cells cannot use O₂ despite a normal O₂ tension."
+   }
+  },
+  {
+   "q": "Какво определя главно скоростта на окислителното фосфорилиране в покой?",
+   "opts": [
+    "Наличието на ADP (колко ATP се харчи)",
+    "Парциалното налягане на O₂ при нормоксия",
+    "Нивото на кръвната глюкоза",
+    "Броят на комплексите I"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 5,
+   "why": [
+    "Вярно: дихателен контрол.",
+    "При нормоксия O₂ в митохондриите е в излишък.",
+    "Гориво има достатъчно и от мазнини.",
+    "Броят е постоянен минути наред, скоростта — не."
+   ],
+   "expl": "Когато ATP се харчи, ADP расте, синтазата ускорява, градиентът пада и веригата ускорява.",
+   "en": {
+    "q": "What mainly sets the rate of oxidative phosphorylation at rest?",
+    "opts": [
+     "ADP availability (how much ATP is used)",
+     "O₂ partial pressure in normoxia",
+     "Blood glucose level",
+     "The number of complex I molecules"
+    ],
+    "why": [
+     "Correct: respiratory control.",
+     "In normoxia mitochondrial O₂ is in excess.",
+     "Fuel is ample, fat included.",
+     "The number is constant over minutes, the rate is not."
+    ],
+    "expl": "When ATP is used, ADP rises, the synthase speeds up, the gradient falls and the chain speeds up."
+   }
+  },
+  {
+   "q": "Защо реално от глюкоза се получават ≈30–32 ATP, а не 38?",
+   "opts": [
+    "Част от H⁺ изтичат, а вносът на ADP и фосфат също струва H⁺",
+    "Гликолизата не дава ATP",
+    "Кислородът не стига за всички NADH",
+    "ATP се разгражда още в матрикса"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 5,
+   "why": [
+    "Вярно: P/O ≈2,5, а не 3.",
+    "Гликолизата дава нето 2 ATP.",
+    "При нормоксия O₂ стига.",
+    "ATP се изнася към цитозола, където се ползва."
+   ],
+   "expl": "Guyton дава 38 като теоретичен максимум; съвременните мерения дават 30–32.",
+   "en": {
+    "q": "Why does glucose really yield ≈30–32 ATP, not 38?",
+    "opts": [
+     "Some H⁺ leak, and importing ADP and phosphate also costs H⁺",
+     "Glycolysis yields no ATP",
+     "There is not enough O₂ for all NADH",
+     "ATP is broken down in the matrix"
+    ],
+    "why": [
+     "Correct: P/O ≈2.5, not 3.",
+     "Glycolysis yields a net 2 ATP.",
+     "In normoxia O₂ suffices.",
+     "ATP is exported to the cytosol, where it is used."
+    ],
+    "expl": "Guyton gives 38 as the theoretical maximum; modern measurements give 30–32."
+   }
+  },
+  {
+   "q": "Човек приема постоянно с 500 kcal/ден повече. Как се мени теглото за години?",
+   "opts": [
+    "Не се мени",
+    "Расте все по-бавно и спира при ново равновесие",
+    "Расте с еднаква скорост безкрай",
+    "Първо расте, после пада под изходното"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 7,
+   "why": [
+    "Излишъкът се складира.",
+    "Вярно: по-тежкото тяло харчи повече.",
+    "Разходът расте с теглото и настига приема.",
+    "Няма причина за спад при излишък."
+   ],
+   "expl": "Всеки kg добавя ≈10 kcal/ден ОО и разход за движение.",
+   "en": {
+    "q": "A person constantly eats 500 kcal/day more. How does weight change over years?",
+    "opts": [
+     "It does not change",
+     "It rises ever more slowly and stops at a new equilibrium",
+     "It rises at a constant rate forever",
+     "It rises, then falls below baseline"
+    ],
+    "why": [
+     "The surplus is stored.",
+     "Correct: a heavier body spends more.",
+     "Expenditure rises with weight and catches up.",
+     "Nothing makes it fall with a surplus."
+    ],
+    "expl": "Each kg adds ≈10 kcal/day of BMR plus activity cost."
+   }
+  },
+  {
+   "q": "V̇O₂ в покой е 250 mL/min при смесена храна (4,825 kcal/L). Колко е разходът за ден?",
+   "opts": [
+    "≈360 kcal",
+    "≈1740 kcal",
+    "≈2900 kcal",
+    "≈7200 kcal"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 1,
+   "why": [
+    "Това са литрите O₂, не килокалориите.",
+    "Вярно: 0,25 × 1440 = 360 L × 4,825.",
+    "Твърде много за покой.",
+    "Сбъркан множител."
+   ],
+   "expl": "Косвена калориметрия: разход = V̇O₂ × калориен еквивалент.",
+   "en": {
+    "q": "Resting V̇O₂ is 250 mL/min on a mixed diet (4.825 kcal/L). What is daily expenditure?",
+    "opts": [
+     "≈360 kcal",
+     "≈1740 kcal",
+     "≈2900 kcal",
+     "≈7200 kcal"
+    ],
+    "why": [
+     "These are litres of O₂, not kcal.",
+     "Correct: 0.25 × 1440 = 360 L × 4.825.",
+     "Too much for rest.",
+     "Wrong multiplier."
+    ],
+    "expl": "Indirect calorimetry: expenditure = V̇O₂ × caloric equivalent."
+   }
+  },
+  {
+   "q": "Жена на 34 г. отслабва 6 kg за 2 месеца при засилен апетит, с тахикардия и непоносимост към топлина. Какъв е механизмът?",
+   "opts": [
+    "Намален прием на храна",
+    "Повишена основна обмяна от тиреоидни хормони",
+    "Засилено складиране на гликоген",
+    "Намалено изтичане на H⁺ в митохондриите"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Апетитът е засилен.",
+    "Вярно: хипертиреоидизъм, ОО до +60–100 %.",
+    "Това не обяснява загубата.",
+    "Тиреоидните хормони го увеличават."
+   ],
+   "expl": "Повече митохондрии, по-висока Na⁺/K⁺-ATP-аза и изтичане — повече O₂ и топлина.",
+   "en": {
+    "q": "A 34-year-old woman loses 6 kg in 2 months despite increased appetite, with tachycardia and heat intolerance. What is the mechanism?",
+    "opts": [
+     "Reduced food intake",
+     "Increased BMR from thyroid hormones",
+     "Increased glycogen storage",
+     "Reduced mitochondrial H⁺ leak"
+    ],
+    "why": [
+     "Appetite is increased.",
+     "Correct: hyperthyroidism, BMR up to +60–100 %.",
+     "This does not explain the loss.",
+     "Thyroid hormones increase it."
+    ],
+    "expl": "More mitochondria, higher Na⁺/K⁺-ATPase activity and leak — more O₂ and heat."
+   }
+  },
+  {
+   "q": "Студент приема хапчета „за отслабване“ с 2,4-динитрофенол. Има температура 40 °C и тахипнея. Защо?",
+   "opts": [
+    "Блокира комплекс IV",
+    "Пренася H⁺ през вътрешната мембрана покрай ATP-синтазата",
+    "Потиска UCP1",
+    "Повишава P/O"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Тогава O₂ консумацията би паднала.",
+    "Вярно: химичен разпрягач — O₂ ↑, ATP ↓, топлина ↑.",
+    "DNP действа като UCP1, не я потиска.",
+    "P/O пада, не расте."
+   ],
+   "expl": "Веригата работи на максимум, но енергията се губи като топлина — опасна хипертермия.",
+   "en": {
+    "q": "A student takes 2,4-dinitrophenol 'slimming' pills. He has a 40 °C fever and tachypnoea. Why?",
+    "opts": [
+     "It blocks complex IV",
+     "It carries H⁺ across the inner membrane bypassing ATP synthase",
+     "It inhibits UCP1",
+     "It raises the P/O ratio"
+    ],
+    "why": [
+     "Then O₂ consumption would fall.",
+     "Correct: a chemical uncoupler — O₂ ↑, ATP ↓, heat ↑.",
+     "DNP acts like UCP1, it does not inhibit it.",
+     "P/O falls, it does not rise."
+    ],
+    "expl": "The chain runs at maximum but the energy is lost as heat — dangerous hyperthermia."
+   }
+  },
+  {
+   "q": "Дефицит от 550 kcal/ден. Колко е загубата на тегло през първата седмица (≈7700 kcal/kg)?",
+   "opts": [
+    "≈0,05 kg",
+    "≈0,5 kg",
+    "≈1,5 kg",
+    "≈3,9 kg"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 7,
+   "why": [
+    "Това е за ден, не за седмица.",
+    "Вярно: 550 × 7/7700.",
+    "Изисква дефицит ≈1650 kcal/ден.",
+    "Сбъркано деление."
+   ],
+   "expl": "После загубата се забавя, защото с теглото пада и разходът.",
+   "en": {
+    "q": "A deficit of 550 kcal/day. How much weight is lost in the first week (≈7700 kcal/kg)?",
+    "opts": [
+     "≈0.05 kg",
+     "≈0.5 kg",
+     "≈1.5 kg",
+     "≈3.9 kg"
+    ],
+    "why": [
+     "That is per day, not per week.",
+     "Correct: 550 × 7/7700.",
+     "Needs a deficit of ≈1650 kcal/day.",
+     "Wrong division."
+    ],
+    "expl": "Then loss slows, because expenditure falls with weight."
+   }
+  },
+  {
+   "q": "Новородено в хладна стая не трепери, но поддържа температурата си. Кой механизъм работи?",
+   "opts": [
+    "Треперене на скелетните мускули",
+    "Несъкратителна термогенеза в кафявата мастна тъкан чрез UCP1",
+    "Засилено изпотяване",
+    "Кожна вазодилатация"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Новороденото не трепери ефективно.",
+    "Вярно: β₃ → липолиза → UCP1.",
+    "Изпотяването отдава топлина.",
+    "Вазодилатацията губи топлина."
+   ],
+   "expl": "Кафявата мазнина е между лопатките и около големите съдове на новороденото.",
+   "en": {
+    "q": "A newborn in a cool room does not shiver but keeps its temperature. Which mechanism works?",
+    "opts": [
+     "Skeletal muscle shivering",
+     "Non-shivering thermogenesis in brown fat via UCP1",
+     "Increased sweating",
+     "Skin vasodilation"
+    ],
+    "why": [
+     "Newborns do not shiver effectively.",
+     "Correct: β₃ → lipolysis → UCP1.",
+     "Sweating loses heat.",
+     "Vasodilation loses heat."
+    ],
+    "expl": "Brown fat lies between the scapulae and around the great vessels of the newborn."
+   }
+  }
+ ],
+ "experiments": [
+  {
+   "q": "Пусни „Преяждане“ за година. Как расте теглото?",
+   "opts": [
+    "Равномерно",
+    "Все по-бавно",
+    "Не расте"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "over"
+   },
+   "expl": "Разходът расте с теглото и балансът намалява към нула.",
+   "en": {
+    "q": "Run 'Overeating' for a year. How does weight rise?",
+    "opts": [
+     "Linearly",
+     "Ever more slowly",
+     "It does not"
+    ],
+    "expl": "Expenditure rises with weight and the balance shrinks towards zero."
+   }
+  },
+  {
+   "q": "„Студ: кафява мазнина“. Какво става с оборота на ATP и с V̇O₂?",
+   "opts": [
+    "ATP същият, V̇O₂ и топлина ↑",
+    "ATP ↑, V̇O₂ същото",
+    "И двете ↓"
+   ],
+   "a": 0,
+   "set": {
+    "pre": "cold"
+   },
+   "expl": "UCP1 разпряга: за същия ATP трябват повече O₂ и гориво.",
+   "en": {
+    "q": "'Cold: brown fat'. What happens to ATP turnover and V̇O₂?",
+    "opts": [
+     "ATP unchanged, V̇O₂ and heat ↑",
+     "ATP ↑, V̇O₂ unchanged",
+     "Both ↓"
+    ],
+    "expl": "UCP1 uncouples: the same ATP needs more O₂ and fuel."
+   }
+  },
+  {
+   "q": "Свали въглехидратите до 0 %. Какво става с RQ и V̇O₂?",
+   "opts": [
+    "RQ 0,70, V̇O₂ леко ↑",
+    "RQ 1,0, V̇O₂ ↓",
+    "Нищо"
+   ],
+   "a": 0,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "carb": 0
+    }
+   },
+   "expl": "Мазнините дават ≈4,7 kcal/L O₂ срещу 5,0 за глюкоза — за същия разход трябва повече O₂.",
+   "en": {
+    "q": "Set carbohydrate to 0 %. What happens to RQ and V̇O₂?",
+    "opts": [
+     "RQ 0.70, V̇O₂ slightly ↑",
+     "RQ 1.0, V̇O₂ ↓",
+     "Nothing"
+    ],
+    "expl": "Fat yields ≈4.7 kcal/L O₂ vs 5.0 for glucose — the same expenditure needs more O₂."
+   }
+  },
+  {
+   "q": "„Хипертиреоидизъм“ при прием 3200 kcal. Какво става с теглото?",
+   "opts": [
+    "Расте",
+    "Пада въпреки повишения прием",
+    "Не се мени"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "hyper"
+   },
+   "expl": "ОО +50 % надвишава засиления прием.",
+   "en": {
+    "q": "'Hyperthyroidism' with 3200 kcal intake. What happens to weight?",
+    "opts": [
+     "It rises",
+     "It falls despite higher intake",
+     "No change"
+    ],
+    "expl": "BMR +50 % outweighs the increased intake."
+   }
+  }
+ ],
+ "terms": [
+  {
+   "t": "Основна обмяна",
+   "re": "основн[а-я]* обмян[а-я]*",
+   "d": "Разходът на енергия в покой, буден, на гладно и при комфортна температура; ≈65–70 kcal/h при 70 kg.",
+   "en": {
+    "t": "Basal metabolic rate",
+    "d": "Energy expenditure at rest, awake, fasting and at comfortable temperature; ≈65–70 kcal/h at 70 kg."
+   }
+  },
+  {
+   "t": "Термичен ефект на храната",
+   "re": "термич[а-я]* ефект[а-я]*|ТЕХ",
+   "d": "Разход за смилане, усвояване и складиране; ≈8–10 % от дневния разход, най-голям за белтъци.",
+   "en": {
+    "t": "Thermic effect of food",
+    "d": "Cost of digesting, absorbing and storing food; ≈8–10 % of daily expenditure, largest for protein."
+   }
+  },
+  {
+   "t": "Дихателен коефициент",
+   "re": "дихател[а-я]* коефициент[а-я]*|RQ",
+   "d": "V̇CO₂/V̇O₂: 1,0 за въглехидрати, 0,7 за мазнини, ≈0,82 за смесена храна.",
+   "en": {
+    "t": "Respiratory quotient",
+    "d": "V̇CO₂/V̇O₂: 1.0 for carbohydrate, 0.7 for fat, ≈0.82 for a mixed diet."
+   }
+  },
+  {
+   "t": "Калориен еквивалент на O₂",
+   "re": "калори[а-я]* еквивалент[а-я]*|енергий[а-я]* еквивалент[а-я]*",
+   "d": "Енергия на литър O₂: ≈4,825 kcal/L при смесена храна; основа на косвената калориметрия.",
+   "en": {
+    "t": "Caloric equivalent of O₂",
+    "d": "Energy per litre of O₂: ≈4.825 kcal/L on a mixed diet; the basis of indirect calorimetry."
+   }
+  },
+  {
+   "t": "Окислително фосфорилиране",
+   "re": "окислителн[а-я]* фосфорилиран[а-я]*",
+   "d": "Синтез на ATP в митохондриите, задвижван от H⁺ градиента, който създава дихателната верига.",
+   "en": {
+    "t": "Oxidative phosphorylation",
+    "d": "ATP synthesis in mitochondria driven by the H⁺ gradient built by the respiratory chain."
+   }
+  },
+  {
+   "t": "ATP-синтаза",
+   "re": "ATP-синтаз[а-я]*",
+   "d": "Ротационен ензим: потокът H⁺ върти ротора, главата F₁ свързва ADP с фосфат.",
+   "en": {
+    "t": "ATP synthase",
+    "d": "A rotary enzyme: H⁺ flow turns the rotor and the F₁ head joins ADP with phosphate."
+   }
+  },
+  {
+   "t": "Разпрягане (UCP1, термогенин)",
+   "re": "разпряга[а-я]*|разпрегн[а-я]*|термогенин[а-я]*|UCP1",
+   "d": "Връщане на H⁺ покрай ATP-синтазата; енергията става топлина. UCP1 в кафявата мастна тъкан.",
+   "en": {
+    "t": "Uncoupling (UCP1, thermogenin)",
+    "d": "H⁺ return bypassing ATP synthase; the energy becomes heat. UCP1 in brown adipose tissue."
+   }
+  },
+  {
+   "t": "Кафява мастна тъкан",
+   "re": "кафяв[а-я]* мастн[а-я]* тъкан[а-я]*|кафяв[а-я]* мазнин[а-я]*",
+   "d": "Мастна тъкан с много митохондрии и UCP1; несъкратителна термогенеза, особено при новородени.",
+   "en": {
+    "t": "Brown adipose tissue",
+    "d": "Fat tissue rich in mitochondria and UCP1; non-shivering thermogenesis, especially in newborns."
+   }
+  },
+  {
+   "t": "Енергиен баланс",
+   "re": "енергиен баланс[а-я]*|енергийн[а-я]* баланс[а-я]*",
+   "d": "Прием минус разход; положителният се складира (≈7700 kcal на kg тегло), отрицателният изчерпва запасите.",
+   "en": {
+    "t": "Energy balance",
+    "d": "Intake minus expenditure; a surplus is stored (≈7700 kcal per kg), a deficit draws on reserves."
+   }
+  },
+  {
+   "t": "Индекс на телесната маса",
+   "re": "индекс[а-я]* на телесната маса|ИТМ",
+   "d": "W/H² (kg/m²): 18,5–25 нормално, 25–30 наднормено, ≥30 затлъстяване.",
+   "en": {
+    "t": "Body mass index",
+    "d": "W/H² (kg/m²): 18.5–25 normal, 25–30 overweight, ≥30 obesity."
+   }
+  }
+ ]
+}
