@@ -26,7 +26,7 @@ body.play h1{font-size:clamp(32px,4.7vw,72px);margin:10px 0}
 </style>
 <body><canvas></canvas><div id="shade"></div>
 <style>
-body.hold #out{background:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4vh}body.hold #out>:not(div),body.hold header button{display:none}body.hold #again{background:#1b111be3}body.launch article{opacity:0!important}body.hold article{bottom:16%}body.hold #progress{display:none}
+body.hold #out{background:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4vh}body.hold #out>:not(div),body.hold header button{display:none}body.hold #again{background:#1b111be3}body.hold article{bottom:16%}body.hold #progress{display:none}
 #route{position:fixed;right:5%;top:19%;width:clamp(98px,12vw,180px);color:#fff3ec;filter:drop-shadow(0 2px 6px #160613);pointer-events:none}
 #route text{font:600 10px Commissioner;fill:#fff4f4;letter-spacing:1px}
 #route .trace{stroke:#fff8f8;stroke-width:3;fill:none;stroke-linecap:round}
@@ -86,7 +86,7 @@ let restart;
 $('#skip').onclick=end;
 function start(){
  if(done||!ready||playing)return;
- playing=true;document.body.className='play';$('#go').hidden=true;$('#pause').hidden=false;
+ playing=true;$('#go').hidden=true;$('#pause').hidden=false;
 }
 function toggle(){if(!playing||done)return;paused=!paused;$('#pause').textContent=paused?'Resume':'Pause'}
 $('#pause').onclick=toggle;
@@ -374,6 +374,30 @@ function exterior(f,zoom){
  fluid.visible=false;r.setRenderTarget(refraction);r.render(atlas,eye);
  fluid.visible=true;r.setRenderTarget(null);r.render(atlas,eye);
 }
+// The view changes location, not flow direction. Blend the two moving views
+// through the centre of the liquid, reusing the completed refraction pass.
+const dissolve=new T.Scene(),screen=new T.OrthographicCamera(-1,1,1,-1,0,1);
+const blend=new T.ShaderMaterial({
+ transparent:true,depthTest:false,depthWrite:false,
+ uniforms:{incoming:{value:refraction.texture},phase:{value:0},aspect:{value:1}},
+ vertexShader:`varying vec2 st;
+ void main(){st=uv; gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:`varying vec2 st;
+ uniform float phase,aspect;
+ uniform sampler2D incoming;
+ void main(){
+  vec2 p=st-.5;
+  float radius=length(p*vec2(aspect,1.))/length(vec2(aspect,1.));
+  float alpha=smoothstep(.56*radius,.72+.56*radius,phase);
+  gl_FragColor=vec4(texture2D(incoming,st).rgb,alpha);
+ }`
+});
+dissolve.add(new T.Mesh(new T.PlaneGeometry(2,2),blend));
+function enterFluid(phase){
+ r.setRenderTarget(refraction);r.render(scene,cam);r.setRenderTarget(null);
+ blend.uniforms.phase.value=phase;blend.uniforms.aspect.value=cam.aspect;
+ r.autoClear=false;r.render(dissolve,screen);r.autoClear=true;
+}
 function caption(k){
  if(sceneNo===k)return;sceneNo=k;
  $('article small').textContent=copy[k][0];$('article h1').innerHTML=copy[k][1];$('article p').textContent=copy[k][2];
@@ -402,8 +426,9 @@ function frame(now){
  const x=dx*.093+glance*.033,y=dy*.09+.025*cos(elapsed);
  axis(s,x-1.21*reservoir,y-.36*reservoir,cam.position);
  axis(s+1.07,x*.48+.11*dx+.15*widen*glance+1.76*reservoir,y*.46+.17*dy+.08*reservoir,aim);
- cam.fov=cam.aspect<1?87:74;
- cam.setViewOffset(innerWidth,innerHeight,cam.aspect<1?0:-.17*innerWidth*(1-smooth(travel)),cam.aspect<1?.13*innerHeight*(1-smooth(travel)):0,innerWidth,innerHeight);
+ const phase=(t-1.08)/1.44;
+ cam.fov=(cam.aspect<1?87:74)+(reduce?0:12*(1-smooth((t-1.08)/1.8)));
+ cam.updateProjectionMatrix();
  axis(s+.09,.08,.04,light.position);light.distance=3+4*widen+10*reservoir;
  light.intensity=1.05+.49*widen+.96*reservoir;
  axis(s+1.6+.26*glance,-.12,.14,fill.position);fill.intensity=.42+.39*widen+.67*reservoir;
@@ -411,16 +436,24 @@ function frame(now){
  glow.distance=3.6+reservoir*7;glow.intensity=.57+.38*widen+.73*reservoir;
  scene.fog.density=.40-.22*widen-.315*reservoir;
  locate(s);
- const outside=t<1.25||t>=16.95;
- document.body.classList.toggle("launch",playing&&t<1.25);
- const cut=Math.min(abs(t-1.25),abs(t-16.95));
- const fade=smooth(cut*2.35);
- $('canvas').style.opacity=fade;$('#route').style.opacity=outside?0:fade;
- $('article').style.opacity=outside?fade:Math.min(fade,...times.map(n=>smooth(abs(travel-n)*4)));
+ const last=t>=16.95;
+ const fade=smooth(abs(t-16.95)*2.35);
+ const reveal=smooth((t-2.10)/.52);
+ document.body.classList.toggle('play',playing&&t>=1.25);
+ $('canvas').style.opacity=fade;
+ $('#route').style.opacity=last?0:fade*reveal;
+ $('article').style.opacity=t<1.25?1-smooth(t/.46):last?fade:
+  Math.min(fade,reveal,...times.map(n=>smooth(abs(travel-n)*4)));
  $('#progress').style.transform='scaleX('+t/duration+')';
- if(outside){
-  exterior(smooth((t-17.45)/3.85),reduce?0:t<1.25?smooth(t/1.26):1-smooth((t-16.95)/.85));
- }else{cam.lookAt(aim);r.render(scene,cam);}
+ cam.lookAt(aim);
+ if(last){
+  exterior(smooth((t-17.45)/3.85),reduce?0:1-smooth((t-16.95)/.85));
+ }else if(phase<1){
+  // Ease camera distance logarithmically to avoid a speed spike near the wall.
+  const approach=smooth(t/2.65);
+  exterior(0,reduce?0:(1-pow(.16,approach))/.84);
+  if(phase>0)enterFluid(phase);
+ }else r.render(scene,cam);
  if(!ready){ready=true;$('#pre').style.opacity=0;notify('ready')}
  raf=requestAnimationFrame(frame);
 }
