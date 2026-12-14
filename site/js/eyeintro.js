@@ -10,7 +10,8 @@ if(window.__introPick!=="eye")return;
 const ov=document.getElementById("hxo");if(!ov)return;window.__hxo=true;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const MOBILE=matchMedia("(max-width: 700px)").matches;
-const LOW=(typeof LOWGPU!=="undefined"&&LOWGPU)||MOBILE;
+const TOUCH=(navigator.maxTouchPoints||0)>1||matchMedia("(pointer: coarse)").matches;
+const LOW=(typeof LOWGPU!=="undefined"&&LOWGPU)||MOBILE||TOUCH;
 const THREE_URL="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 const ROOM_URL="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js";
 const addScript=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
@@ -86,7 +87,7 @@ const css=`
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 ov.lang="en";
-ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="flash" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 60% at 50% 50%,#fff 0%,rgba(226,236,255,.96) 38%,rgba(178,200,255,.75) 72%,rgba(140,160,235,.5) 100%)"></div><div class="vig"></div>
+ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="flash" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity;background:radial-gradient(60% 60% at 50% 50%,#fff 0%,rgba(226,236,255,.96) 38%,rgba(178,200,255,.75) 72%,rgba(140,160,235,.5) 100%)"></div><div class="vig"></div>
  <div class="pre">Preparing the eye…</div>
  <div class="side l"></div><div class="side r"></div>
  <div class="mon"><canvas aria-hidden="true"></canvas><span class="lab">ECG · II · 25 mm/s</span></div>
@@ -456,15 +457,21 @@ function step(n){
   if(tr){
     tr.k=Math.min(1,tr.k+dt/(tr.d||TD));LTS[tr.a]+=dt;LTS[tr.b]+=dt;
     const e=S(tr.k);
-    const thru=dive&&tr.b<=3;   /* гмуркане: минаваме ПРЕЗ слоя — ускоряваме към него, кратко просветване, после сме от другата страна */
+    const thru=dive&&tr.b<=3;
+    if(dive&&tr.a===3){renderStage(tr.b,dt,RM?1:1/(1+.35*(1-e)),null);if(tr.k>=1){tr=null;arrive()}}   /* под светлината вече рисуваме само мозъка */
+    else if(thru){ /* една сцена на кадър: влитаме в слоя → светъл пробив → вече сме от другата страна (без двоен рендер) */
+      const a=tr.k<.5;
+      if(a)renderStage(tr.a,dt,1+2.4*Math.pow(tr.k*2,2.2),null);else renderStage(tr.b,dt,1/(1+.45*(1-S((tr.k-.5)*2))),null);
+      if(tr.k>=1){tr=null;arrive()}
+    }else{   /* гмуркане: минаваме ПРЕЗ слоя — ускоряваме към него, кратко просветване, после сме от другата страна */
     renderStage(tr.b,dt,RM?1:thru?1/(1+.8*(1-S((tr.k-.3)/.7))):1/(1+.55*(1-e)),null);   /* входящият: отдалеч → на място */
     renderStage(tr.a,0,RM?1:thru?1+3.2*tr.k*tr.k*tr.k:1+1.6*S(tr.k*1.15),rt);          /* изходящият: „влитаме“ в него */
     quad.material.opacity=thru?1-S((tr.k-.38)/.3):1-S((tr.k-.12)/.7);
     R.setRenderTarget(null);R.autoClear=false;R.render(quadS,quadC);R.autoClear=true;
-    if(tr.k>=1){tr=null;arrive()}
+    if(tr.k>=1){tr=null;arrive()}}
   }else{LTS[cur]+=dt;renderStage(cur,dt,1,null)}
   if(dive){if(!flash)flash=$(".flash");let f=0;
-    if(tr&&tr.a===3)f=.96*(1-S(tr.k/.8));else if(tr&&tr.b<=3)f=.32*Math.exp(-Math.pow((tr.k-.52)/.13,2));else if(!tr&&cur===3||tr&&tr.b===3)f=.96*S((LTS[3]-TDF-FLY*.4)/(FLY*.6));
+    if(tr&&tr.a===3)f=.96*(1-S(tr.k/.8));else if(tr&&tr.b<=3)f=.9*Math.exp(-Math.pow((tr.k-.5)/.11,2));else if(!tr&&cur===3||tr&&tr.b===3)f=.96*S((LTS[3]-TDF-FLY*.4)/(FLY*.6));
     f=Math.round(f*100)/100;if(f!==flv){flv=f;flash.style.opacity=f}}
   if(ov.classList.contains("ecg"))ecDraw(dt);
 }
