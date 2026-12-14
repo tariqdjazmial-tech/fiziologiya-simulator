@@ -292,6 +292,7 @@ const gl=[
 const TT=L("Моторика на храносмилателния тракт — PhysioNova","Motility of the gastrointestinal tract — PhysioNova");
 const fixTitle=()=>{if(document.title===TT&&T_(book.title)!==book.title)document.title=EN[TT]};
 try{const te=document.querySelector("title");if(te&&window.MutationObserver)new MutationObserver(fixTitle).observe(te,{childList:true,characterData:true,subtree:true})}catch(e){}
+if(typeof STAGES!=="undefined")delete STAGES[ID];   // един 3D прозорец: новата сцена (w3gimot) заменя стария органен изглед stgGM
 zRegister(ID,{name:L("Моторика на ХТ","GI motility"),view,book,tests,exp:EXP,gl,en:EN});
 fixTitle();
 })();

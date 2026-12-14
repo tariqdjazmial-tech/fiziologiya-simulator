@@ -131,7 +131,7 @@
   const LEGS = [["icc", "neu", "vm", "ca", "cl", "ano", "lay"], ["ach", "na", "ca", "rec", "cmk", "fil", "memN"], ["no", "vip", "ne", "k", "ca", "relP", "memN"],
     ["chy", "ach", "nov", "neu", "wallT"], ["organ", "chy"], ["organ", "chy", "cck", "sec", "nerve"], ["gut", "chy", "mot"]];
   const sw = (c, sh) => (Array.isArray(c) ? c : [c]).map(x => `<i class="${sh || "dot"}" style="background:${x}"></i>`).join("");
-  Object.keys(LR).forEach(k => { const [c, bg, sh] = LR[k], i = sw(c, sh); EN[i + bg] = i + EN[bg]; });
+  Object.keys(LR).forEach(k => { const [c, bg, sh] = LR[k], i = sw(c, sh), i1 = sw(Array.isArray(c) ? c[0] : c, sh); EN[i + bg] = i + EN[bg]; EN[i1 + bg] = i1 + EN[bg]; });   // и с една мостра (първоначалната легенда на stageViewer)
 
   // ---------- MOCK (spec.json → mock) + бавна вариация със същите имена ----------
   const MOCKV = { V: 510.9, tm: 34.13, ph: 2.275, ten: 0.4238, Vm: -36.43, sq: 0, t: 45.5, spk: 4.627, rate: 2.163, gs: 0.4637, f: 3, Tsw: 20, st: 5.109, Vb: -47.29, Vpk: -36.29, Vmin: -58.29, over: 3.709, spikeOn: 1, spkHz: 1.4,
