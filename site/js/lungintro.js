@@ -101,6 +101,7 @@ ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="vig"></
  <button class="skip" type="button">Skip</button>
  <div class="cr">Models: patient — <a href="http://www.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a>, CC0 · organs — <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener">BodyParts3D</a>, © DBCLS, CC BY-SA 2.1 JP</div>`;
 const $=s=>ov.querySelector(s);
+const HX=window.HXC;if(HX)HX.overlay(ov);
 
 const TXT={
  exam:[["Respiratory system","Listen before you look","Auscultation: the oldest window into the lungs."],["For medical students","Every breath, explained","Mechanics, gas exchange and control — with live simulations."]],
@@ -201,7 +202,7 @@ function build(patG,ORG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
   /* стая: под, стена, кушетка, стол */
   const floorT=canvasTex(512,512,(g,w,h)=>{noiseFill(g,w,h,"#3a3d43",14);g.strokeStyle="rgba(0,0,0,.25)";for(let i=0;i<w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}},[8,8]);
   const floor=new T.Mesh(new T.PlaneGeometry(14,14),new T.MeshStandardMaterial({map:floorT,roughness:.55,envMapIntensity:.4}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
-  const wall=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshStandardMaterial({color:0x2e3238,roughness:.9,envMapIntensity:.2}));wall.position.set(0,2.5,-1.6);wall.receiveShadow=true;S.add(wall);
+  const wall=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshStandardMaterial({color:HX?0x8d939b:0x2e3238,map:HX?HX.backdrop(T,{top:"#2c3036",bot:"#121417",x:.5,y:.62,r:.42,glow:"rgba(160,168,180,.40)",glow2:"rgba(90,96,108,.16)"}):null,roughness:.9,envMapIntensity:.2}));wall.position.set(0,2.5,-1.6);wall.receiveShadow=true;S.add(wall);
   const couch=new T.Group();{const cm=new T.MeshPhysicalMaterial({color:0x2b3b4e,roughness:.45,clearcoat:.4});const top=new T.Mesh(new T.BoxGeometry(1.9,.12,.7),cm);top.position.y=.66;couch.add(top);
     const paper=new T.Mesh(new T.BoxGeometry(1.9,.004,.5),new T.MeshStandardMaterial({color:0xf2f2ee,roughness:.9}));paper.position.y=.722;couch.add(paper);
     const leg=new T.MeshStandardMaterial({color:0xb9bec5,metalness:.9,roughness:.25});[[-.85,-.28],[.85,-.28],[-.85,.28],[.85,.28]].forEach(([x,z])=>{const l=new T.Mesh(new T.CylinderGeometry(.02,.02,.6,12),leg);l.position.set(x,.3,z);couch.add(l)});
@@ -264,15 +265,15 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
         .replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n{float fr=pow(1.0-clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0),2.4);totalEmissiveRadiance+=uRim*fr*uRimI;float r=distance(vWp,uCar);totalEmissiveRadiance+=vec3(.55,.75,1.)*uBr*exp(-pow((r-uBr*.13)*40.,2.))*1.4;}")};
     m.customProgramCacheKey=()=>"tis"+(o.k||"");return m};
   const M={
-    lungs:tissue({k:"lu",c:0xe08a86,c2:0xb85a5e,sp:0x3a2a30,spk:.55,sc:70,r:.38,cc:.75,rim:0xffe0dc,rimI:.7,env:.7}),
-    airway:tissue({k:"aw",c:0xf0e2d4,c2:0xd9c2ae,sc:120,r:.4,cc:.5,rim:0xffffff,rimI:.35,dw:1}),
-    bronch:tissue({k:"br",c:0xf3e5d8,c2:0xe2c9b6,sc:160,r:.4,cc:.5,rim:0xffffff,rimI:.35,dw:1}),
-    heart:tissue({k:"he",c:0x9c2a2e,c2:0x6e1a20,sp:0xe8d0a0,spk:.25,sc:45,r:.32,cc:.85,rim:0xff8a90,rimI:.45,dw:1}),
+    lungs:tissue({k:"lu",c:0xe08a86,c2:0xb85a5e,sp:0x3a2a30,spk:.55,sc:70,r:.38,cc:.75,rim:0xffe0dc,rimI:.36,env:.7}),
+    airway:tissue({k:"aw",c:0xe4e1ea,c2:0xc6c0d0,sc:120,r:.4,cc:.5,rim:0xffffff,rimI:.35,dw:1}),
+    bronch:tissue({k:"br",c:0xe8e5ee,c2:0xcdc6d6,sc:160,r:.4,cc:.5,rim:0xffffff,rimI:.35,dw:1}),
+    heart:tissue({k:"he",c:0x9c2a2e,c2:0x6e1a20,sp:0xd8b8c0,spk:.25,sc:45,r:.32,cc:.85,rim:0xff8a90,rimI:.45,dw:1}),
     aorta:tissue({k:"ao",c:0xc0393c,c2:0xa52a30,sc:60,r:.3,cc:.8,rim:0xff9aa0,rimI:.4,dw:1}),
     partery:tissue({k:"pa",c:0x3f5ea8,c2:0x2e4688,sc:80,r:.32,cc:.8,rim:0x9ab8ff,rimI:.4,dw:1}),
     pvein:tissue({k:"pv",c:0xb43a48,c2:0x8e2a36,sc:80,r:.32,cc:.8,rim:0xff9aa8,rimI:.4,dw:1}),
     diaph:tissue({k:"di",c:0x9a4a42,c2:0x7a3630,sc:50,r:.5,cc:.4,rim:0xffb0a0,rimI:.3,ds:1}),
-    bone:tissue({k:"bo",c:0xe9dcc2,c2:0xcdbb98,sc:90,r:.62,cc:.15,rim:0xfff4e0,rimI:.35,env:.35}),
+    bone:tissue({k:"bo",c:0xd6d1d0,c2:0xb5adab,sc:90,r:.62,cc:.15,rim:0xffffff,rimI:.35,env:.35}),
     cart:tissue({k:"ca",c:0xd6e2e4,c2:0xbfd0d4,sc:90,r:.35,cc:.6,rim:0xffffff,rimI:.5})};
   const NAMES=["lungs","airway","bronch","heart","aorta","partery","pvein","diaph","bone","cart"],OP={lungs:.72,airway:1,bronch:1,heart:1,aorta:1,partery:.95,pvein:.95,diaph:.5,bone:.34,cart:.22};
   const ORD={bronch:1,airway:1,partery:2,pvein:2,heart:2,aorta:2,bone:3,diaph:4,cart:5,lungs:6};
@@ -282,9 +283,9 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
   const heartPiv=V(.02,.5,.03);if(ORGS.heart){ORGS.heart.geometry.translate(-heartPiv.x,-heartPiv.y,-heartPiv.z);ORGS.heart.position.copy(heartPiv)}
   /* ---- стетоскоп: слушалка (диафрагма + камбанка) и тръба нагоре ---- */
   let tt=0;const steth=new T.Group();S.add(steth);
-  const chrome=new T.MeshStandardMaterial({color:0xd4d8de,metalness:1,roughness:.18,envMapIntensity:1.2,transparent:true});const tubeM=new T.MeshPhysicalMaterial({color:0x15171b,roughness:.35,clearcoat:.8,transparent:true});
+  const chrome=new T.MeshStandardMaterial({color:0xa3a9b1,metalness:1,roughness:.36,envMapIntensity:.6,transparent:true});const tubeM=new T.MeshPhysicalMaterial({color:0x121316,roughness:.5,clearcoat:.35,clearcoatRoughness:.4,envMapIntensity:.3,transparent:true});
   {const ring=new T.Mesh(new T.CylinderGeometry(.024,.024,.011,48),chrome);ring.rotation.x=Math.PI/2;steth.add(ring);
-    const dia=new T.Mesh(new T.CylinderGeometry(.021,.021,.002,48),new T.MeshPhysicalMaterial({color:0x111215,roughness:.25,clearcoat:1,transparent:true}));dia.rotation.x=Math.PI/2;dia.position.z=.0058;steth.add(dia);
+    const dia=new T.Mesh(new T.CylinderGeometry(.021,.021,.002,48),new T.MeshPhysicalMaterial({color:0x111215,roughness:.25,clearcoat:1,transparent:true}));dia.rotation.x=Math.PI/2;dia.position.z=.0058;steth.add(dia);const rub=new T.Mesh(new T.TorusGeometry(.0242,.0036,14,64),tubeM);rub.position.z=.0035;steth.add(rub);
     const stem=new T.Mesh(new T.CylinderGeometry(.0045,.0045,.03,16),chrome);stem.position.set(0,-.022,-.004);steth.add(stem);const bell=new T.Mesh(new T.SphereGeometry(.011,24,16),chrome);bell.position.set(0,.0,-.012);bell.scale.set(1,1,.6);steth.add(bell)}
   steth.traverse(o=>{if(o.isMesh)o.castShadow=true});
   const tube=new T.Mesh(new T.BufferGeometry(),tubeM);tube.castShadow=true;S.add(tube);
@@ -302,6 +303,12 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
   const key=new T.SpotLight(0xfff1e4,3,8,.55,.6,1.2);key.position.set(-1.3,2.4,2.2);key.target.position.set(0,1,0);key.castShadow=true;key.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);key.shadow.bias=-.0002;key.shadow.radius=4;S.add(key,key.target);
   const rimL=new T.DirectionalLight(0xffd5dc,1.1);rimL.position.set(1.5,2,-2);S.add(rimL);const fill=new T.DirectionalLight(0xcfe0ff,.45);fill.position.set(2.5,1.4,2);S.add(fill);
   const hemi=new T.HemisphereLight(0xffffff,0x1a1b1e,.35);S.add(hemi);
+  let dust=null,CO=null;if(HX){dust=HX.dust(T,chestPt.clone().add(V(-.1,.12,.35)),V(.9,.7,.6),150,0xffffff,.0045,.5);S.add(dust);
+    const anc=(m,f)=>{if(!m)return null;m.geometry.computeBoundingBox();const b=m.geometry.boundingBox,p=b.getCenter(V(0,0,0));f(p,b);return p};
+    const aw=anc(ORGS.airway,(p,b)=>{p.y=b.max.y-(b.max.y-b.min.y)*.25}),pa=anc(ORGS.partery,()=>{});
+    const it=[];if(aw)it.push({t:"Airways",s:"150 mL dead space",dx:-160,dy:-60,get:v=>ORGS.airway.localToWorld(v.copy(aw))});
+    if(pa)it.push({t:"Pulmonary artery",s:"25 / 8 mmHg",dx:180,dy:-150,noMob:true,get:v=>ORGS.partery.localToWorld(v.copy(pa))});
+    if(it.length)CO=HX.callouts(ov,T,it)}
   const inner=new T.PointLight(0xff9aa6,0,1.2,2);inner.position.set(0,OY+CY+.05,CZ+.3);S.add(inner);
 
   function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?42:34;cam.updateProjectionMatrix()}
@@ -319,7 +326,7 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
   function touch(){if(touched)return;touched=1;phase="dive";diveT=0;heard=true;setC("hinted",false);setC("listen",false);
     const v=chestPt.clone().project(cam);flashEl.style.setProperty("--fx",((v.x+1)/2*100).toFixed(1)+"%");flashEl.style.setProperty("--fy",((1-v.y)/2*100).toFixed(1)+"%");
     if(!AC&&!sndMuted)audioInit().then(()=>setSound(true)).catch(()=>{})}
-  function frame(n){if(ended)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000);last=n;tt+=dt;
+  function frame(n){if(ended)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000);last=n;tt+=dt;if(window.__lxT!=null){tt=window.__lxT;window.__lxT=null}
     const b=breath(tt);
     /* гърдите и раменете се повдигат при вдишване */
     if(body){body.scale.set(1+.006*b,1+.004*b,1+.014*b);hairShells.forEach(h=>h.scale.copy(body.scale))}
@@ -340,7 +347,7 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
       lungAlpha=sm(.7,2.5,d);NAMES.forEach(n=>{M[n].opacity=OP[n]*lungAlpha;if(M[n].depthWrite!==undefined&&OP[n]>=.9)M[n].depthWrite=lungAlpha>.9});
       inner.intensity=1.6*lungAlpha;
       const k=sm(.6,2.6,d);S.background.lerpColors(BG0,BG1,k);S.fog.color.copy(S.background);S.fog.near=lerp(4,.5,k);S.fog.far=lerp(9,1.6,k);hemi.intensity=lerp(.35,.18,k);
-      if(d>1.4){setText("lungs");setC("ecg")}
+      if(d>1.4){setText("lungs");setC("ecg")}if(CO){CO.show(0,d>2.6);CO.show(1,d>3.3)}
       if(d>DIVE+.6&&phase==="dive"){phase="hold2";$(".hint em").textContent="Scroll to enter";setC("hinted")}}
     /* въздух: навътре при вдишване, навън при издишване */
     /* лицето остава извън кадър: ако върхът на носа влиза в изгледа, камерата се накланя надолу */
@@ -348,6 +355,7 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
      const yAt=a=>{cam.quaternion.copy(q0);cam.rotateX(-a);cam.updateMatrixWorld();q.copy(nose).project(cam);return q.z>1?9:q.y};
      if(yAt(0)<1.06){let lo=0,hi=.7;for(let k=0;k<18;k++){const m=(lo+hi)/2;if(yAt(m)<1.06)lo=m;else hi=m}cam.quaternion.copy(q0);cam.rotateX(-hi)}else cam.quaternion.copy(q0);cam.updateMatrixWorld()}
     soundFrame(tt);if(ov.classList.contains("ecg")){ecDraw(dt);rrEl.textContent=String(Math.round(60/BP))}
+    if(dust)dust.userData.tick(dt);if(CO)CO.update(cam,dt);
     R.render(S,cam)}
   raf=requestAnimationFrame(frame);
   window.__lxSeek=d=>{if(d<0){progT=Math.min(1,-d);return}if(!touched)touch();diveT=d};
