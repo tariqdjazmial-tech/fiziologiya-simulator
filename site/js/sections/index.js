@@ -10,7 +10,8 @@
    За тестове: window.__SECTIONS_EXTRA=[…] зарежда допълнителни файлове; window.__sectionsReady (Promise) се изпълнява, когато всички файлове са заредени. */
 window.PHYS_SECTIONS = [
   "s1-kit", // общ 3D комплект за раздел I (само window.S1K, не регистрира тема) — винаги първи
-  "ghk-3d", "ghk", "ap-3d", "ap", "channels",
+  "stg-extras", // цветове и мерни единици върху старите сцени STG_AP / STG_CH
+  "ghk-3d", "ghk", "ap", "channels",
   "cardio-3d", "cardio",
   "ecg-3d", "ecg", "ecg-read",
   "coronary-3d", "coronary",
