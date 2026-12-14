@@ -7998,6 +7998,8 @@ function lessonParts(mn,v){const tp=$("#tab_tst",mn),gp=$("#tab_gl",mn);
 /* MK.SW: за кои 3D прозорци (id на .v3d) превключвателят наистина сменя нещо — измерено в двата режима (сцени, геометрия);
    [] = в темата няма полза от него. Тема, която я няма тук, ползва старото правило (има заявена PDB структура). */
 MK.SW={"ghk":["stgGHK"],"ap":["stgAP"],"transport":["stgTR"],"nka":["stgNKA"],"synapse":["stgNMJ"],"elecsyn":["stgES"],"skeletal":["w3"],"chemsyn":["stgCS","stgIM"],"xb":["w3"],"smooth":["stgSM"],"bgroups":["r3w1","r3w2"],"erythro":["stgFe"],"cardio":[],"ecg":["w3ecg"],"cardap":["stgMyo"],"coronary":[],"shock":["w3shock"],"lungmech":["w3lungmech"],"gasx":["w3gasx"],"respreg":["w3respreg"],"gfr":["w3gfr"],"tubule":["w3tubule"],"acidbase":["stgAB"],"gimot":["stgGM","stgSMC"],"energy":["stgMito"],"gisec":["stgGC","stgGS"],"thermo":["stgTh"],"hpaxis":["stgThy"],"glucose":["stgGlu"],"calcium":["stgCa"],"adrenal":["stgAdr"],"receptor":["stgRec"],"senses":["stgSens"],"reflex":["stgRef"],"eeg":["stgEeg"],"ans":["stgAns"]};
+/* 12.2026, по желание на потребителя: превключвателят остава само в раздел I и в подобните мембранни/молекулни сцени; във всички останали теми 3D е винаги „Реалистичен“ (route() задава MK.real) */
+MK.SWT=["ghk","ap","neuron3d","channels","transport","nka","synapse","chemsyn","elecsyn","skeletal","xb","smooth","erythro","cardap","gimot","gisec","calcium","adrenal","receptor","senses","reflex","ans","eeg"];
 /* превключвател „Реалистичен | Опростен“ в самия 3D изглед — само там, където има истински модели (структури от PDB);
    изборът се пази, изгледът се построява наново и страницата се връща на същия модел */
 (function(){const st=document.createElement("style");st.textContent=`.mdl-sw{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.12)}
@@ -8005,7 +8007,7 @@ MK.SW={"ghk":["stgGHK"],"ap":["stgAP"],"transport":["stgTR"],"nka":["stgNKA"],"s
 .mdl-sw button.on{background:#1f2329;color:#fff}.mdl-sw button:focus-visible{outline:2px solid #C8102E;outline-offset:1px}
 @media (max-width:600px){.mdl-sw button{padding:6px 9px;font-size:11px}}`;document.head.appendChild(st);
   const L=()=>window.PHYS_LANG==="en"?["Realistic","Simplified","3D model"]:["Реалистичен","Опростен","3D модел"];
-  const add=v=>{const K=(MK.SW||{})[curView];if(K?!K.includes(v.id):MK.usedView!==curView)return;const ph=matchMedia("(max-width:600px)").matches;if(ph?(v.nextElementSibling&&v.nextElementSibling.classList.contains("mdl-sw")):v.querySelector(".mdl-sw"))return;const t=L(),d=document.createElement("div");d.className="mdl-sw";d.setAttribute("role","group");d.setAttribute("aria-label",t[2]);
+  const add=v=>{if(!(MK.SWT||[]).includes(curView))return;const K=(MK.SW||{})[curView];if(K?!K.includes(v.id):MK.usedView!==curView)return;const ph=matchMedia("(max-width:600px)").matches;if(ph?(v.nextElementSibling&&v.nextElementSibling.classList.contains("mdl-sw")):v.querySelector(".mdl-sw"))return;const t=L(),d=document.createElement("div");d.className="mdl-sw";d.setAttribute("role","group");d.setAttribute("aria-label",t[2]);
     [["real",t[0]],["simple",t[1]]].forEach(([m,tx])=>{const b=document.createElement("button");b.type="button";b.textContent=tx;const on=(m==="real")===MK.real;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));
       b.onclick=e=>{e.stopPropagation();if(on)return;const all=[...document.querySelectorAll("#main .v3d")],k=all.indexOf(v);MK.real=m==="real";try{localStorage.setItem("fizsim_models",m)}catch(x){}
         route();setTimeout(()=>{const w=document.querySelectorAll("#main .v3d")[k];if(w)w.scrollIntoView({block:"center"})},350)};d.appendChild(b)});if(ph){d.classList.add("out");v.after(d)}else v.appendChild(d)};
@@ -8048,7 +8050,7 @@ function route(){
   if(window.__cleanups){window.__cleanups.forEach(f=>{try{f()}catch(e){}});window.__cleanups=[]}
   window.__subScroll=null;
   const pp=$("#pop");if(pp)pp.style.display="none";
-  const sameV=curView===v;store.set("last",v);curView=v;buildNav(v);
+  const sameV=curView===v;store.set("last",v);curView=v;MK.real=!(MK.SWT||[]).includes(v)||(()=>{try{return localStorage.getItem("fizsim_models")!=="simple"}catch(e){return true}})();buildNav(v);
   const it=READY.find(i=>i.id===v);
   $("#crumb").style.visibility=v==="home"?"hidden":"";$("#crumb .s").textContent=it?`${it.sec.id}. ${it.sec.name}`:"PhysioNova";$("#crumb .t").textContent=it?it.t:v==="test"?"Тест по всички теми":v==="glossary"?"Речник на термините":v==="about"?"За приложението":"Всички теми";
   document.querySelectorAll(".quick a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
