@@ -36,6 +36,9 @@
     card.appendChild(wrap);
     return wrap;
   }
+  /* на iPad едрото 3D платно с touch-action:none улавя плъзгането и спира скрола на страницата;
+     тук орбитата не е нужна (моделите се анимират сами) → платното пропуска вертикалния скрол */
+  function scrollSafe(G) { try { const cv = G && G.cv; if (!cv) return; cv.style.touchAction = "pan-y"; cv.style.pointerEvents = "none"; } catch (e) { } }
   const statRow = (card) => { const d = el("div", "stats"); d.style.marginTop = "10px"; card.appendChild(d); return d; };
   function statsHTML2(a) { return a.map(x => `<div class="stat"><div class="k">${x[0]}</div><div class="v" style="font-size:16px">${x[2] ? `<span style="color:${x[2]}">${x[1]}</span>` : x[1]}</div></div>`).join(""); }
 
@@ -89,6 +92,7 @@
     // 3D сърце от ЕКГ темата
     const ctrl = window.mk3DView("#" + w3.id, () => {
       const G = window.make3D(w3, { r: 4.4, th: 0.5, phi: 1.25, target: [0, 0.1, 0], hq: true });
+      scrollSafe(G);
       const msg = el("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)";
       msg.textContent = EN("Зареждане на сърцето…", "Loading the heart…"); w3.appendChild(msg);
       const ctx = { G, H: null, tS: 0, beatT: -9, phase: 0, es: 0 };
@@ -173,6 +177,7 @@
     // 3D: реалистичен бъбрек (ORG), бавно се върти; струята отдолу е число
     const ctrl = window.mk3DView("#" + w3.id, () => {
       const G = window.make3D(w3, { r: 3.4, th: 0.5, phi: 1.3, target: [0, 0, 0], hq: true });
+      scrollSafe(G);
       const msg = el("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)";
       msg.textContent = EN("Зареждане на бъбрека…", "Loading the kidney…"); w3.appendChild(msg);
       const ctx = { G, kidney: null, drops: null, tS: 0, acc: 0 };
