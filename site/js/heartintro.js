@@ -101,7 +101,6 @@ ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="vig"></
  <button class="skip" type="button">${L("Пропусни","Skip")}</button>
  <div class="cr">${L("Модел","Model")}: <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noopener">Realistic Human Heart</a> · neshallads · CC BY 4.0</div>`;
 const $=s=>ov.querySelector(s);
-const HX=window.HXC;if(HX)HX.overlay(ov);
 
 /* ---------- звук: сърдечни тонове S1 („lub“) и S2 („dub“), синтезирани с Web Audio ----------
    Браузърите пускат звук само след докосване, клик или клавиш, затова контекстът се създава при първия такъв жест. */
@@ -167,11 +166,11 @@ function canvasTex(w,h,draw,rep){const c=document.createElement("canvas");c.widt
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function blood(g,x,y,r,a){for(let k=0;k<7;k++){const rx=x+rnd(-r,r)*.6,ry=y+rnd(-r,r)*.6,rr=r*rnd(.25,.7);const gr=g.createRadialGradient(rx,ry,0,rx,ry,rr);gr.addColorStop(0,`rgba(92,8,12,${a})`);gr.addColorStop(.6,`rgba(120,14,18,${a*.75})`);gr.addColorStop(1,"rgba(120,14,18,0)");g.fillStyle=gr;g.beginPath();g.ellipse(rx,ry,rr,rr*rnd(.6,1),rnd(0,3),0,7);g.fill()}}
 
-function build(gl){const T=THREE,V0=(x,y,z)=>new T.Vector3(x,y,z);
+function build(gl){const T=THREE;
   const cv=$("canvas.gl");
   R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(MOBILE?1.5:1.75,devicePixelRatio||1));
-  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.88;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
-  const sc=new T.Scene();sc.background=HX?HX.backdrop(T,{top:"#1c1e23",bot:"#0a0b0d",y:.32,r:.6,glow:"rgba(150,158,170,.30)",warm:[.5,.2,.35,"rgba(200,16,46,.07)"]}):new T.Color(0x0e0f11);sc.fog=new T.Fog(0x121418,9,19);
+  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  const sc=new T.Scene();sc.background=new T.Color(0x0e0f11);
   if(T.RoomEnvironment){const pm=new T.PMREMGenerator(R);sc.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture}
   const cam=new T.PerspectiveCamera(38,1,.05,80);
 
@@ -180,7 +179,7 @@ function build(gl){const T=THREE,V0=(x,y,z)=>new T.Vector3(x,y,z);
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,n=(Math.random()-.5)*22+((x%4<2)!==(y%4<2)?6:-6);d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0)},[10,7]);
   weave.encoding=T.sRGBEncoding;
   const bump=canvasTex(256,256,(g,w,h)=>{const id=g.createImageData(w,h),d=id.data;for(let i=0;i<d.length;i+=4){const v=128+(Math.random()-.5)*90;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}g.putImageData(id,0,0)},[40,28]);
-  const dg=new T.PlaneGeometry(30,22,300,220);{const P=dg.attributes.position;const folds=[[.3,1.2,-2.5,.22],[1.1,.4,3.2,.18],[-.6,1,1.5,.14],[2.2,-.3,-4,.2],[.9,.9,0,.06]];
+  const dg=new T.PlaneGeometry(16,11,220,150);{const P=dg.attributes.position;const folds=[[.3,1.2,-2.5,.22],[1.1,.4,3.2,.18],[-.6,1,1.5,.14],[2.2,-.3,-4,.2],[.9,.9,0,.06]];
     for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);let z=0;
       folds.forEach(([a,b,c,amp])=>{const dd=(a*x+b*y+c)/Math.hypot(a,b);z+=amp*Math.exp(-dd*dd*1.6)*(1+.3*Math.sin(x*1.3+y))});
       z+=.025*Math.sin(x*2.1+y*3.3)+.015*Math.sin(x*5.7-y*4.1);
@@ -197,9 +196,9 @@ function build(gl){const T=THREE,V0=(x,y,z)=>new T.Vector3(x,y,z);
   const brushed=canvasTex(256,256,(g,w,h)=>{g.fillStyle="#9a9fa5";g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.strokeStyle=`rgba(${rnd(120,200)|0},${rnd(120,200)|0},${rnd(125,205)|0},.18)`;g.beginPath();const y=rnd(0,h);g.moveTo(0,y);g.lineTo(w,y+rnd(-2,2));g.stroke()}},[3,1]);
   const steelM=()=>new T.MeshStandardMaterial({color:0xc7ccd2,map:brushed,metalness:.95,roughness:.3,envMapIntensity:.9});
   const bowlP=[[0,.02],[1.5,.02],[1.75,.12],[1.95,.38],[2.08,.62],[2.18,.66],[2.24,.64]].map(p=>new T.Vector2(p[0],p[1]));
-  const bowl=new T.Mesh(new T.LatheGeometry(bowlP,96),new T.MeshStandardMaterial({color:0x5f646b,metalness:.95,roughness:.42,envMapIntensity:.2,side:T.DoubleSide}));bowl.position.set(.2,.08,.1);bowl.castShadow=bowl.receiveShadow=true;sc.add(bowl);
+  const bowl=new T.Mesh(new T.LatheGeometry(bowlP,96),new T.MeshStandardMaterial({color:0xaeb4ba,metalness:.95,roughness:.38,envMapIntensity:.55,side:T.DoubleSide}));bowl.position.set(.2,.08,.1);bowl.castShadow=bowl.receiveShadow=true;sc.add(bowl);
   const waterY=.08+.42;
-  const water=new T.Mesh(new T.CircleGeometry(1.98,96),new T.MeshPhysicalMaterial({color:0x3c4148,transparent:true,opacity:.26,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.55,depthWrite:false}));
+  const water=new T.Mesh(new T.CircleGeometry(1.98,96),new T.MeshPhysicalMaterial({color:0x4a5058,transparent:true,opacity:.32,roughness:.03,metalness:0,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.4,depthWrite:false}));
   water.rotation.x=-Math.PI/2;water.position.set(.2,waterY,.1);sc.add(water);
   const iceM=new T.MeshPhysicalMaterial({color:0xdfeef4,transparent:true,opacity:.42,roughness:.12,metalness:0,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.3});
   const ice=[];for(let i=0;i<16;i++){const g=new T.IcosahedronGeometry(rnd(.08,.15),2);const P=g.attributes.position;for(let k=0;k<P.count;k++){P.setXYZ(k,P.getX(k)*rnd(.75,1.25),P.getY(k)*rnd(.6,1),P.getZ(k)*rnd(.75,1.25))}g.computeVertexNormals();
@@ -244,10 +243,6 @@ function build(gl){const T=THREE,V0=(x,y,z)=>new T.Vector3(x,y,z);
   const s2=new T.SpotLight(0xffffff,1.1,30,.42,.75,1.1);s2.position.set(-2.2,9,-1.2);s2.target.position.set(.2,0,.1);
   [s1,s2].forEach(s=>{s.castShadow=true;s.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);s.shadow.bias=-.0003;s.shadow.radius=5;sc.add(s);sc.add(s.target)});
   sc.add(new T.HemisphereLight(0xffffff,0x0e0f11,.12));
-  /* кино: видими конуси на лампата в лека мъгла, прах в светлината, студен контражур по ръба на сърцето */
-  const rimL=new T.DirectionalLight(0xbcd0ff,.95);rimL.position.set(-3,3.5,-5.5);sc.add(rimL);
-  let dust=null;if(HX){sc.add(HX.beam(T,s1.position,V0(.2,-.2,.1),.35,2.7,0xdfe6f0,.11));sc.add(HX.beam(T,s2.position,V0(.2,-.2,.1),.4,2.4,0xd6dce6,.06));
-    dust=HX.dust(T,V0(.2,2.6,.1),V0(4.2,5,4.2),260,0xffffff,.035,.55);sc.add(dust)}
 
   /* сърцето (материали като в раздела за сърцето, мокра повърхност) */
   gl.scene.updateMatrixWorld(true);const parts=[];gl.scene.traverse(o=>{if(o.isMesh)parts.push(o)});
@@ -261,7 +256,7 @@ function build(gl){const T=THREE,V0=(x,y,z)=>new T.Vector3(x,y,z);
 
   /* ---- камера: от високо над полето надолу към сърцето ---- */
   const V=(x,y,z)=>new T.Vector3(x,y,z);
-  const A={p:V(-.9,13.5,9.5),l:V(.2,.1,.1)},B={p:V(1.7,5.9,7.4),l:V(.2,.45,-.2)};
+  const A={p:V(0,15,3.2),l:V(.2,0,.3)},B={p:V(.4,6.4,1.9),l:V(.2,.3,.1)};
   const ease=x=>1-Math.pow(1-x,3),cl=(x,a,b)=>Math.max(a,Math.min(b,x));
   const DUR=5.2;
   function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?62:38;cam.updateProjectionMatrix()}
@@ -272,19 +267,15 @@ function build(gl){const T=THREE,V0=(x,y,z)=>new T.Vector3(x,y,z);
   let last=performance.now(),tt=0,hrUi=0;const hrEl=$("#hxo-hr");
   R.compile(sc,cam);setC("ready");phase="intro";tStart=performance.now();tt=0;
   setTimeout(()=>{if(!ended&&phase!=="zoom")setC("ecg")},2200);
-  const CO=HX?HX.callouts(ov,T,[{t:"Aorta",s:"120 / 80 mmHg",dx:-190,dy:-150,get:v=>inner.localToWorld(v.set(-.15,.95,.1))},
-    {t:"Left ventricle",s:"70 mL per beat",dx:200,dy:-120,noMob:true,get:v=>inner.localToWorld(v.set(.35,-.55,.35))}]):null;
-  if(CO){setTimeout(()=>{if(!ended)CO.show(0)},2700);setTimeout(()=>{if(!ended)CO.show(1)},3400)}
-  setTimeout(()=>{if(!ended&&phase!=="zoom")setC("texts")},4100);
-  setTimeout(()=>{if(!ended&&phase!=="zoom"){setC("hinted");phase="hold"}},5300);
+  setTimeout(()=>{if(!ended&&phase!=="zoom")setC("texts")},3000);
+  setTimeout(()=>{if(!ended&&phase!=="zoom"){setC("hinted");phase="hold"}},4800);
   function frame(n){if(ended)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000);last=n;tt+=dt;const edt=Math.min(.12,dt*1.0);
-    if(window.__hxT!=null){tt=window.__hxT;window.__hxT=null}const p=(tt%Tc)/Tc,tg=sys(p);const k=Math.max(1,Math.ceil(dt/.002)),h=dt/k;for(let i=0;i<k;i++){spg.v+=h*(spg.w*spg.w*(tg-spg.x)-2*spg.z*spg.w*spg.v);spg.x+=h*spg.v}
+    const p=(tt%Tc)/Tc,tg=sys(p);const k=Math.max(1,Math.ceil(dt/.002)),h=dt/k;for(let i=0;i<k;i++){spg.v+=h*(spg.w*spg.w*(tg-spg.x)-2*spg.z*spg.w*spg.v);spg.x+=h*spg.v}
     const c=spg.x,a=atr(p)*.4;inner.scale.set(1-.045*c+.012*a,1-.03*c+.01*a,1-.045*c+.012*a);inner.rotation.y=.05*c;
     water.position.y=waterY+.004*c;ice.forEach((m,i)=>{m.position.y=m.userData.y+Math.sin(tt*1.3+i)*.006});
     const u=ease(cl(tt/DUR,0,1));
     cam.position.copy(A.p).lerp(B.p,u);const look=A.l.clone().lerp(B.l,u);
-    {const th=Math.max(0,tt-DUR),a=.26*(1-Math.exp(-th/7))+.02*Math.sin(tt*.3),c0=V(.2,0,.1);const q=cam.position.clone().sub(c0);q.applyAxisAngle(V(0,1,0),-a);cam.position.copy(c0).add(q).addScaledVector(q,-.06*(1-Math.exp(-th/9)));}
-    cam.position.y+=Math.sin(tt*.5)*.02;cam.lookAt(look);if(dust)dust.userData.tick(dt);if(CO)CO.update(cam,dt);
+    const br=u>=1?1:0;cam.position.x+=Math.sin(tt*.35)*.04*br;cam.position.y+=Math.sin(tt*.5)*.03*br;cam.lookAt(look);
     if(phase!=="zoom")R.render(sc,cam);ecDraw(dt);
     hrUi+=dt;if(hrUi>.5){hrUi=0;hrEl.textContent=String(70+Math.round(Math.random()*4))}}
   raf=requestAnimationFrame(frame);
