@@ -3,16 +3,25 @@
 let LANG="bg";try{const sv=localStorage.getItem("fizsim_lang");if(sv==='"en"')LANG="en";else if(sv==null&&!window.__HARVEST){LANG=localStorage.getItem("fizsim_auth_seen")||localStorage.getItem("fizsim_auth_users")?"bg":"en";localStorage.setItem("fizsim_lang",JSON.stringify(LANG))}}catch(e){}
 const HV=!!window.__HARVEST;if(HV)LANG="en";
 window.PHYS_LANG=LANG;
-window.setLang=l=>{try{localStorage.setItem("fizsim_lang",JSON.stringify(l))}catch(e){}location.reload()};
+// смяна на езика: веднага видима обратна връзка (бутоните се заключват, слой „Зареждане…“), после презареждане; двойно натискане не прави нищо
+window.setLang=l=>{if(window.__langBusy)return;window.__langBusy=1;try{localStorage.setItem("fizsim_lang",JSON.stringify(l))}catch(e){}
+  try{document.querySelectorAll("#langBtn,.seg.lang button").forEach(b=>{b.disabled=true;b.style.opacity=".55"});
+    const o=document.createElement("div");o.className="lang-ovl";o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(245,245,247,.82);display:grid;place-items:center;font:600 16px Commissioner,system-ui,sans-serif;color:#1D1D1F";
+    o.textContent=l==="en"?"Loading English…":"Зареждане на български…";document.body.appendChild(o)}catch(e){}
+  requestAnimationFrame(()=>setTimeout(()=>location.reload(),30));
+  // предпазител: ако презареждането не стане (iPad, bfcache), бутоните се отключват след 4 s
+  setTimeout(()=>{window.__langBusy=0;document.querySelectorAll("#langBtn,.seg.lang button").forEach(b=>{b.disabled=false;b.style.opacity=""});document.querySelectorAll(".lang-ovl").forEach(x=>x.remove())},4000)};
+addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 const D=window.__EN||{},HAS=/[А-Яа-яЁё]/,MISS=window.__miss=new Set(),CACHE=new Map();
 const norm=s=>s.replace(/\s+/g," ").trim();
 const dec=s=>s.replace(/(\d),(\d)(?!\d*[–-]?(?:BPG|DPG|bisphospho|diphospho))/g,"$1.$2");
 function lookup(k){if(CACHE.has(k))return CACHE.get(k);let v=D[k];
   if(v==null){const nums=[];const pk=k.replace(/\d+(?:[.,]\d+)?/g,m=>{nums.push(m);return "#"});
     if(nums.length&&D[pk]!=null){let i=0;v=D[pk].replace(/#/g,()=>dec(nums[i++]||"#"))}}
+  if(v==null&&/&(?:gt|lt|amp);/.test(k)){const u=k.replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&amp;/g,"&");if(u!==k&&D[u]!=null)v=D[u].replace(/&(?![a-z#]\w*;)/g,"&amp;").replace(/<(?=[\s\d=])/g,"&lt;")} // ключ от innerHTML: „&gt;“ в DOM, „>“ в речника
   if(v==null){v=null;if(MISS.size<60000)MISS.add(k)}
   if(CACHE.size<20000)CACHE.set(k,v);return v}
-window.T=s=>{if(LANG!=="en"||typeof s!=="string"||!HAS.test(s))return s;const v=lookup(norm(s));return v==null?s:v};
+window.T=s=>{if(LANG!=="en"||typeof s!=="string"||!HAS.test(s))return s;const k=norm(s),v=lookup(k);if(v!=null)return v;const r=D[s];if(r!=null){MISS.delete(k);CACHE.set(k,null);return r}return s};   // ключ с водещ/краен интервал (парче от изречение) — точно съвпадение
 if(LANG!=="en")return;
 document.documentElement.lang="en";
 // ---------- платна (2D графики и надписи в 3D) ----------

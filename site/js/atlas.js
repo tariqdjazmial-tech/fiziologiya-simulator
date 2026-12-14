@@ -14,4 +14,4 @@ const d=document.createElement("div");d.innerHTML='<svg width="0" height="0" sty
 +'<linearGradient id="aMed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d6"/><stop offset="1" stop-color="#eeb27c"/></linearGradient>'
 +'</defs></svg>';document.body.appendChild(d.firstChild);
 const fit=()=>document.querySelectorAll(".bfig svg:not([data-fit])").forEach(sv=>{try{const bb=sv.getBBox();if(!bb.width)return;sv.dataset.fit="1";const vb=sv.viewBox.baseVal,x0=Math.min(vb.x,bb.x-3),y0=Math.min(vb.y,bb.y-3),x1=Math.max(vb.x+vb.width,bb.x+bb.width+3),y1=Math.max(vb.y+vb.height,bb.y+bb.height+3);if(x0<vb.x||y0<vb.y||x1>vb.x+vb.width||y1>vb.y+vb.height)sv.setAttribute("viewBox",[x0,y0,x1-x0,y1-y0].map(v=>+v.toFixed(1)).join(" "))}catch(e){}});
-let ft=0;new MutationObserver(()=>{clearTimeout(ft);ft=setTimeout(fit,120)}).observe(document.body,{childList:true,subtree:true});setTimeout(fit,300)})();
+let ft=0,fF=0;new MutationObserver(()=>{const now=Date.now();if(!fF)fF=now;clearTimeout(ft);const r=()=>{fF=0;fit()};if(now-fF>400)r();else ft=setTimeout(r,120)}).observe(document.body,{childList:true,subtree:true});setTimeout(fit,300)})();

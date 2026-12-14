@@ -1,0 +1,72 @@
+{
+ "heart2": {
+  "uid": "adb2c91ec8194b24b7ba431aa573a906",
+  "name": "Human heart, realistic anatomical model",
+  "user": "tinkerlane_studio",
+  "userUrl": "https://sketchfab.com/tinkerlane_studio",
+  "url": "https://sketchfab.com/3d-models/human-heart-realistic-anatomical-model-adb2c91ec8194b24b7ba431aa573a906",
+  "license": "CC Attribution",
+  "licUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "size": 2488860
+ },
+ "lungs": {
+  "uid": "ce09f4099a68467880f46e61eb9a3531",
+  "name": "Realistic Human Lungs",
+  "user": "neshallads",
+  "userUrl": "https://sketchfab.com/neshallads",
+  "url": "https://sketchfab.com/3d-models/realistic-human-lungs-ce09f4099a68467880f46e61eb9a3531",
+  "license": "CC Attribution",
+  "licUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "size": 7630236
+ },
+ "liver": {
+  "uid": "d0bce1a8e16a4b69b5b235e4248b2d19",
+  "name": "Liver",
+  "user": "errinroy",
+  "userUrl": "https://sketchfab.com/errinroy",
+  "url": "https://sketchfab.com/3d-models/liver-d0bce1a8e16a4b69b5b235e4248b2d19",
+  "license": "CC Attribution",
+  "licUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "size": 3901860
+ },
+ "stomach": {
+  "uid": "29b78b9373c943a8bb6c5c2cf4592967",
+  "name": "Stomach",
+  "user": "SAIKIRAN.PANDHINA",
+  "userUrl": "https://sketchfab.com/SAIKIRAN.PANDHINA",
+  "url": "https://sketchfab.com/3d-models/stomach-29b78b9373c943a8bb6c5c2cf4592967",
+  "license": "CC Attribution",
+  "licUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "size": 1788732
+ },
+ "intestine": {
+  "uid": "8a1ca8e3ca224cdeb9264674416bde38",
+  "name": "Small and large intestine",
+  "user": "antonia.sundberg",
+  "userUrl": "https://sketchfab.com/antonia.sundberg",
+  "url": "https://sketchfab.com/3d-models/small-and-large-intestine-8a1ca8e3ca224cdeb9264674416bde38",
+  "license": "CC Attribution",
+  "licUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "size": 12275356
+ },
+ "kidney": {
+  "uid": "e1476ceb1e3b4412af5418eee9c5ed08",
+  "name": "Human Kidney",
+  "user": "neshallads",
+  "userUrl": "https://sketchfab.com/neshallads",
+  "url": "https://sketchfab.com/3d-models/human-kidney-e1476ceb1e3b4412af5418eee9c5ed08",
+  "license": "CC Attribution",
+  "licUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "size": 3399228
+ },
+ "brain": {
+  "uid": "756bc05dd59e4f3ca1a93ffcc57a8994",
+  "name": "Brain Realistic FREE",
+  "user": "erebus3d",
+  "userUrl": "https://sketchfab.com/erebus3d",
+  "url": "https://sketchfab.com/3d-models/brain-realistic-free-756bc05dd59e4f3ca1a93ffcc57a8994",
+  "license": "CC Attribution",
+  "licUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "size": 19366260
+ }
+}
