@@ -26,6 +26,7 @@ body.play h1{font-size:clamp(32px,4.7vw,72px);margin:10px 0}
 </style>
 <body><canvas></canvas><div id="shade"></div>
 <style>
+body.hold #out{background:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4vh}body.hold #out>:not(div),body.hold header button{display:none}body.hold #again{background:#1b111be3}body.launch article{opacity:0!important}body.hold article{bottom:16%}body.hold #progress{display:none}
 #route{position:fixed;right:5%;top:19%;width:clamp(98px,12vw,180px);color:#fff3ec;filter:drop-shadow(0 2px 6px #160613);pointer-events:none}
 #route text{font:600 10px Commissioner;fill:#fff4f4;letter-spacing:1px}
 #route .trace{stroke:#fff8f8;stroke-width:3;fill:none;stroke-linecap:round}
@@ -65,11 +66,11 @@ body.play h1{font-size:clamp(32px,4.7vw,72px);margin:10px 0}
 'use strict';
 const $=s=>document.querySelector(s), T=THREE, V=T.Vector3;
 let ready=false,playing=false,done=false,paused=false,t=0,raf,prev,sceneNo=-1;
-const embedded=parent!==window, duration=17;
+const embedded=parent!==window, duration=22;
 function notify(msg){if(embedded)parent.postMessage('physionova:intro-'+msg,location.origin==='null'?'*':location.origin)}
 function end(){
  if(done)return;
- done=true;cancelAnimationFrame(raf);
+ done=true;cancelAnimationFrame(raf);if(!embedded&&t>=duration)document.body.classList.add('hold');
  $('#pre').style.opacity=0;$('#out').style.visibility='visible';$('#out').style.opacity=1;
  $('header').inert=$('footer').inert=true;
  if(embedded){$('#again').hidden=true;setTimeout(()=>notify('complete'),650)}else $('#again').focus();
@@ -240,8 +241,104 @@ const copy=[
  ['Kidney','Renal pelvis','Urine collects here and flows into the ureter.'],
  ['Ureter','Peristalsis','A wave of muscle contraction pushes urine ahead.'],
  ['Bladder wall','An oblique passage','The ureter runs obliquely through the bladder wall, limiting backflow.'],
- ['Urinary bladder','Storage','The bladder expands as urine arrives, keeping the pressure low.']
+ ['Urinary bladder','Bladder filling','As urine collects, the folds flatten and the bladder expands.']
 ];
+// Posterior section. The lumen expands with its contents, without an air pocket.
+// The two shapes are illustrative endpoints, not volume measurements.
+const atlas=new T.Scene(),eye=new T.PerspectiveCamera(36,1,.04,60);
+const organ=new T.Group();atlas.add(organ);
+const paper=document.createElement('canvas');paper.width=paper.height=512;
+const ink=paper.getContext('2d'),wash=ink.createRadialGradient(330,225,0,320,230,320);
+wash.addColorStop(0,'#522535');wash.addColorStop(.65,'#201321');wash.addColorStop(1,'#0e0b15');
+ink.fillStyle=wash;ink.fillRect(0,0,512,512);atlas.background=new T.CanvasTexture(paper);
+atlas.add(new T.HemisphereLight(0xffe6ee,0xac8091,.65));
+for(const [x,y,z,c,i] of [[-3,4,4,0xffe7de,.84],[4,2,-3,0xff828b,1.9],[2,-1,4,0xccdeff,.48]]){
+ const lamp=new T.DirectionalLight(c,i);lamp.position.set(x,y,z);atlas.add(lamp);
+}
+const moving=[];
+function section(nx,ny,mat,fn){
+ const g=new T.PlaneGeometry(1,1,nx,ny),pos=g.attributes.position;
+ const end=pos.clone();
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+  const n=j*(nx+1)+i;
+  pos.setXYZ(n,...fn(i/nx,j/ny,0));end.setXYZ(n,...fn(i/nx,j/ny,1));
+ }
+ g.computeVertexNormals();const normals=g.attributes.normal.clone();
+ g.setAttribute('position',end);g.computeVertexNormals();
+ g.morphAttributes.normal=[g.attributes.normal.clone()];g.morphAttributes.position=[end];
+ g.setAttribute('position',pos);g.setAttribute('normal',normals);
+ mat.morphTargets=mat.morphNormals=true;
+ const mesh=new T.Mesh(g,mat);mesh.frustumCulled=false;organ.add(mesh);moving.push(mesh);
+}
+function surface(h,f){
+ const m=tissue(h);m.map=plexus;m.specular.setHex(0x563338);m.shininess=f;return m;
+}
+function profile(v,f){
+ const a=PI*v, h=(1-cos(a))*.5;
+ return [(1.46+.47*f)*sin(a)*(.92+.14*h+.14*cos(a*2)*(1-f)+.14*(1-f))*(1-.28*bell(h/.17)),
+ -1.32+(1.45+2.18*f)*h+.065*cos(a*4)*(1-f)*sin(a)];
+}
+section(108,96,surface(0xbd615c,33),(u,v,f)=>{
+ const [w,y]=profile(v,f),a=u*PI;
+ const fold=(.073-.069*f)*sin(PI*v)*sin(a)*cos(28*a+2*sin(v*13+2*a)+1.4*cos(19*v-4*a)+sin(17*a+14*v));
+ const d=Math.hypot((abs(u-.5)-.14)*24,(v-.32)*42);
+ return [w*cos(a),y,-.81*w*sin(a)+fold+.065*bell((d-1)*2)-.18*bell(d)];
+});
+// Distinct mucosa, detrusor and outer connective tissue continuous around the rim.
+const bands=[[0,.18,0xffb49e],[.18,.27,0xd66a64],[.27,.77,0xab4248],[.77,.91,0x842e40],[.91,1,0xe39c8b]];
+for(const [lo,hi,color] of bands){
+ section(208,10,surface(color,38),(u,v,f)=>{
+  const a=u*2*PI,b=lo+(hi-lo)*v;
+  const [w,y]=profile(u<.5?2*u:2-2*u,f);
+  const thick=(.32-.153*f)*(.95+.06*cos(9*a)+.026*sin(19*a))*(1+.024*cos(58*b+sin(a*25)));
+  return [(u<.5?w:-w)+thick*b*sin(a),y-thick*b*cos(a),.024+.087*sin(b*PI)-.14*b**6+.009*sin(35*b+cos(a*20))];
+ });
+}
+for(const side of [-1,1]){
+ const tube=new T.CatmullRomCurve3([[.69,-.95,-1.69],[1.39,-.62,-1.27],[1.96,.19,-.55],[2.12,1.17,-.53],[2.39,2.39,-.79],[2.22,5,-1.7]].map(([x,y,z])=>new V(side*x,y,z)));
+ const m=surface(0xd68679,32);
+ organ.add(new T.Mesh(new T.TubeGeometry(tube,92,.134,24,false),m));
+}
+section(56,44,surface(0xbc655d,32),(u,v)=>{
+ const a=2*PI*u,w=.205+.25*bell(v*7)+.035*sin(8*v);
+ return [w*cos(a),-1.36-7*v,w*sin(a)-.36-.61*v];
+});
+// Transparent optical tint separates fluid from tissue in the sectional view.
+const liquid=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
+ uniforms:{clock:{value:0}},vertexShader:`
+ #include <morphtarget_pars_vertex>
+ varying vec2 st;
+ void main(){
+ st=uv;
+ #include <begin_vertex>
+ #include <morphtarget_vertex>
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);
+ }`,fragmentShader:`
+ varying vec2 st;uniform float clock;
+ void main(){
+ float x=st.x*2.-1.,y=st.y;
+ float edge=pow(abs(x),8.)+pow(abs(2.*y-1.),10.);
+ float wave=sin(14.*y+2.*sin(4.*x+clock)+clock)+.39*sin(22.*x-11.*y-clock);
+ float caustic=pow(max(0.,1.-abs(wave)*.87),5.);
+ float glint=pow(max(0.,1.-abs(y-.82+.13*x*x+.026*sin(9.*x+clock))*55.),3.);
+ vec3 col=mix(vec3(.20,.29,.49),vec3(.69,.82,.98),y*.84+.14*wave);
+ col+=.18*caustic+.28*edge+.61*glint;
+ gl_FragColor=vec4(col,.62+.23*edge+.13*caustic+.26*glint);
+ }`});
+section(64,68,liquid,(u,v,f)=>{
+ const [w,y]=profile(v,f),x=u*2-1;
+ return [w*x,y,.023+.13*w*(1-x*x)];
+});
+function exterior(f,zoom){
+ const aspect=cam.aspect,portrait=aspect<=1;
+ for(const mesh of moving)mesh.morphTargetInfluences[0]=f;
+ liquid.uniforms.clock.value=elapsed+t*.45;
+ organ.rotation.y=reduce?0:.065*sin(elapsed*.6)+dx*.17;
+ organ.rotation.x=.066;
+ eye.position.set(0,.15,((portrait?Math.max(11,8/aspect):Math.max(9.4,10.7/aspect))*(1-.84*zoom)));
+ eye.setViewOffset(innerWidth,innerHeight,portrait?0:-.181*innerWidth*(1-zoom),innerHeight*(portrait?.116:.012)*(1-zoom),innerWidth,innerHeight);
+ eye.lookAt(0,.12-.65*zoom,0);r.render(atlas,eye);
+}
 function caption(k){
  if(sceneNo===k)return;sceneNo=k;
  $('article small').textContent=copy[k][0];$('article h1').innerHTML=copy[k][1];$('article p').textContent=copy[k][2];
@@ -254,11 +351,12 @@ function frame(now){
  if(!document.hidden){elapsed+=reduce?0:dt;if(playing)t+=dt}
  if(t>=duration){end();return}
  // Smooth travel between anatomical landmarks; pulse during ureteric transport.
+ const travel=Math.max(0,Math.min(15.7,t-1.25));
  const stops=[0,3.8,7.88,11.86,29.3,33.08,38];
  const times=[0,2.4,4.7,7,11.2,13.4,17];
- let k=1;while(k<6&&t>=times[k])k++;
- caption(playing?k:0);
- const d=(t-times[k-1])/(times[k]-times[k-1]);
+ let k=1;while(k<6&&travel>=times[k])k++;
+ caption(t<1.25?0:k);
+ const d=(travel-times[k-1])/(times[k]-times[k-1]);
  const a=reduce?.43:k===1?d*d*(2-d):k===6?d*(2-d):k===4?d-.034*sin(d*PI*6):d;
  const s=playing?stops[k-1]+(stops[k]-stops[k-1])*a:0;
  const reservoir=smooth((s-32)/4),widen=smooth((s-2)/2)*(1-smooth((s-10)/3));
@@ -270,7 +368,7 @@ function frame(now){
  axis(s,x-1.21*reservoir,y-.36*reservoir,cam.position);
  axis(s+1.07,x*.48+.11*dx+.15*widen*glance+1.76*reservoir,y*.46+.17*dy+.08*reservoir,aim);
  cam.fov=cam.aspect<1?87:74;
- cam.setViewOffset(innerWidth,innerHeight,cam.aspect<1?0:-.17*innerWidth*(1-smooth(t)),cam.aspect<1?.13*innerHeight*(1-smooth(t)):0,innerWidth,innerHeight);
+ cam.setViewOffset(innerWidth,innerHeight,cam.aspect<1?0:-.17*innerWidth*(1-smooth(travel)),cam.aspect<1?.13*innerHeight*(1-smooth(travel)):0,innerWidth,innerHeight);
  axis(s+.09,.08,.04,light.position);light.distance=3+4*widen+10*reservoir;
  light.intensity=1.05+.49*widen+.96*reservoir;
  axis(s+1.6+.26*glance,-.12,.14,fill.position);fill.intensity=.42+.39*widen+.67*reservoir;
@@ -278,11 +376,16 @@ function frame(now){
  glow.distance=3.6+reservoir*7;glow.intensity=.57+.38*widen+.73*reservoir;
  scene.fog.density=.40-.22*widen-.315*reservoir;
  locate(s);
- const fade=smooth((duration-t)*1.6);
- $('canvas').style.opacity=fade;$('#route').style.opacity=fade;
- $('article').style.opacity=playing?Math.min(fade,...times.map(n=>smooth(abs(t-n)*4))):1;
+ const outside=t<1.25||t>=16.95;
+ document.body.classList.toggle("launch",playing&&t<1.25);
+ const cut=Math.min(abs(t-1.25),abs(t-16.95));
+ const fade=smooth(cut*2.35);
+ $('canvas').style.opacity=fade;$('#route').style.opacity=outside?0:fade;
+ $('article').style.opacity=outside?fade:Math.min(fade,...times.map(n=>smooth(abs(travel-n)*4)));
  $('#progress').style.transform='scaleX('+t/duration+')';
- cam.lookAt(aim);r.render(scene,cam);
+ if(outside){
+  exterior(smooth((t-17.45)/3.85),reduce?0:t<1.25?smooth(t/1.26):1-smooth((t-16.95)/.85));
+ }else{cam.lookAt(aim);r.render(scene,cam);}
  if(!ready){ready=true;$('#pre').style.opacity=0;notify('ready')}
  raf=requestAnimationFrame(frame);
 }
