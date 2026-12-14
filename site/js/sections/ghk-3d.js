@@ -436,7 +436,7 @@
 
     // --- мащабни ленти ---
     { const big = i === 0 || i >= 5; ctx.sc5.visible = big; ctx.sc2.visible = !big; const F = FOC[i];
-      const nar = G.cv.clientWidth < 520, kx = nar ? 0.2 : big ? 0.42 : 0.33; if (i === 4 && !nar) ctx.sc2.position.set(PX.na + 9.6, -3.7, ZF + 0.4); else if (i === 5 && !nar) ctx.sc5.position.set(PX.nka + 10.6, -3.6, ZF + 0.4); else (big ? ctx.sc5 : ctx.sc2).position.set(F[0] + F[3] * kx, F[1] - F[3] * (nar ? 0.34 : big ? 0.275 : 0.2), ZF + 0.4); }
+      const nar = G.cv.clientWidth < 520, kx = nar ? 0.2 : big ? 0.42 : 0.33; if (i === 4 && !nar) ctx.sc2.position.set(PX.na + 10.2, 4.3, ZF + 0.4); else if (i === 5 && !nar) ctx.sc5.position.set(PX.nka + 10.6, -3.6, ZF + 0.4); else (big ? ctx.sc5 : ctx.sc2).position.set(F[0] + F[3] * kx, F[1] - F[3] * (nar ? 0.34 : big ? 0.275 : 0.2), ZF + 0.4); }
 
     labels(ctx, i, S, p, Vm, EK, ENa, ECl, Vghk, chK, elK * el, chNa, elNa, JK, IpN);
     hudUpd(ctx, S, p, i);
@@ -490,7 +490,7 @@
       if (!off) { add("na3", () => TT(TX.na3), PX.nka - 3.1, 6.2, 3.4, PX.nka - 8.6, 4.6, 3.4); add("k2", () => TT(TX.k2), PX.nka - 4.6, -4.6, 4.2, PX.nka - 9.4, -5.2, 4.2); }
       add("vp", () => TT(TX.pumpV) + " " + fx(num(S.Vpump, 0), 1) + mV, (xg + xn) / 2, sv.oy + 2.5, SC.z, (xg + xn) / 2, sv.oy + 4.4, SC.z);
       add("vm", () => fx(ctx.sh.need, 1) + mV, xn, sv.oy + 1.2, SC.z, xn - 4.2, sv.oy + 2.6, SC.z);
-      add("gh", () => fx(Vghk, 1) + mV, xg, sv.oy + 1.0, SC.z, xg + 4.2, sv.oy + 2.6, SC.z);
+      if (Math.abs(Vm - Vghk) > 0.3) add("gh", () => fx(Vghk, 1) + mV, xg, sv.oy + 1.0, SC.z, xg + 4.2, sv.oy + 2.6, SC.z);
       add("nka", () => TT(TX.nka) + (off ? " — " + TT(TX.nkaOff) : ""), PX.nka + 2.6, 4.4, NZ + 2, PX.nka + 7.6, 4.4, NZ + 2);
     } else {
       const pc = x => fx(100 * num(x, 0), 0) + " %", E = ctx.E;
