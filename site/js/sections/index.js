@@ -12,7 +12,7 @@ window.PHYS_SECTIONS = [
   "s1-kit", // общ 3D комплект за раздел I (само window.S1K, не регистрира тема) — винаги първи
   "stg-extras", // цветове и мерни единици върху старите сцени STG_AP / STG_CH
   "macro-pump", // макро режим „В организма“: nka → сърце (дигоксин), transport → бъбрек (диуретици)
-  "ghk-3d", "ghk", "ap", "channels",
+  "ap", "channels",
   "cardio-3d", "cardio",
   "ecg-3d", "ecg", "ecg-read",
   "coronary-3d", "coronary",

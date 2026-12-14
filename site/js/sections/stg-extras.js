@@ -132,6 +132,18 @@
   const leg = (C, rep, add) => { const r = {}; Object.keys(rep).forEach(k => { r[k] = rep[k]; }); if (!C.legend) return;
     C.legend = C.legend.map(x => { const n = r[x[0]]; return n ? [n[0] || x[0], n[1] ? tr(n[1][0], n[1][1]) : x[1], x[2]] : x; }); if (add) add.forEach(a => C.legend.push([a[0], tr(a[1], a[2]), a[3]])); };
 
+  /* ---------- ghk (върнат стар модел): K⁺ виолетов, видима стрелка, факти ---------- */
+  patch("STG_GHK", {
+    colors: { 0x9c36b5: 0x7950f2 },
+    legend: C => leg(C, { "#9c36b5": ["#7950f2", null], "#343a40": ["#868e96", null] }),
+    after: (G) => recolor(G.scene, { 0x9c36b5: 0x7950f2, 0x343a40: 0x868e96 }),
+    facts: [
+      ["3 Na⁺ навън · 2 K⁺ навътре · [K⁺]ᵢ ≈ 140, [K⁺]ₑ ≈ 4 mmol/L", "3 Na⁺ out · 2 K⁺ in · [K⁺]ᵢ ≈ 140, [K⁺]ₑ ≈ 4 mmol/L"],
+      ["P_K : P_Na ≈ 100 : 1 · K⁺ тече през каналите на изтичане (K2P)", "P_K : P_Na ≈ 100 : 1 · K⁺ flows through leak (K2P) channels"],
+      ["Разделят се < 10⁻⁶ от йоните · мембраната е кондензатор ≈ 1 µF/cm²", "< 10⁻⁶ of the ions separate · the membrane is a ≈ 1 µF/cm² capacitor"],
+      ["E_K = 61 · log([K⁺]ₑ / [K⁺]ᵢ) = 61 · log(4 / 140) ≈ −94 mV", "E_K = 61 · log([K⁺]ₒ / [K⁺]ᵢ) = 61 · log(4 / 140) ≈ −94 mV"],
+      ["GHK: Vₘ ≈ −90 mV · помпата добавя ≈ −4 mV (електрогенна)", "GHK: Vₘ ≈ −90 mV · the pump adds ≈ −4 mV (electrogenic)"]] });
+
   /* ---------- ap: факти за етапа ---------- */
   patch("STG_AP", { facts: [
     ["g<sub>K</sub> ≫ g<sub>Na</sub> · E<sub>K</sub> ≈ −90 mV · E<sub>Na</sub> ≈ +60 mV", "g<sub>K</sub> ≫ g<sub>Na</sub> · E<sub>K</sub> ≈ −90 mV · E<sub>Na</sub> ≈ +60 mV"],
