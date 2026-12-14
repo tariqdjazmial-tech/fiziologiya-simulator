@@ -1,22 +1,20 @@
 ---
 name: physionova-qa
-description: Автоматична проверка на тема в PhysioNova без агенти — модел срещу spec-случаите, обхождане на 3D етапите с Playwright, грешки в конзолата и контактен лист за преглед от потребителя. Ползвай след промяна в sections/<id>.js или <id>-3d.js и преди публикуване.
+description: Автоматична проверка на тема в PhysioNova без агенти — модел срещу spec-случаите, генератор, синтаксис, обхождане на 3D етапите с Playwright на iPad и телефон, английски превод и контактен лист за потребителя. Ползвай след промяна в sections/<id>.js или <id>-3d.js и преди публикуване.
 ---
 
 # QA на тема `<id>` (0 токена за агенти)
 
-SP=/tmp/claude-0/…/scratchpad (scratchpad на сесията).
+SP = scratchpad на сесията.
 
-1. Модел: `node design/tools/spec-test.mjs <id>` → трябва 0 FAIL.
-2. Сървър (фонов): `cd site && python3 -m http.server 8765`.
-3. Обхождане: `cd design/tools/qa && SP=$SP NODE_PATH=$(npm root -g) node t_sweep.js <id>`
-   → снимки в `$SP/sheets/`, грешки от конзолата в `$SP/sheets/<id>.json`.
-4. Тестов режим на урока: `node t_section.js <id>` (ако е приложимо).
-5. Контактен лист: `python3 sheet.py $SP <id>` → един PNG.
-6. Бърз автоматичен чеклист (grep, без агент):
-   - жълто/златисто: `python3 colorscan.py site/js/sections/<id>-3d.js`
-   - етикети ≤5 на етап, `foc` на всеки етап, легенда от реално ползвани S1.ion/S1.prot.
-7. Покажи на потребителя САМО контактния лист + списък FAIL/грешки (≤10 реда). Не оценявай „реализъм“ с Codex.
-
-Ограничения: стъпките се въртят в кръг (спира на 10 снимки); подсцените не се обхождат.
-Не снимай повече от един контактен лист на кръг.
+1. Модел: `node design/tools/spec-test.mjs <id>` → 0 FAIL.
+2. Генератор: `python3 design/tools/gen-section.py <id> --check` → актуален.
+3. Синтаксис: `node --check site/js/sections/<id>*.js`.
+4. Браузър (сам вдига сървър, заобикаля paywall и въведението):
+   `SP=$SP/q NODE_PATH=$(npm root -g) node design/tools/qa/t_section.js <id> --dev ipad,phone`
+   → `$SP/q/qa/<id>/{ipad,phone}_w3<id>_s<N>.png`, `*_page.png`, `report.json` (грешки, ms/кадър, WebGL, етапи).
+   Тема, която още не е в PHYS_SECTIONS: `--sections <id>-3d,<id>`.
+5. Английски: същото с `--lang en --dev ipad`; от `report.json` → `miss` махни общите за сайта низове (меню на шрифтове, заглавие на страницата) — останалите от темата трябва да са 0.
+6. Контактен лист: PIL, етапите на iPad в 2 колони → PNG.
+7. Чеклист с очите (по AGENT_BRIEF „Визуална самопроверка“): поза/опора, нещо виси или е отрязано, етикети на телефон, цветове ↔ легенда, без зелено/жълто (`cd site && python3 ../design/tools/qa/colorscan.py | grep <id>` — празно = чисто).
+8. На потребителя — само контактния лист + ≤8 реда (грешки, слабости).

@@ -43,7 +43,7 @@
 - Чистене: `stop` от `mk3DView` отива в `window.__cleanups`. `dispose` на геометрии и материали, без заемане на памет във всеки кадър, `LOWGPU` за iPad и телефон.
 
 ## Конвейер за една тема (нова сесия за всяка тема)
-Пестелив конвейер (12.2026): **скил `physionova-topic`** (стъпки, модели, лимит ≤300k на тема, отчет в `design/topics/<id>/cost.md`), после `physionova-qa` и `physionova-review`. Агентите получават `design/AGENT_BRIEF.md` + точни пътища/редове, а не този файл. Тест, експерименти, речник и EN се генерират от spec с `design/tools/gen-section.py <id>`; 3D се описва в `spec.scene3d` и се рисува с `S1.scene` / `S1.recipe.*` (s1-kit.js). Физиологът проверява само spec, преди кода. Без автоматичен цикъл за реализъм: потребителят гледа един контактен лист.
+Конвейер (12.2026): **скил `physionova-topic`** — physiology-spec (spec.json + model-ref.js, 0 FAIL) → паралелно simulation-engineer (`<id>.js`) и 3d-simulation-developer (`<id>-3d.js`, stageViewer, образец `energy-3d.js`) → `physionova-qa` → публикуване; отчет в `design/topics/<id>/cost.md`. Агентите получават `design/AGENT_BRIEF.md` (проверен договор на mkSim/stageViewer/превод + визуална самопроверка) + точни пътища/редове, а не този файл. Тест, експерименти, речник и EN се генерират от spec с `design/tools/gen-section.py <id>`. `S1.scene`/`S1.recipe` не съществуват (пилотът е върнат). Потребителят гледа един контактен лист.
 Старият конвейер (5 прегледа, 3D агент на всяка тема): `design/HANDOFF_PIPELINE.md` обяснява защо е заменен.
 
 ## Проверка
