@@ -296,7 +296,7 @@ b=${v3(cM)}*(0.8+0.28*hh)*mix(0.5,1.0,cell);b=mix(b,${v3(NUc)},0.72*nu);gC=cell;
   const layStops = (L1, L2) => [0, L1, L1 + (L2 - L1) / 3, L1 + 2 * (L2 - L1) / 3, L2, 1];
   // ендотел на капиляр/венула: мозайка от клетки (цепки, изпъкнали ядра), полупрозрачен по Френел; оттенък по налягане по дължината (ux)
   function endoMat(T, real, U, c) {
-    const m = physMat(T, COL.endo, { roughness: 0.5, clearcoat: real ? 0.5 : 0, clearcoatRoughness: 0.3, side: T.DoubleSide, envMapIntensity: 0.75, transparent: true, depthWrite: false }, real);
+    const m = physMat(T, c.col || COL.endo, { roughness: 0.46, clearcoat: real ? 0.62 : 0, clearcoatRoughness: 0.22, side: T.DoubleSide, envMapIntensity: 0.9, transparent: true, depthWrite: false }, real);
     const NU = lin(T, COL.nuc), HI = lin(T, COL.hiP), LO = lin(T, COL.loP);
     const MOS = `float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 mos(float al,float an){float a2=an+0.025*sin(al*1.9);float rw=floor(a2*${F(c.na)});float fa=fract(a2*${F(c.na)});
@@ -582,21 +582,21 @@ vec2 d=vec2((fa-0.5)*${F(c.circ / c.nc)}/0.5,fy*${F(c.hc)}/0.12);float nu=(1.0-s
     const ana = []; for (let c = 0; c < NC - 1; c += 3) { const a = caps[c][3], b = caps[c + 1][4]; ana.push([a.clone(), a.clone().lerp(b, 0.5).add(V(0, 0, 0.4)), b.clone()]); }
     const tubes = caps.map(p => tubeA(T, p, lo ? 48 : 72, lo ? 10 : 14, () => CAP.RC)); ctx.capT = tubes;
     const U = ctx.cpU = { uPA: { value: 31 }, uPB: { value: 9 }, uPt: { value: 1 } };
-    const cc = { na: 2, lc: 2.4, circ: TAU * CAP.RC, nl: 0.55, nw: 0.3, nb: 0.05, a0: 0.3 };
+    const cc = { na: 2, lc: 2.4, circ: TAU * CAP.RC, nl: 0.55, nw: 0.3, nb: 0.07, a0: 0.48, col: 0xb0604a };
     const allC = tubes.map(t => t.g).concat(ana.map(p => tubeA(T, p, 12, lo ? 10 : 14, () => CAP.RC * 0.9).g));
     const cm = new T.Mesh(mergeA(T, allC, ["al", "an", "ux"]), endoMat(T, real, U, cc)); cm.renderOrder = 3; g.add(cm);
     // артериола и венула (ендотел) + гладък мускул около артериолата
     const at = tubeA(T, [V(CAP.XA, CAP.Y + 2.2, 0.3), V(CAP.XA - 0.15, CAP.Y * 0.4, 0), V(CAP.XA + 0.1, -CAP.Y * 0.4, -0.1), V(CAP.XA, -CAP.Y - 2.2, 0.2)], lo ? 40 : 60, lo ? 18 : 26, () => CAP.RA);
     const vt = tubeA(T, [V(CAP.XV, -CAP.Y - 2.2, 0.2), V(CAP.XV + 0.15, -CAP.Y * 0.4, 0), V(CAP.XV - 0.1, CAP.Y * 0.4, 0.1), V(CAP.XV, CAP.Y + 2.2, 0.3)], lo ? 40 : 60, lo ? 20 : 30, () => CAP.RV);
     ctx.caU = { uPA: { value: 31 }, uPB: { value: 31 }, uPt: { value: 1 } }; ctx.cvU = { uPA: { value: 9 }, uPB: { value: 9 }, uPt: { value: 1 } };
-    const am = new T.Mesh(at.g, endoMat(T, real, ctx.caU, { na: 4, lc: 2.4, circ: TAU * CAP.RA, nl: 0.5, nw: 0.28, nb: 0.05, a0: 0.3 })); am.renderOrder = 3; g.add(am);
-    const vm = new T.Mesh(vt.g, endoMat(T, real, ctx.cvU, { na: 5, lc: 2.6, circ: TAU * CAP.RV, nl: 0.55, nw: 0.3, nb: 0.05, a0: 0.26 })); vm.renderOrder = 3; g.add(vm);
+    const am = new T.Mesh(at.g, endoMat(T, real, ctx.caU, { na: 4, lc: 2.4, circ: TAU * CAP.RA, nl: 0.5, nw: 0.28, nb: 0.06, a0: 0.42, col: 0xb0604a })); am.renderOrder = 3; g.add(am);
+    const vm = new T.Mesh(vt.g, endoMat(T, real, ctx.cvU, { na: 5, lc: 2.6, circ: TAU * CAP.RV, nl: 0.55, nw: 0.3, nb: 0.06, a0: 0.4, col: 0xaa5f54 })); vm.renderOrder = 3; g.add(vm);
     const st = tubeA(T, [V(CAP.XA, CAP.Y + 2.2, 0.3), V(CAP.XA - 0.15, CAP.Y * 0.4, 0), V(CAP.XA + 0.1, -CAP.Y * 0.4, -0.1), V(CAP.XA, -CAP.Y - 2.2, 0.2)], lo ? 40 : 60, lo ? 20 : 28, () => CAP.RA + 0.13);
     ctx.csU = { uGl: { value: 0 } };
     const sm = new T.Mesh(st.g, smcMat(T, real, ctx.csU, { circ: TAU * (CAP.RA + 0.13), hc: 0.5, nc: 4 })); sm.renderOrder = 3.5; g.add(sm);
     // еритроцити: один по один в капилярите; по-бързо в артериолата и венулата
     const KC = 9, NA = Math.round(40 * k), NV = Math.round(52 * k), rg = rbcGeo(T); ctx.rbcShared.add(rg);
-    ctx.cpP = pool(T, g, rg, physMat(T, COL.rbcC, { roughness: 0.5 }, real), NC * KC + NA + NV, 2); ctx.rbcPools.push(ctx.cpP);
+    ctx.cpP = pool(T, g, rg, physMat(T, 0xa81f26, { roughness: 0.42, clearcoat: real ? 0.6 : 0, clearcoatRoughness: 0.26 }, real), NC * KC + NA + NV, 2); ctx.rbcPools.push(ctx.cpP);
     ctx.capPa = tubes.map(t => mkPath(T, t.cur.getSpacedPoints(90), 0)); ctx.artPa = mkPath(T, at.cur.getSpacedPoints(60), 0); ctx.venPa = mkPath(T, vt.cur.getSpacedPoints(60), 0);
     ctx.cpC = new Float32Array(NC * KC); for (let i = 0; i < ctx.cpC.length; i++) ctx.cpC[i] = ((i % KC) + 0.35 * Rn()) / KC;
     ctx.cpS = new Float32Array(NC); for (let c = 0; c < NC; c++) ctx.cpS[c] = 0.8 + 0.4 * Rn();
@@ -623,7 +623,7 @@ vec2 d=vec2((fa-0.5)*${F(c.circ / c.nc)}/0.5,fy*${F(c.hc)}/0.12);float nu=(1.0-s
     for (let c = 0; c < ctx.NC; c++) { const pa = ctx.capPa[c], du = dt * vis * ctx.cpS[c] / pa.L;
       for (let j = 0; j < KC; j++) { const id = c * KC + j; ctx.cpC[id] = fr(ctx.cpC[id] + du); if (j >= nK) continue;
         const u = ctx.cpC[id]; pathAt(pa, u, v); pathAt(pa, Math.min(1, u + 0.01), w2); tg.subVectors(w2, v); if (tg.lengthSq() < 1e-8) tg.set(1, 0, 0); tg.normalize();
-        q.setFromUnitVectors(_v.y, tg); sv.set(CAP.RC * 0.9, 0.62, CAP.RC * 0.9); putS(P, v, sv, q); } }
+        q.setFromUnitVectors(_v.y, tg); sv.set(CAP.RC * 0.96, 0.92, CAP.RC * 0.96); putS(P, v, sv, q); } }
     const vA = 2.2 * Math.pow(clamp(S.CO / 5, 0.2, 3), 0.6), vV = 0.9 * Math.pow(clamp(S.VR / 5, 0.2, 3), 0.6), nA = Math.round(ctx.cpA.length / 4 * clamp(S.Hct / 55, 0.25, 1)), nV = Math.round(ctx.cpV.length / 4 * clamp(S.Hct / 55, 0.25, 1));
     feed(P, ctx.cpA, nA, ctx.artPa, vA, dt, t); feed(P, ctx.cpV, nV, ctx.venPa, vV, dt, t);
     endP(P);

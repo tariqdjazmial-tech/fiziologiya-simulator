@@ -179,7 +179,7 @@
   function stdOnly(o) { const r = Object.assign({}, o); ["clearcoat", "clearcoatRoughness", "sheen", "transmission"].forEach(k => delete r[k]); return r; }
   function recolor(T, g, hex, k) {
     const c = g.attributes.color, b = lin(T, hex); if (!c) return g;
-    for (let i = 0; i < c.count; i++) { const l = Math.pow(0.2126 * c.getX(i) + 0.7152 * c.getY(i) + 0.0722 * c.getZ(i), 1 / 2.2), f = (0.72 + 0.5 * l) * (k || 1); c.setXYZ(i, b.r * f, b.g * f, b.b * f); }
+    for (let i = 0; i < c.count; i++) { const l = Math.pow(0.2126 * c.getX(i) + 0.7152 * c.getY(i) + 0.0722 * c.getZ(i), 1 / 2.2), f = (0.84 + 0.26 * l) * (k || 1); c.setXYZ(i, b.r * f, b.g * f, b.b * f); }
     c.needsUpdate = true; return g;
   }
   function paintGeo(T, g, hex) {
@@ -551,14 +551,14 @@
     const mem = new T.Mesh(sheetGeo(T, domeF, -46, 48, -26, 6.5, lo ? 64 : 104, lo ? 26 : 40, 4.0), memMat(T, real, U)); mem.renderOrder = 1; g.add(mem);   // разрез през оста на първия Piezo mem.renderOrder = 1; g.add(mem);
     // Piezo: PDB в реалистичен режим, схематичен иначе; лопатите следват купола, отварянето го сплесква
     ctx.pzM = []; const pzU = { uFl: U.uFl };
-    const mkPz = (geo, x, z, sc) => { const mt = molM(T, real, { emissive: lin(T, COL.pz), emissiveIntensity: 0.05, roughness: 0.46, clearcoat: 0.2, clearcoatRoughness: 0.5 }); mt.onBeforeCompile = sh => { Object.assign(sh.uniforms, pzU);
+    const mkPz = (geo, x, z, sc) => { const mt = molM(T, real, { emissive: lin(T, COL.pz), emissiveIntensity: 0.05, roughness: 0.37, clearcoat: 0.6, clearcoatRoughness: 0.3 }); mt.onBeforeCompile = sh => { Object.assign(sh.uniforms, pzU);
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uFl;").replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y+=uFl*2.2*(1.0-smoothstep(3.5,12.0,length(position.xz-vec2(0.1,0.0))));"); };
       const m = new T.Mesh(geo, mt); m.position.set(x - 0.1, 0, z); m.scale.setScalar(sc || 1); m.renderOrder = 2; g.add(m); ctx.pzM.push(mt); return m; };
     const fb = PZ.map(([x, z]) => mkPz(piezoFallback(T), x, z));
     const nf = new T.Mesh(paintGeo(T, lumpy(T, 1, 0, 0, 0, 11, 5.6, 4.4, 5.6, 0.05), COL.pz), molM(T, real, { emissive: lin(T, COL.pz), emissiveIntensity: 0.05, roughness: 0.46, clearcoat: 0.2, clearcoatRoughness: 0.5 })); nf.position.set(NAVP[0], MY - 0.6, NAVP[1]); nf.renderOrder = 2; g.add(nf); ctx.navM = nf.material;
     if (real) {
       Promise.all(["a", "b", "c"].map(c => ld(ctx, T, "m/mol/piezo_" + c + ".txt"))).then(gs => { if (ctx.dead || gs.some(x => !x)) return;
-        const sh = [0.8, 0.7, 0.6]; const sm = gs.map((x, j) => recolor(T, smoothMol(T, x, ctx.low ? 6 : 10), COL.pz, sh[j])); alignTri(T, sm); const mg = mergeColor(T, sm);
+        const sh = [0.82, 0.8, 0.78]; const sm = gs.map((x, j) => recolor(T, smoothMol(T, x, ctx.low ? 8 : 14), COL.pz, sh[j])); alignTri(T, sm); const mg = smoothMol(T, mergeColor(T, sm), ctx.low ? 3 : 5);
         PZ.forEach(([x, z], j) => { fb[j].visible = false; mkPz(mg, x, z); }); }).catch(e => { if (!ctx.dead) console.warn("baro-3d: piezo", e && e.message); });
       ld(ctx, T, "m/mol/cm_nav_x.txt").then(x => { if (!x || ctx.dead) return; x = recolor(T, smoothMol(T, x, ctx.low ? 3 : 5), COL.pz, 0.82); const m = new T.Mesh(x, ctx.navM); m.position.set(NAVP[0] - 0.2, MY, NAVP[1]); m.renderOrder = 2; g.add(m); nf.visible = false; }).catch(() => {});
     }
@@ -630,8 +630,8 @@
     const NUC = { nts: [0.27, 1.45, -0.4, 0.15, 0.95, 0.13, COL.nts], cvlm: [0.62, 0.9, 0.2, 0.15, 0.34, 0.13, COL.cvlm], rvlm: [0.62, 2.35, 0.26, 0.16, 0.34, 0.14, COL.rvlm], amb: [0.53, 1.65, 0.0, 0.075, 0.78, 0.075, COL.amb] };
     ctx.nucM = {};
     Object.keys(NUC).forEach((key, j) => { const [x, y, z, sx, sy, sz, c] = NUC[key];
-      const mt = physMat(T, c, { roughness: 0.45, emissive: lin(T, c), emissiveIntensity: 0.3, clearcoat: real ? 0.4 : 0 }, real); ctx.nucM[key] = mt;
-      [-1, 1].forEach(s => { const m = new T.Mesh(lumpy(T, 1, 0, 0, 0, 3 + j * 2 + s, sx, sy, sz, 0.1, 18), mt); m.position.set(s * x, y, z); m.renderOrder = 1; old.add(m); }); });
+      const mt = physMat(T, 0, { roughness: 0.6, emissive: lin(T, c), emissiveIntensity: 0.22, clearcoat: real ? 0.15 : 0, clearcoatRoughness: 0.55 }, real); mt.color.copy(lin(T, COL.stem)).lerp(lin(T, c), 0.44); ctx.nucM[key] = mt;
+      [-1, 1].forEach(s => { const m = new T.Mesh(lumpy(T, 1, 0, 0, 0, 3 + j * 2 + s, sx, sy, sz, 0.12, lo ? 14 : 18), mt); m.position.set(s * x, y, z); m.renderOrder = 1; old.add(m); }); });
     const NU = ctx.mU = { aff: nU(), n2c: nU(), c2r: nU(), r2s: nU(), n2a: nU(), a2v: nU() };
     const fib = (pts, r, hex, U0) => { const m = new T.Mesh(tubeG(T, pts.map(p => V(p[0], p[1], p[2])), r, 40, 6), nerveMat(T, hex, real, U0)); m.renderOrder = 2; old.add(m); return m; };
     fib([[2.9, 0.75, 0.3], [1.7, 1.2, 0.08], [0.92, 1.5, -0.05], [0.5, 1.55, -0.32], [0.3, 1.3, -0.42]], 0.045, COL.nts, NU.aff);
@@ -650,9 +650,9 @@
     fire(NU.aff, S.fb / 12, 1.2, dt, a(S.fb)); fire(NU.n2c, S.nts / 12, 0.7, dt, a(S.nts)); fire(NU.n2a, S.nts / 12, 0.7, dt, a(S.nts));
     fire(NU.c2r, S.cvlm / 12, 0.7, dt, a(S.cvlm)); fire(NU.r2s, S.rvlm / 8, 1.4, dt, a(S.rvlm * 1.6)); fire(NU.a2v, S.amb / 12, 1.2, dt, a(S.amb));
     const M = ctx.nucM, p = 0.85 + 0.15 * Math.sin(t * 6);
-    M.nts.emissiveIntensity = 0.1 + 0.9 * clamp(S.nts / 50, 0, 1.6) * p; M.cvlm.emissiveIntensity = 0.1 + 0.9 * clamp(S.cvlm / 50, 0, 1.6) * p;
-    M.rvlm.emissiveIntensity = 0.1 + 1.1 * clamp(S.rvlm / 30, 0, 1.8) * p; M.amb.emissiveIntensity = 0.1 + 0.9 * clamp(S.amb / 50, 0, 1.6) * p;
-    if (ctx.capU) ctx.capU.uN.value.set(0.9 * clamp(S.nts / 50, 0, 1.6) * p, 0.9 * clamp(S.cvlm / 50, 0, 1.6) * p, 0.9 * clamp(S.amb / 50, 0, 1.6) * p, 0);
+    M.nts.emissiveIntensity = 0.07 + 0.55 * clamp(S.nts / 55, 0, 1.4) * p; M.cvlm.emissiveIntensity = 0.07 + 0.55 * clamp(S.cvlm / 55, 0, 1.4) * p;
+    M.rvlm.emissiveIntensity = 0.07 + 0.68 * clamp(S.rvlm / 32, 0, 1.5) * p; M.amb.emissiveIntensity = 0.07 + 0.55 * clamp(S.amb / 55, 0, 1.4) * p;
+    if (ctx.capU) ctx.capU.uN.value.set(0.62 * clamp(S.nts / 55, 0, 1.4) * p, 0.62 * clamp(S.cvlm / 55, 0, 1.4) * p, 0.62 * clamp(S.amb / 55, 0, 1.4) * p, 0);
   }
   // ---------- ствол от атласа (loadArcBin: medulla + pons + горен cordC; м → cm; разрез на нивото на оливите) ----------
   const ARC_Y = 0.7684, ARC_Z = -0.00625, ARC_CX = [[0.726, -0.0047], [0.744, -0.0032], [0.752, -0.0021], [0.76, -0.0012], [0.768, -0.001], [0.78, -0.0009], [0.792, -0.0004], [0.806, 0], [0.822, 0.0004]];
@@ -726,7 +726,7 @@ vec3 nucW=vec3(0.0);{vec2 p=vec2(abs(vOP.x),vOP.z);
  float nz=sin(dot(vOP.xz,vec2(37.0,23.0)))*sin(dot(vOP.xz,vec2(-19.0,41.0)));
  vec3 c=mix(uWm,uGm,clamp(max(max(0.8*g1,0.55*g2),g3),0.0,1.0))*(0.97+0.05*nz);
  nucW=vec3(${el("nts", 0.6)},${el("cvlm", 0.6)},${el("amb", 0.55)});
- c=mix(c,uCn,0.8*nucW.x);c=mix(c,uCc,0.8*nucW.y);c=mix(c,uCa,0.8*nucW.z);diffuseColor.rgb=c;}`)
+ c=mix(c,uCn,0.6*nucW.x);c=mix(c,uCc,0.6*nucW.y);c=mix(c,uCa,0.6*nucW.z);diffuseColor.rgb=c;}`)
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uCn*nucW.x*uN.x+uCc*nucW.y*uN.y+uCa*nucW.z*uN.z;");
     };
     return m;
@@ -744,9 +744,9 @@ vec3 nucW=vec3(0.0);{vec2 p=vec2(abs(vOP.x),vOP.z);
     const cap = new T.Mesh(capGeo(T, cut), capMat(T, real, U)); cap.renderOrder = 0; g.add(cap);
     // ядрата като колони (рострокаудално): NTS и n. ambiguus пресичат разреза; RVLM е краниално над него, CVLM — каудално под него (личи срезът му)
     const NUC = { nts: [0.27, 0.28, -0.47, 0.095, 0.32, 0.07], cvlm: [0.6, -0.3, 0.17, 0.1, 0.28, 0.08], rvlm: [0.6, 0.47, 0.17, 0.105, 0.27, 0.085], amb: [0.5, 0.38, -0.03, 0.05, 0.42, 0.05] }, nucM = {};
-    Object.keys(NUC).forEach(key => { const [x, y, z, sx, sy, sz] = NUC[key], c = COL[key];
-      const mt = physMat(T, 0, { roughness: 0.62, emissive: lin(T, c), emissiveIntensity: 0.3, clearcoat: real ? 0.15 : 0, clearcoatRoughness: 0.5 }, real); mt.color.copy(lin(T, COL.stem)).lerp(lin(T, c), 0.6); nucM[key] = mt;
-      [-1, 1].forEach(s => { const q = new T.SphereGeometry(1, 20, 14); q.scale(sx, sy, sz); q.translate(s * x, y, z); const m = new T.Mesh(q, mt); m.renderOrder = 1; g.add(m); }); });
+    Object.keys(NUC).forEach((key, j) => { const [x, y, z, sx, sy, sz] = NUC[key], c = COL[key];
+      const mt = physMat(T, 0, { roughness: 0.7, emissive: lin(T, c), emissiveIntensity: 0.22, clearcoat: real ? 0.12 : 0, clearcoatRoughness: 0.58 }, real); mt.color.copy(lin(T, COL.stem)).lerp(lin(T, c), 0.42); nucM[key] = mt;
+      [-1, 1].forEach(s => { const q = lumpy(T, 1, s * x, y - sy * 0.2, z, 7 + j * 3 + (s > 0 ? 1 : 0), sx, sy * 0.68, sz, 0.07, ctx.low ? 14 : 18); const m = new T.Mesh(q, mt); m.renderOrder = 1; g.add(m); }); });
     // пътища (само отляво, към камерата): аференти IX/X влизат латерално (ретрооливарно) → tractus solitarius → NTS; NTS → CVLM ⊣ RVLM → гръбначен мозък; NTS → n. ambiguus → вагус
     const NU = ctx.mU, fib = (pts, r, hex, U0) => { const m = new T.Mesh(tubeG(T, pts.map(p => V(p[0], p[1], p[2])), r, 48, 6), nerveMat(T, hex, real, U0)); m.renderOrder = 2; g.add(m); return m; };
     fib([[2.6, 0.32, -0.02], [1.6, 0.12, -0.2], [0.98, 0.035, -0.3], [0.7, 0.03, -0.34], [0.46, 0.03, -0.42], [0.3, 0.03, -0.47]], 0.034, COL.nts, NU.aff);
