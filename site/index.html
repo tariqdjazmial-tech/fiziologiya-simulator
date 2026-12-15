@@ -756,7 +756,7 @@ function viewNeuron3D(main){
     </div>
     <div class="stats" id="gst" style="margin-top:10px"></div>
     <div class="note" id="phase"></div>
-    <div class="legend"><span><i style="background:#ff8c1a;height:10px"></i>Na⁺ канал (m порта + h топче)</span><span><i style="background:#4c6ef5;height:10px"></i>K⁺ канал (n порта)</span><span><i style="background:#339af0;height:10px"></i>Na⁺/K⁺ ATP-аза</span><span><i style="background:#ff922b;height:10px;border-radius:50%;width:10px"></i>Na⁺</span><span><i style="background:#9c36b5;height:10px;border-radius:50%;width:10px"></i>K⁺</span></div>
+    <div class="legend"><span><i style="background:#d9480f;height:10px"></i>Na⁺ канал (m порта + h топче)</span><span><i style="background:#5f3dc4;height:10px"></i>K⁺ канал (n порта)</span><span><i style="background:#339af0;height:10px"></i>Na⁺/K⁺ ATP-аза</span><span><i style="background:#f76707;height:10px;border-radius:50%;width:10px"></i>Na⁺</span><span><i style="background:#7950f2;height:10px;border-radius:50%;width:10px"></i>K⁺</span></div>
   </div>
   <div class="card"><h3 style="margin-top:0">Последователност</h3>
   <ol style="margin:0;padding-left:20px;font-size:14px">
@@ -787,7 +787,7 @@ function viewNeuron3D(main){
   $("#pause").onclick=()=>{st.paused^=1;$("#pause").innerHTML=st.paused?SVI.play+"Продължи":SVI.pause+"Пауза"};
   $("#myel").onclick=()=>{st.myelin^=1;$("#myel").textContent="Миелин: "+(st.myelin?"вкл.":"изкл.");rebuild()};
   $("#rst").onclick=()=>apply({});
-  function apply(p){S.amp.set(p.amp!=null?p.amp:40);S.na.set(p.na!=null?p.na:1);S.k.set(1);st.site=p.site||"soma";siteSel.value=st.site;
+  window.__n3dApply=apply;function apply(p){S.amp.set(p.amp!=null?p.amp:40);S.na.set(p.na!=null?p.na:1);S.k.set(1);st.site=p.site||"soma";siteSel.value=st.site;
     st.myelin=p.myelin?1:0;$("#myel").textContent="Миелин: "+(st.myelin?"вкл.":"изкл.");rebuild();if(p.amp!=null)setTimeout(trigger,300)}
   let scn=null,raf=0,alive=true,last=performance.now();
   rebuild();
@@ -857,7 +857,7 @@ function viewNeuron3D(main){
     const vmat=()=>MK.skin(T,new T.MeshPhysicalMaterial({vertexColors:true,roughness:0.62,clearcoat:0.3,clearcoatRoughness:0.4}),{rim:0xffd9d2,rimI:0.3,pow:2.8,env:0.28});
     const pm=()=>MK.skin(T,new T.MeshPhysicalMaterial({roughness:0.55,clearcoat:0.3,clearcoatRoughness:0.4}),{rim:0xffd9d2,rimI:0.3,pow:2.8,env:0.28});
     const MAT={soma:vmat(),hill:vmat(),den:vmat(),axon:vmat(),spine:pm(),bouton:pm(),term:pm(),coll:pm(),
-      myelin:MK.skin(T,new T.MeshPhysicalMaterial({color:LIN(T,0xf6f3ee),roughness:0.22,clearcoat:1,clearcoatRoughness:0.15,transparent:true,opacity:0.78,depthWrite:false}),{rim:0xffffff,rimI:0.35,pow:3,env:0.6}),schwann:MK.mat(T,0x8f9bbd,{roughness:0.5})};
+      myelin:MK.skin(T,new T.MeshPhysicalMaterial({color:LIN(T,0xd8cdd3),roughness:0.22,clearcoat:1,clearcoatRoughness:0.15,transparent:true,opacity:0.78,depthWrite:false}),{rim:0xffffff,rimI:0.35,pow:3,env:0.6}),schwann:MK.mat(T,0x8f9bbd,{roughness:0.5})};
     const nodesU=[],myU=[];for(let b=0;b<CAB_NA;b+=8){nodesU.push((b+0.5)/CAB_NA);const i0=b+1,i1=Math.min(CAB_NA,b+8);if(i0<i1)myU.push([i0/CAB_NA+0.002,i1/CAB_NA-0.002])}
     const COLL=32;
     const NR=MK.neuron(T,{c:[-6,0,0],R:1.25,s:1,seed:11,dend:{n:7,L:2.5,r0:0.3,depth:3},spD:4,axR:0.15,myR:0.36,hillL:0.8,
@@ -902,7 +902,7 @@ function viewNeuron3D(main){
     const hp=[];for(let x=-5.8;x<=5.8;x+=0.4)for(let z=-3.8;z<=3.8;z+=0.4){if(allC.some(c=>Math.hypot(c[0]-x,c[1]-z)<0.85))continue;hp.push([x,z])}
     const heads=new T.InstancedMesh(hg,hm,hp.length*2);const mtx=new T.Matrix4();hp.forEach((p,i)=>{mtx.makeTranslation(p[0],0.5,p[1]);heads.setMatrixAt(2*i,mtx);mtx.makeTranslation(p[0],-0.5,p[1]);heads.setMatrixAt(2*i+1,mtx)});sM.add(heads);
     const chans=[];const subG=new T.CylinderGeometry(0.27,0.27,1.7,16);
-    function channel(x,z,type){const g=new T.Group();g.position.set(x,0,z);const col=type==="na"?0xff8c1a:0x4c6ef5;const mat=new T.MeshStandardMaterial({color:col,roughness:0.4});
+    function channel(x,z,type){const g=new T.Group();g.position.set(x,0,z);const col=type==="na"?0xd9480f:0x5f3dc4;const mat=new T.MeshStandardMaterial({color:col,roughness:0.4});
       const subs=[];for(let k=0;k<4;k++){const s=new T.Mesh(subG,mat);g.add(s);subs.push([s,Math.PI/4+k*Math.PI/2])}
       const ch={g,subs,type,x,z};
       if(type==="na"){ch.ball=new T.Mesh(new T.SphereGeometry(0.22,16,12),new T.MeshStandardMaterial({color:0xc92a2a}));g.add(ch.ball);
@@ -910,7 +910,7 @@ function viewNeuron3D(main){
       sM.add(g);chans.push(ch);return ch}
     chPos.na.forEach(p=>channel(p[0],p[1],"na"));chPos.k.forEach(p=>channel(p[0],p[1],"k"));
     const pump=new T.Mesh(new T.BoxGeometry(1.1,1.9,1.1),new T.MeshStandardMaterial({color:0x339af0,roughness:0.5}));pump.position.set(chPos.pump[0][0],0,chPos.pump[0][1]);sM.add(pump);
-    const naMat=new T.MeshStandardMaterial({color:0xf76707,emissive:0x5a2000,emissiveIntensity:0.4}),kMat=new T.MeshStandardMaterial({color:0x9c36b5,emissive:0x2b0a33,emissiveIntensity:0.4});
+    const naMat=new T.MeshStandardMaterial({color:0xf76707,emissive:0x5a2000,emissiveIntensity:0.4}),kMat=new T.MeshStandardMaterial({color:0x7950f2,emissive:0x2b0a33,emissiveIntensity:0.4});
     const ionG=new T.SphereGeometry(0.14,12,10);const ions=[];
     function ion(type,x,y,z){const m=new T.Mesh(ionG,type==="na"?naMat:kMat);m.position.set(x,y,z);sM.add(m);const o={m,type,v:new T.Vector3(),path:null};ions.push(o);return o}
     for(let i=0;i<70;i++)ion("na",(rnd()-0.5)*11.5,0.9+rnd()*2.6,(rnd()-0.5)*7.5);
