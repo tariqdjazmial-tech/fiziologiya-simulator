@@ -1,17 +1,17 @@
 /* ===== Избор на въведение =====
    При всяко отваряне се избира различно въведение (не се повтаря предишното).
-   За проверка: ?intro=heart, ?intro=neuro, ?intro=lung, ?intro=eye, ?intro=digestion, ?intro=fertilization или ?intro=urine в адреса. */
+   За проверка: ?intro=heart, ?intro=neuro, ?intro=lung, ?intro=eye, ?intro=digestion, ?intro=fertilization, ?intro=urine, ?intro=hemostasis или ?intro=marathon в адреса. */
 (function(){"use strict";
-const ALL=["heart","neuro","lung","eye","digestion","fertilization","urine"];
+const ALL=["heart","neuro","lung","eye","digestion","fertilization","urine","hemostasis","marathon"];
 // Въведения като самостоятелни страници в iframe (общ протокол: postMessage physionova:intro-ready / intro-complete)
-const FR={digestion:["PhysioNova-Digestion.html","Inside digestion · PhysioNova"],fertilization:["PhysioNova-Fertilization.html","Fertilization · PhysioNova"],urine:["PhysioNova-Urine.html","Urine flow · PhysioNova"]};
+const FR={digestion:["PhysioNova-Digestion.html","Inside digestion · PhysioNova"],fertilization:["PhysioNova-Fertilization.html","Fertilization · PhysioNova"],urine:["PhysioNova-Urine.html","Urine flow · PhysioNova"],hemostasis:["PhysioNova-Hemostasis.html","Stopping the bleed · PhysioNova"],marathon:["PhysioNova-Marathon.html","The final stride · PhysioNova"]};
 let q=null;try{q=new URLSearchParams(location.search).get("intro")}catch(e){}
 let last=null;try{last=localStorage.getItem("pn_intro_last")}catch(e){}
 let pick=ALL.includes(q)?q:null;
 // Тест: новото интро (храносмилане) се показва първо веднъж, после обичайната смяна.
 if(!pick){let seen=null;try{seen=localStorage.getItem("pn_intro_dig_test")}catch(e){}if(!seen){pick="digestion";try{localStorage.setItem("pn_intro_dig_test","1")}catch(e){}}}
-// Тест: новите въведения (оплождане, урина) се показват по веднъж първи, после обичайната смяна.
-if(!pick){for(const n of ["fertilization","urine"]){let sn=null;try{sn=localStorage.getItem("pn_intro_seen_"+n)}catch(e){}if(!sn){pick=n;try{localStorage.setItem("pn_intro_seen_"+n,"1")}catch(e){}break}}}
+// Тест: новите въведения (оплождане, урина, хемостаза, маратон) се показват по веднъж първи, после обичайната смяна.
+if(!pick){for(const n of ["fertilization","urine","hemostasis","marathon"]){let sn=null;try{sn=localStorage.getItem("pn_intro_seen_"+n)}catch(e){}if(!sn){pick=n;try{localStorage.setItem("pn_intro_seen_"+n,"1")}catch(e){}break}}}
 if(!pick){const opts=ALL.filter(x=>x!==last);pick=opts[Math.floor(Math.random()*opts.length)]||ALL[0]}
 try{localStorage.setItem("pn_intro_last",pick)}catch(e){}
 window.__introPick=pick;
