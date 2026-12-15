@@ -31,7 +31,7 @@ function portrait(T, role, packed) {
   vec3 p=localP;float x=abs(p.x),y=p.y,z=p.z;
   float k=fract(sin(dot(floor(p*310.),vec3(3.1,13.7,7.3)))*4142.);
   // Feather the lower neck into the underlying trapezius.
-  if(${doctor?'false':'true'}) diffuseColor.a*=smoothstep(6.48,7.035,y);
+  if(${doctor?'false':'true'}) diffuseColor.a*=smoothstep(6.60,6.99,y);
   float ageLine=exp(-pow(abs(y-8.51+.032*cos(6.*x)),2.)*8300.)*smoothstep(1.34,1.43,z);
   diffuseColor.rgb*=1.-ageLine*${doctor?'.15':'.028'};
   float beard=(1.-smoothstep(7.32,7.82,y)) *smoothstep(6.91,7.13,y)*smoothstep(.72,1.39,z);
@@ -146,39 +146,37 @@ function tailor(T,geo,doctor) {
   if(clip[i])continue;
   const sleeve=gate(.133,.194,w);
   let u=x,v=y,d=z;
-  if(doctor&&z>.34&&y>.29&&y<.446){
-   // Pronation about the forearm, then flex the fingertips down to the paper.
-   const reach=gate(.36,.55,z),palm=gate(.505,.611,z),tips=gate(.624,.699,z);
-   const roll=.644*gate(.454,.60,z),cs=Math.cos(roll),sn=Math.sin(roll);
-   const axis=.133-.29*(z-.544);
-   const level=.352+.03*gate(.537,.626,z);
-   const across=(w-axis)*cs-(y-level)*sn;
-   const height=(w-axis)*sn+(y-level)*cs;
-   u=Math.sign(x)*(axis+across*(1-.12*tips)+.012*reach);
-   v=level-.031*reach-.046*palm-.011*tips+height;
-   v=.310+.5*(v-.310+Math.hypot(v-.310,.002));
-   d=z-.023*palm-.012*tips;
-  }
-  if(doctor&&y>.17&&y<.556&&z<.537){
+  if(doctor&&y>.17&&y<.556&&z<.512){
    const arm=gate(.26,.39,z);
    const shoulder=gate(.13,.41,y)*(1-gate(.196,.55,z))*(1-gate(.49,.557,y));
    const along=arm*(.58*w-.9*z-.46*y)+(1-arm)*(y+.39*w-.31*z);
    const fold=.004*bell((along-.418)*83)-.002*bell((along-.435)*95)+.0023*bell((along-.373)*118)+.003*bell((along+.422)*119);
    const pinch=.002*Math.sin(120*z+43*x+12*y)*bell((z-.394)*11);
-   const lift=gate(.17,.28,y)*(1-gate(.489,.535,z))*(.012+.006*shoulder+sleeve*(fold+pinch)+.0025*Math.sin(75*x-16*y+12*z));
+   const lift=gate(.17,.28,y)*(1-gate(.448,.507,z))*(.012+.006*shoulder+sleeve*(fold+pinch)+.0025*Math.sin(75*x-16*y+12*z));
    u*=1+shoulder*.13;
    d+=.017*shoulder*gate(.1,.23,z)*(1-sleeve);
    u+=n.getX(i)*lift;v+=n.getY(i)*lift;d+=n.getZ(i)*lift;
   }
   if(!doctor&&y<.69&&y>.10){
-   const shoulder=gate(.18,.59,y)*(1-gate(.568,.664,y));
-   const chest=gate(.09,.405,y)*(1-gate(.535,.62,y))*(1-sleeve);
-   const arm=gate(.25,.37,y)*sleeve;
-   const folds=.003*bell((w-.13+(y-.31)*.4)*65)+.003*bell((y-.438-.43*(w-.2)-.16*z)*123);
-   const lift=(.008+.001*arm+folds+.0012*Math.sin(83*x+12*z+9*y))*gate(.21,.32,y)*(1-gate(.54,.622,y));
-   u*=1+.039*shoulder+.029*chest;
-   d+=chest*.005-.014*shoulder*sleeve;
+   // Shoulder caps and the jersey draping from the chest.
+   const torso=gate(.17,.43,y)*(1-gate(.556,.65,y)),side=gate(.09,.2,w);
+   const upper=gate(.28,.4,y)*(1-gate(.55,.632,y));
+   const front=gate(.015,.102,z),arm=gate(.145,.213,w);
+   const relaxed=gate(.22,.39,y)*(1-gate(.55,.65,y));
+   u=x*(1+.046*torso)-Math.sign(x)*.027*arm*(1-gate(.24,.51,y))*gate(.1,.24,y);
+   v+=side*(-.006+.026*x)*gate(.35,.59,y)*(1-gate(.59,.652,y));
+   d+=front*(.014*torso+.022*bell((y-.337)*10))*(1-arm)-side*.021*upper;
+   // Tension creases run from the axilla toward the sternum.
+   const line=y-.455-.48*(w-.158)+.17*(z-.11)+.038*x;
+   const crease=(x,width)=>bell(x/width)-.51*bell((x+.012)/width);
+   const folds=front*(.0048*crease(line,.010)+.003*crease(line+.037,.013)
+     +.004*crease(w-.103+.21*(y-.43)+.038*x,.011)*gate(.54,.38,y))*gate(.03,.113,w)
+     +arm*(.0032*crease(y-.37+.43*(w-.24)-.34*z,.01)+.003*crease(y-.412-.51*(w-.24),.012));
+   const ring=y-.573-6.75*x*x-.20*Math.max(0,.086-z);
+   const lift=relaxed*(.012+arm*.004)+1.43*upper*folds+.0038*bell((ring+.008)/.011);
    u+=lift*n.getX(i);v+=lift*n.getY(i);d+=lift*n.getZ(i);
+   const hide=gate(.623,.672,y)*(1-gate(.065,.112,w));
+   u*=1-.29*hide;d=d*(1-.37*hide)-.005*hide;
   }
   p.setXYZ(i,u,v,d);
  }
@@ -207,10 +205,10 @@ function coat(T,doc) {
   const outer=[[h*.014,.742,.474],[h*.084,.843,.462],[h*.121,.91,.477],[h*.099,.956,.487],[h*.078,.986,.552]];
   panel(edge,outer,white);pipe(edge,.0014,piping);
   panel([[h*.067,1.008,.54],[h*.078,.968,.469],[h*.052,.926,.454]],[[h*.095,.996,.543],[h*.116,.967,.478],[h*.111,.939,.458]],white);
-  const cuff=add(new T.CylinderGeometry(.0375,.031,.053,44,1,true),white);
-  cuff.position.set(h*.165,.783,.239);cuff.quaternion.setFromUnitVectors(V(0,1,0),V(h*.55,.16,.82).normalize());
+  const cuff=add(new T.CylinderGeometry(.0405,.032,.054,44,1,true),white);
+  cuff.position.set(h*.165,.791,.258);cuff.quaternion.setFromUnitVectors(V(0,1,0),V(h*.49,.235,.84).normalize());
   for(const a of [-1,1]){
-   const seam=add(new T.TorusGeometry(a>0?.037:.031,.0013,7,40),piping);
+   const seam=add(new T.TorusGeometry(a>0?.040:.032,.0013,7,40),piping);
    seam.quaternion.copy(cuff.quaternion);seam.position.copy(cuff.position);seam.translateY(a*.025);seam.rotateX(Math.PI/2);
   }
   const button=add(new T.CylinderGeometry(.005,.005,.002,20),steel);button.position.copy(cuff.position);button.position.y+=.034;

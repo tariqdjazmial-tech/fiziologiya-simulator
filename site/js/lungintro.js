@@ -237,39 +237,41 @@ function build(patG,ORG){if(!patG||!window.PNPortrait){noGL();return}const T=THR
        float x=abs(rest.x),y=rest.y,z=rest.z;
        diffuseColor.a*=1.-smoothstep(.54,.65,y)*(1.-smoothstep(.37,.95,opacity));
        float grain=fract(sin(dot(floor(rest*1450.),vec3(3.1,13.7,7.3)))*4142.);
-       float neck=y-.469-1.10*abs(rest.x-.035)-.25*max(0.,.11-z);
-       float edge=min(neck,.108-x+.08*(y-.54));
-       float collar=1.-smoothstep(.0,.003,abs(edge+.012));
-       float fold=sin(142.*x-44.*y+4.*sin(14.*x+35.*z))*(1.-smoothstep(.18,.29,x));
-       vec3 cotton=vec3(.011,.026,.072)*(.82+.18*grain+.13*fold);
-       float hem=abs(y-.362+.22*(x-.25)-.077*z);
-       float raglan=abs(x+.66*y-.522-.07*z);
-       float stitch=step(.51,fract(y*315.));
-       cotton*=1.-.4*(1.-smoothstep(.0,.002,raglan))*smoothstep(.32,.44,y);
-       cotton+=vec3(.034,.042,.062)*(1.-smoothstep(.00035,.0011,abs(raglan-.004)))*stitch*smoothstep(.36,.44,y);
-       if(hem<.013&&x>.19)cotton*=.62;
-       if(hem<.010&&hem>.008&&x>.19)cotton+=vec3(.036,.054,.084);
-       float panel=smoothstep(.011,.014,abs(edge));
-       float seam=1.-smoothstep(.0005,.0018,abs(edge+.024));
-       cotton+=vec3(.018,.029,.056)*(collar+.38*seam+.5*(1.-panel));
-       cotton*=1.-.67*step(.18,x)*(1.-smoothstep(.001,.003,hem));
-       vec2 pocket=vec2(abs(rest.x-.106)-.043,abs(y-.414)-.049);
-       if(z>.065&&max(pocket.x,pocket.y)<0.){
-        cotton*=1.24;
-        if(max(pocket.x,pocket.y)>-.002)cotton*=.52;
-        if(y>.456)cotton=mix(cotton,vec3(.42,.03,.066),step(.105,rest.x));
-       }
-       cotton*=1.-.37*exp(-abs(edge+.005)*510.);
-       vec3 dermis=vec3(.351,.154,.115)*(.91+.15*grain)*(.58+.42*(1.-smoothstep(.522,.666,y)));
-       float clavicle=y-.581-.123*x-.004*cos(47.*x);
-       float ridge=smoothstep(.008,.045,x)*smoothstep(.069,.11,z);
-       dermis*=1.+ridge*(.105*exp(-clavicle*clavicle*8200.)-.14*exp(-(clavicle+.011)*(clavicle+.011)*7200.));
-       diffuseColor.rgb=mix(cotton,dermis,max(smoothstep(-.002,.002,edge),smoothstep(.155,.178,x)*(1.-smoothstep(.36,.364,y+.22*(x-.25)-.077*z))));`);
+       // Cotton crew neck with a ribbed welt and bound sleeve hems.
+       float neck=y-.588-7.9*x*x-.20*max(0.,.086-z);
+       float edge=neck*inversesqrt(1.+249.64*x*x);
+       float hem=y-.351+.22*(x-.25)-.077*z;
+       float arm=smoothstep(.166,.205,x);
+       float border=mix(-edge,hem,arm);
+       float weave=sin(1870.*y+69.*z)*sin(1630.*x-38.*y);
+       float rib=.5+.5*cos(2010.*x+51.*y);
+       float stitch=smoothstep(-.4,.1,sin(1690.*x+363.*z));
+       float seam=abs(x+.67*y-.536-.11*z);
+       float light=.87+.23*grain+.039*weave+.023*sin(131.*x+16.*y);
+       vec3 cotton=vec3(.018,.038,.083)*light;
+       float binding=1.-smoothstep(.013,.015,border);
+       cotton*=1.-.36*exp(-abs(border-.016)*650.)-.21*exp(-abs(border-.021)*700.);
+       cotton*=1.-.35*exp(-seam*620.)*smoothstep(.38,.47,y);
+       cotton=mix(cotton,vec3(.012,.029,.064)*(.74+.31*grain+.21*rib),binding);
+       float thread=(1.-smoothstep(.00035,.00099,abs(border-.012)))+
+        (1.-smoothstep(.0002,.00085,abs(border-.020)))+
+        (1.-smoothstep(.00035,.00095,abs(seam-.004)))*smoothstep(.38,.47,y);
+       cotton+=vec3(.038,.043,.059)*thread*stitch;
+       cotton+=vec3(.022,.033,.047)*exp(-abs(border-.002)*570.);
+       vec3 dermis=vec3(.334,.136,.096)*(.89+.18*grain);
+       float tendon=x-.027-.5*(y-.594);
+       float clavicle=y-.585-.116*x+.004*cos(52.*x);
+       float detail=.10*exp(-tendon*tendon*6400.)-.13*exp(-pow(abs(tendon+.012),2.)*5500.);
+       dermis*=1.+(detail-.18*exp(-clavicle*clavicle*7100.))*smoothstep(.011,.045,z);
+       dermis*=1.-.45*exp(-abs(border)*185.);
+       dermis*=1.-.45*smoothstep(.591,.659,y);
+       float bare=max(smoothstep(-.001,.001,edge),arm*(1.-smoothstep(-.001,.001,hem)));
+       diffuseColor.rgb=mix(cotton,dermis,bare);`);
     };
     body=new T.Mesh(patG,cloth);body.position.set(0,OY,0);body.castShadow=body.receiveShadow=true;S.add(body);
     {
       portrait=window.PNPortrait.create(T,"patient");
-      portrait.scale.setScalar(.102);portrait.position.set(0,-.042,-.026);
+      portrait.scale.setScalar(.102);portrait.position.set(0,-.036,-.018);
       const pivot=new T.Group();body.add(pivot);pivot.position.set(0,.674,0);
       portrait.position.y-=.674;pivot.add(portrait);
 
@@ -321,7 +323,9 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
   let chestPt=V(.062,OY+.542,.13),chestN=V(0,0,1);
   if(body){body.updateMatrixWorld(true);const rc=new T.Raycaster(V(.062,OY+.542,1),V(0,0,-1));const h=rc.intersectObject(body,false)[0];if(h){chestPt=h.point.clone();chestN=h.face.normal.clone().transformDirection(body.matrixWorld)}}
   const restPt=chestPt.clone().addScaledVector(chestN,.09).add(V(.102,-.065,0));
-  function placeSteth(u){const e=u*u*(3-2*u);const end=chestPt.clone().addScaledVector(chestN,.0062);const p=restPt.clone().lerp(end,e);p.addScaledVector(chestN,.035*Math.sin(e*Math.PI));p.x+=.004*Math.sin(tt*1.3)*(1-e);p.y+=.004*Math.sin(tt*1.7)*(1-e);steth.position.copy(p);
+  function placeSteth(u){const e=u*u*(3-2*u);const end=chestPt.clone();
+    if(body)end.sub(body.position).multiply(body.scale).add(body.position);
+    end.addScaledVector(chestN,.0062);const p=restPt.clone().lerp(end,e);p.addScaledVector(chestN,.035*Math.sin(e*Math.PI));p.x+=.004*Math.sin(tt*1.3)*(1-e);p.y+=.004*Math.sin(tt*1.7)*(1-e);steth.position.copy(p);
     steth.lookAt(p.clone().addScaledVector(chestN,-1));
     const top=V(.3,OY+.14,.66),a=p.clone().addScaledVector(chestN,.02).add(V(0,-.02,0)),b=a.clone().lerp(top,.35).add(V(.02,.02,.04)),c=a.clone().lerp(top,.7).add(V(.03,.03,.02));
     tube.geometry.dispose();tube.geometry=new T.TubeGeometry(new T.CatmullRomCurve3([a,b,c,top]),60,.0045,8,false)}
@@ -350,8 +354,9 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
     if(!AC&&!sndMuted)audioInit().then(()=>setSound(true)).catch(()=>{})}
   function frame(n){if(ended)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000);last=n;tt+=dt;
     const b=breath(tt);
+    IN.visible=diveT>.7;
     /* гърдите и раменете се повдигат при вдишване */
-    if(body){body.scale.set(1+.006*b,1+.004*b,1+.014*b);if(portrait){portrait.userData.clock.value=tt;portrait.parent.rotation.set(.037+.013*b,.187+.034*Math.sin(tt*.88),.017);portrait.visible=diveT<1.85;if(diveT>=0){const alpha=1-sm(.46,1.85,diveT);for(const detail of portrait.children)detail.material.opacity=alpha}}}
+    if(body){body.scale.set(1+.007*b,1+.005*b,1+.031*b);if(portrait){portrait.userData.clock.value=tt;portrait.parent.rotation.set(.037+.013*b,.187+.034*Math.sin(tt*.88),.017);portrait.visible=diveT<1.85;if(diveT>=0){const alpha=1-sm(.46,1.85,diveT);for(const detail of portrait.children)detail.material.opacity=alpha}}}
     /* белите дробове се разширяват надолу (диафрагмата) и встрани */
     [ORGS.lungs,ORGS.bronch,ORGS.partery,ORGS.pvein].forEach(m=>{if(m)m.scale.set(1+.035*b,1+.05*b,1+.03*b)});if(ORGS.diaph)ORGS.diaph.position.y=-.012*b;
     if(ORGS.heart){const hb=(tt*1.2)%1,c=hb<.3?Math.sin(hb/.3*Math.PI):0;ORGS.heart.scale.setScalar(1-.035*c)}

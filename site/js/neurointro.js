@@ -271,8 +271,8 @@ function build(brainG,neuronG,docG){if(!docG||!window.PNPortrait){noGL();return}
     ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
   });
   for(const sign of [-1,1]){
-    const shade=new T.Mesh(new T.PlaneGeometry(.155,.28),new T.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false,opacity:.67}));
-    shade.rotation.set(-Math.PI/2,0,-sign*.57);shade.position.set(sign*.135,DY+.011,.184);S1.add(shade);
+    const shade=new T.Mesh(new T.PlaneGeometry(.155,.28),new T.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false,opacity:.76}));
+    shade.rotation.set(-Math.PI/2,0,-sign*.57);shade.position.set(sign*.099,DY+.0108,.155);S1.add(shade);
   }
 
   /* ---- лекарят: седнал, наведен над листа; построен от гладки форми ---- */
@@ -291,14 +291,19 @@ function build(brainG,neuronG,docG){if(!docG||!window.PNPortrait){noGL();return}
       sh.vertexShader="varying vec3 rest;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nrest=position;");
       sh.fragmentShader="varying vec3 rest;\n"+sh.fragmentShader.replace("#include <color_fragment>",`
        #include <color_fragment>
-       float fabric=mix(smoothstep(.35,.68,vColor.b),1.,smoothstep(.39,.46,rest.z))*(1.-smoothstep(.514,.521,rest.z));
+       float fabric=mix(smoothstep(.35,.68,vColor.b),1.,smoothstep(.39,.46,rest.z))*(1.-smoothstep(.482,.49,rest.z));
        float grain=fract(sin(dot(floor(rest*2740.),vec3(3.43,5.2,12.9)))*4412.);
        float inset=(1.-smoothstep(.0,.004,abs(rest.x)-.27*(rest.y-.263)))*step(.15,rest.z);
        vec3 twill=vec3(.399,.47,.609)*(.88+.17*grain+.043*sin(138.*rest.y+34.*rest.z));
        twill*=.74+.26*smoothstep(.33,.51,rest.y+abs(rest.x)*.52);
        twill*=1.-.27*exp(-abs(abs(rest.x)-.185-.055*(.46-rest.y))*520.)*step(.37,rest.y);
        twill*=1.-.26*exp(-abs(rest.z-.478)*780.)*step(.12,abs(rest.x));
-       vec3 skin=mix(diffuseColor.rgb,vec3(.52,.233,.158),smoothstep(.478,.51,rest.z));
+       // Soft occlusion beneath the cuff and along the knuckles resting on the ECG.
+       float nail=smoothstep(.72,.90,vColor.r)*(1.-smoothstep(.48,.75,vColor.g));
+       vec3 hand=mix(vec3(.48,.206,.149),vec3(.66,.306,.24),nail);
+       hand*=.65+.35*smoothstep(.303,.328,rest.y);
+       hand*=.57+.43*smoothstep(.500,.540,rest.z);
+       vec3 skin=mix(diffuseColor.rgb,hand,smoothstep(.47,.49,rest.z));
        diffuseColor.rgb=mix(skin*vec3(.89,.76,.83)*(.925+.15*grain),mix(twill,vec3(.022,.048,.098),inset),fabric);`);
     };
     const sk=docG.userData.skel,body=sk?new T.SkinnedMesh(docG,dm):new T.Mesh(docG,dm);
@@ -320,7 +325,11 @@ function build(brainG,neuronG,docG){if(!docG||!window.PNPortrait){noGL();return}
       face.position.set(0,-.791,-.046);anchor.add(face);
       docAnim=t=>{
         face.userData.clock.value=t;
-        if(wrist)wrist.rotation.y=.071*Math.sin(t*.89+.12);
+        if(wrist){
+          const trace=.5-.5*Math.cos(t*1.27);
+          wrist.rotation.y=.086*trace-.015;
+          wrist.rotation.x=-.016*Math.sin(t*1.27)**2;
+        }
         neck.rotation.set(.019*Math.sin(1.48*t),.057*Math.sin(.82*t)-.02,.024*Math.sin(.87*t+.23));
       };
     }
