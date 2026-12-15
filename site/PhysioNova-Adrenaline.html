@@ -188,7 +188,7 @@ vec3 alpineView(vec3 dir){
  float t=.529+asin(clamp(d.y,-1.,1.))*.792;
  vec3 c=texture2D(ridge,vec2(s,clamp(t,.001,.999))).rgb;
  c=mix(c,vec3(.023,.055,.105),smoothstep(.88,1.43,t));
- return mix(c,vec3(.118,.17,.274),1.-smoothstep(-.21,.113,t));
+ return mix(c,vec3(.118,.17,.274),1.-smoothstep(.006,.179,t));
 }`;
 const skyDome=mesh(air,new T.SphereGeometry(3210,64,32),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,uniforms:{ridge:{value:alpineSky}},
@@ -230,6 +230,31 @@ for(const h of [-1,1]){
 }
 for(let i=-8;i<=8;i++)box(cabin,i%2?dark:0xc33347,i*1.02,-8.21,1.43,.97,.12,.87);
 box(cabin,steel,0,13,1.6,32,4,1.52);box(cabin,dark,0,12.9,-12,32,1,28);
+// Padded cabin panels, light strips, tie-down channels and red spill at the sill.
+const rubber=paint(0x191c2a,0x151624,12),litRed=flat(0xff4258);
+for(const h of [-1,1]){
+ for(let i=0;i<6;i++){
+  const z=-2.56-i*4;
+  for(let j=0;j<4;j++)box(cabin,rubber,13.691*h,-5+j*4.74,z,.13,4.52,3.8);
+ }
+ box(cabin,rubber,h*9.516,.55,1.036,.76,18.89,.524);
+ for(const y of [-6.25,8.48]){
+  box(cabin,edge,h*9.516,y,.725,.382,1.811,.157);
+  box(cabin,litRed,h*9.516,y,.634,.194,1.52,.083);
+ }
+ for(let i=0;i<4;i++){
+  const railX=h*(i*2.957+2.32);
+  box(cabin,rubber,railX,-8.216,-11,.38,.068,24.5);
+  for(let j=0;j<12;j++)box(cabin,edge,railX,-8.167,-.442-j*1.831,.168,.044,.578);
+ }
+}
+const sillGlow=new T.PointLight(0xff2444,.62,19,1.9);sillGlow.position.set(-5.3,5.83,-4.89);cabin.add(sillGlow);
+const sideLight=new T.PointLight(0xffced2,.59,17,1.83);sideLight.position.set(6.11,4.22,6.42);cabin.add(sideLight);
+// Wisps move with the surrounding air. They pass below and then behind the diver.
+const vapour=Array.from({length:11},(_,i)=>{
+ const m=new T.SpriteMaterial({map:cloudTex[i%2],transparent:true,opacity:0,depthWrite:false,color:0x9dabcb});
+ const o=new T.Sprite(m);air.add(o);return o;
+});
 // Adapted MakeHuman body and rig (CC0).
 const athlete=group(air);
 const read=(i,type)=>new type(Uint8Array.from(atob(data[i]),c=>c.charCodeAt(0)).buffer);
@@ -267,7 +292,7 @@ runner.material.onBeforeCompile=shader=>{
  `);
 };
 const helm=group(chest,0,8.01,.51);helm.scale.set(.912,.944,.935);
-const buckle=paint(0x858897,0xb4bad1,55),webbing=paint(0x10121d),cord=paint(0xa52741);
+const buckle=paint(0x555968,0x535766,51),webbing=paint(0x10121d),cord=paint(0xa52741);
 const pearl=paint(0x202530,0x273242,28),graphite=paint(0x191c2b,0x393844,29),oxide=paint(0xb5102b,0x582635,62);
 const seal=paint(0x090b14,0x232433,16);
 // Surface lofts, all in the helmet's local coordinate system.
@@ -385,12 +410,12 @@ for(const h of [-1,1]){
  pipe(chest,webbing,[[h*1.16,1.55,.91],[h*1.11,4.32,1.39],[h*1.37,5.92,.98],[h*1.42,6.53,.08],[h*1.11,6.21,-1.26]],.195);
  box(chest,buckle,h*1.12,4.68,1.38,.49,.59,.19);
  box(chest,webbing,h*1.12,4.68,1.5,.34,.3,.06);
- pipe(chest,webbing,[[h*.38,.08,1.1],[h*1.45,.62,1.21],[h*1.77,1.28,.16],[h*1.37,1.65,-.87]],.18);
+ pipe(athlete,webbing,[[h*.38,.08,.91],[h*1.42,.62,.97],[h*1.74,1.28,.14],[h*1.29,1.65,-.79]],.15);
  const hip=new V(h*1.10,1.152,-.038),knee=new V(h*1.525,-3.11,.307),foot=new V(h*1.964,-7.46,.19);
  const shoulder=new V(h*1.88,5.815,.214),elbow=new V(h*3.553,3.899,.192),wrist=new V(h*4.88,2.63,2.068);
  const shoe=group(athlete);
- padded(shoe,0x161b2e,0,-.27,.68,.493,.497,1.401);
- padded(shoe,0x202431,0,-.714,.68,.491,.132,1.39);
+ padded(shoe,rubber,0,-.27,.62,.483,.451,1.344);
+ padded(shoe,webbing,0,-.714,.616,.488,.128,1.363);
  for(let j=0;j<10;j++){
   const z=-.398+j*.243;
   const tread=box(shoe,seal,0,-.855,z,.719,.049,.112);
@@ -401,6 +426,26 @@ for(const h of [-1,1]){
 box(chest,webbing,0,4.29,1.524,2.24,.249,.133);
 box(chest,buckle,.41,4.29,1.612,.438,.34,.13);
 oval(chest,scarlet,-1.17,3.46,1.37,.19,.38,.15);
+// Harness leg loops move with the thigh and contact the webbing on the pelvis.
+for(const {hip,base,h,shoe} of limbs){
+ const loop=mesh(bones[base],new T.CylinderGeometry(.832,.811,.289,38,1,true),webbing,h*1.225,-.434,.06);
+ loop.rotation.z=h*.29;
+ box(bones[base],buckle,h*1.606,-.411,-.664,.339,.244,.114).rotation.z=h*.27;
+ pipe(bones[base],webbing,[[h*1.816,-.261,.296],[h*1.783,.58,.084],[h*1.636,1.324,.08]],.113);
+ const heelCup=padded(shoe,rubber,0,-.224,-.206,.436,.599,.553);
+ for(let j=0;j<3;j++){
+  const z=.31+j*.304;
+  pipe(shoe,webbing,[[-.367,.087,z],[0,.195,z+.081],[.367,.087,z]],.049,7);
+ }
+}
+const fabric=paint(0x121725,0x0d111e,18);
+fabric.bumpMap=grain;fabric.bumpScale=.0006;
+pack.children[1].material=fabric;
+const flap=padded(pack,fabric,0,-1.45,-.651,1.326,.72,.155);
+pipe(pack,webbing,[[-1.28,-1.23,-.76],[0,-1.82,-.841],[1.28,-1.23,-.76]],.072);
+for(const x of [-1,1]){
+ pipe(pack,fabric,[[x*1.239,-1.88,-.612],[x*1.454,-1.12,-.557],[x*1.457,1.38,-.589],[x*1.224,2.074,-.587]],.09);
+}
 const canopy=group(air),lines=group(air);
 const sails=[];
 for(let j=0;j<11;j++){
@@ -420,12 +465,140 @@ for(const h of [-1,1])for(let i=0;i<6;i++)for(const z of [-1,1]){
  const g=new T.CylinderGeometry(.047,.036,1,6);
  const o=mesh(lines,g,0x333349);risers.push({o,h,u:h*(i+.5)/5.5,z});
 }
-function flight(final){
- const jump=final?1:rise(.08,1.24),fall=final?1:rise(.85,3.3),open=final?rise(25.71,28.27):0;
- const wind=reduce?0:sin(elapsed*3.24);
- const spread=fall*(1-open),lean=rise(0,.82)*(1-fall);
+// Coordinates are in decimetres. Hold the forefoot fixed on the threshold
+// through the heel rise and solve both segments at their rest lengths.
+const footShadows=limbs.map(()=>{
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{opacity:{value:1}},
+ vertexShader:`varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 p;uniform float opacity;void main(){gl_FragColor=vec4(.008,.01,.025,opacity*exp(-16.*dot(p,p)));}`});
+ const shadow=mesh(cabin,new T.PlaneGeometry(3.1,5.7),mat);shadow.rotation.x=-PI/2;return shadow;
+});
+const yAxis=new V(0,1,0),pivot=new V(0,1.152,-.038);
+function twoSegment(hip,target,upper,lower,pole){
+ const n=target.clone().sub(hip),length=n.length();
+ n.normalize();
+ const d=Math.min(length,upper+lower-.0001);
+ const a=(upper*upper-lower*lower+d*d)/(2*d);
+ const h=Math.sqrt(Math.max(0,upper*upper-a*a));
+ const bend=pole.clone().addScaledVector(n,-n.dot(pole)).normalize();
+ return hip.clone().addScaledVector(n,a).addScaledVector(bend,h);
+}
+// Cubic segment with independent endpoint velocities (units per second).
+function track(a,b,p,q,va,vb){
+ const u=Math.min(1,Math.max(0,(t-a)/(b-a)));
+ return mix(p,q,smooth(u))+(b-a)*u*(1-u)*((1-u)*va-u*vb);
+}
+function depart(){
+ const age=Math.max(0,t-.96),squat=rise(.04,.54);
+ const windLoad=rise(1.09,2.52),settle=rise(2.26,3.98);
+
+ const breath=reduce?0:.036*sin(1.86*elapsed),wind=reduce?0:sin(elapsed*3.24);
  const turn=reduce?0:sin(elapsed*.94);
- athlete.rotation.set(.097+lean*.57+spread*(1.34+.062*wind)-.23*open,.13*turn,.063*turn+.048*spread*wind);
+ // Before lift-off shift the pelvis over the leading foot. After take-off
+ // the world recedes relative to the jumper, at a slowed cinematic time scale.
+ let lift=1.101+breath*(1-squat),forward=-.872;
+ if(t<=.54){
+  lift-=1.508*squat;forward-=.274*squat;
+ }else{
+  lift=track(.54,.96,-.407,1.577,0,2.43);
+  forward=track(.54,.96,-1.146,1.92,0,11.46);
+ }
+ const drop=17.16*age*age-2.43*age;
+ const separation=11.46*age+17.2*age*age;
+ cabin.visible=t<2.63;
+ cabin.position.set(0,drop, -separation);
+ const divert=rise(.09,.771)-rise(.91,2.11);
+ const pitch=.113+.489*rise(0,.733)+.268*rise(.641,1.313)
+       +.67*rise(.965,2.315)-.103*settle+.062*wind*windLoad;
+ const roll=.061*divert-.136*bell((t-1.55)/.43)+.028*bell((t-2.76)/.471)+(.063*turn+.048*wind)*windLoad;
+ const yaw=-.05-.05*divert-.132*bell((t-1.82)/.51)+.253*bell((t-2.73)/.73)+.13*turn*windLoad+.061*settle;
+ athlete.rotation.set(pitch,yaw,roll);
+ // Bank out across the frame on the leading shoulder before levelling.
+ const heading=1.061*rise(.821,2.038)-.971*rise(2.465,4.375)-.09*rise(4.375,4.942);
+ athlete.rotateOnWorldAxis(yAxis,heading);
+ const pelvis=new V(.365*divert+1.349*rise(.93,1.97),lift,forward);
+ athlete.position.copy(pelvis).sub(pivot.clone().applyQuaternion(athlete.quaternion)).multiplyScalar(1-rise(1.63,3.85));
+ // Arch about the hips. The chest, rig, helmet and shoulders share the same pivot.
+ const arc=(.224+.055*wind)*windLoad*(1-rise(3.84,5.01));
+ chest.rotation.x=-arc;
+ chest.position.copy(pivot).sub(pivot.clone().applyQuaternion(chest.quaternion));
+ const headTilt=.088+.218*squat-.624*rise(.56,1.08)-.677*rise(.91,2.355)-.156*rise(3.21,5.27);
+ helm.rotation.set(headTilt+.62*arc+.033*wind,.106*turn-.186*(1-squat)+.246*windLoad*sin(1.2*t+1.66),-.129*windLoad+.047*turn);
+ helm.position.z=.54-.51*windLoad;
+ pack.scale.z=1;
+ const inverse=athlete.quaternion.clone().invert();
+ for(const [i,{h,base,hip,knee,foot,shoulder,elbow,wrist,shoe}] of limbs.entries()){
+  const lead=h>0,release=lead?.96:.781;
+  const heel=(lead?.466:.493)*rise(release-.23,release);
+  const trail=rise(release,release+(lead?.448:.527));
+  const open=rise(lead?.68:.732,lead?1.52:1.689);
+  const swing=rise(.03,.551)-rise(.551,.962);
+  const reach=rise(.536,.994)-rise(1.014,1.821);
+  const backstroke=bell((t-1.717-h*.134)/.48);
+  // Upper arms swing back during compression. Elbows unfold separately
+  // as the relative wind changes from horizontal to vertical.
+  const A=new V(h*(.317+.42*swing+1.369*open+.72*reach),
+    -.934+1.08*reach+.764*open+.188*h*backstroke,
+    .153-1.017*swing+.987*reach+.048*open+.097*wind*h).normalize();
+  const B=new V(h*(.187+.302*swing+.223*open+.34*backstroke),
+    -.873+1.27*reach+1.973*open-.42*backstroke,
+    .416-.72*swing+.875*reach+.081*wind*h-.676*open).normalize();
+  const socket=shoulder.clone().applyQuaternion(chest.quaternion).add(chest.position);
+  const sweep=windLoad*(1-rise(3.72,4.97));
+  A.z+=sweep*(-.062+h*.212+.083*wind);
+  A.y+=sweep*(.113+h*.174);
+  B.z+=sweep*(-.28+.148*h*wind);
+  B.y+=.21*sweep;
+  B.x-=.357*h*sweep;
+  const E=align(base+2,shoulder,elbow,socket,A.normalize());
+  B.normalize();
+  align(base+3,elbow,wrist,E,B);
+  const heelZ=lead?-.218:-1.84;
+  const toe=new V(h*(lead?1.52:1.662),-8.134,heelZ+1.823);
+  const ankle=toe.clone().sub(new V(0,-.883,1.823).applyAxisAngle(new V(1,0,0),heel));
+  const shadow=footShadows[i];
+  shadow.position.set(toe.x,toe.y+.021,heelZ+.69);
+  shadow.material.uniforms.opacity.value=.86*(1-rise(release-.138,release+.09));
+  // Releasing foot follows through along the launch vector until streamlined.
+  const off=Math.max(0,t-release);
+  ankle.add(new V(0,drop+off*1.41,-separation+off*2.83));
+  ankle.sub(athlete.position).applyQuaternion(inverse);
+  const pole=new V(.153*h,0,1).applyQuaternion(inverse);
+  const flex=twoSegment(hip,ankle,hip.distanceTo(knee),knee.distanceTo(foot),pole);
+  const bend=rise(lead?1.41:1.08,lead?2.59:2.175);
+  const flexion=bell((t-1.357)/.385)*(lead?-.11:.56);
+  const thigh=new V(h*(.074+.446*bend),-1,.54*flexion-.072-.235*bend+h*.103*bend).normalize();
+  const shin=new V(h*(.09+.071*sin(t*4.6+h)*windLoad),-1,
+    -.112-flexion-(1.099+.315*wind*h+.242*h)*bend).normalize();
+  const K=align(base,hip,knee,hip,flex.sub(hip).normalize().lerp(thigh,trail).normalize());
+  const F=align(base+1,knee,foot,K,ankle.sub(K).normalize().lerp(shin,trail).normalize());
+  const boot=bones[lead?9:10];
+  boot.quaternion.copy(inverse).multiply(new T.Quaternion().setFromEuler(new T.Euler(heel,0,0)))
+   .slerp(new T.Quaternion().setFromEuler(new T.Euler(.18+1.013*bend+flexion*.61,.135*h*bend,0)),trail);
+  boot.position.copy(F).sub(foot.clone().applyQuaternion(boot.quaternion));
+  shoe.position.copy(F);shoe.quaternion.copy(boot.quaternion);
+ }
+ world.position.set(0,Math.min(116,Math.max(0,drop)*.66),-Math.min(91,separation*.392));
+ for(const [i,o] of vapour.entries()){
+  const phase=t-1.963-i*.173;
+  o.visible=abs(phase)<.62;
+  if(!o.visible)continue;
+  const width=21+5*(i%4);
+  o.scale.set(width,.21*width,1);
+  o.position.set((i%2?-1:1)*(15+i%3*5)-9*phase,phase*34-2.31,5+i*1.91);
+  o.material.opacity=.215*bell(phase/.297);
+ }
+ canopy.visible=lines.visible=false;
+}
+function flight(final){
+ if(!final){depart();return}
+ chest.rotation.set(0,0,0);chest.position.set(0,0,0);athlete.position.set(0,0,0);
+ for(const o of vapour)o.visible=false;
+ const open=rise(25.71,28.27);
+ const wind=reduce?0:sin(elapsed*3.24);
+ const spread=1-open;
+ const turn=reduce?0:sin(elapsed*.94);
+ athlete.rotation.set( .097+spread*(1.34+.062*wind)-.23*open,.13*turn,.063*turn+.048*spread*wind);
  helm.rotation.set(-.99*spread+.033*wind-.16*rise(3.21,5.27)*spread,.106*turn+.246*spread*sin(1.2*t+1.66),-.129*spread+.047*turn);
  helm.position.z=.54-.51*spread;
  pack.scale.z=1-.59*open;
@@ -434,17 +607,15 @@ function flight(final){
   const B=new V(h*(.23+.18*spread-.54*open),-.85+1.95*spread+1.86*open,.39+.081*wind*h-.65*spread).normalize();
   const E=align(base+2,shoulder,elbow,shoulder,A);
   align(base+3,elbow,wrist,E,B);
-  const K=align(base,hip,knee,hip,new V(h*(.1+.44*spread),-1,.16+lean*.56+h*.11+open*.52-.28*spread).normalize());
-  const F=align(base+1,knee,foot,K,new V(h*.05,-1,-.14-lean*.55-spread*(1.51+.4*wind*h)+open*.14).normalize());
+  const K=align(base,hip,knee,hip,new V(h*(.1+.44*spread),-1,.16+h*.11+open*.52-.28*spread).normalize());
+  const F=align(base+1,knee,foot,K,new V(h*.05,-1,-.14-spread*(1.51+.4*wind*h)+open*.14).normalize());
   const boot=bones[h>0?9:10];boot.rotation.x=.92*spread+.18*open;
   boot.position.copy(F).sub(foot.clone().applyQuaternion(boot.quaternion));
   shoe.position.copy(F);shoe.quaternion.copy(boot.quaternion);
  }
- cabin.visible=!final&&t<3.9;
- cabin.position.set(0,53*pow(Math.max(0,t-.65),2)-.45*lean,-26*pow(Math.max(0,t-.38),1.27));
- world.position.y=final?83+7*(t-24.5)+27*rise(24,28):Math.min(89,4.3*t*t);
- world.position.z=final?-196-6*(t-24):-.68*t*t;
- canopy.visible=lines.visible=final&&t>25.04;
+ cabin.visible=false;
+ world.position.set(0,83+7*(t-24.5)+27*rise(24,28),-196-6*(t-24));
+ canopy.visible=lines.visible=t>25.04;
  if(canopy.visible){
   const draw=rise(25.04,26.48),billow=rise(25.94,28.36);
   canopy.position.set(1.7*turn,4+40*draw,-2-12*sin(draw*PI));
@@ -774,20 +945,30 @@ function frame(now){
   if(stage===air){
    const back=t>18;
    flight(back);cam.far=5100;cam.near=.11;
-   const dive=back?1:rise(.54,3.8),round=back?1:rise(1.26,5.04),focus=back?0:rise(tall?3.19:3.43,tall?4.76:5.18),open=rise(24.77,28.92);
+   const dive=back?1:rise(.54,3.8),round=back?1:rise(1.965,4.716),focus=back?0:rise(tall?3.19:3.43,tall?4.76:5.18),open=rise(24.77,28.92);
    const glide=back?0:rise(4.44,6.41);
-   const angle=mix(PI+.092,back?.115:.99,round)+.037*bob+.154*sx+open*.42-.54*glide;
+   const delay=back?0:rise(.678,1.776)-rise(1.91,3.711);
+   const bank=back?0:bell((t-2.422)/.625);
+   const angle=mix(PI+.309*(1-rise(0,1.799)),back?.115:.99,round)+.037*bob+.154*sx+open*.42-.54*glide;
    const target=helm.localToWorld(new V(.47*glide,-.14+.27*glide,.287+glide*.914));
-   aim.set(0,mix(2.07,0,dive)+20*open+6*sin(PI*open),0).lerp(target,focus);
-   const pull=back?mix(29,106,rise(24.81,28.14)):mix(26.9,29,dive)*pow(.279,rise(3.62,5.25))*pow(.226,rise(4.94,6.32));
-   const width=back?.61+.27*open:mix(.59+.51*sin(PI*round),.863-.262*glide,focus);
+   aim.set(0,mix(1.327,0,dive)+20*open+6*sin(PI*open),0);
+   if(!back){
+    aim.addScaledVector(athlete.position,.604*(1-focus));
+    aim.y+=1.814*delay;
+    if(tall)aim.x+=.958*bell((t-1.74)/.44);
+   }
+   aim.lerp(target,focus);
+   const pull=back?mix(29,106,rise(24.81,28.14)):(mix(27.5,29,dive)-1.338*bell((t-.615)/.389)+3.727*delay)*pow(.279,rise(3.62,5.25))*pow(.226,rise(4.94,6.32));
+   const width=back?.61+.27*open:mix(.522+.537*sin(PI*round),.863-.262*glide,focus);
+   const portraitPadding=back?0:smooth((.926-aspect)/.41);
+   const fullBody=rise(.65,1.591)-rise(2.07,2.988);
    const radius=pull*Math.max(1,width/aspect);
-   const tilt=mix(.076,.199,dive)-.248*(back?0:bell((t-4.22)/.582))-.376*focus-.193*open+.045*sy;
+   const tilt=mix(.07,.199,dive)+.17*delay-.248*(back?0:bell((t-4.22)/.582))-.376*focus-.193*open+.045*sy;
    cam.position.set(radius*sin(angle)*cos(tilt),radius*sin(tilt)+.19*bob*(1-focus),radius*cos(angle)*cos(tilt)).add(aim);
-   cam.fov=back?mix(47,44,open):mix(44,34,focus);
-   cam.up.x=reduce?0:(.093*sin(1.55*t)+.104*focus)*dive*(1-open);
+   cam.fov=back?mix(47,44,open):mix(44+3.53*delay+(6.6+23.1*fullBody)*portraitPadding,34,focus);
+   cam.up.x=reduce?0:(.093*sin(1.55*t)+.104*focus)*dive*(1-open)-.096*bank;
    skyDome.position.copy(cam.position);
-   x=tall?0:.149-.03*focus;y=tall?.066:.018+.045*focus;
+   x=tall?0:.149-.03*focus-.068*delay;y=tall?.066:.018+.045*focus;
   }else if(stage===eye){
    const zoom=rise(5.58,7.56),close=rise(7.46,8.85);
    const height=mix(2.59,1.792,zoom)*pow(.296,close)*mix(1,Math.min(1.51,.829/aspect),tall?1-close:0);
