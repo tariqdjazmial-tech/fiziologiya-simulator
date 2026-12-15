@@ -169,6 +169,7 @@ function ellipsoid(parent,m,x,y,z,w,h,d){
 const head=pearl(0xdcd3e9),cap=pearl(0xffede5),mid=pearl(0xba9bad),fiber=pearl(0xf1dfef);
 fiber.side=T.DoubleSide;
 head.specular.setHex(0x302532);cap.specular.setHex(0x302331);
+head.bumpMap=grain;head.bumpScale=.00023;cap.bumpMap=grain;cap.bumpScale=.00012;
 const swimmers=[];
 function sperm(id){
  const group=new T.Group();scene.add(group);
@@ -191,12 +192,17 @@ for(let i=0;i<11;i++)sperm(i);
 // A travelling bend runs from the midpiece towards the tapered tip.
 function beatTail(g,phase){
  const p=g.attributes.position;
+ // Integrate unit tangents so bending preserves flagellum length.
+ let x=0,y=0,z=.49;
+ const hyper=rise(13,16)*(1-rise(19,21.5));
  for(let j=0;j<=60;j++){
-  const q=j/60,a=phase-10*q,amp=.37*q;
-  const x=.44*amp*sin(a+.7),y=amp*cos(a);
+  const q=j/60,a=phase-10.6*q+.21*sin(phase*.37+q*5);
+  const tilt=(.17+.81*q)*sin(a)+hyper*.39*(sin(a*.5)+.46);
+  const roll=.23*cos(a+.35)*q+.12*sin(phase*.27)*sin(a);
+  if(j){x+=.0505*sin(roll);y+=.0505*sin(tilt)*cos(roll);z+=.0505*cos(tilt)*cos(roll)}
   for(let i=0;i<=7;i++){
    const h=i*tau/7,w=.021*(1-.91*q);
-   p.setXYZ(j*8+i,x+w*cos(h),y+w*sin(h),.49+3.03*q);
+   p.setXYZ(j*8+i,x+w*cos(h),y+w*sin(h),z);
   }
  }
  p.needsUpdate=true;g.computeVertexNormals();
@@ -211,14 +217,16 @@ cytoplasm.onBeforeCompile=shader=>{
  diffuseColor.rgb*=.72+.48*textureField;
  `);
 };
-const cell=ellipsoid(egg,cytoplasm,0,0,0,3,3,3);
-const shell=new T.ShaderMaterial({transparent:true,depthWrite:false,
- vertexShader:`varying vec3 n,v;void main(){
+const cell=mesh(new T.SphereGeometry(3,104,72),cytoplasm,egg);
+const shell=new T.ShaderMaterial({uniforms:{noiseTex:{value:grain}},transparent:true,depthWrite:false,
+ vertexShader:`varying vec3 n,v;varying vec2 coord;void main(){coord=uv;
  vec4 mv=modelViewMatrix*vec4(position,1.);v=-mv.xyz;n=normalMatrix*normal;
  gl_Position=projectionMatrix*mv;}`,
- fragmentShader:`varying vec3 n,v;void main(){
+ fragmentShader:`uniform sampler2D noiseTex;varying vec2 coord;varying vec3 n,v;void main(){
  float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.);
- gl_FragColor=vec4(1.,.79,.86,.12+.71*f);}`});
+ vec2 q=coord*vec2(16.,8.);
+ float fibers=texture2D(noiseTex,vec2(q.x*.32,q.y+.12*sin(q.x*4.))).r;
+ gl_FragColor=vec4(1.,.81,.87,.051+.15*fibers+.62*f);}`});
 const zona=mesh(new T.SphereGeometry(3.43,96,64),shell,egg);
 const dummy=new T.Object3D();
 function beads(count,material,size,outer){
@@ -226,18 +234,19 @@ function beads(count,material,size,outer){
  for(let i=0;i<count;i++){
   const z=1-2*(i+.5)/count,a=2.39996*i,d=Math.sqrt(1-z*z);
   const normal=new V(d*cos(a),d*sin(a),z);
-  const radius=outer?3.55+rand()*.24:2.997;
+  const radius=outer?3.54+rand()*.39:2.997;
   normal.x+=.057*(rand()-.5);normal.y+=.057*(rand()-.5);normal.normalize();dummy.position.copy(normal).multiplyScalar(radius);
   dummy.quaternion.setFromUnitVectors(new V(0,0,1),normal);
   const b=size*(.55+.52*rand());
-  dummy.scale.set(b,b,outer?b*1.54:b*.31);
+  dummy.scale.set(b,b*(.72+.33*rand()),outer?b*1.64:b*.31);
   if(outer&&z>.74&&normal.x>-.31&&Math.abs(normal.y)<.28+.12*rand())dummy.scale.setScalar(0);
   dummy.updateMatrix();batch.setMatrixAt(i,dummy.matrix);
   batch.setColorAt(i,new T.Color().setRGB(1,.65+rand()*.31,.75+rand()*.24));
  }
  egg.add(batch);
 }
-beads(1270,pearl(0xd58a99,0x56434f),.196,true);
+const cumulus=pearl(0xb6757f,0x38212b);cumulus.bumpMap=grain;cumulus.bumpScale=.001;
+beads(1840,cumulus,.154,true);
 beads(5900,pearl(0xf6af96,0x452a36),.022,false);
 const granules=new T.BufferGeometry(),dots=[];
 for(let i=0;i<1850;i++)dots.push(rand()*10-5,rand()*8-4,5-rand()*42);
@@ -272,20 +281,20 @@ function frame(now){
  const s=28.95*rise(0,16.7)+.63*rise(15.7,19.4)+.32*rise(19.1,21.6);
  const tick=reduce?0:elapsed;
  swimmers.forEach(({group,hood,g,phase,angle,radius,offset},i)=>{
-  const wave=tick*(7.1+.4*sin(phase))+phase;
+  const wave=tick*(10.1+.65*sin(phase))+phase;
   const z=i?s*.54+offset:s;
   group.visible=!i||(z<25&&z>s-5);if(!group.visible)return;
   if(i)group.scale.setScalar((.32+.39*turn)*smooth((z-s-.55)/2.3));
   const wobble=(1-macro)*.048;
   group.position.set((i?radius*cos(angle):0)+wobble*sin(wave*.67),
     (i?radius*sin(angle):0)+wobble*cos(wave*.5),-z);
-  group.rotation.set(.086*cos(wave)*(1-macro),.07*sin(wave)*(1-macro)-.96*fusion,.24*sin(wave*.48)+.17);
+  group.rotation.set(.086*cos(wave)*(1-macro),.07*sin(wave)*(1-macro)-.96*fusion,.36*sin(wave*.39)+.17+.52*rise(14,18));
   hood.scale.set(.085,.221,.121).multiplyScalar(i?1:1-.99*rise(15.6,16.9));
   beatTail(g,wave);
  });
  const portrait=cam.aspect<1;
  const start=portrait?5.4:3.35;
- const side=start*(1-turn)+(.51+.12*dx)*turn+1.51*macro;
+ const side=start*(1-turn)+(.51+.12*dx)*turn+1.65*macro;
  const back=-.27+3.95*turn+2.42*arrival-5.45*macro;
  cam.position.set(side,.14+.42*turn+.19*dy+.055*sin(tick*.72),back-s);
  aim.set(0,.03*sin(tick*.63),-s+.91*(1-turn)-1.31*turn*(1-macro));
