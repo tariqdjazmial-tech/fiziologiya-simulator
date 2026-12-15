@@ -357,11 +357,17 @@ function el(tag,attrs={},html=""){const e=document.createElement(tag);for(const 
 function fmt(x,d=0){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace(".",",")}
 
 /* Чертане на графика върху canvas */
+/* графика, пропусната извън екрана, се рисува при първото ѝ показване (иначе статичните графики остават празни до първия плъзгач) */
+let __plotIO=null;
+function plotLater(cv){if(cv.__io||typeof IntersectionObserver==="undefined")return;
+  if(!__plotIO)__plotIO=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting&&c.__pend){const o=c.__pend;c.__pend=null;plot(c,o)}}),{rootMargin:"200px"});
+  cv.__io=1;__plotIO.observe(cv)}
 function plot(cv,o){
   const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
   if(!W) return;
   /* извън екрана не се прерисува (на телефон това пести много); при връщане се рисува в следващия кадър */
-  if(cv.width>2&&!window.__harvest){const q=cv.getBoundingClientRect();if(q.bottom<-200||q.top>innerHeight+200)return}
+  if(cv.width>2&&!window.__harvest){const q=cv.getBoundingClientRect();if(q.bottom<-200||q.top>innerHeight+200){cv.__pend=o;plotLater(cv);return}}
+  cv.__pend=null;
   cv.width=W*dpr; cv.height=H*dpr;
   const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
   const L=48,R=12,T=10,B=34, pw=W-L-R, ph=H-T-B;
