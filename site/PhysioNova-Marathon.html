@@ -436,17 +436,22 @@ for(let i=0;i<16;i++){
  box(sidelines,0x21172c,20,11.8,z,.16,23.6,.16);
  flare(sidelines,20,23.6,z,0xffd5e0,16);
 }
+// Endless street: one 288-unit period (9 poles, 18 boards) recycled outside the view.
+const backdrops=[],crowdMat=faces.clone();crowdMat.map=faces.map.clone();crowdMat.map.needsUpdate=true;
 for(const h of [-1,1]){
  const X=h<0?-22:67;
- const skyline=mesh(street,new T.PlaneGeometry(580,97),city,X*1.92,44,64);
+ // Static backdrops: the treadmill scrolls their textures instead of moving them.
+ const sg=new T.PlaneGeometry(580,97),cg=new T.PlaneGeometry(466,14.4);
+ if(h>0)for(const g of [sg,cg])for(let i=0;i<g.attributes.uv.count;i++)g.attributes.uv.setX(i,1-g.attributes.uv.getX(i));
+ const skyline=mesh(street,sg,city,X*1.92,44,-60);backdrops.push(skyline);
  skyline.rotation.y=-h*PI/2;skyline.renderOrder=-5;
- const crowd=mesh(street,new T.PlaneGeometry(466,14.4),faces,X+h*2,7.2,69);
+ const crowd=mesh(street,cg,crowdMat,X+h*2,7.2,-60);backdrops.push(crowd);
  crowd.rotation.y=-h*PI/2;crowd.renderOrder=-3;
  box(race,0x191426,X,1.53,0,.7,3.06,365);
  box(race,0xbfbaca,h*12,.01,0,.14,.02,380);
  box(race,new T.MeshBasicMaterial({color:0xc41c3c}),X-h*.38,3,0,.08,.096,370);
  const logo=print('42.195   /   NOVA','#251728','#d38d9e');
- for(let i=-6;i<=15;i++){
+ for(let i=-13;i<=4;i++){
   const z=i*16;
   if(i%2===0){
    box(street,0x242137,X,12.1,z,.16,24.2,.16);
@@ -459,7 +464,14 @@ for(const h of [-1,1]){
   box(street,logo,X-h*.367,1.52,z,.05,2.25,8.05);
  }
 }
-for(let j=0;j<43;j++)flare(street,-23,6+rand()*6,-56+rand()*290,rand()>.42?0xcad8ff:0xf06282,2+rand()*5);
+for(let j=0;j<43;j++)flare(street,-23,6+rand()*6,-208+rand()*288,rand()>.42?0xcad8ff:0xf06282,2+rand()*5);
+const recycled=street.children.filter(o=>!backdrops.includes(o));recycled.forEach(o=>o.userData.z0=o.position.z);
+function treadmill(run){
+ const S=42-run;
+ for(const o of recycled){const z=(o.userData.z0+S+208)%288;o.position.z=(z<0?z+288:z)-208}
+ city.map.offset.x=(S/193.333)%1;crowdMat.map.offset.x=(S/93.2)%1;
+ roadTime.value=run%4000-42;
+}
 const shadeCanvas=document.createElement('canvas');shadeCanvas.width=shadeCanvas.height=128;
 const ctx=shadeCanvas.getContext('2d'),shadowGrad=ctx.createRadialGradient(64,64,2,64,64,64);
 shadowGrad.addColorStop(0,'#05030aff');shadowGrad.addColorStop(1,'#05030a00');ctx.fillStyle=shadowGrad;ctx.fillRect(0,0,128,128);
@@ -518,12 +530,12 @@ for(const [x,z,id,color] of [[-5,-46,1,0x939ccc],[6,-61,2,0xd18c98]]){
  box(rig[0],print(id===1?'1083':'6720','#b9acb6','#201929'),0,4.25,1.53,1.8,1,.05);
  chase.push({root,rig,shoes,id,x,z,dark});
 }
-function trailing(cycle){
+function trailing(cycle,timeline){
  for(const {root,rig,shoes,id,x,z,dark} of chase){
   root.visible=dark.visible=t>25.4||t<3.6;
   if(!root.visible)continue;
   stride(cycle*(.967+.009*id)+id*.31,0);
-  root.position.set(x,athlete.position.y*.97,z-(cycle-5)*.8);
+  root.position.set(x,athlete.position.y*.97,z-(timeline-5)*.8);
   rig.forEach((b,i)=>{b.quaternion.copy(bones[i].quaternion);b.position.copy(bones[i].position)});
   shoes.forEach((s,i)=>{s.quaternion.copy(axes[i].shoe.quaternion);s.position.copy(axes[i].shoe.position);s.translateZ(.68);s.translateY(-.33)});
  }
@@ -764,12 +776,13 @@ function caption(k){
  if(sceneNo===k)return;sceneNo=k;
  $('article small').textContent=copy[k][0];$('article h1').innerHTML=copy[k][1];$('article p').textContent=copy[k][2];
 }
-let elapsed=0;
+let elapsed=0,idle=0;
 function frame(now){
  if(done)return;
  const dt=prev?Math.min(.1,(now-prev)/1000):0;prev=now;
  if(paused){raf=requestAnimationFrame(frame);return}
- if(!document.hidden){elapsed+=reduce?0:dt;if(playing)t+=dt}
+ // Before the scroll the runner keeps running at cruising cadence; the journey waits.
+ if(!document.hidden){elapsed+=reduce?0:dt;if(playing)t+=dt;else if(!reduce)idle+=1.48*dt}
  if(t>=duration){end();return}
  const times=[0,1.1,4.78,8.52,12.07,16.18,18.61,21.13,23.82,28.59];
  let k=0;while(k<9&&t>=times[k+1])k++;
@@ -778,7 +791,7 @@ function frame(now){
  $('#progress').style.transform='scaleX('+t/duration+')';
  const portrait=cam.aspect<=1;
  $('canvas').style.opacity=1;
- const zoom=rise(2.24,5.05)*(1-rise(23.23,26.14));
+ const zoom=rise(.8,5.05)*(1-rise(23.23,26.14));
  function draw(stage){
   cam.fov=39;cam.far=190;cam.near=.04;
   const offset=(x,y)=>cam.setViewOffset(innerWidth,innerHeight,-innerWidth*x,innerHeight*y,innerWidth,innerHeight);
@@ -787,13 +800,13 @@ function frame(now){
    const accel=(v,d)=>v<0?0:v<d?v*v/(2*d):v-d/2;
    const start=.803+1.48*(t-accel(t-1.84,2.1));
    const exit=.09*Math.max(0,t-24.1)+.47*accel(t-24.65,1.8)-.25*accel(t-27.5,1.26);
-   const cycle=start+exit;
-   trailing(cycle);
+   const timeline=start+exit,cycle=timeline+idle;
+   trailing(cycle,timeline);
    stride(cycle,rise(27.27,29.28));
-   sidelines.visible=false;sidelines.position.z=-(cycle-6.8)*28;
+   sidelines.visible=false;sidelines.position.z=-(timeline-6.8)*28;
    const finishPhase=.09*(28.24-24.1)+.47*(28.24-25.55)-.25*accel(.74,1.26);
    finish(1.63+(finishPhase-exit)*28);
-   roadTime.value=(cycle-.8)*28-42;street.position.z=-(cycle-.8)*28+42;
+   treadmill((cycle-.8)*28);
    for(let i=0;i<2;i++){
     const shoe=axes[i].shoe.position;
     shadows[i].position.set(shoe.x+athlete.position.x,.046,shoe.z+.74);
