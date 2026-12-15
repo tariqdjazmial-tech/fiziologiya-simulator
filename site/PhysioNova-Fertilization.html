@@ -181,7 +181,7 @@ function sperm(id){
   const coil=mesh(new T.TorusGeometry(.028,.005,6,16),fiber,group);coil.position.z=.19+.027*k;
  }
  const g=new T.PlaneGeometry(1,1,7,60);
- const flagellum=mesh(g,fiber,group);
+ if(!id)fiber.emissive.setHex(0x302438); const flagellum=mesh(g,fiber,group);
  flagellum.frustumCulled=false;
  const phase=id?rand()*tau:0,angle=rand()*tau;
  const radius=.72+rand()*.44;
@@ -194,14 +194,14 @@ function beatTail(g,phase){
  const p=g.attributes.position;
  // Integrate unit tangents so bending preserves flagellum length.
  let x=0,y=0,z=.49;
- const hyper=rise(13,16)*(1-rise(19,21.5));
+ const hyper=.73*rise(13,16)*(1-rise(19,21.5));
  for(let j=0;j<=60;j++){
-  const q=j/60,a=phase-10.6*q+.21*sin(phase*.37+q*5);
-  const tilt=(.17+.81*q)*sin(a)+hyper*.39*(sin(a*.5)+.46);
-  const roll=.23*cos(a+.35)*q+.12*sin(phase*.27)*sin(a);
+  const q=j/60,a=phase-9.25*q+.21*sin(phase*.37+q*5);
+  const tilt=(.39+.88*q)*sin(a)+hyper*.39*(sin(a*.5)+.46);
+  const roll=.46*cos(a+.35)*q+.16*sin(phase*.27)*sin(a);
   if(j){x+=.0505*sin(roll);y+=.0505*sin(tilt)*cos(roll);z+=.0505*cos(tilt)*cos(roll)}
   for(let i=0;i<=7;i++){
-   const h=i*tau/7,w=.021*(1-.91*q);
+   const h=i*tau/7,w=.024*(1-.81*q);
    p.setXYZ(j*8+i,x+w*cos(h),y+w*sin(h),z);
   }
  }
@@ -279,23 +279,23 @@ function frame(now){
  $('#progress').style.transform='scaleX('+t/duration+')';
  const turn=rise(.14,3.8),arrival=rise(10,16),macro=rise(13,19.5),fusion=rise(19.65,21.6);
  const s=28.95*rise(0,16.7)+.63*rise(15.7,19.4)+.32*rise(19.1,21.6);
- const tick=reduce?0:elapsed;
+ const tick=reduce?t*.53:elapsed;
  swimmers.forEach(({group,hood,g,phase,angle,radius,offset},i)=>{
-  const wave=tick*(10.1+.65*sin(phase))+phase;
+  const wave=tick*(11.6+.65*sin(phase))+phase;
   const z=i?s*.54+offset:s;
   group.visible=!i||(z<25&&z>s-5);if(!group.visible)return;
   if(i)group.scale.setScalar((.32+.39*turn)*smooth((z-s-.55)/2.3));
   const wobble=(1-macro)*.048;
   group.position.set((i?radius*cos(angle):0)+wobble*sin(wave*.67),
     (i?radius*sin(angle):0)+wobble*cos(wave*.5),-z);
-  group.rotation.set(.086*cos(wave)*(1-macro),.07*sin(wave)*(1-macro)-.96*fusion,.36*sin(wave*.39)+.17+.52*rise(14,18));
+  group.rotation.set(.044*cos(wave)*(1-macro),.034*sin(wave)*(1-macro)-.96*fusion,.36*sin(wave*.39)+.17+.52*rise(14,18));
   hood.scale.set(.085,.221,.121).multiplyScalar(i?1:1-.99*rise(15.6,16.9));
   beatTail(g,wave);
  });
  const portrait=cam.aspect<1;
  const start=portrait?5.4:3.35;
- const side=start*(1-turn)+(.51+.12*dx)*turn+1.65*macro;
- const back=-.27+3.95*turn+2.42*arrival-5.45*macro;
+ const side=start*(1-turn)+(.94+.12*dx)*turn+1.65*macro;
+ const back=-.27+4.25*turn+2.12*arrival-5.45*macro;
  cam.position.set(side,.14+.42*turn+.19*dy+.055*sin(tick*.72),back-s);
  aim.set(0,.03*sin(tick*.63),-s+.91*(1-turn)-1.31*turn*(1-macro));
  cam.fov=(portrait?61:47)+10*turn-20*macro;
