@@ -1,0 +1,220 @@
+{
+  "id": "hemost",
+  "title": "Хемостаза и коагулационна каскада",
+  "en_title": "Haemostasis and the coagulation cascade",
+  "upgrade": true,
+  "syllabus": null,
+  "sources": ["Guyton & Hall, 14 изд., гл. 37 Hemostasis and Blood Coagulation (спазъм; тапа — vWF, ADP, TXA₂, GPIIb/IIIa; външен/вътрешен път; тромбин; фибрин; XIII; антитромбин+хепарин; протеин C; плазмин; D-димери; PT ≈12 s; фибриноген 2–4 g/L, тромбоцити 150–400×10⁹/L; BT 1–6 min)", "Hoffman M, Monroe DM. Thromb Haemost 2001;85:958 — клетъчен модел (иницииране → усилване → разпространение)", "Boron & Boulpaep, 3 изд., гл. 18 (кръв, хемостаза)"],
+  "uncertain_sources": "Мрежата е блокирана: главата на Guyton (гл. 37) и числата (PT 12 s, aPTT 30 s, TT ~16 s, BT 2–9 min, тромбинов пик ~300–400 nM) са по памет. Константите са учебни — верни по посока и порядък, не точни. PDB ID на фибриноген/vWF не са сверени → scene3d ги дава като „процедурно“; реален модел има само за тромбина (site/m/mol/thr_x.txt).",
+  "run": {
+    "dt": 0.2,
+    "t": 900,
+    "steady": false,
+    "unit": "s",
+    "note": "Секунди след нараняване; тромбинът е преходен (следи се Tpeak). Фибринът е към плато. steady:false → пълен пробег."
+  },
+  "state": [
+    {"name": "IXa","unit": "отн.","normal": 0.02,"range": [0,1],"desc": "активен фактор IXa","en": "activated factor IXa (tenase)"},
+    {"name": "Xa","unit": "отн.","normal": 0.03,"range": [0,1],"desc": "активен фактор Xa","en": "activated factor Xa (prothrombinase)"},
+    {"name": "Th","unit": "a.u.","normal": 0,"range": [0,20],"desc": "тромбин (докладва се като IIa в nM)","en": "thrombin (dimensionless; reported as IIa in nM)"},
+    {"name": "Ffrac","unit": "отн.","normal": 0.79,"range": [0,2],"desc": "превърнат фибрин, дял от нормата","en": "fibrin formed (fraction of normal fibrinogen)"},
+    {"name": "plug","unit": "дял","normal": 1,"range": [0,1],"desc": "тромбоцитна тапа","en": "platelet plug (0–1)"},
+    {"name": "X13","unit": "дял","normal": 1,"range": [0,1],"desc": "активност на фактор XIIIa","en": "factor XIIIa activity (cross-linking)"},
+    {"name": "spasm","unit": "дял","normal": 0.87,"range": [0,1],"desc": "съдов спазъм","en": "vascular spasm (vasoconstriction)"},
+    {"name": "Pls","unit": "отн.","normal": 0.15,"range": [0,1],"desc": "плазминова активност","en": "plasmin activity (fibrinolysis)"},
+    {"name": "APC","unit": "отн.","normal": 0.9,"range": [0,5],"desc": "активиран протеин C","en": "activated protein C"},
+    {"name": "loss","unit": "отн. mL","normal": 8,"range": [0,300],"desc": "кръвозагуба","en": "blood loss (accumulated)"}
+  ],
+  "derived": [
+    {"name": "IIa","unit": "nM","normal": 0,"desc": "тромбин сега (преходен)","en": "thrombin now (transient; ≈0 at end)"},
+    {"name": "Tpeak","unit": "nM","normal": 357,"desc": "връх на тромбиновия изблик","en": "peak thrombin of the burst"},
+    {"name": "fibPct","unit": "%","normal": 79,"desc": "превърнат фибриноген","en": "fibrinogen converted"},
+    {"name": "fibGL","unit": "g/L","normal": 2.36,"desc": "образуван фибрин","en": "fibrin formed"},
+    {"name": "plugPct","unit": "%","normal": 100,"desc": "тромбоцитна тапа","en": "platelet plug"},
+    {"name": "spasmPct","unit": "%","normal": 87,"desc": "съдов спазъм","en": "vascular spasm"},
+    {"name": "X13Pct","unit": "%","normal": 100,"desc": "омрежен фибрин (XIIIa)","en": "cross-linked fibrin (XIIIa)"},
+    {"name": "plsPct","unit": "%","normal": 15,"desc": "плазминова активност","en": "plasmin activity"},
+    {"name": "ddimer","unit": "отн.","normal": 15,"desc": "D-димери","en": "D-dimers (lysis products)"},
+    {"name": "clotStr","unit": "%","normal": 86,"desc": "здравина на съсирека","en": "clot strength"},
+    {"name": "clotTime","unit": "s","normal": 19,"desc": "време до съсирек","en": "time to clot (strength > 50%)"},
+    {"name": "PT","unit": "s","normal": 12,"desc": "протромбиново време, външен път","en": "prothrombin time (extrinsic)"},
+    {"name": "INR","unit": "","normal": 1,"desc": "международно нормализирано отношение","en": "international normalised ratio"},
+    {"name": "aPTT","unit": "s","normal": 30,"desc": "парциално тромбопластиново време, вътрешен път","en": "partial thromboplastin time (intrinsic)"},
+    {"name": "TT","unit": "s","normal": 16,"desc": "тромбиново време","en": "thrombin time (fibrinogen)"},
+    {"name": "BT","unit": "min","normal": 2.5,"desc": "време на кървене","en": "bleeding time (platelet function)"},
+    {"name": "ATact","unit": "%","normal": 100,"desc": "ефективна активност на антитромбина","en": "effective antithrombin activity"}
+  ],
+  "params": [
+    {"name": "tf","label": "Размер на раната","en": "Wound size","unit": "×","normal": 1,"min": 0.3,"max": 3,"step": 0.1,"src": "експозиция на тъканен фактор и колаген","slider": true},
+    {"name": "plt","label": "Тромбоцити","en": "Platelets","unit": "×10⁹/L","normal": 250,"min": 5,"max": 450,"step": 5,"src": "G&H гл. 37: норма 150–400","slider": true},
+    {"name": "f8","label": "Фактор VIII","en": "Factor VIII","unit": "%","normal": 100,"min": 0,"max": 150,"step": 2,"src": "G&H гл. 37 (хемофилия A)","slider": true},
+    {"name": "fbg","label": "Фибриноген","en": "Fibrinogen","unit": "g/L","normal": 3,"min": 0.3,"max": 6,"step": 0.1,"src": "G&H гл. 37: норма 2–4","slider": true},
+    {"name": "tpa","label": "Фибринолиза (tPA)","en": "Fibrinolysis (tPA)","unit": "%","normal": 100,"min": 20,"max": 500,"step": 10,"src": "тъканен плазминогенов активатор","slider": true},
+    {"name": "pf","unit": "%","normal": 100,"min": 5,"max": 100,"step": 5,"src": "тромбоцитна функция","slider": false},
+    {"name": "vwf","unit": "%","normal": 100,"min": 0,"max": 200,"step": 5,"src": "фон Вилебранд","slider": false},
+    {"name": "f2","unit": "%","normal": 100,"min": 0,"max": 150,"step": 2,"src": "протромбин (II)","slider": false},
+    {"name": "f5","unit": "%","normal": 100,"min": 0,"max": 150,"step": 2,"src": "фактор V","slider": false},
+    {"name": "f7","unit": "%","normal": 100,"min": 0,"max": 150,"step": 2,"src": "фактор VII (външен)","slider": false},
+    {"name": "f9","unit": "%","normal": 100,"min": 0,"max": 150,"step": 2,"src": "фактор IX","slider": false},
+    {"name": "f10","unit": "%","normal": 100,"min": 0,"max": 150,"step": 2,"src": "фактор X","slider": false},
+    {"name": "f11","unit": "%","normal": 100,"min": 0,"max": 150,"step": 2,"src": "фактор XI","slider": false},
+    {"name": "f12","unit": "%","normal": 100,"min": 0,"max": 150,"step": 2,"src": "фактор XII (контактен)","slider": false},
+    {"name": "at","unit": "%","normal": 100,"min": 20,"max": 150,"step": 5,"src": "антитромбин III","slider": false},
+    {"name": "pc","unit": "%","normal": 100,"min": 0,"max": 150,"step": 5,"src": "протеин C","slider": false},
+    {"name": "tfpi","unit": "%","normal": 100,"min": 0,"max": 300,"step": 10,"src": "TFPI","slider": false},
+    {"name": "hep","unit": "0/1","normal": 0,"min": 0,"max": 1,"step": 1,"src": "хепарин (AT ×10)","slider": false},
+    {"name": "leiden","unit": "0/1","normal": 0,"min": 0,"max": 1,"step": 1,"src": "V Лайден (APC-резистентност)","slider": false}
+  ],
+  "constants": {
+    "мащаб": "TU = 46 nM на единица безразмерен тромбин (нормален пик ≈350 nM); вътрешна стъпка 0,05 s",
+    "норма": "PT 12 s, INR 1,0, aPTT 30 s, TT 16 s, BT 2,5 min (референт = нормалните параметри)",
+    "инхибитори": "AT: хепарин ×10; APC 1/(1+4·APC); TFPI 1/(1+1,2·tfpi·Xa)"
+  },
+  "equations": [
+    {"name": "иницииране (TF–VIIa)","expr": "ext = tf·f7·e^(−t/60)/(1+1,2·tfpi·Xa); в PT директно активира X (0,25·ext)","src": "клетъчен модел (Hoffman 2001)","note": "TFPI гаси пътя щом Xa расте; PT не зависи от VIII/IX"},
+    {"name": "теназа и протромбиназа","expr": "dXa = f10·(dir·ext + 2,2·IXa·VIIIa·S) − 0,12·AT·Xa; dTh = f2·(0,9·Xa·(0,04+Va)·S) − 0,07·AT·Th","src": "клетъчен модел","note": "S = PS-мембрана; VIIIa, Va растат с тромбина → автокаталитичен изблик"},
+    {"name": "фибрин и омрежване","expr": "dFfrac = 0,6·Th²/(Th²+1)·(fb−Ffrac) − 0,05·Pls·Ffrac·(1−0,95·X13); dX13 = 0,04·Th·(1−X13)","src": "G&H гл. 37","note": "fb = fbg/3; XIIIa пази фибрина от лизис"},
+    {"name": "фибринолиза","expr": "dPls = 0,0007·tpa·Ffrac·(1+2·max(0,tpa−1)) − 0,004·Pls","src": "G&H гл. 37","note": "плазминът разгражда фибрина до D-димери"}
+  ],
+  "notes": "Без обратна регулация: активностите на факторите са зададени (пресетите ги сменят). Хепарин и тежка ДИК може да не дадат съсирек (clotTime недефинирано). Числата са учебни — верни по посока и порядък.",
+  "presets": [
+    {"key": "norm","label": "Норма","en": "Normal","set": {},"info": "Tpeak ≈357 nM, съсирек ≈19 s; PT 12, INR 1,0, aPTT 30, TT 16 s, BT 2,5 min; спазъм 87 %, тапа 100 %, фибрин 79 %.","info_en": "Tpeak ≈357 nM, clot ≈19 s; PT 12, INR 1.0, aPTT 30, TT 16 s, BT 2.5 min; spasm 87%, plug 100%, fibrin 79%."},
+    {"key": "hemA","label": "Хемофилия A (VIII 2 %)","en": "Haemophilia A (VIII 2%)","set": {"f8": 2},"info": "Без VIIIa теназата спира → изблик почти няма (Tpeak ≈34 nM). aPTT ≈265 s; PT и BT нормални.","info_en": "No VIIIa → tenase stalls, almost no burst (Tpeak ≈34 nM). aPTT ≈265 s; PT and BT normal."},
+    {"key": "warf","label": "Варфарин (витамин K ↓)","en": "Warfarin (vitamin K ↓)","set": {"f2": 40,"f7": 30,"f9": 40,"f10": 40,"pc": 40},"info": "↓ II, VII, IX, X (и протеин C) → PT/INR пръв расте (PT ≈38 s, INR ≈3,8); aPTT също. Контрол по INR.","info_en": "↓ II, VII, IX, X (and protein C) → PT/INR rises first (PT ≈38 s, INR ≈3.8); aPTT too. Monitored by INR."},
+    {"key": "hep","label": "Хепарин","en": "Heparin","set": {"hep": 1},"info": "Антитромбин ×10 → тромбин и Xa инактивирани; изблик почти няма, съсирек не се образува. aPTT ≈431, TT ≈96 s.","info_en": "Antithrombin ×10 → thrombin and Xa inactivated; almost no burst, no clot. aPTT ≈431, TT ≈96 s."},
+    {"key": "thr","label": "Тромбоцитопения (25×10⁹/L)","en": "Thrombocytopenia (25×10⁹/L)","set": {"plt": 25},"info": "Малка тапа (≈10 %), слаба PS-мембрана → по-малко тромбин. BT ≈16 min, голяма кръвозагуба; PT/aPTT нормални.","info_en": "Small plug (≈10%), poor PS membrane → less thrombin. BT ≈16 min, large loss; PT/aPTT normal."}
+  ],
+  "cases": [
+    {"name": "норма","preset": "norm","expect": {"Tpeak": [330,385],"clotTime": [16,23],"fibPct": [74,83],"fibGL": [2.2,2.5],"plugPct": [99,100],"spasmPct": [83,91],"X13Pct": [98,100],"clotStr": [82,90],"PT": [11.8,12.2],"INR": [0.97,1.03],"aPTT": [29.5,30.5],"TT": [15.8,16.2],"BT": [2.3,2.7],"ATact": [99,101],"plsPct": [11,18]}},
+    {"name": "хемофилия A","preset": "hemA","expect": {"Tpeak": [20,60],"aPTT": [180,330],"PT": [12,13.6],"BT": [2.3,2.7],"fibPct": [40,60]}},
+    {"name": "хемофилия B","preset": "norm","set": {"f9": 2},"expect": {"aPTT": [180,340],"PT": [12,13.6],"BT": [2.3,2.7]}},
+    {"name": "варфарин","preset": "warf","expect": {"PT": [33,44],"INR": [3.2,4.4],"aPTT": [85,120],"Tpeak": [60,130]}},
+    {"name": "хепарин","preset": "hep","expect": {"aPTT": [350,520],"TT": [80,115],"Tpeak": [0,5],"clotStr": [30,40],"ATact": [999,1001]}},
+    {"name": "тромбоцитопения","preset": "thr","expect": {"plugPct": [6,14],"BT": [13,20],"loss": [70,120],"clotStr": [24,37],"PT": [11.8,12.2],"aPTT": [29.5,30.5]}},
+    {"name": "аспирин (pf 25%)","preset": "norm","set": {"pf": 25},"expect": {"BT": [7,11],"clotStr": [54,67],"PT": [11.8,12.2],"aPTT": [29.5,30.5],"Tpeak": [250,360]}},
+    {"name": "vWD","preset": "norm","set": {"vwf": 20,"f8": 40},"expect": {"BT": [6,10],"aPTT": [38,48],"PT": [11.8,12.3]}},
+    {"name": "V Лайден","preset": "norm","set": {"leiden": 1},"expect": {"Tpeak": [820,1150],"clotTime": [15,23]}},
+    {"name": "тромболиза tPA","preset": "norm","set": {"tpa": 500},"expect": {"fibPct": [0,6],"ddimer": [58,76],"plsPct": [58,76]}},
+    {"name": "голяма рана","preset": "norm","set": {"tf": 3},"expect": {"clotTime": [8,14],"spasmPct": [92,98]}},
+    {"name": "малка рана","preset": "norm","set": {"tf": 0.3},"expect": {"clotTime": [31,46],"spasmPct": [60,73]}},
+    {"name": "фибриноген 6 g/L","preset": "norm","set": {"fbg": 6},"expect": {"fibGL": [3.5,4.1],"clotStr": [97,100]}},
+    {"name": "VIII 0%","preset": "norm","set": {"f8": 0},"expect": {"aPTT": [350,520],"PT": [12,13.6],"Tpeak": [0,45]}}
+  ],
+  "stages": [
+    {"t": "Нараняване на съда","short": "Рана","badge": "0 s","foc": "vessel","d": "Срязан малък съд: кръвта изтича (<b>загубата</b> зависи от запушването). Оголват се <b>колаген</b> и <b>тъканен фактор (TF)</b> — пусковият сигнал.","visual": "съд в разрез (ендотел #c0705a, гладък мускул); оголен колаген #868e96 и TF #e8590c; еритроцити cell_rbc.txt изтичат ∝ loss; лумен ∝ (1−spasm).","vars": ["loss","tf","spasmPct"],"labels": ["ендотел","колаген","тъканен фактор","еритроцити"],"en": {"t": "Vessel injury","short": "Wound","badge": "0 s","d": "A small vessel is cut: blood escapes (<b>loss</b> depends on sealing). <b>Collagen</b> and <b>tissue factor (TF)</b> are exposed — the trigger.","labels": ["endothelium","collagen","tissue factor","red cells"]}},
+    {"t": "Съдов спазъм: ендотелин и TXA₂","short": "Спазъм","badge": "спазъм","foc": "endo","d": "За секунди съдът се свива: <b>миогенен рефлекс</b>, <b>ендотелин</b> и <b>тромбоксан A₂</b>. Стеснението пести кръв и сближава стените за тапата.","visual": "стената се свива — лумен ∝ (1−spasm); частици ендотелин/TXA₂ #e64980; потокът еритроцити намалява със spasm.","vars": ["spasmPct","loss"],"labels": ["вазоконстрикция","ендотелин","TXA₂"],"en": {"t": "Vascular spasm: endothelin and TXA₂","short": "Spasm","badge": "spasm","d": "Within seconds the vessel narrows: a <b>myogenic reflex</b>, <b>endothelin</b> and <b>thromboxane A₂</b>. Narrowing saves blood and aids the plug.","labels": ["vasoconstriction","endothelin","TXA₂"]}},
+    {"t": "Тромбоцитна тапа","short": "Тапа","badge": "тромбоцити","foc": "platelet","d": "Тромбоцитите полепват по колагена (<b>vWF–GPIb</b>, адхезия), активират се и секретират <b>ADP, TXA₂</b>, после се свързват чрез <b>GPIIb/IIIa–фибриноген</b> (агрегация).","visual": "тромбоцити #b197fc: диск→бодлив; vWF #868e96 към колагена; гранули ADP/TXA₂ #e64980; GPIIb/IIIa мостове; размер ∝ plug, брой ∝ p.plt, активиране ∝ p.pf.","vars": ["plugPct","BT"],"labels": ["тромбоцит","vWF","GPIIb/IIIa","ADP, TXA₂","колаген"],"en": {"t": "Platelet plug","short": "Plug","badge": "platelets","d": "Platelets stick to collagen (<b>vWF–GPIb</b>, adhesion), activate and secrete <b>ADP, TXA₂</b>, then bind via <b>GPIIb/IIIa–fibrinogen</b> (aggregation).","labels": ["platelet","vWF","GPIIb/IIIa","ADP, TXA₂","collagen"]}},
+    {"t": "Иницииране: TF–VIIa → Xa → малко тромбин","short": "Иницииране","badge": "TF·VIIa","foc": "surface","d": "На клетката с тъканен фактор <b>TF–VIIa</b> активира <b>X → Xa</b> (и IX → IXa) и прави <b>малко тромбин</b>. <b>TFPI</b> бързо гаси старта — но искрата е дадена.","visual": "TF-клетка; TF #e8590c·VIIa; стрелки към Xa и IXa #7950f2; първи тромбин #C8102E (брой ∝ IIa); TFPI изгасва TF–VIIa с растежа на Xa.","vars": ["Xa","IXa","IIa"],"labels": ["TF·VIIa","Xa","IXa","тромбин","TFPI"],"en": {"t": "Initiation: TF–VIIa → Xa → a little thrombin","short": "Initiation","badge": "TF·VIIa","d": "On the tissue-factor cell, <b>TF–VIIa</b> activates <b>X → Xa</b> (and IX → IXa) and makes <b>a little thrombin</b>. <b>TFPI</b> soon quenches the start — but the spark is lit.","labels": ["TF·VIIa","Xa","IXa","thrombin","TFPI"]}},
+    {"t": "Усилване и изблик на тромбин","short": "Изблик","badge": "~350 nM","foc": "surface","d": "Малкият тромбин активира <b>V, VIII, XI</b> и тромбоцитите. На <b>PS-мембраната</b> с <b>Ca²⁺</b> теназа и протромбиназа дават <b>тромбинов изблик</b> (~350 nM) — праг.","visual": "PS-мембрана с Ca²⁺ #74c0fc; теназа и протромбиназа (Xa/IXa #7950f2 + кофактори); рязък растеж на тромбин #C8102E — яркост/брой ∝ IIa, връх ∝ Tpeak; AT отнема тромбин.","vars": ["IIa","Tpeak","Xa","IXa"],"labels": ["PS-мембрана","Ca²⁺","теназа","протромбиназа","тромбин"],"en": {"t": "Amplification and thrombin burst","short": "Burst","badge": "~350 nM","d": "The little thrombin activates <b>V, VIII, XI</b> and platelets. On the <b>PS membrane</b> with <b>Ca²⁺</b>, tenase and prothrombinase give a <b>thrombin burst</b> (~350 nM) — a threshold.","labels": ["PS membrane","Ca²⁺","tenase","prothrombinase","thrombin"]}},
+    {"t": "Фибринова мрежа и ретракция","short": "Фибрин","badge": "фибрин","foc": "fibrin","d": "Тромбинът реже <b>фибриноген → фибрин</b>; <b>XIIIa</b> го омрежва здраво. Хващат се <b>еритроцити</b> (червен тромб); тромбоцитите дърпат нишките — <b>ретракция</b>.","visual": "фибринова мрежа #c9b2bd, плътност ∝ fibPct, възли ∝ X13Pct; хванати еритроцити cell_rbc.txt; тромбоцити #b197fc дърпат нишки ∝ clotStr.","vars": ["fibPct","X13Pct","clotStr","fibGL"],"labels": ["фибрин","XIIIa възли","еритроцити","тромбоцити"],"en": {"t": "Fibrin mesh and retraction","short": "Fibrin","badge": "fibrin","d": "Thrombin cleaves <b>fibrinogen → fibrin</b>; <b>XIIIa</b> cross-links it firmly. <b>Red cells</b> are trapped (red thrombus); platelets pull the strands — <b>retraction</b>.","labels": ["fibrin","XIIIa nodes","red cells","platelets"]}},
+    {"t": "Фибринолиза и естествени спирачки","short": "Фибринолиза","badge": "tPA → плазмин","foc": "vessel","d": "<b>tPA</b> прави <b>плазмин</b>, който реже фибрина до <b>D-димери</b> — съсирекът се разтваря. Спирачки: <b>антитромбин (+хепарин)</b>, <b>протеин C/S</b>, <b>TFPI</b>.","visual": "общ план на съсирека; tPA/плазмин #1c7ed6 режат фибрина ∝ plsPct; D-димери се отделят ∝ ddimer; лаб. панел PT/aPTT/TT.","vars": ["plsPct","ddimer","PT","aPTT"],"labels": ["плазмин","D-димери","антитромбин","протеин C"],"en": {"t": "Fibrinolysis and the natural brakes","short": "Fibrinolysis","badge": "tPA → plasmin","d": "<b>tPA</b> makes <b>plasmin</b>, which cuts fibrin to <b>D-dimers</b> — the clot dissolves. Brakes: <b>antithrombin (+heparin)</b>, <b>protein C/S</b>, <b>TFPI</b>.","labels": ["plasmin","D-dimers","antithrombin","protein C"]}}
+  ],
+  "visual_map": [
+    {"var": "spasmPct","to": "радиус на съда: по-голям спазъм → по-тесен лумен и по-бавен поток"},
+    {"var": "loss","to": "брой/скорост на изтичащите еритроцити през раната"},
+    {"var": "plugPct","to": "размер на тромбоцитната тапа; брой тромбоцити ∝ p.plt"},
+    {"var": "IIa, Tpeak","to": "яркост/брой тромбинови молекули #C8102E; върхът = силата на изблика"},
+    {"var": "Xa, IXa","to": "брой комплекси теназа/протромбиназа #7950f2 на PS-мембраната"},
+    {"var": "fibPct, fibGL","to": "плътност на фибриновите нишки #c9b2bd"},
+    {"var": "X13Pct","to": "брой възли (разклонения) — колко е омрежен фибринът"},
+    {"var": "clotStr","to": "стягане на мрежата (ретракция) и брой хванати еритроцити"},
+    {"var": "plsPct, ddimer","to": "брой плазминови частици #1c7ed6, режещи фибрина; освободени D-димери"}
+  ],
+  "scene3d": {
+    "levels": [
+      {"key": "vessel","scale": "⌀ ≈1 mm","obj": "проц. съд в разрез (ендотел, гладък мускул) + колаген и TF; cell_rbc.txt; проц. тромбоцити"},
+      {"key": "endo","scale": "стена на съда","obj": "проц. стена със свиващ се гладък мускул; частици ендотелин/TXA₂"},
+      {"key": "platelet","scale": "⌀ 2–3 µm","obj": "проц. тромбоцит (диск→бодлив, псевдоподи); проц. GPIb/vWF, GPIIb/IIIa, гранули; колаген"},
+      {"key": "surface","scale": "PS-мембрана ≈10 nm","obj": "проц. PS-мембрана с Ca²⁺; проц. теназа и протромбиназа; thr_x.txt (тромбин) при близък план"},
+      {"key": "fibrin","scale": "нишки ≈0,1 µm","obj": "проц. фибринова мрежа; cell_rbc.txt хванати еритроцити; проц. тромбоцити (ретракция)"},
+      {"key": "result","scale": "общ план","obj": "проц. съд + съсирек + tPA/плазмин частици; проц. лаб. панел PT/aPTT/TT"}
+    ],
+    "zoom": "vessel → endo → platelet → surface → fibrin → vessel (result + лаб. панел)",
+    "legend": {
+      "vessel": [
+        ["#c0705a","ендотел","box"],
+        ["#868e96","колаген","box"],
+        ["#e8590c","тъканен фактор","box"],
+        ["#e03131","еритроцити"],
+        ["#b197fc","тромбоцити"]
+      ],
+      "endo": [
+        ["#c0705a","ендотел","box"],
+        ["#a1574a","гладък мускул","box"],
+        ["#e64980","ендотелин, TXA₂"],
+        ["#e03131","еритроцити"]
+      ],
+      "platelet": [
+        ["#b197fc","тромбоцит","box"],
+        ["#868e96","vWF / GPIb","box"],
+        ["#9c36b5","GPIIb/IIIa","box"],
+        ["#e64980","ADP, TXA₂"],
+        ["#868e96","колаген","box"]
+      ],
+      "surface": [
+        ["#b197fc","PS-мембрана","box"],
+        ["#74c0fc","Ca²⁺"],
+        ["#7950f2","теназа / протромбиназа","box"],
+        ["#e8590c","TF·VIIa","box"],
+        ["#C8102E","тромбин"]
+      ],
+      "fibrin": [
+        ["#c9b2bd","фибрин","box"],
+        ["#9c36b5","XIIIa възли","box"],
+        ["#e03131","еритроцити"],
+        ["#b197fc","тромбоцити","box"]
+      ],
+      "result": [
+        ["#c9b2bd","фибринов съсирек","box"],
+        ["#e03131","еритроцити"],
+        ["#1c7ed6","tPA / плазмин"],
+        ["#868e96","D-димери"],
+        ["#c0705a","съдова стена","box"]
+      ]
+    },
+    "legend_en": {
+      "vessel": ["endothelium", "collagen", "tissue factor", "red cells", "platelets"],
+      "endo": ["endothelium", "smooth muscle", "endothelin, TXA₂", "red cells"],
+      "platelet": ["platelet", "vWF / GPIb", "GPIIb/IIIa", "ADP, TXA₂", "collagen"],
+      "surface": ["PS membrane", "Ca²⁺", "tenase / prothrombinase", "TF·VIIa", "thrombin"],
+      "fibrin": ["fibrin", "XIIIa nodes", "red cells", "platelets"],
+      "result": ["fibrin clot", "red cells", "tPA / plasmin", "D-dimers", "vessel wall"]
+    }
+  },
+  "questions": [
+    {"q": "Кои са трите стъпки на тромбоцитната тапа по ред?","opts": ["Агрегация → адхезия → секреция","Адхезия → активиране (секреция) → агрегация","Секреция → агрегация → адхезия","Адхезия → агрегация → лизис"],"a": 1,"lvl": "R","stg": 3,"why": ["Агрегацията не е първа — първо адхезия към колагена.","Вярно: адхезия (vWF–GPIb) → секреция (ADP, TXA₂) → агрегация (GPIIb/IIIa).","Секрецията идва след адхезията.","Лизисът е по-късен етап, не част от тапата."],"expl": "Полепване по колагена, секреция, после свързване чрез GPIIb/IIIa.","en": {"q": "The three steps of the platelet plug, in order?","opts": ["Aggregation → adhesion → secretion","Adhesion → activation (secretion) → aggregation","Secretion → aggregation → adhesion","Adhesion → aggregation → lysis"],"why": ["Aggregation is not first — adhesion to collagen comes first.","Correct: adhesion (vWF–GPIb) → secretion (ADP, TXA₂) → aggregation (GPIIb/IIIa).","Secretion follows adhesion.","Lysis is a later stage, not part of the plug."],"expl": "Stick to collagen, secrete, then bind via GPIIb/IIIa."}},
+    {"q": "Кой е крайният ензим, който реже фибриногена до фибрин?","opts": ["Фактор Xa","Тромбин (IIa)","Плазмин","Фактор XIIa"],"a": 1,"lvl": "R","stg": 6,"why": ["Xa прави тромбин, но не реже фибриногена.","Вярно: тромбинът (IIa) превръща фибриногена във фибрин и активира XIII.","Плазминът разгражда фибрина, не го образува.","XIIa е в началото на контактния път."],"expl": "Тромбинът е централен: фибрин + активира V, VIII, XI, XIII, тромбоцити.","en": {"q": "Which final enzyme cleaves fibrinogen to fibrin?","opts": ["Factor Xa","Thrombin (IIa)","Plasmin","Factor XIIa"],"why": ["Xa makes thrombin but does not cleave fibrinogen.","Correct: thrombin (IIa) converts fibrinogen to fibrin and activates XIII.","Plasmin degrades fibrin, not forms it.","XIIa is at the start of the contact path."],"expl": "Thrombin is central: fibrin plus V, VIII, XI, XIII and platelets."}},
+    {"q": "Кой йон е задължителен за теназата и протромбиназата на мембраната?","opts": ["K⁺","Ca²⁺","Na⁺","Cl⁻"],"a": 1,"lvl": "R","stg": 5,"why": ["K⁺ не участва в комплексите.","Вярно: Ca²⁺ свързва факторите за фосфолипидната PS-мембрана.","Na⁺ не е кофактор в каскадата.","Cl⁻ не е нужен за комплексите."],"expl": "Затова цитратът (хелатор на Ca²⁺) спира съсирването в епруветката.","en": {"q": "Which ion is required for membrane tenase and prothrombinase?","opts": ["K⁺","Ca²⁺","Na⁺","Cl⁻"],"why": ["K⁺ has no role in the complexes.","Correct: Ca²⁺ binds the factors to the phospholipid PS membrane.","Na⁺ is not a cofactor.","Cl⁻ is not required."],"expl": "So citrate (Ca²⁺ chelator) stops clotting in the tube."}},
+    {"q": "Защо хемофилия A удължава aPTT, но не PT и не времето на кървене?","opts": ["VIII е във външния път","VIII е във вътрешния път; тромбоцитите са нормални","VIII засяга само фибриногена","VIII е нужен за адхезията"],"a": 1,"lvl": "U","stg": 5,"why": ["VIII не е във външния път — PT остава нормален.","Вярно: VIII е кофактор на теназата (вътрешен път) → aPTT ↑; тапата е нормална.","VIII действа върху теназата, не върху фибриногена.","Адхезията зависи от vWF и GPIb."],"expl": "aPTT мери вътрешния път; PT — външния; BT — тромбоцитите.","en": {"q": "Why does haemophilia A prolong aPTT but not PT or bleeding time?","opts": ["VIII is in the extrinsic pathway","VIII is in the intrinsic pathway; platelets are normal","VIII affects only fibrinogen","VIII is needed for adhesion"],"why": ["VIII is not extrinsic — PT stays normal.","Correct: VIII is the tenase cofactor (intrinsic) → aPTT ↑; the plug is normal.","VIII acts on tenase, not fibrinogen.","Adhesion depends on vWF and GPIb."],"expl": "aPTT tests intrinsic; PT extrinsic; BT platelets."}},
+    {"q": "Пациент на варфарин. Кой тест контролира дозата и защо се променя пръв?","opts": ["aPTT, защото VIII е най-кратък","PT/INR, защото фактор VII има най-кратък полуживот","Броят тромбоцити","Времето на кървене"],"a": 1,"lvl": "U","stg": 4,"why": ["aPTT не е основен за варфарин.","Вярно: варфарин ↓ II, VII, IX, X; VII (най-кратък t½) пада пръв → PT/INR.","Варфаринът не променя броя тромбоцити.","BT отразява тромбоцитите, не тези фактори."],"expl": "VII (най-кратък t½) пада пръв; INR нормализира PT между лаборатории (2–3).","en": {"q": "A patient on warfarin. Which test monitors the dose and changes first?","opts": ["aPTT, because VIII is shortest","PT/INR, because factor VII has the shortest half-life","Platelet count","Bleeding time"],"why": ["aPTT is not the primary warfarin test.","Correct: warfarin ↓ II, VII, IX, X; VII (shortest t½) falls first → PT/INR.","Warfarin does not change the platelet count.","BT reflects platelets, not these factors."],"expl": "VII (shortest t½) falls first; INR standardises PT (2–3)."}},
+    {"q": "Защо дефицитът на фактор XII удължава aPTT, но пациентът не кърви?","opts": ["XII не участва в коагулацията","In vivo каскадата тръгва от тъканния фактор, а XI се активира и от тромбина","XII е заменен от тромбоцитите","aPTT е грешен тест"],"a": 1,"lvl": "U","stg": 4,"why": ["XII участва in vitro, затова aPTT ↑.","Вярно: in vivo стартът е TF–VIIa, а тромбинът активира XI → XII не е нужен.","Тромбоцитите не заместват XII.","aPTT е коректен, но контактният път не е критичен in vivo."],"expl": "Лабораторният тест не винаги отразява риска от кървене.","en": {"q": "Why does factor XII deficiency prolong aPTT yet not cause bleeding?","opts": ["XII has no role in coagulation","In vivo the cascade starts from tissue factor, and XI is also activated by thrombin","XII is replaced by platelets","aPTT is the wrong test"],"why": ["XII acts in vitro, so aPTT ↑.","Correct: in vivo the start is TF–VIIa and thrombin activates XI → XII is not needed.","Platelets do not replace XII.","aPTT is correct, but the contact path is not critical in vivo."],"expl": "A lab test does not always reflect bleeding risk."}},
+    {"q": "Защо при болест на фон Вилебранд са удължени и BT, и (често) aPTT?","opts": ["vWF засяга само тромбоцитите","vWF носи тромбоцитите към колагена И пренася/пази фактор VIII","vWF разгражда фибрина","vWF е същото като фактор VIII"],"a": 1,"lvl": "A","stg": 3,"why": ["vWF има двойна роля, не само тромбоцитна.","Вярно: без vWF адхезията страда (BT ↑) и VIII пада → aPTT леко ↑.","Фибрина разгражда плазминът.","vWF и VIII са различни молекули."],"expl": "vWD прилича хем на тромбоцитен, хем на лек коагулационен дефект.","en": {"q": "Why does von Willebrand disease prolong both BT and (often) aPTT?","opts": ["vWF affects only platelets","vWF carries platelets to collagen AND transports/protects factor VIII","vWF degrades fibrin","vWF is the same as factor VIII"],"why": ["vWF has a dual role, not only platelet.","Correct: without vWF adhesion fails (BT ↑) and VIII falls → aPTT mildly ↑.","Plasmin degrades fibrin.","vWF and VIII are different molecules."],"expl": "vWD looks both platelet-like and mildly coagulation-like."}},
+    {"q": "Пациент с petechiae и BT 16 min, но нормални PT и aPTT. Най-вероятна причина?","opts": ["Хемофилия A","Тромбоцитопения","Варфарин","Дефицит на фактор XII"],"a": 1,"lvl": "A","stg": 3,"why": ["Хемофилия A дава ↑ aPTT, не петехии с нормален aPTT.","Вярно: ниските тромбоцити удължават BT и дават петехии; коаг. тестове норма.","Варфаринът удължава PT/INR, което тук е нормално.","Дефицитът на XII удължава aPTT без кървене."],"expl": "Петехии + ↑ BT при нормални PT/aPTT = тромбоцитен проблем.","en": {"q": "A patient with petechiae and BT 16 min but normal PT and aPTT. Most likely cause?","opts": ["Haemophilia A","Thrombocytopenia","Warfarin","Factor XII deficiency"],"why": ["Haemophilia A gives ↑ aPTT, not petechiae with a normal aPTT.","Correct: low platelets prolong BT and cause petechiae; coagulation tests normal.","Warfarin prolongs PT/INR, normal here.","Factor XII deficiency prolongs aPTT without bleeding."],"expl": "Petechiae + long BT with normal PT/aPTT = a platelet problem."}},
+    {"q": "Защо фактор V Лайден повишава риска от тромбоза?","opts": ["Прави повече фактор V","Мутиралият Va не се разгражда от активирания протеин C → тромбинът продължава","Блокира антитромбина","Усилва фибринолизата"],"a": 1,"lvl": "A","stg": 5,"why": ["Лайден не увеличава количеството V.","Вярно: Va е резистентен на APC → по-висок и продължителен тромбинов пик.","Лайден не действа върху антитромбина.","Фибринолизата не е усилена — рискът е протромботичен."],"expl": "APC-резистентност: загубена е естествена спирачка на тромбина.","en": {"q": "Why does factor V Leiden raise thrombosis risk?","opts": ["It makes more factor V","Mutant Va resists activated protein C → thrombin keeps going","It blocks antithrombin","It boosts fibrinolysis"],"why": ["Leiden does not raise the amount of V.","Correct: Va resists APC → a higher, sustained thrombin peak.","Leiden does not act on antithrombin.","Fibrinolysis is not boosted — the risk is prothrombotic."],"expl": "APC resistance: a natural brake on thrombin is lost."}},
+    {"q": "При ДИК (сепсис) защо едновременно има микротромби и кървене?","opts": ["Само липса на тромбоцити","Разпиляно съсирване изчерпва факторите, фибриногена и тромбоцитите; плазминът е повишен (↑ D-димери)","Само излишък на витамин K","Чист дефект на тромбоцитната функция"],"a": 1,"lvl": "A","stg": 7,"why": ["Не е само тромбоцитите — консумират се и факторите.","Вярно: системното съсирване консумира факторите/тромбоцитите → кървене; D-димери ↑.","Излишък на витамин K не причинява ДИК.","ДИК не е изолиран тромбоцитен дефект."],"expl": "Консумативна коагулопатия: ↓ фибриноген/тромбоцити, ↑ PT/aPTT, ↑ D-димери.","en": {"q": "In DIC (sepsis) why are there both microthrombi and bleeding?","opts": ["Only lack of platelets","Widespread clotting consumes factors, fibrinogen and platelets; plasmin is raised (↑ D-dimers)","Only excess vitamin K","Pure platelet-function defect"],"why": ["Not only platelets — factors are consumed too.","Correct: systemic clotting consumes factors/platelets → bleeding; D-dimers ↑.","Excess vitamin K does not cause DIC.","DIC is not an isolated platelet defect."],"expl": "Consumptive coagulopathy: ↓ fibrinogen/platelets, ↑ PT/aPTT, ↑ D-dimers."}},
+    {"q": "С какво се разтваря съсирекът след заздравяване и какъв маркер остава?","opts": ["Тромбин; фибриноген","Плазмин (от tPA); D-димери","Фактор XIII; Ca²⁺","Антитромбин; протамин"],"a": 1,"lvl": "A","stg": 7,"why": ["Тромбинът образува съсирека, не го разтваря.","Вярно: tPA прави плазмин, който реже омрежения фибрин до D-димери.","XIII омрежва фибрина, не го разгражда.","Антитромбинът спира тромбина, не лизира фибрина."],"expl": "D-димерите растат при ДВТ/белодробна емболия и при ДИК.","en": {"q": "What dissolves the clot after healing, and which marker remains?","opts": ["Thrombin; fibrinogen","Plasmin (from tPA); D-dimers","Factor XIII; Ca²⁺","Antithrombin; protamine"],"why": ["Thrombin forms the clot, not dissolves it.","Correct: tPA makes plasmin, which cuts cross-linked fibrin to D-dimers.","XIII cross-links fibrin, not degrades it.","Antithrombin stops thrombin, not lyses fibrin."],"expl": "D-dimers rise in DVT/PE and in DIC."}},
+    {"q": "Защо съдовият спазъм е първата и най-бърза реакция при малък съд?","opts": ["Защото прави фибрин","Намалява потока и загубата и сближава стените за тапата — за секунди","Защото активира фактор XII","Защото разтваря тромбоцитите"],"a": 1,"lvl": "U","stg": 2,"why": ["Спазъмът не образува фибрин — това е по-късен етап.","Вярно: вазоконстрикцията свива съда мигом и помага на тапата.","Активирането на XII не е цел на спазъма.","Спазъмът не разтваря тромбоцитите, а им помага."],"expl": "В малките съдове спазъмът сам почти спира кървенето за секунди.","en": {"q": "Why is vascular spasm the first and fastest response in a small vessel?","opts": ["Because it makes fibrin","It cuts flow and loss and brings the walls close for the plug — within seconds","Because it activates factor XII","Because it dissolves platelets"],"why": ["Spasm does not form fibrin — that is later.","Correct: vasoconstriction narrows the vessel at once and aids the plug.","Activating XII is not the aim of spasm.","Spasm does not dissolve platelets, it helps them."],"expl": "In small vessels spasm alone nearly stops bleeding within seconds."}}
+  ],
+  "experiments": [
+    {"q": "Избери хемофилия A. Кой лабораторен тест е удължен?","opts": ["PT/INR","aPTT","Времето на кървене","Нито един"],"a": 1,"set": {"pre": "hemA"},"expl": "VIII е вътрешен → aPTT ↑; тромбоцитите норма (BT), PT норма.","en": {"q": "Select haemophilia A. Which lab test is prolonged?","opts": ["PT/INR","aPTT","Bleeding time","None"],"expl": "VIII is intrinsic → aPTT ↑; platelets normal (BT), PT normal."}},
+    {"q": "Пациент на варфарин. Кой тест контролира дозата?","opts": ["aPTT","PT/INR","Броят на тромбоцитите","Времето на кървене"],"a": 1,"set": {"pre": "warf"},"expl": "↓ витамин K-зависими фактори; VII пада пръв → PT/INR.","en": {"q": "A patient on warfarin. Which test controls the dose?","opts": ["aPTT","PT/INR","Platelet count","Bleeding time"],"expl": "↓ vitamin-K factors; VII falls first → PT/INR."}},
+    {"q": "Задай функция на тромбоцитите 25 % (аспирин). Какво се променя?","opts": ["PT се удължава","aPTT се удължава","Удължава се BT; PT/aPTT са нормални","Нищо"],"a": 2,"set": {"pre": "norm","sl": {"pf": 25}},"expl": "Аспиринът блокира TXA₂ → BT ↑; факторите не са засегнати.","en": {"q": "Set platelet function to 25% (aspirin). What changes?","opts": ["PT prolongs","aPTT prolongs","BT prolongs; PT/aPTT normal","Nothing"],"expl": "Aspirin blocks TXA₂ → BT ↑; factors unaffected."}},
+    {"q": "Включи хепарин. Кои тестове се удължават най-много?","opts": ["Само PT","aPTT и TT (тромбиново време)","Само времето на кървене","Нито един"],"a": 1,"set": {"pre": "hep"},"expl": "Антитромбин ↑ инактивира тромбина и Xa; aPTT и TT силно ↑.","en": {"q": "Turn on heparin. Which tests prolong the most?","opts": ["Only PT","aPTT and TT (thrombin time)","Only bleeding time","None"],"expl": "Antithrombin ↑ inactivates thrombin and Xa; aPTT and TT ↑↑."}},
+    {"q": "Качи tPA на 500 % (тромболиза). Какво става с фибрина?","opts": ["Фибринът расте","Фибринът се лизира, D-димерите скачат","Нищо не се променя","Тромбинът изчезва"],"a": 1,"set": {"pre": "norm","sl": {"tpa": 500}},"expl": "Плазминът реже фибрина до D-димери; съсирекът се разтваря.","en": {"q": "Raise tPA to 500% (thrombolysis). What happens to fibrin?","opts": ["Fibrin grows","Fibrin is lysed, D-dimers jump","Nothing changes","Thrombin disappears"],"expl": "Plasmin cuts fibrin to D-dimers; the clot dissolves."}}
+  ],
+  "terms": [
+    {"t": "Хемостаза","re": "хемостаз[а-я]*","d": "Спиране на кръвоизлив: спазъм, тапа, коагулация, ретракция, фибринолиза.","en": {"t": "Haemostasis","d": "Stopping bleeding: spasm, plug, coagulation, retraction, fibrinolysis."}},
+    {"t": "Фактор на фон Вилебранд (vWF)","re": "фон ?вилебранд|vwf","d": "Мост между GPIb и колагена; пренася и пази фактор VIII.","en": {"t": "Von Willebrand factor (vWF)","d": "Bridge between GPIb and collagen; carries and protects factor VIII."}},
+    {"t": "GPIIb/IIIa","re": "gpiib|gp ?iib|iib/iiia","d": "Тромбоцитен рецептор, свързващ фибриноген между тромбоцитите (агрегация).","en": {"t": "GPIIb/IIIa","d": "Platelet receptor binding fibrinogen between platelets (aggregation)."}},
+    {"t": "Тъканен фактор (TF)","re": "тъканен фактор|тъканния фактор","d": "Белтък извън съда; с VIIa стартира коагулацията (външен път).","en": {"t": "Tissue factor (TF)","d": "Protein outside the vessel; with VIIa starts coagulation (extrinsic)."}},
+    {"t": "Теназа","re": "теназ[а-я]*","d": "Комплекс IXa–VIIIa на мембрана с Ca²⁺; активира фактор X.","en": {"t": "Tenase","d": "IXa–VIIIa complex on a Ca²⁺ membrane; activates factor X."}},
+    {"t": "Протромбиназа","re": "протромбиназ[а-я]*","d": "Комплекс Xa–Va на мембрана с Ca²⁺; прави тромбин от протромбина.","en": {"t": "Prothrombinase","d": "Xa–Va complex on a Ca²⁺ membrane; makes thrombin from prothrombin."}},
+    {"t": "Тромбин (IIa)","re": "тромбин[а-я]*","d": "Централният ензим: прави фибрин, активира V, VIII, XI, XIII, тромбоцити.","en": {"t": "Thrombin (IIa)","d": "Central enzyme: makes fibrin, activates V, VIII, XI, XIII, platelets."}},
+    {"t": "Фибрин и фактор XIII","re": "фибрин[а-я]*|фактор ?xiii","d": "Тромбинът реже фибриногена до фибрин; XIIIa го омрежва.","en": {"t": "Fibrin and factor XIII","d": "Thrombin cleaves fibrinogen to fibrin; XIIIa cross-links it."}},
+    {"t": "Антитромбин","re": "антитромбин[а-я]*","d": "Инхибитор на тромбина и Xa; хепаринът го усилва ~1000 пъти.","en": {"t": "Antithrombin","d": "Inhibitor of thrombin and Xa; heparin enhances it ~1000-fold."}},
+    {"t": "Протеин C и S","re": "протеин ?c|протеин ?s","d": "APC (от тромбин-тромбомодулин) разгражда Va и VIIIa — спирачка.","en": {"t": "Protein C and S","d": "APC (from thrombin–thrombomodulin) degrades Va and VIIIa — a brake."}},
+    {"t": "Фибринолиза (плазмин, tPA)","re": "фибринолиз[а-я]*|плазмин[а-я]*|tpa","d": "tPA прави плазмин, който разгражда фибрина до D-димери.","en": {"t": "Fibrinolysis (plasmin, tPA)","d": "tPA makes plasmin, which breaks fibrin into D-dimers."}},
+    {"t": "PT/INR и aPTT","re": "pt/inr|протромбиново|aptt|парциално тромбопластиново","d": "PT/INR мери външния път (варфарин), aPTT — вътрешния (хепарин).","en": {"t": "PT/INR and aPTT","d": "PT/INR tests the extrinsic path (warfarin); aPTT the intrinsic (heparin)."}}
+  ],
+  "theory": "Z_BOOK.hemost остава; цел → норма (спазъм, тапа, фибрин; PT 12 s, aPTT 30 s, фибриноген 2–4 g/L, тромбоцити 150–400×10⁹/L) → механизъм (иницииране → усилване → разпространение → фибрин) → регулация (антитромбин/хепарин, протеин C, TFPI, фибринолиза) → клиника (хемофилия, INR, vWD, тромбоцитопения, V Лайден, ДИК) → „Запомни“."
+}
