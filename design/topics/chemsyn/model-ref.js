@@ -29,7 +29,7 @@ step(s,p,dt){const M=window.__M.chemsyn;
   else{if(s.Vm>s.Vpk)s.Vpk=s.Vm;if(s.Vm<s.Vmin&&sp>25)s.Vmin=s.Vm}}
  s.t+=dt;return s},
 derived(s,p){const M=window.__M.chemsyn,c=M.cur(s,p);
- return {Vm_AIS:s.Vm,EPSP:s.Vpk-p.Vrest,IPSP:s.Vmin-p.Vrest,Vpeak:s.Vpk,
+ return {Vm_AIS:s.Vm,EPSP:s.Vpk-p.Vrest,IPSP:s.Vmin-p.Vrest,
   Mg_block:100*(1-c.B),g_AMPA:c.gA,g_NMDA:c.gN,g_Cl:c.gCl,E_Cl:p.ECl,
   I_AMPA:c.iA,I_NMDA:c.iN,I_GABA:c.iG,NMDA_Ca:s.QCa,Glu_exp:s.GluInt,
   thr:s.nAP>0?1:0,Vdist:p.Vthr-s.Vpk}}

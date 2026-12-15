@@ -2148,7 +2148,7 @@ function viewElecSyn(main){
     if(k==="dc"){const amp=Math.min(a,2);M.pulses.push([t0,t0+60,cell,amp]);M.dc={t0,cell,base1:M.c1.V,base2:M.c2.V}}}
   $("#go").onclick=start;
   const apply=p=>{$("#cell").value=String(p.cell||1);$("#kind").value=p.kind||"ap";S.g.set(p.g!=null?p.g:0.3);S.amp.set(p.kind==="dc"?2:15);st.acid=p.acid?1:0;$("#acid").textContent="Ацидоза / ↑Ca²⁺ (затваря каналите): "+(st.acid?"вкл.":"изкл.");$("#acid").classList.toggle("primary",!!st.acid);setTimeout(start,300)};
-  experiments($("#ex"),EXP_ES,"elecsyn",apply);
+  window.__esApply=apply;experiments($("#ex"),EXP_ES,"elecsyn",apply);
   let cnt=0,cc=null;
   const FR=(dtr)=>{
     if(!st.paused){const sim=Math.pow(10,S.speed.get())*dtr,n=Math.max(1,Math.ceil(sim/0.01));for(let i=0;i<n;i++){stepM(sim/n);const L=M.hist[M.hist.length-1];if(!L||M.t-L[0]>=Math.max(0.02,sim/6)){M.hist.push([M.t,M.c1.V,M.c2.V]);if(M.hist.length>2500)M.hist.shift()}}}
