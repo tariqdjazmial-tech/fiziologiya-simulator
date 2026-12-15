@@ -15,6 +15,8 @@
     brain: { f: "org_brain", n: "Human brain, Cerebrum & Brainstem", a: "pranktoy", u: "https://sketchfab.com/3d-models/none-0aa0e33c5c854d1bab7bac9e1c7acaec" },
     heart_plax: { f: "org_heart_plax", n: "Cardiac Anatomy: Parasternal Long Axis", a: "eLearningUMCG", u: "https://sketchfab.com/3d-models/381456fe61d04fa49984f38acfca3fd6", lic: "CC BY-SA 4.0", lu: "https://creativecommons.org/licenses/by-sa/4.0/" },
     heart_a4c: { f: "org_heart_a4c", n: "Cardiac Anatomy: Other Half Apical 4 Chamber", a: "eLearningUMCG", u: "https://sketchfab.com/3d-models/b5cb86ff51504e95a7ed6b4f6cb78700" },
+    // шия (части, не ORG.load): site/m/nk_*.txt от design/tools/neck_sketchfab.py — само за кредита
+    neck: { f: "", n: "Thyroid in the neck, Hololens model", a: "sophiewolfson", u: "https://sketchfab.com/3d-models/1397c94d778848cbae862ac78811f925" },
     // клетки (CC BY 4.0): олекотени, без зелено/жълто (design/tools/organs/recolor.mjs)
     neuron: { f: "cell_neuron", n: "Neuron", a: "thatdudeart", u: "https://sketchfab.com/3d-models/22fa9afe14724d9bbcffcc1160d6c447" },
     mito: { f: "cell_mito", n: "Mitochondria", a: "brianj.seely", u: "https://sketchfab.com/3d-models/7445a425050e49daa881070ca6917a91" },

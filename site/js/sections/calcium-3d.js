@@ -37,8 +37,8 @@
   // ---------- текстове ----------
   const TX = {
     title: L("Калций и фосфат: PTH, калцитриол, калцитонин", "Calcium and phosphate: PTH, calcitriol, calcitonin"),
-    intro: L("Зуум от тялото до паращитовидните жлези, CaSR, костта, бъбречните тубули и дуоденума. Истински модели: тяло MakeHuman (CC0), ребра, стомах и дуоденум BodyParts3D, бъбрек (Sketchfab, CC BY), белтъци от PDB (CaSR димер, Gq от β2AR–Gs, NCX1, SERCA вместо PMCA). Жлезите, остеокластът, TRPV5/6, калбиндинът и NaPi-IIa са схематични. Белтъците са уголемени спрямо клетките.",
-      "A zoom from the body to the parathyroid glands, CaSR, bone, the kidney tubules and the duodenum. Real models: MakeHuman body (CC0), BodyParts3D ribs, stomach and duodenum, kidney (Sketchfab, CC BY), PDB proteins (CaSR dimer, Gq from β2AR–Gs, NCX1, SERCA for PMCA). The glands, the osteoclast, TRPV5/6, calbindin and NaPi-IIa are schematic. Proteins are enlarged relative to the cells."),
+    intro: L("Зуум от тялото до паращитовидните жлези, CaSR, костта, бъбречните тубули и дуоденума. Истински модели: тяло MakeHuman (CC0), ребра, стомах и дуоденум BodyParts3D, бъбрек (Sketchfab, CC BY), шия — щитовидна, паращитовидни, трахея, хранопровод, ларинкс и съдове („Thyroid in the neck“, sophiewolfson, CC BY), белтъци от PDB (CaSR димер, Gq от β2AR–Gs, NCX1, SERCA вместо PMCA). Остеокластът, TRPV5/6, калбиндинът и NaPi-IIa са схематични. Белтъците са уголемени спрямо клетките.",
+      "A zoom from the body to the parathyroid glands, CaSR, bone, the kidney tubules and the duodenum. Real models: MakeHuman body (CC0), BodyParts3D ribs, stomach and duodenum, kidney (Sketchfab, CC BY), the neck — thyroid, parathyroids, trachea, oesophagus, larynx and vessels (“Thyroid in the neck”, sophiewolfson, CC BY), PDB proteins (CaSR dimer, Gq from β2AR–Gs, NCX1, SERCA for PMCA). The osteoclast, TRPV5/6, calbindin and NaPi-IIa are schematic. Proteins are enlarged relative to the cells."),
     introS: L("Опростен изглед: същите нива със схематични белтъци (без PDB), без отражения от среда.", "Simplified view: the same levels with schematic proteins (no PDB), without environment reflections."),
     load: L("Зареждане на модела…", "Loading the model…")
   };
@@ -529,25 +529,39 @@
   // =====================================================================================
   function buildPtg(ctx, T, G) {
     const g = lvl(ctx, G, "ptg"), real = ctx.real, k = ctx.low ? 0.6 : 1;
-    const tg = glandGeo(T); ctx.thM = glandMat(T, real); ctx.thM.emissive = lin(T, COL.ct); ctx.thM.emissiveIntensity = 0; g.add(new T.Mesh(tg, ctx.thM));
-    // ларинкс (пръстеновиден + щитовиден хрущял + аритеноидни) и трахея с C-пръстени — един „мокър“ хрущялен материал с цвят по върхове
-    const cartM = physMat(T, 0xffffff, { vertexColors: true, roughness: 0.62, clearcoat: real ? 0.25 : 0, clearcoatRoughness: 0.32, envMapIntensity: 0.35 }, real);
-    const ary = s => paintGeo(T, lumpy(T, 1, s * 0.42, 3.72, ZT - 0.98, s > 0 ? 5 : 6, 0.28, 0.42, 0.3, 0.12, 14), CART);
-    g.add(new T.Mesh(merge(T, [cricoidGeo(T), thyCartGeo(T), ary(-1), ary(1)]), cartM)); g.add(new T.Mesh(tracheaGeo(T), cartM));
-    // хранопровод: сплескана мускулна тръба зад мембранозната стена на трахеята (надлъжни влакна)
-    const ft = fiberTex(T); g.add(new T.Mesh(esoGeo(T), physMat(T, 0xffffff, { map: ft, bumpMap: ft, bumpScale: 0.015, roughness: 0.56, clearcoat: real ? 0.35 : 0, clearcoatRoughness: 0.32, envMapIntensity: 0.6 }, real)));
+    ctx.thM = glandMat(T, real); ctx.thM.emissive = lin(T, COL.ct); ctx.thM.emissiveIntensity = 0; ctx.ptM = ptgMat(T, real);
+    // Шия от „Thyroid in the neck“ (sophiewolfson, Sketchfab, CC BY 4.0) — design/tools/neck_sketchfab.py: части в cm,
+    // начало = оста на трахеята на средата на щитовидната по височина → тук z + ZT. Отзад: хранопровод, отстрани — дяловете с 4-те паращитовидни.
+    const nk = new T.Group(); nk.position.z = ZT; g.add(nk);
+    const cartM = physMat(T, CART, { roughness: 0.6, clearcoat: real ? 0.25 : 0, clearcoatRoughness: 0.32, envMapIntensity: 0.35 }, real),
+      esoM = physMat(T, 0x8c4f57, { roughness: 0.55, clearcoat: real ? 0.35 : 0, clearcoatRoughness: 0.3, envMapIntensity: 0.5 }, real),
+      artM = physMat(T, COL.art, { roughness: 0.42, clearcoat: real ? 0.45 : 0, clearcoatRoughness: 0.28, transparent: true, opacity: 0.55 }, real),
+      veinM = physMat(T, COL.vein, { roughness: 0.48, clearcoat: real ? 0.35 : 0, clearcoatRoughness: 0.32, transparent: true, opacity: 0.45 }, real);   // каротида и v. jugularis int. полупрозрачни — иначе закриват дяловете отзад
+    // долните краища (y < −3 cm) избледняват плавно — моделът свършва с отрязан ръб
+    const fadeY = m => { const pre = m.onBeforeCompile; m.transparent = true; m.onBeforeCompile = (sh, r) => { if (pre) pre.call(m, sh, r);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vOY;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOY=position.y;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vOY;").replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.a*=smoothstep(-4.0,-2.9,vOY);"); }; return m; };
+    [cartM, esoM, artM, veinM].forEach(fadeY);
+    const NK = [["thy", ctx.thM], ["ptg", ctx.ptM], ["tra", cartM], ["lar", cartM], ["eso", esoM], ["art", artM], ["vein", veinM]];
+    const fallback = () => { const tg = glandGeo(T); g.add(new T.Mesh(tg, ctx.thM));
+      const cm = physMat(T, 0xffffff, { vertexColors: true, roughness: 0.62, clearcoat: real ? 0.25 : 0 }, real); g.add(new T.Mesh(merge(T, [cricoidGeo(T), thyCartGeo(T)]), cm), new T.Mesh(tracheaGeo(T), cm));
+      ctx.ptP.forEach((q, j) => { const m = new T.Mesh(lumpy(T, 1, 0, 0, 0, 3 + j, 0.32, 0.22, 0.13, 0.12, 22), ctx.ptM); m.position.copy(q.p); g.add(m); }); };
+    Promise.all(NK.map(([f]) => ld(ctx, T, "m/nk_" + f + ".txt"))).then(gs => { if (ctx.dead) return;
+      gs.forEach((geo, i) => { if (!geo) return; geo.computeVertexNormals(); const m = new T.Mesh(geo, NK[i][1]); m.renderOrder = i > 4 ? 3 : 1; nk.add(m); }); orgUse(ctx, "ptg", "neck"); })
+      .catch(() => { if (!ctx.dead) fallback(); });
     // общи каротиди и вътрешни югуларни вени
     const vgA = [], vgV = [];
         // паращитовидни: 4 жлези ≈6×4 mm по задната повърхност; артерии към тях и вени от тях
-    const pg = ctx.ptP = ptgPos(T, tg); ctx.ptM = ptgMat(T, real);
     const V = (x, y, z) => new T.Vector3(x, y, z), aP = [], vP = [], cP = [];
-    pg.forEach((q, j) => { const m = new T.Mesh(lumpy(T, 1, 0, 0, 0, 3 + j, 0.32, 0.22, 0.13, 0.12, 22), ctx.ptM); m.position.copy(q.p); m.quaternion.setFromUnitVectors(V(0, 0, 1), q.n.clone().negate()); g.add(m); });
+    // центровете на 4-те паращитовидни от модела (cm): горни ляво/дясно, долни ляво/дясно; нормала — назад и встрани
+    const pg = ctx.ptP = [[-1.3, -0.36, -0.87], [1.15, -0.43, -1.14], [-1.29, -1.73, -0.01], [1.09, -1.8, -0.49]].map(([x, y, z]) => ({ p: V(x, y, z + ZT), n: V(Math.sign(x) * 0.5, 0, -1).normalize(), s: Math.sign(x) }));
+    const R = (x, y, z) => V(x, y, z + ZT);   // спрямо оста на трахеята; v. jugularis int. ≈ x ±2,0, z −0,3; a. carotis ≈ x ±1,6, z −0,7
     [-1, 1].forEach(s => { const inf = pg[s < 0 ? 2 : 3], sup = pg[s < 0 ? 0 : 1], o = (q, d) => q.p.clone().addScaledVector(q.n, d);
-      const a = [V(s * 2.75, -5.6, -1.85), V(s * 3.0, -3.7, -2.25), V(s * 2.55, -2.3, -2.15), o(inf, 0.3), o(inf, 0.12)]; aP.push(a);
-      const a2 = [o(inf, 0.32), V(s * 2.35, -0.1, -2.15), o(sup, 0.32), o(sup, 0.12)]; aP.push(a2);
-      [inf, sup].forEach(q => vP.push([o(q, 0.12), o(q, 0.35).add(V(s * 0.45, -0.5, 0)), V(s * 3.25, q.p.y - 2.2, -1.75), V(s * 3.6, -4.5, -1.45), V(s * 3.5, -6.5, -1.5)]));
-      cP.push([V(s * 1.9, 0.4, -0.7), V(s * 2.55, 0.2, -0.8), V(s * 3.1, 0.1, -1.0), V(s * 3.6, -0.3, -1.25), V(s * 3.68, -3, -1.3), V(s * 3.55, -6.5, -1.4)]); });
-    aP.forEach(p => vgA.push(tube(T, p, 0.075, 24, 8))); vP.forEach(p => vgV.push(tube(T, p, 0.065, 24, 8))); cP.forEach(p => vgV.push(tube(T, p.slice(1, 4), 0.12, 12, 8)));
+      aP.push([R(s * 1.6, -4.2, -0.3), R(s * 1.65, -3.0, -0.75), R(s * 1.5, -2.3, -1.05), o(inf, 0.3), o(inf, 0.12)]);       // a. thyroidea inf. → долна
+      aP.push([o(inf, 0.32), R(s * 1.42, -1.1, -1.35), o(sup, 0.32), o(sup, 0.12)]);                                            // клон нагоре → горна
+      [inf, sup].forEach(q => vP.push([o(q, 0.12), o(q, 0.38), R(s * 1.95, q.p.y - 0.45, -0.45), R(s * 2.05, -2.5, -0.25), R(s * 2.1, -4.3, 0.5)]));   // → v. jugularis int. → надолу
+      cP.push([R(s * 1.8, 0.6, 0.15), R(s * 1.98, 0.25, -0.2), R(s * 2.0, -0.5, -0.45), R(s * 2.05, -2.5, -0.25), R(s * 2.1, -4.3, 0.5)]); });   // калцитонин: дял → вената
+    aP.forEach(p => vgA.push(tube(T, p, 0.055, 24, 8))); vP.forEach(p => vgV.push(tube(T, p.slice(0, 3), 0.05, 12, 8)));   // клончетата; големите съдове са от модела
     g.add(new T.Mesh(merge(T, vgA), physMat(T, COL.art, { roughness: 0.45, clearcoat: real ? 0.4 : 0, clearcoatRoughness: 0.3 }, real)));
     g.add(new T.Mesh(merge(T, vgV), physMat(T, COL.vein, { roughness: 0.5, clearcoat: real ? 0.3 : 0, clearcoatRoughness: 0.35 }, real)));
     ctx.pp = { ca: pool(T, g, sph(T, 0.5, 0, 0, 0, 10), pmat(T, COL.ca, { emissiveIntensity: 0.3 }), 70, 3), pth: pool(T, g, molGeo(T, "pth"), pmat(T, COL.pth, { emissiveIntensity: 0.3 }), 70, 3),
@@ -556,7 +570,7 @@
       ct: stream(ctx.pp.ct, cP.map(p => mkPath(T, p, 30)), Math.round(36 * k), { size: 0.15, jit: 0.03, seed: 23 }) };
     const sc = scaleBar(T, 1, "1 cm", 0.4); if (sc) { sc.rotation.y = Math.PI; sc.position.set(4.6, -6.4, -3.2); g.add(sc); }
     const sup = pg[1];
-    ctx.pA = { thy: V(3.0, 2.0, -0.6), ptg: sup.p.clone().addScaledVector(sup.n, 0.45), ves: V(2.8, -3.0, -2.2), ct: V(3.65, -1.6, -1.3) };
+    ctx.pA = { thy: V(1.85, 1.7, ZT - 0.3), ptg: sup.p.clone().addScaledVector(sup.n, 0.45), ves: V(-1.55, -2.2, ZT - 1.0), ct: V(-2.0, -0.9, ZT - 0.4) };   // вляво на екрана: щитовидна, паращитовидна; вдясно: калцитонин (във вената), съд
   }
   function updPtg(ctx, S, dt, t) {
     const pul = 0.8 + 0.2 * Math.sin(t * 3);
@@ -866,9 +880,9 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0, 1.12, 0.1, 3.9, -0.3, 1.45], [1.0, -0.2, -1.6, 11, 2.75, 1.38], [0, 4.4, 0, 12, 0.2, 1.3], [1.0, 0.6, 0, 21, 0.18, 1.3], [0, -0.2, -1.2, 32, 0.72, 1.36],
+  const FOC = [[0, 1.12, 0.1, 3.9, -0.3, 1.45], [0.9, -0.7, -1.8, 13.5, 2.5, 1.45], [0, 4.4, 0, 12, 0.2, 1.3], [1.0, 0.6, 0, 21, 0.18, 1.3], [0, -0.2, -1.2, 32, 0.72, 1.36],
     [0, -0.9, -0.5, 27, 0.25, 1.36], [0.3, 0.82, 0.25, 4.0, 0.75, 1.42]];
-  const PH = [1.0, 1.25, 1.25, 1.3, 1.12, 1.2, 1.0];
+  const PH = [1.0, 1.0, 1.25, 1.3, 1.12, 1.2, 1.0];
 
   // ---------- изграждане ----------
   const KEYS = ["Ca", "tCa", "P", "PTH", "pthT", "D", "CT", "OC", "occ", "hyd", "trpv6", "absCa", "fabs", "res", "dep", "bal", "reab", "FECa", "uCa", "absP", "TmP", "uP", "exc", "net"];
