@@ -1563,6 +1563,7 @@ function viewSynapse(main){
     if(pr!=="single"&&S.speed.get()<2.3)S.speed.set(pr==="tet"?2:2.6)}
   $("#go").onclick=start;
   const apply=p=>{S.Ca.set(p.Ca||1.2);S.Mg.set(p.Mg||0.9);S.Rn.set(p.Rn||100);S.curare.set(p.curare||0);S.botox.set(p.botox||0);st.neo=p.neo?1:0;$("#neo").textContent="Неостигмин (инхибира AChE): "+(st.neo?"вкл.":"изкл.");sf=null;$("#proto").value=p.proto||"single";S.speed.set(1);setTimeout(start,300)};
+  window.__synApply=apply;   // изложено за пресетите на хибридната тема synapse (след декларацията на apply)
   $("#rst").onclick=()=>{apply({});};
   experiments($("#ex"),EXP_SYN,"synapse",apply);
   let cnt=0;
