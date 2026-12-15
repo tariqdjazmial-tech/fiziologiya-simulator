@@ -404,7 +404,10 @@ addEventListener("hashchange",()=>{const h=location.hash;if(h===last)return;last
 :focus-visible{outline:2.5px solid var(--pri,#C8102E)!important;outline-offset:2px!important;border-radius:8px}
 html body:not(#nb) #langBtn{min-height:44px!important;min-width:44px!important}
 html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!important;align-items:center!important}
-.lp-sl-dots button{position:relative}.lp-sl-dots button::after{content:"";position:absolute;inset:-14px -6px}
+.lp-sl-dots button{position:relative}.lp-sl-dots button::after{content:"";position:absolute;inset:-18px -4px}
+.mdl-sw button{position:relative}.mdl-sw button::after{content:"";position:absolute;inset:-9px 0}
+#main .znav{gap:8px!important}#main .znav .b{min-height:40px;display:inline-flex;align-items:center}
+@media (pointer:coarse){#main .znav .b{min-height:44px}}
 #main label:has(>input[type=checkbox]),#main label:has(>input[type=radio]){display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important;cursor:pointer}
 #main input[type=checkbox],#main input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--pri,#C8102E);margin:0}
 #main select{min-height:44px;font-size:16px}
