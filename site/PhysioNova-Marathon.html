@@ -162,7 +162,16 @@ for(const [i,n,size] of [[0,'position',3],[1,'color',3],[2,'skinIndex',4],[3,'sk
  gm.setAttribute(n,new T.BufferAttribute(read(i,i?Uint8Array:Float32Array),size,i===1||i===3));
 }
 gm.setIndex(new T.BufferAttribute(read(4,Uint16Array),1));gm.computeVertexNormals();
-const bones=Array.from({length:11},()=>new T.Bone());
+// Counter-rotate the head from the base of the neck.
+const weights=gm.attributes.skinWeight,joints=gm.attributes.skinIndex;
+for(let i=0;i<weights.count;i++){
+ const w=smooth((gm.attributes.position.getY(i)-6.48)/.99);
+ if(w>0){
+  joints.setXYZW(i,0,11,0,0);
+  const a=Math.round(255*w);weights.setXYZW(i,255-a,a,0,0);
+ }
+}
+const bones=Array.from({length:12},()=>new T.Bone());
 const runner=new T.SkinnedMesh(gm,new T.MeshPhongMaterial({vertexColors:true,skinning:true,specular:0x100c10}));
 runner.frustumCulled=false;athlete.add(runner);
 bones.forEach(b=>runner.add(b));runner.bind(new T.Skeleton(bones));
@@ -202,7 +211,7 @@ runner.material.onBeforeCompile=shader=>{
  gl_FragColor.rgb+=edgeLight*(.23+.14*normal.x)*vec3(.97,.77,.71);
  #include <fog_fragment>`);
 };
-const chest=bones[0],focus=new V(),axes=[];
+const chest=bones[0],skull=bones[11],focus=new V(),axes=[];
 const print=(str,bg,ink)=>new T.MeshBasicMaterial({map:texture(str,bg,ink)});
 const bib=document.createElement('canvas');bib.width=512;bib.height=320;
 const bc=bib.getContext('2d');bc.fillStyle='#eee6e7';bc.fillRect(0,0,512,320);
@@ -237,16 +246,16 @@ function trainer(shoe,h){
  for(let i=0;i<3;i++)box(shoe,0xf5ebed,h*.54,-.304,.33+i*.17,.026,.29,.066).rotation.x=.54;
 }
 const locks=paint(0x17121c);locks.bumpMap=grain;locks.bumpScale=.011;
-oval(chest,locks,0,8.86,.52,.78,.57,.99);
+oval(skull,locks,0,8.86,.52,.78,.57,.99);
 for(let i=0;i<94;i++){
  const a=tau*rand(),q=rand()*.16;
- oval(chest,locks,.63*sin(a),8.83+.11*cos(a)+q,.48+.83*cos(a),.16,.19,.175);
+ oval(skull,locks,.63*sin(a),8.83+.11*cos(a)+q,.48+.83*cos(a),.16,.19,.175);
 }
 const glass=paint(0x1e1b30);glass.specular.setHex(0x676581);
 for(let i=0;i<2;i++){
  const h=i?-1:1,base=1+i*4;
- oval(chest,glass,h*.35,8.22,1.54,.414,.18,.16).rotation.y=h*.3;
- box(chest,navy,h*.724,8.22,1,.072,.076,1.08);
+ oval(skull,glass,h*.35,8.22,1.54,.414,.18,.16).rotation.y=h*.3;
+ box(skull,navy,h*.724,8.22,1,.072,.076,1.08);
  const hip=new V(h*1.10,1.152,-.038),knee=new V(h*1.525,-3.11,.307),foot=new V(h*1.964,-7.46,.19);
  const shoulder=new V(h*1.88,5.815,.214),elbow=new V(h*3.553,3.899,.192),wrist=new V(h*4.88,2.63,2.068);
  const shoe=new T.Group();athlete.add(shoe);
@@ -262,22 +271,39 @@ function align(n,from,to,origin,dir){
 // One complete stride per cycle. The ankle travels with the ground in stance.
 // Solve the two-link leg against that contact point and the recovery arc.
 function stride(cycle,win){
- const phase=cycle*tau,tilt=cos(phase-.65);
- chest.rotation.set(.116-.2*win,-.145*cos(phase+.47),.029*sin(phase));
- const lift=7.51-.345*cos(2*phase-1.52);
- athlete.position.y=lift;
+ const phase=cycle*tau,weightShift=cos(phase-.74);
+ const pulse=sin(2*phase-.79),drive=1-win;
+ const pivot=new V(0,6.83,.21);
+ chest.rotation.set(.129-.195*win+.016*pulse,-.154*cos(phase+.47)*drive,.034*sin(phase-.4)*drive);
+ skull.rotation.set(.077-.146*win+.009*pulse,-.027*cos(phase+.31)*drive,.012*sin(phase)*drive);
+ skull.position.copy(pivot).applyQuaternion(chest.quaternion).sub(pivot.applyQuaternion(skull.quaternion));
+ const lift=7.91-.25*cos(2*phase-1.465);
+ athlete.position.set(.103*weightShift,lift,0);
  for(const {h,base,hip,knee,foot,shoulder,elbow,wrist,shoe} of axes){
   const u=(cycle+(h<0?.5:0))%1;
-  const roll=smooth((u-.146)/.205)*(1-smooth((u-.53)/.32));
-  const liftOff=smooth((u-.274)/.216)*(1-smooth((u-.49)/.50));
-  const angle=.89*roll-.12*smooth((u-.72)/.18)*(1-smooth((u-.9)/.1));
-  const height=.896+.71*sin(angle)+Math.sqrt(.04+2.2*sin(angle)**2)-.2+2.62*liftOff;
-  // Hermite interpolation through the heel recovery and the next foot strike.
-  const path=[[0,2.54,-28],[.29,-5.58,-28],[.44,-6.5,9],[.7,1.55,36],[.88,4.33,1],[1,2.54,-28]];
+  const roll=smooth((u-.135)/.204)*(1-smooth((u-.505)/.33));
+  const liftOff=smooth((u-.269)/.226)*(1-smooth((u-.495)/.505));
+  const angle=.962*roll-.129*smooth((u-.73)/.15)*(1-smooth((u-.88)/.12));
+  // Contact follows the rocker profile of the same outsole used for rendering.
+  let sole=0;
+  for(let i=0;i<=40;i++){
+   const v=i/40,toe=.157*pow(Math.max(0,(v-.72)/.28),2);
+   sole=Math.max(sole,(.88-toe)*cos(angle)+(-.73+2.995*v)*sin(angle));
+  }
+  // Match the horizontal velocity of the road at foot strike. The heel
+  // rises on push-off, then travels below the hip in the recovery phase.
+  const path=[[0,2.13,-28],[.15,-2.07,-28],[.28,-4.41,-16],[.384,-5.29,1],[.54,-3.18,26],[.737,1.76,19],[.875,3.46,-1],[1,2.13,-28]];
   let j=0;while(u>path[j+1][0])j++;
   const [a,z0,d0]=path[j],[b,z1,d1]=path[j+1],w=(u-a)/(b-a);
   const z=z0+(z1-z0)*smooth(w)+(b-a)*w*(1-w)*(d0*(1-w)-d1*w);
-  const ankle=new V(h*(.55+.31*liftOff),height-lift,z);
+  const landing=.88+2.03*pow((1-u)/.26,1.14)*smooth((1-u)/.076);
+  const height=sole+3.24*liftOff;
+  const X=h*(.62+.22*liftOff)-athlete.position.x*(1-liftOff);
+  const minY=hip.y+lift-Math.sqrt(8.546**2-(X-hip.x)**2-(z-hip.z)**2);
+  const y=height+(landing-height)*smooth((u-.715)/.065);
+  // Smooth reach limit across terminal swing, preserving some knee flexion.
+  const clearance=.5*(y+minY+Math.hypot(y-minY,.041));
+  const ankle=new V(X,clearance-lift,z);
   const D=ankle.clone().sub(hip),L=hip.distanceTo(knee),R=knee.distanceTo(foot);
   const len=Math.min(L+R-.002,D.length()),axis=D.normalize();
   const along=(L*L+len*len-R*R)/(2*len);
@@ -289,9 +315,10 @@ function stride(cycle,win){
   const boot=bones[h>0?9:10];boot.quaternion.copy(shoe.quaternion);
   boot.position.copy(F).sub(foot.clone().applyQuaternion(boot.quaternion));
   if(h>0)focus.copy(hip).lerp(K,.697).add(new V(.58,.14,.42));
-  const arm=(-.35-.73*h*cos(phase+.74))*(1-smooth(win*1.9));
+  const swing=h*cos(phase+.69);
+  const arm=(-.43-.72*swing-.053*sin(phase*2+.23))*(1-smooth(win*1.87));
   const A=new V(h*(.21+1.38*win),-cos(arm)+1.99*win,sin(arm)*(1-win)+.06).normalize();
-  const B=new V(h*(-.36+1.39*win),sin(arm)+.57+win,cos(arm)*(1-win)+.092).normalize();
+  const B=new V(h*(-.27+.11*swing*drive+1.3*win),sin(arm)+.64+.115*h*sin(phase+.56)*drive+win,cos(arm)*(1-win)+.157).normalize();
   const E=align(base+2,shoulder,elbow,shoulder.clone().applyQuaternion(chest.quaternion),A);
   align(base+3,elbow,wrist,E,B);
   const fore=bones[base+3];
@@ -299,7 +326,7 @@ function stride(cycle,win){
   fore.quaternion.premultiply(twist);
   fore.position.copy(E).sub(elbow.clone().applyQuaternion(fore.quaternion));
  }
- focus.y+=lift;
+ focus.add(athlete.position);
 }
 race.background=new T.Color(0x261f33);
 race.fog=new T.FogExp2(0x31273a,.0086);
@@ -758,7 +785,7 @@ function frame(now){
   if(stage===race){
    // Integrate speed into a continuous stride phase, including slow motion at the finish.
    const accel=(v,d)=>v<0?0:v<d?v*v/(2*d):v-d/2;
-   const start=.812+1.48*(t-accel(t-1.84,2.1));
+   const start=.803+1.48*(t-accel(t-1.84,2.1));
    const exit=.09*Math.max(0,t-24.1)+.47*accel(t-24.65,1.8)-.25*accel(t-27.5,1.26);
    const cycle=start+exit;
    trailing(cycle);
@@ -769,13 +796,13 @@ function frame(now){
    roadTime.value=(cycle-.8)*28-42;street.position.z=-(cycle-.8)*28+42;
    for(let i=0;i<2;i++){
     const shoe=axes[i].shoe.position;
-    shadows[i].position.set(shoe.x,.046,shoe.z+.74);
+    shadows[i].position.set(shoe.x+athlete.position.x,.046,shoe.z+.74);
     shadows[i].material.opacity=1/(1+Math.max(0,shoe.y+athlete.position.y-.9));
    }
    const front=rise(24,27.46),tracking=rise(0,4.55);
    const angle=1.01+.51*tracking-1.49*front+.06*dx;
    const distance=(portrait?Math.max(37,21/cam.aspect):32.9+1.1*front)*pow(.072,zoom);
-   aim.set(0,8.34+1.51*front,0).lerp(focus,zoom);
+   aim.set(0,8.64+1.44*front+.23*(athlete.position.y-7.91),0).lerp(focus,zoom);
    cam.position.set(aim.x+distance*sin(angle),aim.y+distance*(-.075+.09*zoom+.04*dy)+8.8*rise(25.15,26.38)*(1-rise(27.4,28.96)),aim.z+distance*cos(angle));
    sidelines.visible=t>25.4&&cam.position.x<18.6;
    offset(portrait?0:(.18-.167*front)*(1-zoom),portrait?.111:.008);
