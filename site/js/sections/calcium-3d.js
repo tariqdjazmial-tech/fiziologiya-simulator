@@ -2,7 +2,7 @@
    Един 3D прозорец, плавен зуум между нива, всяко в свой мащаб:
      тяло (MakeHuman CC0, m/patient.txt, седнало → със стол; ребра bp_bone, стомах и дуоденум bd_stom/bd_duo (BodyParts3D);
      бъбреци org_kidney, подравнени по bd_kidR/L (LOWGPU: самите bd_kid); шия: щитовидна и 4 паращитовидни — процедурно)
-     → шия отзад (1 ед. = 1 cm; щитовидна, ларинкс, трахея bp_airway, хранопровод, 4 паращитовидни ≈6×4 mm, съдове)
+     → шия отзад (1 ед. = 1 cm; щитовидна, ларинкс, трахея с C-пръстени и хранопровод — процедурни, 4 паращитовидни ≈6×4 mm, съдове)
      → главна клетка (1 ед. = 1 µm; белтъците ×100: CaSR димер casr_vfta/vftb/tma/tmb, Gq = gpcr_ga/gb/gg; гранули с PTH)
      → костна повърхност (1 ед. = 10 µm; остеокласт в лакуна на Howship, остеобласти върху остеоид, RANKL)
      → дистален и проксимален тубул (1 ед. = 5 µm; TRPV5, калбиндин, NCX1 cm_ncx_x, PMCA = SERCA cm_serca_x (заместител), NaPi-IIa)
@@ -30,7 +30,7 @@
   const COL = {
     ca: 0x74c0fc, pth: 0x9c36b5, d3: 0x4c6ef5, pho: 0xf06595, bone: 0xa99b98, tis: 0xc0705a, mus: 0xc92a2a, ct: 0xe8590c, cap: 0xe03131,
     casr: 0x1c7ed6, gq: 0xe64980, mem: 0xff8a65, hp: 0xe03131, calb: 0x1c7ed6, rbc: 0x7a1414, oc: 0x8f5a6c, ob: 0x4a5f96, wall: 0xa06c7c,
-    ent: 0x9a5f6a, nuc: 0x5a3d5c, ptT: 0x8a4a62, thy: 0x8c2f3f, art: 0xa3222c, vein: 0x5a1c3a
+    ent: 0x9a5f6a, nuc: 0x5a3d5c, ptT: 0x8a4a62, thy: 0x8c2f3f, art: 0xa3222c, vein: 0x5a1c3a, eso: 0x94505a
   };
   const hx = c => "#" + c.toString(16).padStart(6, "0");
 
@@ -60,7 +60,7 @@
     ca: [hx(COL.ca), "Ca²⁺"], pth: [hx(COL.pth), "PTH"], d3: [hx(COL.d3), L("калцитриол", "calcitriol")], pho: [hx(COL.pho), L("фосфат", "phosphate")],
     bone: [hx(COL.bone), L("кост", "bone"), "box"], org: [hx(COL.tis), L("бъбрек, черво", "kidney, gut"), "box"], mus: [hx(COL.mus), L("мускул на ръката", "arm muscle"), "box"],
     thy: [hx(COL.thy), L("щитовидна жлеза", "thyroid gland"), "box"], ptg: [hx(COL.pth), L("паращитовидни / PTH", "parathyroids / PTH"), "box"],
-    ct: [hx(COL.ct), L("калцитонин (C-клетки)", "calcitonin (C cells)")], ves: [hx(COL.cap), L("кръвоносни съдове", "blood vessels"), "box"], cap: [hx(COL.cap), L("капиляр", "capillary"), "box"],
+    ct: [hx(COL.ct), L("калцитонин (C-клетки)", "calcitonin (C cells)")], ves: [hx(COL.cap), L("кръвоносни съдове", "blood vessels"), "box"], air: [hx(COL.eso), L("трахея, хранопровод", "trachea, esophagus"), "box"], cap: [hx(COL.cap), L("капиляр", "capillary"), "box"],
     casr: [hx(COL.casr), "CaSR", "box"], gq: [hx(COL.gq), "Gq", "box"], gran: [hx(COL.pth), L("гранули с PTH", "PTH granules")], mem: [hx(COL.mem), L("мембрана (липиди)", "membrane (lipids)"), "box"],
     bone2: [hx(COL.bone), L("кост (хидроксиапатит)", "bone (hydroxyapatite)"), "box"], ob: [hx(COL.casr), L("остеобласт / RANKL", "osteoblast / RANKL"), "box"],
     oc: [hx(COL.oc), L("остеокласт", "osteoclast"), "box"], hp: [hx(COL.hp), "H⁺"],
@@ -69,7 +69,7 @@
     caG: [hx(COL.ca), "Ca²⁺ / TRPV6, PMCA1b"], d3G: [hx(COL.d3), L("калцитриол / VDR", "calcitriol / VDR")], ent: [hx(COL.ent), L("ентероцит", "enterocyte"), "box"]
   };
   Object.keys(LR).forEach(k => { const [c, l, sh] = LR[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[l]) EN[i + l] = i + EN[l]; });
-  const LEGS = [["ca", "pth", "d3", "pho", "bone", "org"], ["thy", "ptg", "ct", "ca", "ves"], ["casr", "ca", "gq", "gran", "mem", "cap"],
+  const LEGS = [["ca", "pth", "d3", "pho", "bone", "org"], ["thy", "ptg", "ct", "ca", "ves", "air"], ["casr", "ca", "gq", "gran", "mem", "cap"],
     ["bone2", "ob", "oc", "pth", "hp", "ca", "pho"], ["caK", "phoK", "pth", "d3K", "calb", "wall", "cap"], ["caG", "calb", "d3G", "pho", "ent", "cap"], ["ca", "pth", "d3", "bone", "org", "mus"]];
   const legRows = i => LEGS[i].map(k => LR[k]);
   const LB = {
@@ -242,45 +242,97 @@
     const ext = ax.map(v => { let lo = 1e9, hi = -1e9, sum = 0; for (let i = 0; i < n; i++) { const t = (P[3 * i] - c[0]) * v[0] + (P[3 * i + 1] - c[1]) * v[1] + (P[3 * i + 2] - c[2]) * v[2]; lo = Math.min(lo, t); hi = Math.max(hi, t); sum += t; } return { lo, hi, mean: sum / n }; });
     return { c, ax, ext };
   }
-  const YI = 0.640, ZT = -1.2;
+  // ---------- шия (1 ед. = 1 cm; задната страна е −z, лявото на пациента +x): процедурна анатомия ----------
+  const ZT = -1.2;                                           // ос на трахеята по z
+  const CART = 0x755a62, LIG = 0x62343f, TMUS = 0x74363f;    // хиалинен хрущял (приглушено розово-сив), пръстеновидни връзки, m. trachealis
+  const smax = (a, b, k) => 0.5 * (a + b + Math.sqrt((a - b) * (a - b) + k * k));
+  const spw = (v, e) => (v < 0 ? -1 : 1) * Math.pow(Math.abs(v), e);
+  // параметрична повърхност (u, v ∈ [0,1], затворени или отворени) → индексирана геометрия с гладки нормали, навън по знака на обема
+  function gridGeo(T, nu, nv, wu, wv, fn, uv) {
+    const cu = wu ? nu : nu + 1, cv = wv ? nv : nv + 1, n = cu * cv, P = new Float32Array(n * 3), C = new Float32Array(n * 3), U = uv ? new Float32Array(n * 2) : null, o = [0, 0, 0, 1, 1, 1], ix = [];
+    for (let j = 0; j < cv; j++) for (let i = 0; i < cu; i++) { const k = j * cu + i; o[3] = o[4] = o[5] = 1; fn(i / nu, j / nv, o);
+      for (let e = 0; e < 3; e++) { P[3 * k + e] = o[e]; C[3 * k + e] = o[3 + e]; } if (U) { U[2 * k] = i / nu; U[2 * k + 1] = j / nv; } }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const i1 = wu ? (i + 1) % nu : i + 1, j1 = wv ? (j + 1) % nv : j + 1, a = j * cu + i, b = j * cu + i1, c = j1 * cu + i, d = j1 * cu + i1; ix.push(a, c, b, b, c, d); }
+    let mx = 0, my = 0, mz = 0, vol = 0; for (let k = 0; k < n; k++) { mx += P[3 * k]; my += P[3 * k + 1]; mz += P[3 * k + 2]; } mx /= n; my /= n; mz /= n;
+    for (let t = 0; t < ix.length; t += 3) { const a = 3 * ix[t], b = 3 * ix[t + 1], c = 3 * ix[t + 2], ax = P[a] - mx, ay = P[a + 1] - my, az = P[a + 2] - mz, bx = P[b] - mx, by = P[b + 1] - my, bz = P[b + 2] - mz, qx = P[c] - mx, qy = P[c + 1] - my, qz = P[c + 2] - mz;
+      vol += ax * (by * qz - bz * qy) + ay * (bz * qx - bx * qz) + az * (bx * qy - by * qx); }
+    if (vol < 0) for (let t = 0; t < ix.length; t += 3) { const s = ix[t + 1]; ix[t + 1] = ix[t + 2]; ix[t + 2] = s; }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(P, 3)); g.setAttribute("color", new T.BufferAttribute(C, 3)); if (U) g.setAttribute("uv", new T.BufferAttribute(U, 2));
+    g.setIndex(ix); g.computeVertexNormals(); return g;
+  }
+  const tint = (o, c, f) => { o[3] = c.r * f; o[4] = c.g * f; o[5] = c.b * f; };
+  // щитовидна: два обемни дяла ≈5×2×2 cm (по-дебели в долната третина, заострен горен полюс), вдлъбнати медиално по трахеята; истмус пред 2–4 пръстен
   function glandGeo(T) {
     const lo = LOW(), parts = [];
     [-1, 1].forEach(s => {
-      const g = new T.SphereGeometry(1, lo ? 36 : 60, lo ? 26 : 42), p = g.attributes.position;
+      const g = new T.SphereGeometry(1, lo ? 40 : 64, lo ? 30 : 48), p = g.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + 0.045 * Math.sin(x * 5.1 + y * 3.3 + s) * Math.cos(z * 4.7 - y * 2.9) + 0.025 * Math.sin(y * 9.3 + x * 6.1) + 0.016 * Math.sin(x * 11.3 + y * 8.7 + s * 2) * Math.cos(z * 10.1 - y * 9.4) + 0.01 * Math.sin(y * 17.1 - z * 13.3);
-        const w = 1 - 0.42 * Math.max(0, y) * Math.max(0, y) - 0.1 * Math.max(0, -y);
-        let X = x * 1.02 * w * n, Y = y * 2.45 * n + 0.2, Z = z * 0.95 * w * n;
-        X = s * 1.8 + X + s * 0.12 * (Y - 0.2); Z = -0.62 + Z - 0.12 * (Y - 0.2);
-        const dx = X, dz = Z - ZT, d = Math.hypot(dx, dz), Rm = 1.42; if (d < Rm) { const f = Rm / Math.max(d, 1e-3); X = dx * f; Z = ZT + dz * f; }
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + 0.035 * Math.sin(x * 5.1 + y * 3.3 + s) * Math.cos(z * 4.7 - y * 2.9) + 0.02 * Math.sin(y * 9.3 + x * 6.1) + 0.012 * Math.sin(x * 11.3 + y * 8.7 + s * 2) * Math.cos(z * 10.1 - y * 9.4);
+        const k = (1 - 0.26 * y) * (1 - 0.34 * Math.max(0, y) * Math.max(0, y)), Y = y * 2.45 - 0.05, cx = s * (1.78 + 0.08 * Y), cz = ZT + 0.12 - 0.1 * Y;
+        let X = cx + x * k * n, Z = cz + z * (z > 0 ? 0.86 : 1.02) * k * n;
+        const Rm = 1.13 + 0.17 * sstep(0.9, 1.8, Y), dz = Z - ZT; if (Math.abs(dz) < Rm) X = s * smax(s * X, Math.sqrt(Rm * Rm - dz * dz), 0.14);
         p.setXYZ(i, X, Y, Z);
       }
       g.computeVertexNormals(); parts.push(g);
     });
     const ist = new T.SphereGeometry(1, lo ? 30 : 48, lo ? 12 : 18), q = ist.attributes.position;
-    for (let i = 0; i < q.count; i++) { const x = q.getX(i) * 1.8, y = q.getY(i) * 0.62 * (1 + 0.35 * Math.pow(Math.abs(q.getX(i)), 3)), z = q.getZ(i) * 0.22, a = x / 1.38, r = 1.36 + z; q.setXYZ(i, r * Math.sin(a), y - 0.55, ZT + r * Math.cos(a)); }
+    for (let i = 0; i < q.count; i++) { const qx = q.getX(i), x = qx * 1.85, y = q.getY(i) * 0.66 * (1 + 0.3 * Math.pow(Math.abs(qx), 3)), z = q.getZ(i) * 0.24, a = x / 1.36, r = 1.37 + z; q.setXYZ(i, r * Math.sin(a), y - 0.05, ZT + r * Math.cos(a)); }
     ist.computeVertexNormals(); parts.push(ist);
     return merge(T, parts);
   }
-  function larynx(T) {
-    const cr = new T.LatheGeometry([[1.06, 1.35], [1.3, 1.35], [1.36, 1.72], [1.32, 2.08], [1.08, 2.1]].map(a => new T.Vector2(a[0], a[1])), 28);
-    cr.translate(0, 0, ZT); cr.computeVertexNormals();
-    const th = new T.LatheGeometry([[1.5, 2.2], [1.58, 2.9], [1.68, 3.7], [1.76, 4.5]].map(a => new T.Vector2(a[0], a[1])), 30, -1.7, 3.4), p = th.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x0 = p.getX(i), z0 = p.getZ(i), rr = Math.hypot(x0, z0) / 1.62, a = Math.atan2(x0, z0), tt = Math.abs(a) / 1.7; let y = p.getY(i);
-      const x = Math.sign(a) * tt * 2.05 * rr, z = (1.75 - tt * 2.35 + 0.14 * Math.sin(tt * Math.PI)) * rr; y -= 0.6 * Math.exp(-x * x / 0.1) * sstep(3.5, 4.5, y); p.setXYZ(i, x, y, z + ZT); }
-    th.computeVertexNormals(); const thi = th.clone(); thi.translate(0, 0, -ZT); thi.scale(0.93, 1, 0.93); thi.translate(0, 0, ZT); thi.computeVertexNormals(); return [cr, th, thi];
+  // трахея: D-образно сечение, C-пръстени отпред и встрани (≈0,55 cm стъпка), задната мембранозна стена (m. trachealis) без хрущял
+  function tracheaGeo(T) {
+    const lo = LOW(), top = 1.5, bot = -9, cA = lin(T, CART), cL = lin(T, LIG), cM = lin(T, TMUS), c = new T.Color();
+    return gridGeo(T, lo ? 40 : 64, lo ? 140 : 210, true, false, (u, v, o) => {
+      const a = u * 6.2832, an = a > Math.PI ? a - 6.2832 : a, sa = Math.sin(a), ca = Math.cos(a), y = top + (bot - top) * v;
+      const cm = 1 - sstep(1.95, 2.35, Math.abs(an)), yy = top - 0.15 - y + 0.035 * Math.sin(a + y * 0.9), fr = yy / 0.55 - Math.floor(yy / 0.55);
+      const h = sstep(0, 0.13, fr) * (1 - sstep(0.64, 0.78, fr)) * cm, dr = 0.065 * h - 0.012 * cm;
+      let x = 1.0 * sa, z = 0.88 * ca; z = smax(z, -0.66, 0.16) - 0.06 * (1 - sa * sa) * sstep(-0.4, -0.75, 0.88 * ca);
+      x += dr * sa; z += dr * ca; const e = sstep(bot + 0.5, bot, y), kk = Math.sqrt(Math.max(0, 1 - e * e)); x *= kk; z *= kk;
+      c.copy(cL).lerp(cA, h).lerp(cM, 1 - cm); o[0] = x; o[1] = y; o[2] = ZT + z;
+      tint(o, c, 0.93 + 0.07 * Math.sin(x * 6.1 + y * 4.3) * Math.cos(z * 7.7 - y * 2.9) + 0.03 * Math.sin(y * 23 + a * 5));
+    });
   }
-  function airwayCm(T, g) {
-    const P = g.attributes.position; let zs = 0, c = 0;
-    for (let i = 0; i < P.count; i++) if (P.getY(i) > 0.62) { zs += P.getZ(i); c++; }
-    const zt = c ? zs / c : 0; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) * 100, (P.getY(i) - YI) * 100, (P.getZ(i) - zt) * 100 + ZT);
-    g.computeVertexNormals(); return g;
+  // пръстеновиден хрущял: тясна предна дъга, висока задна пластина (≈2 cm) с медиален гребен
+  function cricoidGeo(T) {
+    const lo = LOW(), cA = lin(T, CART);
+    return gridGeo(T, lo ? 56 : 84, lo ? 16 : 24, true, true, (u, v, o) => {
+      const a = u * 6.2832, an = a > Math.PI ? a - 6.2832 : a, P = sstep(1.5, 2.6, Math.abs(an)), ph = v * 6.2832, md = Math.exp(-(Math.PI - Math.abs(an)) * (Math.PI - Math.abs(an)) / 0.025);
+      const ri = 1.0 - 0.04 * P, ro = 1.18 + 0.06 * P, yb = 1.3, yt = 1.9 + 1.5 * P - 0.09 * P * md, cp = Math.cos(ph);
+      const r = 0.5 * (ri + ro) + 0.5 * (ro - ri) * spw(cp, 0.6) + Math.max(0, cp) * 0.05 * P * md, y = 0.5 * (yb + yt) + 0.5 * (yt - yb) * spw(Math.sin(ph), 0.6);
+      o[0] = r * Math.sin(a); o[1] = y; o[2] = ZT + r * Math.cos(a); tint(o, cA, 0.95 + 0.06 * Math.sin(y * 7.3 + a * 3.1) * Math.cos(a * 5.3 - y * 4.1));
+    });
   }
-  function trachMat(T, real) {
-    const m = physMat(T, 0x8d939b, { roughness: 0.55, clearcoat: real ? 0.3 : 0, clearcoatRoughness: 0.35, envMapIntensity: 0.5, side: T.DoubleSide }, real);
-    m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOP=position;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;").replace("#include <color_fragment>", "#include <color_fragment>\n{float r=smoothstep(-0.35,0.35,sin(vOP.y*15.7));diffuseColor.rgb*=mix(vec3(0.78,0.66,0.68),vec3(1.0),r*step(vOP.y,1.3)+step(1.3,vOP.y));}"); };
-    return m;
+  // щитовиден хрущял: две пластинки под ъгъл ≈100° (изпъкнали, със заоблени ръбове), горна вдлъбнатина, горни и долни рога
+  function thyCartGeo(T) {
+    const lo = LOW(), cA = lin(T, CART), th = 0.84, L = 2.4, z0 = ZT + 1.32, ep = 0.07, sT = Math.sin(th), cT = Math.cos(th);
+    return gridGeo(T, lo ? 64 : 100, lo ? 14 : 20, false, true, (u, v, o) => {
+      const q = 2 * u - 1, aq = Math.abs(q), sg = q < 0 ? -1 : 1, rq = Math.sqrt(q * q + ep * ep);
+      let tx = L * sT, tz = -L * cT * q / rq; const tl = Math.hypot(tx, tz); tx /= tl; tz /= tl; const nx = -tz, nz = tx, bl = 0.14 * Math.sin(Math.PI * aq);
+      const cx = L * sT * q + nx * bl, cz = z0 - L * cT * (rq - ep) + nz * bl, horn = sstep(0.8, 0.88, aq), hs = sstep(0.84, 0.93, aq), cf = Math.sqrt(Math.max(0, 1 - Math.pow(sstep(0.9, 1.0, aq), 2)));
+      const yb = 2.42 + 0.1 * Math.sin(Math.PI * aq) - 0.55 * horn, yt = 4.62 - 0.45 * Math.exp(-q * q / 0.012) + 0.08 * Math.sin(2.4 * Math.PI * aq) - 0.32 * sstep(0.45, 0.84, aq) + 1.3 * hs - 0.2 * sstep(0.95, 1, aq), thk = (0.19 + 0.06 * horn) * cf
+      const ph = v * 6.2832, off = 0.5 * thk * spw(Math.cos(ph), 0.55), y = 0.5 * (yb + yt) + 0.5 * (yt - yb) * spw(Math.sin(ph), 0.55), ih = sstep(2.4, 1.9, y) * horn;
+      const sh = sstep(4.4, 5.7, y) * hs; o[0] = cx + nx * off - sg * (0.6 * ih + 0.22 * sh); o[1] = y; o[2] = cz + nz * off - 0.25 * ih - 0.12 * sh; tint(o, cA, 0.95 + 0.06 * Math.sin(y * 5.3 + q * 9.1) * Math.cos(q * 13.7 - y * 3.3));
+    });
+  }
+  // хранопровод: сплескана мускулна тръба (≈2,2 × 0,9 cm) зад трахеята, леко вляво; горе се прикрепя към пластината на пръстеновидния хрущял
+  function esoGeo(T) {
+    const lo = LOW(), top = 2.45, bot = -9;
+    return gridGeo(T, lo ? 32 : 48, lo ? 80 : 120, true, false, (u, v, o) => {
+      const a = u * 6.2832, sa = Math.sin(a), ca = Math.cos(a), y = top + (bot - top) * v, e = sstep(bot + 0.5, bot, y), kk = Math.sqrt(Math.max(0, 1 - e * e));
+      const W = (1.04 - 0.1 * sstep(1.7, top, y)) * kk, Dp = (0.92 * (1 - sstep(1.45, top, y)) + 0.015) * kk, xc = 0.16 * (1 - sstep(-1.5, 1.6, y)), x = xc + W * spw(sa, 0.85);
+      const R = 1.28 - 0.12 * sstep(1.95, top, y), zF = ZT - 0.76 + (ZT - Math.sqrt(Math.max(0.04, R * R - x * x)) - (ZT - 0.76)) * sstep(0.2, 1.6, y) - 0.01 * x * x;
+      o[0] = x; o[1] = y; o[2] = ca > 0 ? zF + 0.08 * Dp * ca : zF - Dp * Math.pow(-ca, 0.85);
+    }, true);
+  }
+  // надлъжни мускулни влакна (безшевна текстура)
+  function fiberTex(T) {
+    const t = canvasTex(T, 128, 256, (c, w, h) => { c.fillStyle = "#94505a"; c.fillRect(0, 0, w, h); const R0 = RNG(77);
+      for (let k = 0; k < 120; k++) { const x0 = R0() * w, dk = R0() < 0.55, ph = R0() * 6.283, cyc = 1 + ((R0() * 2) | 0), wide = k < 45; c.lineWidth = wide ? 4 + R0() * 7 : 0.8 + R0() * 1.6;
+        c.strokeStyle = dk ? `rgba(62,20,30,${(wide ? 0.05 : 0.05) + 0.08 * R0()})` : `rgba(205,140,150,${0.03 + 0.06 * R0()})`;
+        [-w, 0, w].forEach(dx => { c.beginPath(); for (let y = 0; y <= h; y += 16) { const x = x0 + dx + 2.4 * Math.sin(y * 0.02454 * cyc + ph); y ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }); }
+      for (let k = 0; k < 420; k++) { c.fillStyle = `rgba(60,20,30,${0.04 + 0.08 * R0()})`; c.beginPath(); c.arc(R0() * w, R0() * h, 0.6 + R0() * 1.8, 0, 6.283); c.fill(); } }, [3, 2]);
+    t.encoding = T.sRGBEncoding; return t;
   }
   function glandMat(T, real) {
     if (real && window.ORG && ORG.material) { try { return ORG.material({ color: lin(T, 0x8c2f3f) }, { roughness: 0.72, clearcoat: 0.45, variation: 0.24, scale: 2.6, tint: [0.92, 0.72, 0.72], dark: 0.4, env: 0.5 }); } catch (e) { /* обикновен */ } }
@@ -345,10 +397,10 @@
   // паращитовидни: 4 места по задната повърхност на дяловете (най-задният връх около целта, нормала навън)
   function ptgPos(T, geo) {
     const p = geo.attributes.position, nn = geo.attributes.normal, out = [];
-    [[-1, 1.15], [1, 1.15], [-1, -1.3], [1, -1.3]].forEach(([s, ty]) => { const tx = s * 2.05; let best = -1, bz = 9;
-      for (let i = 0; i < p.count; i++) { if (Math.abs(p.getX(i) - tx) > 0.4 || Math.abs(p.getY(i) - ty) > 0.4 || nn.getZ(i) > -0.3) continue; if (p.getZ(i) < bz) { bz = p.getZ(i); best = i; } }
+    [[-1, 1.15, 1.85], [1, 1.15, 1.85], [-1, -1.3, 1.68], [1, -1.3, 1.68]].forEach(([s, ty, ax]) => { const tx = s * ax; let best = -1, bz = 9;
+      for (let i = 0; i < p.count; i++) { if (Math.abs(p.getX(i) - tx) > 0.45 || Math.abs(p.getY(i) - ty) > 0.4 || nn.getZ(i) > -0.3) continue; if (p.getZ(i) < bz) { bz = p.getZ(i); best = i; } }
       const P = best >= 0 ? new T.Vector3(p.getX(best), p.getY(best), p.getZ(best)) : new T.Vector3(tx, ty, -1.6), N = best >= 0 ? new T.Vector3(nn.getX(best), nn.getY(best), nn.getZ(best)).normalize() : new T.Vector3(0, 0, -1);
-      out.push({ p: P.addScaledVector(N, 0.06), n: N, s }); });
+      out.push({ p: P.addScaledVector(N, -0.05), n: N, s }); });   // вградени в задната повърхност (не стърчат)
     return out;
   }
   const ptgMat = (T, real) => physMat(T, COL.ptT, { roughness: 0.55, clearcoat: real ? 0.45 : 0, clearcoatRoughness: 0.3, emissive: lin(T, COL.pth), emissiveIntensity: 0.2 }, real);
@@ -478,9 +530,12 @@
   function buildPtg(ctx, T, G) {
     const g = lvl(ctx, G, "ptg"), real = ctx.real, k = ctx.low ? 0.6 : 1;
     const tg = glandGeo(T); ctx.thM = glandMat(T, real); ctx.thM.emissive = lin(T, COL.ct); ctx.thM.emissiveIntensity = 0; g.add(new T.Mesh(tg, ctx.thM));
-    const cm = physMat(T, 0x8f959d, { roughness: 0.58, clearcoat: 0.18 }, real); larynx(T).forEach(gg => g.add(new T.Mesh(gg, cm)));
-    ld(ctx, T, "m/bp_airway.txt").then(a => { if (a && !ctx.dead) g.add(new T.Mesh(airwayCm(T, a), trachMat(T, real))); })
-      .catch(() => { if (ctx.dead) return; const c = new T.CylinderGeometry(1.05, 1.05, 10, 24, 1, true); c.translate(0, -3.6, ZT); g.add(new T.Mesh(c, cm)); });
+    // ларинкс (пръстеновиден + щитовиден хрущял + аритеноидни) и трахея с C-пръстени — един „мокър“ хрущялен материал с цвят по върхове
+    const cartM = physMat(T, 0xffffff, { vertexColors: true, roughness: 0.62, clearcoat: real ? 0.25 : 0, clearcoatRoughness: 0.32, envMapIntensity: 0.35 }, real);
+    const ary = s => paintGeo(T, lumpy(T, 1, s * 0.42, 3.72, ZT - 0.98, s > 0 ? 5 : 6, 0.28, 0.42, 0.3, 0.12, 14), CART);
+    g.add(new T.Mesh(merge(T, [cricoidGeo(T), thyCartGeo(T), ary(-1), ary(1)]), cartM)); g.add(new T.Mesh(tracheaGeo(T), cartM));
+    // хранопровод: сплескана мускулна тръба зад мембранозната стена на трахеята (надлъжни влакна)
+    const ft = fiberTex(T); g.add(new T.Mesh(esoGeo(T), physMat(T, 0xffffff, { map: ft, bumpMap: ft, bumpScale: 0.015, roughness: 0.56, clearcoat: real ? 0.35 : 0, clearcoatRoughness: 0.32, envMapIntensity: 0.6 }, real)));
     // общи каротиди и вътрешни югуларни вени
     const vgA = [], vgV = [];
         // паращитовидни: 4 жлези ≈6×4 mm по задната повърхност; артерии към тях и вени от тях
@@ -501,7 +556,7 @@
       ct: stream(ctx.pp.ct, cP.map(p => mkPath(T, p, 30)), Math.round(36 * k), { size: 0.15, jit: 0.03, seed: 23 }) };
     const sc = scaleBar(T, 1, "1 cm", 0.4); if (sc) { sc.rotation.y = Math.PI; sc.position.set(4.6, -6.4, -3.2); g.add(sc); }
     const sup = pg[1];
-    ctx.pA = { thy: V(3.0, 2.0, -0.6), ptg: sup.p.clone().addScaledVector(sup.n, 0.45), ves: V(3.05, -3.6, -2.3), ct: V(3.65, -1.6, -1.3) };
+    ctx.pA = { thy: V(3.0, 2.0, -0.6), ptg: sup.p.clone().addScaledVector(sup.n, 0.45), ves: V(2.8, -3.0, -2.2), ct: V(3.65, -1.6, -1.3) };
   }
   function updPtg(ctx, S, dt, t) {
     const pul = 0.8 + 0.2 * Math.sin(t * 3);
