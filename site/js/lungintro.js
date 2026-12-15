@@ -87,6 +87,19 @@ const css=`
   #hxo .cr{top:auto;bottom:6px;left:20px;font-size:9px}
   #hxo .snd .t{display:none}
 }
+#hxo .cr{color:#c3becb;max-width:min(48vw,560px);text-shadow:0 1px 5px #090a16}
+#hxo .side span{color:#e4e6ed}
+#hxo .side b{font-family:Piazzolla,Georgia,serif;font-weight:600;line-height:1.07}
+#hxo:not(.ecg) .vig{background:linear-gradient(90deg,rgba(8,9,20,.89),transparent 40%,transparent 60%,rgba(8,9,20,.85)),linear-gradient(0deg,#08091693,transparent 30%,transparent 80%,#08091684)}
+@media(max-aspect-ratio:1/1){
+ #hxo .side.r{display:none}
+ #hxo .side.l{top:max(66px,8%);max-width:90%;transform:none}
+ #hxo .side b{font-size:clamp(23px,6.1vw,32px)}
+ #hxo .side small{margin-bottom:6px}
+ #hxo .side span{margin-top:5px}
+ #hxo .cr{max-width:91vw;bottom:8px;top:auto;font-size:9px}
+ #hxo:not(.ecg) .vig{background:linear-gradient(#080919dc,transparent 40%,transparent 62%,#080916db)}
+}
 @media (prefers-reduced-motion:reduce){#hxo .hint span{animation:none}}
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
@@ -99,7 +112,7 @@ ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="vig"></
  <button class="hint" type="button"><em>Scroll to listen</em> <span>↓</span></button><div class="prog"><i></i></div>
  <button class="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9a4 4 0 0 1 0 6"/><path class="w2" d="M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="t">Tap to hear the breath sounds</span></button>
  <button class="skip" type="button">Skip</button>
- <div class="cr">Models: patient — <a href="http://www.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a>, CC0 · organs — <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener">BodyParts3D</a>, © DBCLS, CC BY-SA 2.1 JP</div>`;
+ <div class="cr">Models: patient — <a href="http://www.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a>, CC0 · Adapted <a href="https://casual-effects.com/data/" target="_blank" rel="noopener">LPS Head</a> © I-R Entertainment Ltd. · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · organs — <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener">BodyParts3D</a>, © DBCLS, CC BY-SA 2.1 JP</div>`;
 const $=s=>ov.querySelector(s);
 
 const TXT={
@@ -165,7 +178,7 @@ function noGL(){if(ended||phase!=="pre")return;$(".pre").textContent="";phase="h
   let last=performance.now();(function f(n){if(ended)return;const dt=Math.min(.05,(n-last)/1000);last=n;ecDraw(dt);raf=requestAnimationFrame(f)})(last)}
 
 const getMesh=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.text()}).then(decodeMesh).catch(()=>null);
-if(RM){noGL()}else{load(THREE_URL).then(()=>Promise.all(["patient","bp_lungs","bp_airway","bp_bronch","bp_heart","bp_aorta","bp_partery","bp_pvein","bp_diaph","bp_bone","bp_cart"].map(n=>getMesh("m/"+n+".txt")))).then(([p,...o])=>{if(!ended&&phase==="pre")build(p,o)}).catch(e=>{console.error(e);noGL()})}
+if(RM){noGL()}else{Promise.all([load(THREE_URL),load("js/intro-portrait.js").catch(()=>null)]).then(()=>Promise.all(["patient","bp_lungs","bp_airway","bp_bronch","bp_heart","bp_aorta","bp_partery","bp_pvein","bp_diaph","bp_bone","bp_cart"].map(n=>getMesh("m/"+n+".txt")))).then(([p,...o])=>{if(!ended&&phase==="pre")build(p,o)}).catch(e=>{console.error(e);noGL()})}
 setTimeout(()=>{if(phase==="pre")noGL()},20000);
 
 function decodeMesh(b64){const bin=atob(b64.trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
@@ -181,7 +194,7 @@ function canvasTex(w,h,draw,rep,srgb=true){const c=document.createElement("canva
 function noiseFill(g,w,h,base,amp){g.fillStyle=base;g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*amp;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0)}
 
 /* ===================================================================== */
-function build(patG,ORG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
+function build(patG,ORG){if(!patG||!window.PNPortrait){noGL();return}const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
   const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
   const cv=$("canvas.gl");
   R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(MOBILE?1.5:1.75,devicePixelRatio||1));
@@ -196,13 +209,13 @@ function build(patG,ORG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
         .replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n{float fr=pow(1.0-clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0),"+pw.toFixed(2)+");totalEmissiveRadiance+=uRim*fr*uRimI;}")};
     m.customProgramCacheKey=()=>"lrim"+pw+(m.vertexColors?"v":"");return m};
 
-  const S=new T.Scene();const BG0=new T.Color(0x1b1d22),BG1=new T.Color(0x060608);S.background=BG0.clone();S.environment=ENV;S.fog=new T.Fog(0x1b1d22,4,9);
+  const S=new T.Scene();const BG0=new T.Color(0x1b1d22),BG1=new T.Color(0x060608);S.background=BG0.clone();S.environment=ENV;S.fog=new T.Fog(0x0b1021,4,9);
   /* стая: под, стена, кушетка, стол */
   const floorT=canvasTex(512,512,(g,w,h)=>{noiseFill(g,w,h,"#3a3d43",14);g.strokeStyle="rgba(0,0,0,.25)";for(let i=0;i<w;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}},[8,8]);
   const floor=new T.Mesh(new T.PlaneGeometry(14,14),new T.MeshStandardMaterial({map:floorT,roughness:.55,envMapIntensity:.4}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
-  const wall=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshStandardMaterial({color:0x2e3238,roughness:.9,envMapIntensity:.2}));wall.position.set(0,2.5,-1.6);wall.receiveShadow=true;S.add(wall);
-  const couch=new T.Group();{const cm=new T.MeshPhysicalMaterial({color:0x2b3b4e,roughness:.45,clearcoat:.4});const top=new T.Mesh(new T.BoxGeometry(1.9,.12,.7),cm);top.position.y=.66;couch.add(top);
-    const paper=new T.Mesh(new T.BoxGeometry(1.9,.004,.5),new T.MeshStandardMaterial({color:0xf2f2ee,roughness:.9}));paper.position.y=.722;couch.add(paper);
+  const wall=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshStandardMaterial({color:0x030615,roughness:.9,envMapIntensity:.2}));wall.position.set(0,2.5,-1.6);wall.receiveShadow=true;S.add(wall);
+  const couch=new T.Group();{const cm=new T.MeshPhysicalMaterial({color:0x12182a,roughness:.45,clearcoat:.4});const top=new T.Mesh(new T.BoxGeometry(1.9,.12,.7),cm);top.position.y=.66;couch.add(top);
+    const paper=new T.Mesh(new T.BoxGeometry(1.9,.004,.5),new T.MeshStandardMaterial({color:0x465573,roughness:.9}));paper.position.y=.722;couch.add(paper);
     const leg=new T.MeshStandardMaterial({color:0xb9bec5,metalness:.9,roughness:.25});[[-.85,-.28],[.85,-.28],[-.85,.28],[.85,.28]].forEach(([x,z])=>{const l=new T.Mesh(new T.CylinderGeometry(.02,.02,.6,12),leg);l.position.set(x,.3,z);couch.add(l)});
     couch.position.set(-1.35,0,-.9);couch.rotation.y=.2;couch.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})}S.add(couch);
   const stool=new T.Group();{const sm2=new T.MeshPhysicalMaterial({color:0x22252b,roughness:.5,clearcoat:.5});const seat=new T.Mesh(new T.CylinderGeometry(.2,.2,.07,40),sm2);seat.position.y=.47;stool.add(seat);
@@ -211,41 +224,58 @@ function build(patG,ORG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
     stool.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})}S.add(stool);
 
   /* пациентът */
-  const OY=.45,docMats=[];let body=null,hairShells=[];
-  if(patG){const pmM=rim(new T.MeshPhysicalMaterial({vertexColors:true,roughness:.62,clearcoat:.15,clearcoatRoughness:.5,envMapIntensity:.4,transparent:true,sheen:new T.Color(0x3a2620)}),0xffd2c0,.22,2.8);docMats.push(pmM);
-    /* реалистична кожа: тонове (меланин/хемоглобин), пори и фин релеф, зърна, промяна на гланца, топла полупрозрачност по ръбовете */
-    {const prev=pmM.onBeforeCompile;pmM.onBeforeCompile=sh=>{prev(sh);
-      sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvOP=position;");
-      sh.fragmentShader=sh.fragmentShader.replace("#include <common>",`#include <common>
-varying vec3 vOP;
-float sh3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float sn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(sh3(i),sh3(i+vec3(1,0,0)),f.x),mix(sh3(i+vec3(0,1,0)),sh3(i+vec3(1,1,0)),f.x),f.y),mix(mix(sh3(i+vec3(0,0,1)),sh3(i+vec3(1,0,1)),f.x),mix(sh3(i+vec3(0,1,1)),sh3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float sf(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*sn(p);p*=2.07;a*=.5;}return s;}
-float areola(vec3 p){vec3 c=vec3(sign(p.x)*.094,.452,0.);vec2 d=vec2(p.x-c.x,(p.y-c.y)*1.1);float r=length(d);return (1.-smoothstep(.009,.0125,r))*step(.09,p.z);}
-float nip(vec3 p){vec3 c=vec3(sign(p.x)*.094,.452,0.);float r=length(vec2(p.x-c.x,p.y-c.y));return (1.-smoothstep(.0016,.0034,r))*step(.09,p.z);}`)
-        .replace("#include <color_fragment>",`#include <color_fragment>
-{bool sk=vColor.r>.25&&vColor.g>.12;if(sk){float m=sf(vOP*22.),h=sf(vOP*9.+3.),f=sn(vOP*420.);
-  diffuseColor.rgb*=1.+.10*(m-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.08,.9,.88),smoothstep(.45,.8,h)*.6);
-  diffuseColor.rgb*=1.-.05*step(.93,f);float a=areola(vOP);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.5,.46),a*.85);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.4,.38),nip(vOP));}}`)
-        .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(.8+.45*sn(vOP*60.)),.25,.9);")
-        .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
-{float e=.0009;vec3 p=vOP*520.;float c=sn(p),dx=sn(p+vec3(e*520.,0.,0.))-c,dy=sn(p+vec3(0.,e*520.,0.))-c;float c2=sn(vOP*130.),dx2=sn(vOP*130.+vec3(.12,0.,0.))-c2,dy2=sn(vOP*130.+vec3(0.,.12,0.))-c2;
-  normal=normalize(normal-(vec3(dx,dy,0.)*.1+vec3(dx2,dy2,0.)*.12)*(vColor.r>.25?1.:0.));
-  float n=nip(vOP);normal=normalize(normal+vec3(0.,0.,n*.5));}`)
-        .replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
-{float fr=1.0-clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0);totalEmissiveRadiance+=vec3(.55,.18,.12)*pow(fr,1.6)*.12*(vColor.r>.25?1.:0.);}`)};}
-    body=new T.Mesh(patG,pmM);body.position.set(0,OY,0);body.castShadow=true;body.receiveShadow=true;S.add(body);
-    /* коса: слоеве с кичури, само върху тъмните върхове */
-    const GL_N=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.72,-.02));float th=atan(d.x,d.z),ph=acos(clamp(d.y,-1.,1.));return vn(vec3(th*150.,ph*7.,0.))*.65+vn(vec3(th*360.,ph*16.,5.))*.35;}`;
-    const col=patG.attributes.color,ix=patG.index.array,hi=[];for(let t=0;t<ix.length;t+=3){let ok=1;for(let j=0;j<3;j++){const v=ix[t+j],r=col.getX(v),b=col.getZ(v);if(!(r<.045&&r>b*1.5)){ok=0;break}}if(ok)hi.push(ix[t],ix[t+1],ix[t+2])}
-    const hg=new T.BufferGeometry();["position","normal"].forEach(a=>hg.setAttribute(a,patG.attributes[a]));hg.setIndex(hi);
-    for(let l=1;l<=10;l++){const L=l/10;const hm=new T.MeshStandardMaterial({color:new T.Color(0x22160f).lerp(new T.Color(0x3a281b),L*.7).convertSRGBToLinear(),roughness:.55,envMapIntensity:.45,transparent:true});
-      hm.onBeforeCompile=sh=>{sh.uniforms.uOff={value:.00075*l};sh.uniforms.uL={value:L};
-        sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nuniform float uOff;varying vec3 vOP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvOP=position;transformed+=objectNormal*uOff;");
-        sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform float uL;varying vec3 vOP;\n"+GL_N).replace("#include <alphatest_fragment>","#include <alphatest_fragment>\n{float n=strand(vOP);if(n<uL*.62+.3)discard;diffuseColor.rgb*=.75+.55*n;}")};
-      hm.customProgramCacheKey=()=>"phair"+l;docMats.push(hm);const sh=new T.Mesh(hg,hm);sh.position.copy(body.position);sh.renderOrder=2;S.add(sh);hairShells.push(sh)}}
+  const OY=.45,docMats=[];let body=null;
+  let portrait=null;
+  if(patG){
+    window.PNPortrait.tailor(T,patG,false);
+    const cloth=new T.MeshStandardMaterial({roughness:.76,envMapIntensity:.24,transparent:true});
+    docMats.push(cloth);
+    cloth.onBeforeCompile=sh=>{
+      sh.vertexShader="varying vec3 rest;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nrest=position;");
+      sh.fragmentShader="varying vec3 rest;\n"+sh.fragmentShader.replace("#include <color_fragment>",`
+       #include <color_fragment>
+       float x=abs(rest.x),y=rest.y,z=rest.z;
+       diffuseColor.a*=1.-smoothstep(.54,.65,y)*(1.-smoothstep(.37,.95,opacity));
+       float grain=fract(sin(dot(floor(rest*1450.),vec3(3.1,13.7,7.3)))*4142.);
+       float neck=y-.469-1.10*abs(rest.x-.035)-.25*max(0.,.11-z);
+       float edge=min(neck,.108-x+.08*(y-.54));
+       float collar=1.-smoothstep(.0,.003,abs(edge+.012));
+       float fold=sin(142.*x-44.*y+4.*sin(14.*x+35.*z))*(1.-smoothstep(.18,.29,x));
+       vec3 cotton=vec3(.011,.026,.072)*(.82+.18*grain+.13*fold);
+       float hem=abs(y-.362+.22*(x-.25)-.077*z);
+       float raglan=abs(x+.66*y-.522-.07*z);
+       float stitch=step(.51,fract(y*315.));
+       cotton*=1.-.4*(1.-smoothstep(.0,.002,raglan))*smoothstep(.32,.44,y);
+       cotton+=vec3(.034,.042,.062)*(1.-smoothstep(.00035,.0011,abs(raglan-.004)))*stitch*smoothstep(.36,.44,y);
+       if(hem<.013&&x>.19)cotton*=.62;
+       if(hem<.010&&hem>.008&&x>.19)cotton+=vec3(.036,.054,.084);
+       float panel=smoothstep(.011,.014,abs(edge));
+       float seam=1.-smoothstep(.0005,.0018,abs(edge+.024));
+       cotton+=vec3(.018,.029,.056)*(collar+.38*seam+.5*(1.-panel));
+       cotton*=1.-.67*step(.18,x)*(1.-smoothstep(.001,.003,hem));
+       vec2 pocket=vec2(abs(rest.x-.106)-.043,abs(y-.414)-.049);
+       if(z>.065&&max(pocket.x,pocket.y)<0.){
+        cotton*=1.24;
+        if(max(pocket.x,pocket.y)>-.002)cotton*=.52;
+        if(y>.456)cotton=mix(cotton,vec3(.42,.03,.066),step(.105,rest.x));
+       }
+       cotton*=1.-.37*exp(-abs(edge+.005)*510.);
+       vec3 dermis=vec3(.351,.154,.115)*(.91+.15*grain)*(.58+.42*(1.-smoothstep(.522,.666,y)));
+       float clavicle=y-.581-.123*x-.004*cos(47.*x);
+       float ridge=smoothstep(.008,.045,x)*smoothstep(.069,.11,z);
+       dermis*=1.+ridge*(.105*exp(-clavicle*clavicle*8200.)-.14*exp(-(clavicle+.011)*(clavicle+.011)*7200.));
+       diffuseColor.rgb=mix(cotton,dermis,max(smoothstep(-.002,.002,edge),smoothstep(.155,.178,x)*(1.-smoothstep(.36,.364,y+.22*(x-.25)-.077*z))));`);
+    };
+    body=new T.Mesh(patG,cloth);body.position.set(0,OY,0);body.castShadow=body.receiveShadow=true;S.add(body);
+    {
+      portrait=window.PNPortrait.create(T,"patient");
+      portrait.scale.setScalar(.102);portrait.position.set(0,-.042,-.026);
+      const pivot=new T.Group();body.add(pivot);pivot.position.set(0,.674,0);
+      portrait.position.y-=.674;pivot.add(portrait);
+
+    }
+  }
+
 
   /* ---- вътрешността: истински органи от BodyParts3D (DBCLS, CC BY-SA 2.1 Japan), опростени с design/tools/bp3d.py ---- */
   const IN=new T.Group();IN.position.set(0,OY,0);S.add(IN);
@@ -288,9 +318,9 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
   steth.traverse(o=>{if(o.isMesh)o.castShadow=true});
   const tube=new T.Mesh(new T.BufferGeometry(),tubeM);tube.castShadow=true;S.add(tube);
   /* аускултационна точка вляво на гърдите: намира се по повърхността на модела с лъч отпред */
-  let chestPt=V(.075,OY+.53,.13),chestN=V(0,0,1);
-  if(body){body.updateMatrixWorld(true);const rc=new T.Raycaster(V(.075,OY+.53,1),V(0,0,-1));const h=rc.intersectObject(body,false)[0];if(h){chestPt=h.point.clone();chestN=h.face.normal.clone().transformDirection(body.matrixWorld)}}
-  const restPt=chestPt.clone().addScaledVector(chestN,.09).add(V(.03,-.13,0));
+  let chestPt=V(.062,OY+.542,.13),chestN=V(0,0,1);
+  if(body){body.updateMatrixWorld(true);const rc=new T.Raycaster(V(.062,OY+.542,1),V(0,0,-1));const h=rc.intersectObject(body,false)[0];if(h){chestPt=h.point.clone();chestN=h.face.normal.clone().transformDirection(body.matrixWorld)}}
+  const restPt=chestPt.clone().addScaledVector(chestN,.09).add(V(.102,-.065,0));
   function placeSteth(u){const e=u*u*(3-2*u);const end=chestPt.clone().addScaledVector(chestN,.0062);const p=restPt.clone().lerp(end,e);p.addScaledVector(chestN,.035*Math.sin(e*Math.PI));p.x+=.004*Math.sin(tt*1.3)*(1-e);p.y+=.004*Math.sin(tt*1.7)*(1-e);steth.position.copy(p);
     steth.lookAt(p.clone().addScaledVector(chestN,-1));
     const top=V(.3,OY+.14,.66),a=p.clone().addScaledVector(chestN,.02).add(V(0,-.02,0)),b=a.clone().lerp(top,.35).add(V(.02,.02,.04)),c=a.clone().lerp(top,.7).add(V(.03,.03,.02));
@@ -298,17 +328,17 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
   placeSteth(0);
 
   /* светлини */
-  const key=new T.SpotLight(0xfff1e4,3,8,.55,.6,1.2);key.position.set(-1.3,2.4,2.2);key.target.position.set(0,1,0);key.castShadow=true;key.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);key.shadow.bias=-.0002;key.shadow.radius=4;S.add(key,key.target);
-  const rimL=new T.DirectionalLight(0xffd5dc,1.1);rimL.position.set(1.5,2,-2);S.add(rimL);const fill=new T.DirectionalLight(0xcfe0ff,.45);fill.position.set(2.5,1.4,2);S.add(fill);
-  const hemi=new T.HemisphereLight(0xffffff,0x1a1b1e,.35);S.add(hemi);
+  const key=new T.SpotLight(0xffd9d4,1.32,8,.68,.6,1.2);key.position.set(-1.3,2.4,2.2);key.target.position.set(0,1,0);key.castShadow=true;key.shadow.mapSize.set(MOBILE?512:1024,MOBILE?512:1024);key.shadow.bias=-.0002;key.shadow.radius=4;S.add(key,key.target);
+  const rimL=new T.DirectionalLight(0xa2bdff,1.35);rimL.position.set(1.5,2,-2);S.add(rimL);const fill=new T.DirectionalLight(0x9dbaff,.23);fill.position.set(2.5,1.4,2);S.add(fill);
+  const hemi=new T.HemisphereLight(0xffeaf3,0x8e6274,.35);S.add(hemi);
   const inner=new T.PointLight(0xff9aa6,0,1.2,2);inner.position.set(0,OY+CY+.05,CZ+.3);S.add(inner);
 
-  function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?42:34;cam.updateProjectionMatrix()}
+  function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1?51:34;cam.updateProjectionMatrix()}
   size();addEventListener("resize",size);
 
   /* ---------- камера ---------- */
   const look0=V(.0,OY+.4,.05);
-  const A={p:V(.44,OY+.5,.9),l:V(.035,OY+.48,.06)},B={p:V(.3,OY+.5,.55),l:V(.04,OY+.485,.07)};
+  const A={p:V(.554,OY+.73,1.24),l:V(.01,OY+.629,.035)},B={p:V(.335,OY+.658,1.043),l:V(.018,OY+.645,.04)};
   const C={p:V(.0,OY+.5,.62),l:V(0,OY+.5,.01)};
   let last=performance.now(),touched=0,lungAlpha=0;const DUR=4.2,DIVE=3.2;
   R.compile(S,cam);setC("ready");phase="intro";
@@ -321,7 +351,7 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
   function frame(n){if(ended)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000);last=n;tt+=dt;
     const b=breath(tt);
     /* гърдите и раменете се повдигат при вдишване */
-    if(body){body.scale.set(1+.006*b,1+.004*b,1+.014*b);hairShells.forEach(h=>h.scale.copy(body.scale))}
+    if(body){body.scale.set(1+.006*b,1+.004*b,1+.014*b);if(portrait){portrait.userData.clock.value=tt;portrait.parent.rotation.set(.037+.013*b,.187+.034*Math.sin(tt*.88),.017);portrait.visible=diveT<1.85;if(diveT>=0){const alpha=1-sm(.46,1.85,diveT);for(const detail of portrait.children)detail.material.opacity=alpha}}}
     /* белите дробове се разширяват надолу (диафрагмата) и встрани */
     [ORGS.lungs,ORGS.bronch,ORGS.partery,ORGS.pvein].forEach(m=>{if(m)m.scale.set(1+.035*b,1+.05*b,1+.03*b)});if(ORGS.diaph)ORGS.diaph.position.y=-.012*b;
     if(ORGS.heart){const hb=(tt*1.2)%1,c=hb<.3?Math.sin(hb/.3*Math.PI):0;ORGS.heart.scale.setScalar(1-.035*c)}
@@ -332,7 +362,8 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
     else{diveT+=dt;const d=diveT;placeSteth(1);
       /* проблясък при допира, после камерата влиза към гърдите, кожата избледнява, вътрешността изплува */
       flashEl.style.opacity=(Math.max(0,1-d/.7)*sm(0,.06,d)).toFixed(3);
-      const u=sm(.15,DIVE,d);cam.position.copy(B.p).lerp(C.p,u);cam.lookAt(B.l.clone().lerp(C.l,u));
+      const u=sm(.15,DIVE,d),progress=1-Math.pow(1-cl((tt-d)/DUR,0,1),3);
+      cam.position.copy(A.p).lerp(B.p,progress).lerp(C.p,u);cam.lookAt(A.l.clone().lerp(B.l,progress).lerp(C.l,u));
       if(d>DIVE){const w=d-DIVE,a=Math.sin(w*.18)*.5;cam.position.set(Math.sin(a)*(C.p.z-.01),C.p.y+.015*Math.sin(w*.3),.01+Math.cos(a)*(C.p.z-.01));cam.lookAt(C.l)}
       const sk=1-sm(.5,2.3,d)*.9;docMats.forEach(m=>{m.opacity=sk;m.depthWrite=sk>.98});
       const sa=1-sm(.25,1.1,d);[chrome,tubeM].forEach(m=>m.opacity=sa);steth.visible=tube.visible=sa>.01;
@@ -342,10 +373,6 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;
       if(d>1.4){setText("lungs");setC("ecg")}
       if(d>DIVE+.6&&phase==="dive"){phase="hold2";$(".hint em").textContent="Scroll to enter";setC("hinted")}}
     /* въздух: навътре при вдишване, навън при издишване */
-    /* лицето остава извън кадър: ако върхът на носа влиза в изгледа, камерата се накланя надолу */
-    {/* плавно: точният наклон (бисекция), без стъпки — иначе камерата подскача */const nose=V(0,OY+.772,.135),q=V(0,0,0),q0=cam.quaternion.clone();
-     const yAt=a=>{cam.quaternion.copy(q0);cam.rotateX(-a);cam.updateMatrixWorld();q.copy(nose).project(cam);return q.z>1?9:q.y};
-     if(yAt(0)<1.06){let lo=0,hi=.7;for(let k=0;k<18;k++){const m=(lo+hi)/2;if(yAt(m)<1.06)lo=m;else hi=m}cam.quaternion.copy(q0);cam.rotateX(-hi)}else cam.quaternion.copy(q0);cam.updateMatrixWorld()}
     soundFrame(tt);if(ov.classList.contains("ecg")){ecDraw(dt);rrEl.textContent=String(Math.round(60/BP))}
     R.render(S,cam)}
   raf=requestAnimationFrame(frame);
