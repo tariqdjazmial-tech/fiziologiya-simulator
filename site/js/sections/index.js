@@ -11,7 +11,7 @@
 window.PHYS_SECTIONS = [
   "s1-kit", // общ 3D комплект за раздел I (само window.S1K, не регистрира тема) — винаги първи
   "stg-extras", // цветове и мерни единици върху старите сцени STG_AP / STG_CH
-  "neuron3d", "transport", "nka", // хибрид (раздел I): transport е преди macro-pump, за да обвие той новия изглед
+  "neuron3d", "transport", "nka", "synapse", // хибрид (раздел I): transport е преди macro-pump, за да обвие той новия изглед
   "macro-pump", // макро режим „В организма“: nka → сърце (дигоксин), transport → бъбрек (диуретици)
   "ap", "channels",
   "cardio-3d", "cardio",
