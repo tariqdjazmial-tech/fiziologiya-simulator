@@ -21,7 +21,7 @@ window.PHYS_SECTIONS = [
   "gasx-3d", "gasx",
   "respreg-3d", "respreg",
   "gfr-3d", "gfr", "tubule-3d", "tubule",
-  "volreg-3d", "volreg", "acidbase-3d", "acidbase", "gimot-3d", "gimot",
+  "volreg-3d", "volreg", "acidbase-3d", "acidbase", "gimot-3d", "gimot", "gisec-3d", "gisec",
   "energy-3d", "energy", "thermo-3d", "thermo", "hpaxis-3d", "hpaxis", "glucose-3d", "glucose", "calcium-3d", "calcium",
 ].concat(window.__SECTIONS_EXTRA || []); // __SECTIONS_EXTRA: само за тест (addInitScript), преди темата да се включи за всички
 (function () {
