@@ -626,7 +626,8 @@
   // =====================================================================================
   const RF = 3, XE = 9, XB = -34, SARC = 0.25;   // влакно Ø 60 µm; срез при x = XE; продължава извън кадъра наляво; саркомер 2,5 µm
   const radF = a => RF * (1 + 0.018 * Math.cos(5 * a + 0.7) + 0.012 * Math.cos(2 * a + 2.1));   // ъгъл a: y = r·cos a, z = r·sin a
-  const fSlot = (T, x, ph) => { const r = radF(-ph); return slot(T, [x, r * Math.cos(ph), -r * Math.sin(ph)], [0, Math.cos(ph), -Math.sin(ph)]); };
+  const radX = (a, x) => radF(a) * (1 + 0.013 * Math.sin(0.55 * x + 1.3) + 0.008 * Math.sin(1.7 * x + 2 * a));   // влакното не е идеален цилиндър
+  const fSlot = (T, x, ph) => { const r = radX(-ph, x); return slot(T, [x, r * Math.cos(ph), -r * Math.sin(ph)], [0, Math.cos(ph), -Math.sin(ph)]); };
   function recGeo(T) { // инсулинов рецептор (α₂β₂): Λ-образен извънклетъчен домен, 2 TM спирали, 2 тирозинкиназни домена отдолу
     const L0 = []; [-1, 1].forEach(s => { for (let j = 0; j <= 6; j++) { const w = j / 6; L0.push(sph(T, 0.13 - 0.02 * w, s * (0.34 - 0.3 * w), 0.16 + 0.78 * w, 0.04 * s * Math.sin(w * 3), 10)); }
       L0.push(sph(T, 0.16, s * 0.4, 0.22, 0, 10), new T.CylinderGeometry(0.045, 0.045, 0.5, 6).translate(s * 0.22, -0.05, 0), lumpy(T, 0.2, s * 0.24, -0.5, 0.03 * s, 6 + s, 1, 0.8, 0.9, 0.12, 12)); });
@@ -634,24 +635,53 @@
   }
   function buildMusc(ctx, T, G) {
     const g = lvl(ctx, G, "musc"), real = ctx.real, lo = ctx.low, R = RNG(51), LEN = XE - XB;
-    // сарколема с напречна набразденост (Z, I, A, H, M) по дължината
-    const band = canvasTex(T, 128, 8, (c, w, h) => { [[0, 0.03, 70], [0.03, 0.2, 235], [0.2, 0.42, 120], [0.42, 0.47, 160], [0.47, 0.53, 105], [0.53, 0.58, 160], [0.58, 0.8, 120], [0.8, 0.97, 235], [0.97, 1, 70]]
-      .forEach(([a, b, v]) => { c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(a * w, 0, (b - a) * w + 1, h); }); }, [LEN / SARC, 1]);
-    ctx.band = band; ctx.bandR = LEN / SARC;
-    const fm = physMat(T, 0xa8343f, { map: band, bumpMap: band, bumpScale: 0.015, roughness: 0.5, clearcoat: real ? 0.5 : 0, clearcoatRoughness: 0.3 }, real);
+    // сарколема, под която прозират миофибрилите: всяка е ивица с набразденост Z, I, A, H, M, леко разместена спрямо съседните
+    // (регистърът никога не е съвършен; на места има скок) — иначе влакното изглежда като навита макара
+    const NS = 8, SEG = [[0, 0.03, 70], [0.03, 0.2, 235], [0.2, 0.42, 120], [0.42, 0.47, 160], [0.47, 0.53, 105], [0.53, 0.58, 160], [0.58, 0.8, 120], [0.8, 0.97, 235], [0.97, 1, 70]];
+    const band = canvasTex(T, lo ? 512 : 1024, lo ? 256 : 512, (c, w, h) => {
+      const row = document.createElement("canvas"); row.width = w; row.height = 1; const rg = row.getContext("2d"), sw = w / NS;
+      for (let i = 0; i < NS; i++) SEG.forEach(([a, b, v]) => { rg.fillStyle = `rgb(${v},${v},${v})`; rg.fillRect((i + a) * sw, 0, (b - a) * sw + 1, 1); });
+      const R0 = RNG(77), nf = 84, fh = h / nf; let sh = 0;
+      for (let j = 0; j < nf; j++) {
+        sh = clamp(sh + (R0() - 0.5) * 0.08, -0.17, 0.17); if (R0() < 0.07) sh = (R0() - 0.5) * 0.34;
+        const dx = sh * sw, y = j * fh; for (let q = -1; q <= 1; q++) c.drawImage(row, dx + q * w, y, w, fh + 0.5);
+        const v = R0(); c.fillStyle = v < 0.5 ? `rgba(40,8,14,${(0.04 + 0.2 * R0()).toFixed(3)})` : `rgba(255,228,228,${(0.03 + 0.1 * R0()).toFixed(3)})`; c.fillRect(0, y, w, fh);
+        c.fillStyle = "rgba(34,8,14,0.5)"; c.fillRect(0, y, w, Math.max(1, fh * 0.16));
+      }
+    }, [LEN / SARC / NS, 1]);
+    band.anisotropy = 8; ctx.band = band; ctx.bandR = LEN / SARC / NS; ctx.bandO = 2 / NS;
+    const fm = physMat(T, 0xa8343f, { map: band, bumpMap: band, bumpScale: 0.022, roughness: 0.5, clearcoat: real ? 0.5 : 0, clearcoatRoughness: 0.3 }, real);
     const fg = new T.Group(); g.add(fg); ctx.fibG = fg;
-    const cyl = new T.CylinderGeometry(1, 1, LEN, lo ? 40 : 64, 1, true); cyl.rotateZ(-Math.PI / 2); cyl.translate((XB + XE) / 2, 0, 0);
-    { const p = cyl.attributes.position, uv = cyl.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getY(i)), r = radF(a); p.setXYZ(i, p.getX(i), Math.cos(a) * r, Math.sin(a) * r); uv.setX(i, (p.getX(i) - XB) / LEN); }
+    const cyl = new T.CylinderGeometry(1, 1, LEN, lo ? 40 : 64, lo ? 28 : 48, true); cyl.rotateZ(-Math.PI / 2); cyl.translate((XB + XE) / 2, 0, 0);
+    { const p = cyl.attributes.position, uv = cyl.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getY(i)), r = radX(a, p.getX(i)); p.setXYZ(i, p.getX(i), Math.cos(a) * r, Math.sin(a) * r); uv.setXY(i, (p.getX(i) - XB) / LEN, uv.getX(i)); }   // u — по дължината (саркомери), v — по обиколката (миофибрили)
       uv.needsUpdate = true; cyl.computeVertexNormals(); }
     fg.add(new T.Mesh(cyl, fm));
     // напречен срез в края: миофибрили като точки, периферни ядра
     const capTex = canvasTex(T, 256, 256, (c, w, h) => { c.fillStyle = "#5e1922"; c.fillRect(0, 0, w, h); const R0 = RNG(5);
       for (let k = 0; k < (lo ? 2800 : 4400); k++) { const a = R0() * 6.283, r = Math.sqrt(R0()) * 121, v = R0(); c.fillStyle = `rgba(${150 + v * 40 | 0},${46 + v * 20 | 0},${56 + v * 16 | 0},0.75)`; c.beginPath(); c.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 1.1 + R0() * 0.8, 0, 6.283); c.fill(); }
       [0.4, 2.4, 4.3].forEach(a => { c.fillStyle = "rgba(76,32,66,0.9)"; c.beginPath(); c.ellipse(128 + Math.cos(a) * 116, 128 + Math.sin(a) * 116, 9, 4, a + 1.57, 0, 6.283); c.fill(); }); });
-    const cg = new T.CircleGeometry(1, lo ? 40 : 64); { const q = cg.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), rr = Math.hypot(x, y), a = Math.atan2(y, x), r = rr * radF(a); q.setXYZ(i, XE, Math.cos(a) * r, Math.sin(a) * r); } cg.computeVertexNormals(); }
+    const cg = new T.CircleGeometry(1, lo ? 40 : 64); { const q = cg.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), rr = Math.hypot(x, y), a = Math.atan2(y, x), r = rr * radX(a, XE); q.setXYZ(i, XE, Math.cos(a) * r, Math.sin(a) * r); } cg.computeVertexNormals(); }
     fg.add(new T.Mesh(cg, physMat(T, 0xffffff, { map: capTex, bumpMap: capTex, bumpScale: 0.01, roughness: 0.6, clearcoat: real ? 0.4 : 0 }, real)));
+    // срезът не е гладък диск: сарколемата свършва при XE, а миофибрилите (Ø ≈ 2 µm) стърчат на стъпала с набраздеността си.
+    // В горния сектор са изравнени със среза — там GLUT4 везикулите пътуват към сарколемата.
+    { const fr = lo ? 0.15 : 0.105, R2 = RNG(93), pts = [];
+      for (let iy = -40; iy <= 40; iy++) for (let iz = -40; iz <= 40; iz++) { const y = (iy + (iz & 1) * 0.5) * fr * 2.08, z = iz * fr * 1.8, a = Math.atan2(z, y);
+        if (Math.hypot(y, z) > radX(a, XE) - fr * 1.3) continue; pts.push([y + (R2() - 0.5) * fr * 0.3, z + (R2() - 0.5) * fr * 0.3, a]); }
+      const sg = new T.CylinderGeometry(fr * 0.93, fr * 0.93, 1, lo ? 6 : 8, 1, false); sg.rotateZ(-Math.PI / 2); sg.translate(0.5, 0, 0);
+      const sm = physMat(T, 0xb9505b, { roughness: 0.55, clearcoat: real ? 0.35 : 0, clearcoatRoughness: 0.35 }, real);
+      sm.onBeforeCompile = sh => {
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vBX;").replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef USE_INSTANCING\nvBX=(instanceMatrix*vec4(transformed,1.0)).x;\n#else\nvBX=transformed.x;\n#endif");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vBX;").replace("#include <color_fragment>",
+          "#include <color_fragment>\n{float d=abs(fract(vBX/" + SARC.toFixed(3) + ")-0.5)*2.0;float k=mix(1.0,0.5,smoothstep(0.64,0.56,d));k=mix(k,0.62,smoothstep(0.12,0.06,d));k=mix(k,0.3,smoothstep(0.92,0.97,d));diffuseColor.rgb*=k;}");
+      };
+      const im = new T.InstancedMesh(sg, sm, pts.length), M4 = new T.Matrix4(), q0 = new T.Quaternion(), P0 = new T.Vector3(), S0 = new T.Vector3();
+      pts.forEach(([y, z, a], i) => { const top = Math.abs(a) < 1.2 ? 0 : Math.abs(a) < 1.6 ? (Math.abs(a) - 1.2) / 0.4 : 1;
+        const t = 0.5 + 0.5 * Math.sin(1.25 * y + 0.7) * Math.cos(1.05 * z - 0.4) + 0.25 * Math.sin(2.3 * z + 1.9 * y), lev = Math.floor(clamp(t, 0, 0.999) * 4) / 4;
+        const len = 0.025 + 0.03 * R2() + top * (0.1 + 1.05 * lev + 0.07 * R2());
+        P0.set(XE - 0.3, y, z); S0.set(0.3 + len, 1, 1); M4.compose(P0, q0, S0); im.setMatrixAt(i, M4); });
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; fg.add(im); }
     // сплескани периферни ядра под сарколемата (леко издути)
-    const nuc = []; [[-8.6, 0.9], [-5.4, 0.45], [-1.6, 1.15], [2.2, 0.3], [5.6, 0.95], [7.8, -0.2]].forEach(([x, b], j) => { const r = radF(b) - 0.08, ng = lumpy(T, 1, 0, 0, 0, j + 2, 0.62, 0.15, 0.24, 0.06, 14); ng.rotateX(b); ng.translate(x, r * Math.cos(b), r * Math.sin(b)); nuc.push(ng); });
+    const nuc = []; [[-8.6, 0.9], [-5.4, 0.45], [-1.6, 1.15], [2.2, 0.3], [5.6, 0.95], [7.8, -0.2]].forEach(([x, b], j) => { const r = radX(b, x) - 0.08, ng = lumpy(T, 1, 0, 0, 0, j + 2, 0.62, 0.15, 0.24, 0.06, 14); ng.rotateX(b); ng.translate(x, r * Math.cos(b), r * Math.sin(b)); nuc.push(ng); });
     fg.add(new T.Mesh(merge(T, nuc), physMat(T, COL.nuc, { roughness: 0.6 }, real)));
     // GLUT4 (първо тези до среза, където се виждат везикулите) и инсулинови рецептори по горния ръб
     const gx = [fSlot(T, XE - 0.45, 0.05), fSlot(T, XE - 1.0, 0.6), fSlot(T, XE - 0.7, -0.5)], rx = [];
@@ -679,14 +709,14 @@
     const aP = ax.map(s => { const c0 = cAt(s.p.x - 2, new T.Vector3()); return mkPath(T, [c0, c0.clone().lerp(s.p, 0.5).add(new T.Vector3(0, 0.3, 0)), s.p.clone().addScaledVector(s.n, 0.5), s.p.clone(), s.p.clone().addScaledVector(s.n, -0.8)], 24); });
     const iP = rx.map(s => { const c0 = cAt(s.p.x - 1.5, new T.Vector3()); return mkPath(T, [c0, s.p.clone().addScaledVector(s.n, 1.2), s.p.clone().addScaledVector(s.n, 1.02)], 16); });
     // GLUT4 везикули: в равнината на среза, от вътрешността към сарколемата
-    const vP = []; for (let j = 0; j < 8; j++) { const b = -0.75 + j * 0.2, r0 = 0.7 + R() * 1.1, rm = (r0 + RF) * 0.5, re = radF(b) - 0.24;
+    const vP = []; for (let j = 0; j < 8; j++) { const b = -0.75 + j * 0.2, r0 = 0.7 + R() * 1.1, rm = (r0 + RF) * 0.5, re = radX(b, XE) - 0.24;
       vP.push(mkPath(T, [[XE + 0.1, r0 * Math.cos(b + 0.35), r0 * Math.sin(b + 0.35)], [XE + 0.1, rm * Math.cos(b + 0.12), rm * Math.sin(b + 0.12)], [XE + 0.1, re * Math.cos(b), re * Math.sin(b)]], 16)); }
     ctx.mS = { glc: stream(ctx.mp.glc, gP, Math.round(50 * k), { size: 0.17, jit: 0.04, seed: 61 }), glcA: stream(ctx.mp.glc, aP, Math.round(20 * k), { size: 0.17, jit: 0.04, seed: 62 }),
       ins: stream(ctx.mp.ins, iP, Math.round(36 * k), { size: 0.17, jit: 0.02, seed: 63, fade: 0.06 }), insF: stream(ctx.mp.ins, [cap], Math.round(22 * k), { size: 0.15, jit: 0.1, seed: 64 }),
       ves: stream(ctx.mp.ves, vP, Math.round(36 * k), { size: 1, jit: 0.03, seed: 65, fade: 0.15 }) };
     ctx.mAcc = 0;
     const sc = scaleBar(T, 2, "20 µm", 0.5); if (sc) { sc.position.set(1.5, -RF - 1.2, 2.6); g.add(sc); }
-    ctx.mA = { rec: rx[2].p.clone().add(new T.Vector3(0, 1.5, 0.3)), glut4: gx[0].p.clone().add(new T.Vector3(0.4, 0.8, 0.5)), fat: AC.clone().add(new T.Vector3(-0.6, AR * 0.55, AR * 0.75)), fib: new T.Vector3(XE + 0.1, -1.5, 0.6) };
+    ctx.mA = { rec: rx[2].p.clone().add(new T.Vector3(0, 1.5, 0.3)), glut4: gx[0].p.clone().add(new T.Vector3(0.4, 0.8, 0.5)), fat: AC.clone().add(new T.Vector3(-0.6, AR * 0.55, AR * 0.75)), fib: new T.Vector3(XE - 1.4, -RF - 0.55, 1.2) };
   }
   function updMusc(ctx, S, dt, t) {
     const tp = S.tempo, k = ctx.low ? 0.6 : 1, P = ctx.mp; ctx.mAcc += dt * 0.05 * tp;
@@ -695,7 +725,7 @@
     runS(ctx.mS.glc, 40 * clamp(S.nUg4, 0, 1.6) * k, 0.1 * tp, dt, t,ctx.g4.count); runS(ctx.mS.glcA, 14 * clamp(S.nUg4, 0, 1.4) * k, 0.08 * tp, dt, t,ctx.g4a.count);
     runS(ctx.mS.ins, 34 * S.nIi * k, 0.05 * tp, dt, t); runS(ctx.mS.insF, 22 * S.nI * k, 0.025 * tp, dt, t); runS(ctx.mS.ves, (36 * Math.sqrt(g4)) * k, 0.12 * tp, dt, t);
     // съкращение при работа (ex > 0): набраздеността се сгъстява ритмично
-    const c = S.ex > 0.01 ? 0.06 * S.ex * (0.5 + 0.5 * Math.sin(t * 5)) : 0; ctx.fibG.scale.x = 1 - c; ctx.band.repeat.x = ctx.bandR; ctx.band.offset.x = c * 2;
+    const c = S.ex > 0.01 ? 0.06 * S.ex * (0.5 + 0.5 * Math.sin(t * 5)) : 0; ctx.fibG.scale.x = 1 - c; ctx.band.repeat.x = ctx.bandR; ctx.band.offset.x = c * ctx.bandO;
     endAll(P);
   }
 
