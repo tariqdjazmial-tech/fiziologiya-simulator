@@ -575,34 +575,35 @@
  ],
  "stages": [
   {
-   "t": "Оста: три етажа и обратна връзка",
+   "t": "TSH и fT₄ при обратна връзка",
    "short": "Оста",
    "badge": "1",
-   "foc": "head",
+   "foc": "axis",
    "vars": [
     "TRH",
     "TSH",
     "fT4",
     "fT3",
-    "F"
+    "F",
+    "V"
    ],
-   "d": "<b>Хипоталамусът</b> отделя TRH, <b>хипофизата</b> — TSH, <b>щитовидната жлеза</b> — T₄ и T₃. Свободните хормони се връщат с кръвта и потискат горните два етажа: <b>отрицателна обратна връзка</b>.",
-   "visual": "глава/шия (patient.txt) + полупрозрачен org_brain.txt; хипоталамус свети ∝ TRH, хипофиза ∝ log TSH; жлеза пред трахеята, мащаб (V/15)^⅓; TRH и TSH надолу, T₄/T₃ нагоре; дъга ⊖ към хипофизата ∝ F",
+   "d": "Хипоталамусът отделя <b>TRH</b>, а хипофизата изпраща <b>TSH</b> към жлезата. T₄ и T₃ потискат и двата центъра. Сравнете TSH при нисък fT₄. При Хашимото той се покачва, а при увредена хипофиза може да остане в норма.",
+   "visual": "Портална система и жлеза. TRH по стъблото, синя стрелка ∝ log(1+TSH), две потискащи дъги ∝ F с частици fT₄ и fT₃. Обем ∝ V. Стрелки извън нормата.",
    "labels": [
-    "хипоталамус",
-    "хипофиза",
-    "щитовидна жлеза",
-    "обратна връзка"
+    "TRH",
+    "TSH",
+    "fT₄ и fT₃",
+    "щитовидна жлеза"
    ],
    "en": {
-    "t": "The axis: three levels and feedback",
+    "t": "TSH and fT₄ in the feedback loop",
     "short": "Axis",
-    "d": "The <b>hypothalamus</b> releases TRH, the <b>pituitary</b> TSH, the <b>thyroid</b> T₄ and T₃. The free hormones return in the blood and inhibit the two upper levels: <b>negative feedback</b>.",
+    "d": "The hypothalamus releases <b>TRH</b> and the pituitary sends <b>TSH</b> to the thyroid. T₄ and T₃ inhibit both centres. Compare TSH when fT₄ is low. TSH rises in Hashimoto thyroiditis but can stay within range in pituitary disease.",
     "labels": [
-     "hypothalamus",
-     "pituitary",
-     "thyroid",
-     "feedback"
+     "TRH",
+     "TSH",
+     "fT₄ and fT₃",
+     "thyroid"
     ]
    }
   },
@@ -699,35 +700,37 @@
    }
   },
   {
-   "t": "Фоликул: йод + тиреоглобулин → T₄",
+   "t": "От йодид до тироксин",
    "short": "Фоликул",
    "badge": "5",
    "foc": "follicle",
    "vars": [
+    "TSH",
+    "trab",
     "sec4",
     "iodf",
     "x",
     "G"
    ],
-   "d": "TSH → cAMP. <b>NIS</b> внася 2 Na⁺ + 1 I⁻ (×30), <b>пендринът</b> изнася I⁻ в колоида. <b>TPO</b> йодира тирозините на тиреоглобулина и ги спряга в T₄ и T₃. Капка колоид се поглъща, лизозомата отделя ≈93 % T₄ и 7 % T₃ в капиляра.",
-   "visual": "фоликул: колоид с тиреоглобулин (tg_x.txt); базално TSHR (7T9I) + TSH; NIS (7UV0) внася Na⁺:I⁻ = 2:1; апикално пендрин (7WL2) → I⁻ в колоида; TPO йодира Tg; везикула → лизозома → T₄:T₃ ≈13:1 в капиляра; скорост ∝ sec4, I⁻ ∝ iodf",
+   "d": "<b>NIS</b> внася 2 Na⁺ с 1 I⁻. Пендринът изнася I⁻ в колоида. <b>TPO</b> йодира тиреоглобулина. Клетката поглъща капка колоид, а лизозомата освобождава T₄ и T₃. TRAb стимулират рецептора дори при нисък TSH. Броят I⁻/s е за анимацията.",
+   "visual": "TSH и TRAb върху рецептора. I⁻ през NIS и пендрин до Tg при TPO според iodf и G. Ендоцитоза, лизозома и T₄ към капиляра според sec4.",
    "labels": [
     "NIS",
     "пендрин",
-    "колоид",
     "TPO",
-    "лизозома"
+    "T₄",
+    "TRAb"
    ],
    "en": {
-    "t": "Follicle: iodine + thyroglobulin → T₄",
+    "t": "From iodide to thyroxine",
     "short": "Follicle",
-    "d": "TSH → cAMP. <b>NIS</b> brings in 2 Na⁺ + 1 I⁻ (×30), <b>pendrin</b> exports I⁻ into the colloid. <b>TPO</b> iodinates thyroglobulin tyrosines and couples them into T₄ and T₃. A colloid droplet is taken up and the lysosome releases ≈93 % T₄ and 7 % T₃ into the capillary.",
+    "d": "<b>NIS</b> takes up 2 Na⁺ with 1 I⁻. Pendrin moves I⁻ into the colloid. <b>TPO</b> iodinates thyroglobulin. The cell takes up a colloid droplet and the lysosome releases T₄ and T₃. TRAb stimulate the receptor even at low TSH. I⁻/s counts animated ions.",
     "labels": [
      "NIS",
      "pendrin",
-     "colloid",
      "TPO",
-     "lysosome"
+     "T₄",
+     "TRAb"
     ]
    }
   },
@@ -764,34 +767,35 @@
    }
   },
   {
-   "t": "Тялото: обмяна, пулс, обратна връзка",
-   "short": "Тяло",
+   "t": "Тироксин, обмяна и пулс",
+   "short": "Ефект",
    "badge": "7",
-   "foc": "body",
+   "foc": "effect",
    "vars": [
+    "V",
+    "sec4",
+    "abs4",
+    "levo",
     "BMR",
-    "HR",
-    "fT4",
-    "TSH",
-    "levo"
+    "HR"
    ],
-   "d": "T₃ вдига <b>основната обмяна</b> (до +60–100 % при излишък, до −40–50 % при липса) и <b>пулса</b>. Свободните T₄ и T₃ затварят кръга към хипофизата. Таблетката <b>левотироксин</b> влиза в същия кръг: TSH пада, а собствената жлеза се смалява.",
-   "visual": "цяло тяло (patient.txt): топлинна аура ∝ BMR; сърце (bp_heart.txt) бие с HR; жлеза по V; T₄ от червото ∝ levo; дъга ⊖ ∝ F; TSH ∝ TSH",
+   "d": "Жлезата отделя <b>T₄</b> в кръвта. При прием на <b>левотироксин</b> се добавя втори поток от усвоената доза. Сравнете пулса и топлоотделянето при Хашимото и Базедова болест. Тъканите реагират със закъснение.",
+   "visual": "Обем на жлезата ∝ V. Отделни потоци на секретиран и усвоен T₄ по sec4 и abs4. Сърцето бие с HR, броят и дължината на топлинните вълни зависят от BMR.",
    "labels": [
-    "основна обмяна",
-    "сърце",
-    "щитовидна жлеза",
-    "левотироксин"
+    "секреция",
+    "усвоен T₄",
+    "пулс",
+    "обмяна"
    ],
    "en": {
-    "t": "Whole body: metabolism, pulse, feedback",
-    "short": "Body",
-    "d": "T₃ raises the <b>basal metabolic rate</b> (up to +60–100 % in excess, down to −40–50 % in deficiency) and the <b>heart rate</b>. Free T₄ and T₃ close the loop to the pituitary. A <b>levothyroxine</b> tablet enters the same loop: TSH falls and the own gland shrinks.",
+    "t": "Thyroxine, metabolism and pulse",
+    "short": "Effect",
+    "d": "The thyroid releases <b>T₄</b> into the blood. With <b>levothyroxine</b>, the absorbed dose adds a second stream. Compare heart rate and heat production in Hashimoto thyroiditis and Graves disease. The tissue response takes time.",
     "labels": [
-     "metabolic rate",
-     "heart",
-     "thyroid",
-     "levothyroxine"
+     "secretion",
+     "absorbed T₄",
+     "heart rate",
+     "metabolic rate"
     ]
    }
   }
