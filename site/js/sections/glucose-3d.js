@@ -248,7 +248,7 @@
     if (ids.length && window.ORG && ORG.credit) { try { ORG.credit(wrap, ids); } catch (e) { /* без надпис */ } }
     const cr = wrap.querySelector(".credit3d.org"); if (cr) {
       cr.style.display = ids.length ? "" : "none";
-      if (ctx.nw) { cr.style.top="auto"; cr.style.bottom="3px"; }
+      if (ctx.nw && lv === "org") { cr.style.setProperty("top", "auto", "important"); cr.style.setProperty("bottom", "3px", "important"); } else { cr.style.removeProperty("top"); cr.style.removeProperty("bottom"); }  // mobile.js държи кредита горе с !important
     }
     wrap.querySelectorAll(".credit3d:not(.org)").forEach(e => { e.style.display = lv === "org" ? "" : "none"; });
   }
@@ -821,7 +821,7 @@
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
   const FOC = [[0,0,0,13.4,0.01,1.53], [0, 0, 0, 19, 0.2, 1.15], [0, 4.45, -0.5, 31.5, 0.08, 1.49], [1.5, 1.3, -3.2, 26.5, 0.62, 1.25], [0, 0.9, 0, 15.5, 0.3, 1.3], [0.3, 0.6, -1.6, 26, 0.62, 1.16], [0,0,0,13.4,0.01,1.53]];
-  const PH = [1,0.96,0.84,0.89,1.13,0.92,1], FOCN = {0:[0,0,0,10.7,0.01,1.53],6:[0,0,0,10.7,0.01,1.53]};
+  const PH = [1,0.96,0.84,0.89,1.13,0.92,1], FOCN = {0:[0,-0.55,0,12.6,0.01,1.53],6:[0,-0.55,0,12.6,0.01,1.53]};
 
   // ---------- изграждане ----------
   function build(G, T, ctx, H) {
