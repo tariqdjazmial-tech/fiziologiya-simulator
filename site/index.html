@@ -3,7 +3,16 @@
 <head><script>(function(){var L=["arcbin", "lglb1", "lvglb", "hglb1", "hglb2", "hglb3"],C={},g=Document.prototype.getElementById;
 function get(i){if(C[i]!=null)return C[i];var x=new XMLHttpRequest();x.open("GET","m/"+i+".txt",false);x.send();return C[i]=x.status==200?x.responseText:null}
 Document.prototype.getElementById=function(i){var e=g.call(this,i);if(e||L.indexOf(i)<0||C[i]===false)return e;var t=get(i);if(t==null)return null;e=document.createElement("script");e.type="text/plain";e.id=i;e.textContent=t;C[i]=false;(document.body||document.head).appendChild(e);return e};
-addEventListener("load",function(){setTimeout(function(){L.forEach(function(i){fetch("m/"+i+".txt").then(function(r){return r.text()}).then(function(t){if(C[i]==null)C[i]=t}).catch(function(){})})},4000)})})();</script><script src="js/dark.js"></script>
+var P={},NEED={cardio:["hglb1","hglb2","hglb3","lvglb"],ecg:["hglb3"],coronary:["hglb3"],cardap:["hglb3"],heart3d:["hglb1","hglb2","hglb3"],shock:["hglb3"],hemo:["hglb3"],starling:["hglb3"],baro:["hglb3"],hemost:["hglb3"],bp:["hglb3"],lungmech:["lglb1"],gasx:["lglb1"],respreg:["lglb1"],volreg:["lglb1"],acidbase:["lglb1"],hbcurve:["lglb1"],gisec:["lvglb"],erythro:["lvglb"],gimot:["lvglb"],energy:["lvglb"],glucose:["lvglb"]};
+/* едно теглене на модел, споделено с preload.js (window.__mget), за да не се тегли два пъти */
+function grab(i){if(C[i]!=null&&C[i]!==false)return Promise.resolve(C[i]);if(P[i])return P[i];
+ return P[i]=fetch("m/"+i+".txt").then(function(r){return r.ok?r.text():null}).then(function(t){if(t!=null&&C[i]==null)C[i]=t;return t}).catch(function(){P[i]=null;return null})}
+window.__mget=grab;
+/* моделите на отворената тема — веднага и успоредно; останалите — едно по едно, след тях, и само при бърза връзка */
+addEventListener("load",function(){var c=navigator.connection,slow=!!(c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||"")));
+ var h=(location.hash||"").replace(/^#/,"").split(/[?&\/]/)[0],need=NEED[h]||[];need.forEach(grab);
+});
+addEventListener("hashchange",function(){var h=(location.hash||"").replace(/^#/,"").split(/[?&\/]/)[0];(NEED[h]||[]).forEach(grab)});})();</script><script src="js/dark.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PhysioNova"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#F5F5F7">

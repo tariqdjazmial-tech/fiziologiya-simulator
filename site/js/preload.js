@@ -21,9 +21,13 @@
     const [t, v] = [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":") + 1)];
     if (t === "org") loadLibs().then(() => window.ORG && ORG.warm && ORG.warm(v)).catch(() => done.delete(k));
     else if (t === "hb") { window.__HB = window.__HB || {};
-      if (!window.__HB[v]) fetch("m/" + v + ".txt").then(r => (r.ok ? r.text() : null)).then(s => { if (s && !window.__HB[v]) window.__HB[v] = s.trim(); }).catch(() => done.delete(k));
+      // през window.__mget (index.html): общ кеш с ранния зареждач, иначе моделът се тегли два пъти
+      if (!window.__HB[v]) (window.__mget ? window.__mget(v) : fetch("m/" + v + ".txt").then(r => (r.ok ? r.text() : null)))
+        .then(s => { if (s && !window.__HB[v]) window.__HB[v] = s.trim(); }).catch(() => done.delete(k));
       loadLibs(); }
-    else if (t === "url") fetch(v).catch(() => done.delete(k));
+    // през MK.loadMesh (кешира по URL в MK._mc): само едно теглене и моделът е вече разчетен,
+    // докато голият fetch се броеше за втори път, когато сцената поиска същия файл
+    else if (t === "url") loadLibs().then(() => (window.MK && MK.loadMesh && window.THREE ? MK.loadMesh(THREE, v) : fetch(v))).catch(() => done.delete(k));
   }
   function forView() {
     const v = viewId(); if (!v) return;
@@ -40,10 +44,9 @@
   // панелът „Симулация“, построен предварително: извън екрана, невидим, без влияние върху страницата (index.html → renderBook)
   { const st = document.createElement("style"); st.id = "pz-pre"; st.textContent = "#tab_sim.pz-pre{position:fixed!important;left:-400vw!important;top:0!important;visibility:hidden!important;pointer-events:none!important;animation:none!important}"; document.head.appendChild(st); }
   addEventListener("hashchange", forView);
-  // 4) Сърцето за „Сърдечен цикъл“ (≈ 2,9 MB) — най-тежкият модел: изтегля се и се разчита
-  //    във фонов режим скоро след отварянето на сайта, каквато и да е темата (без при „пести данни“ и бавна мрежа).
-  const slow = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ""))); };
-  const bg = () => { if (window.__noPre3d || slow()) return; idle(() => warm("org:heart_a4c")); };   // сърцето от ЕКГ (hglb3) вече се изтегля от зареждащия код в index.html
-  const start = () => { idle(loadLibs); forView(); setTimeout(bg, 3000); };
+  // Не теглим предварително модели, които темата не ползва: сърцето за „Сърдечен цикъл“ (org_heart_a4c,
+  // ≈ 2,8 MB) се дърпаше при всяка тема и отнемаше лентата на моделите, които потребителят чака.
+  // Остават само SEED за темата и наученото от предишното ѝ отваряне.
+  const start = () => { idle(loadLibs); forView(); };
   if (document.readyState === "complete") start(); else addEventListener("load", start);
 })();

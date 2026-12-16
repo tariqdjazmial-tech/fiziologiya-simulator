@@ -589,9 +589,15 @@
   // снимка на истински гръден кош (Wikimedia Commons: „MaleAbdomenPhoto.jpg“, Robystarm07, CC BY-SA 4.0; изрязана), координати в пиксели 500×310
   function chestSVG() {
     const pts = SITES.map((p, i) => `<g data-i="${i}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="26" fill="transparent"/><circle class="cdPt" cx="${p.x}" cy="${p.y}" r="10" fill="var(--muted)" stroke="#fff" stroke-width="3" opacity=".92"/><text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" style="pointer-events:none">${i + 1}</text></g>`).join("");
-    return `<svg id="cdChest" viewBox="0 0 500 310" style="width:100%;max-width:420px;height:auto;display:block;margin:4px auto 0;border-radius:10px;touch-action:manipulation" role="img" aria-label="${L("Точки за аускултация", "Auscultation sites")}">
-      <image href="img/ausc_chest.jpg" x="0" y="0" width="500" height="310" preserveAspectRatio="xMidYMid slice"/>${pts}</svg>
-      <div style="font-size:12px;color:var(--muted);text-align:center">${L("Снимка", "Photo")}: <a href="https://commons.wikimedia.org/wiki/File:MaleAbdomenPhoto.jpg" target="_blank" rel="noopener">Robystarm07</a>, Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>`;
+    // снимката е HTML <img> под SVG-слоя с точките: <image href> вътре в SVG не се зарежда навсякъде
+    // (WebKit и вграден контекст), а и така има резервен вариант, ако файлът липсва
+    return `<div style="position:relative;width:100%;max-width:420px;margin:4px auto 0">
+      <img src="img/ausc_chest.jpg" alt="${L("Гръден кош", "Chest")}" width="500" height="310"
+           style="width:100%;height:auto;display:block;border-radius:10px;background:var(--chip)"
+           onerror="this.style.visibility='hidden';this.parentNode.style.background='var(--chip)';this.parentNode.style.borderRadius='10px'">
+      <svg id="cdChest" viewBox="0 0 500 310" style="position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation" role="img" aria-label="${L("Точки за аускултация", "Auscultation sites")}">${pts}</svg>
+    </div>
+      <div style="font-size:12px;color:var(--muted);text-align:center">${L("Снимка", "Photo")}: <a href="https://commons.wikimedia.org/wiki/File:MaleAbdomenPhoto.jpg" target="_blank" rel="noopener">Robystarm07</a>, CC BY-SA 4.0</div>`;
   }
   function auscHTML() {
     const opt = a => a.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
