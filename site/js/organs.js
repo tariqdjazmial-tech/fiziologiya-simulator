@@ -9,6 +9,12 @@
 (function () {
   "use strict";
   const M = {
+    hemo_artery: { f: "org_hemo_artery", n: "Cross section of artery", a: "arloopa", u: "https://sketchfab.com/3d-models/334b981769944832917ad55f1aa0e613" },
+    hemo_vein: { f: "org_hemo_vein", n: "Cross section of vein", a: "arloopa", u: "https://sketchfab.com/3d-models/ffc22da44d6d46779aa94a9317a3c134" },
+    hemo_wall: { f: "", n: "Blood Vessel", a: "IMU University (elearning.imu)", u: "https://sketchfab.com/3d-models/5eb016b47434454eb764f4dc0a52f7ca" },
+    starling_leg: { f: "org_starling_leg", n: "Leg-foot", a: "Diana Liu", u: "https://sketchfab.com/3d-models/37e2802a104141b982e15eda21d425ec" },
+    starling_bed: { f: "org_starling_bed", n: "Capillary network", a: "yanosen", u: "https://sketchfab.com/3d-models/dabe5b7050494e66be33be3bb65592f0" },
+    starling_isf: { f: "org_starling_isf", n: "Perivascular Adipose with Vascular Capillary", a: "XR Life Science", u: "https://sketchfab.com/3d-models/8f7c6cd4dcb84bdb99e5be9621de941d" },
     // заден крайник на жаба (diceCT, сегментиран): m_<мускул> × 39, b_0…b_8 скелет; координати в mm, без нормали
     frogleg: { f: "org_frogleg", n: "Rana temporaria - diceCT frog", a: "The Leavey Lab (UCL)", u: "https://sketchfab.com/3d-models/rana-temporaria-dicect-frog-730338f8ce7545f7a9c56436d876e0bc" },
     menst: { f: "org_menst", n: "Female Reproductive Organs-X Section", a: "CVallance", u: "https://sketchfab.com/3d-models/female-reproductive-organs-x-section-6c89dc45574c40b3981e8de6310d28d4" },
