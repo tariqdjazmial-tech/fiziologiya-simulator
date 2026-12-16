@@ -263,6 +263,8 @@
     H.last = H.time[H.i] = S.clk;
     H.rows[0].data[H.i] = S.ACTH;
     H.rows[1].data[H.i] = S.Cort;
+    // Когато изгледът е бил извън екрана, между две точки може да са минали часове.
+    while (H.n > 1 && S.clk - H.time[(H.i - H.n + 1 + SAMPLES) % SAMPLES] > 48) H.n--;
   }
   function buildRhythm(ctx, T, G) {
     const g = lvl(ctx, G, "rhythm", 1);
@@ -289,7 +291,8 @@
       tube.add(new T.Mesh(merge(T, ticks), marks));
       const mat = physMat(T, color, { emissive: lin(T, color), emissiveIntensity: 0.25, roughness: 0.36 }, ctx.real);
       const fluid = new T.Mesh(new T.CylinderGeometry(9.8, 9.8, 1, seg).translate(0, 0.5, 0), mat);
-      tube.add(fluid, new T.Mesh(new T.SphereGeometry(1, seg, 10).scale(9.8, 7, 9.8), mat));
+      const base = new T.SphereGeometry(1, seg, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+      tube.add(fluid, new T.Mesh(base.scale(9.8, 7, 9.8), mat));
       H.rows.push({ name, unit, color: hx(color), ref, range, tube, fluid, data: new Float32Array(SAMPLES) });
     }
     vial("ACTH", "pg/mL", COL.acth, 38, 50);
@@ -533,7 +536,7 @@
     ctx.psT = stream(ctx.ppT, paths, Math.round(90 * k), { size: 0.3, jit: 0.05, seed: 7, fade: 0.04 });
     ctx.psS = stream(ctx.ppS, [mkPath(T, [[-1.2, -6.6, 2.0], [0.4, -7.0, 2.0], [1.5, -7.2, 1.8]].concat(vout), 40), mkPath(T, [[1.4, -5.5, 2.6], [1.6, -6.8, 2.0]].concat(vout), 40)], Math.round(36 * k), { size: 0.32, jit: 0.1, seed: 8 });
     const sc = scaleBar(T, 5, "5 mm", 0.7); if (sc) { sc.position.set(-8.5, -11.2, 1); S.add(sc); }
-    ctx.pA = { hyp: new T.Vector3(-4.2, 10.4, 0.5), me: new T.Vector3(-2.6, 3.1, 1.6), pv: new T.Vector3(1.2, -0.6, 1.6), ant: new T.Vector3(3.6, -4.4, 3.2) };
+    ctx.pA = { hyp: new T.Vector3(-4.2, 10.4, 0.5), me: new T.Vector3(-2.6, 3.1, 1.6), pv: new T.Vector3(-1.8, -0.6, 1.6), ant: new T.Vector3(3.6, -4.4, 3.2) };
   }
   function buildHyp(ctx, T, G) {
     buildPortal(ctx, T, G); const S = ctx.LV.hyp.S, k = ctx.low ? 0.6 : 1;
@@ -650,7 +653,7 @@
     // надбъбречни артерии: горна, средна (от аортата), долна (от бъбречната); централна вена → долна куха вена
     const aT = pick(-0.35, 1), aM = pick(1, 0.35), aB = pick(0.15, -1);
     const aC = [[V(-2.4, 5.4, -1.2), V(-1.6, 3.6, -0.4), V(aT[0] - 0.2, aT[1] + 0.6, 0.06), pV(aT, 0.05, 1.03)], [V(8.5, 3.4, -1.6), V(2.9, 1.3, -0.6), V(aM[0] + 0.6, aM[1] + 0.2, 0.08), pV(aM, 0.05, 1.03)],
-      [V(0.6, -5.4, 1.6), V(0.6, -4.0, 0.9), V(aB[0] + 0.2, aB[1] - 0.7, 0.2), pV(aB, 0.05, 1.03)]];
+      [V(0.6, -5.4, 1.6), V(0.6, -4.0, 0.9), V(aB[0] + 0.2, aB[1] - 0.7, 0.2), pV(aB, 0.05, 0.99)]];
     const vm = physMat(T, COL.aorta, { roughness: 0.42 }, real); aC.forEach(p => gland.add(new T.Mesh(tube(T, p, 0.07, 28, 8), vm)));
     const IVC = [2.52, -0.04, 6.05], mE = pick(1, 0.05), vP = [V(deep[0], deep[1], 0.05), V((deep[0] + mE[0]) / 2, (deep[1] + mE[1]) / 2 + 0.05, 0.07), V(mE[0] + 0.15, mE[1], 0.25), V(mE[0] + 0.6, mE[1] + 0.05, 1.6), V(IVC[0] - 0.25, IVC[1], IVC[2] - 0.9), V(IVC[0] - 0.05, IVC[1] + 0.05, IVC[2] - 0.3)];
     gland.add(new T.Mesh(tube(T, vP, 0.1, 30, 8), physMat(T, COL.vein, { roughness: 0.42 }, real)));
@@ -669,7 +672,7 @@
       and: stream(ctx.ap.and, [outC(ins(zP(-1, 0.4), 0.25)), outC(ins(zP(0.3, -1), 0.22))], Math.round(26 * kk), { size: 0.14, jit: 0.02, seed: 7 }) };
     // опорни точки на етикетите (в рамката на жлезата; мащабът ѝ ∝ Mass)
     ctx.adrL = { g: pick(-0.35, 1), f: pick(-1, 0.15), r: pick(0.15, -1), deep, lab: [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)] };
-    const sc = scaleBar(T, 2, "2 cm", 0.5); if (sc) { sc.position.set(-1.7, -2.55, 1); S.add(sc); }
+    const sc = scaleBar(T, 1, "1 cm", 0.26); if (sc) { sc.position.set(-1.55, -2.04, 0.8); S.add(sc); }
   }
   function zonePoint(A, q, d, o) {
     const dx = A.deep[0] - q[0], dy = A.deep[1] - q[1], length = Math.hypot(dx, dy) || 1;
