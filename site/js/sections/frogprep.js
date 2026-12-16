@@ -11,7 +11,7 @@
 
   /* разтвор / вещество: къде прекъсва веригата
      0 Рингер · 1 местен анестетик върху нерва · 2 кураре · 3 кураре + неостигмин · 4 неостигмин · 5 малко Ca²⁺, много Mg²⁺ · 6 дантролен */
-  const DRUG = { ringer: 0, lido: 1, curare: 2, curneo: 3, neo: 4, lowca: 5, dant: 6 };
+  const DRUG = { ringer: 0, lido: 1, curare: 2, curneo: 3, neo: 4, lowca: 5, dant: 6, ttx: 7 };   // ttx: в банята, блокира Na⁺ каналите на нерва И на мускула
   const K = {
     Vn0: 0.20, Vn1: 1.00,     // V: праг и максимален стимул за нерва (всички влакна)
     Vt0: 0.60, Vt1: 2.00,     // V: нервни клончета в мускула при директен стимул
@@ -68,10 +68,12 @@
       if (twig <= 0) s.epp = 0;
       mFrac = Math.max(direct, via); tArr = L.tEC + (direct >= via ? 0 : L.tSyn);
       if (mFrac > 0) s.block = 0; else if (direct <= 0 && twig <= 0) s.block = 1;
+      if (d === DRUG.ttx) { if (direct > 0 || twig > 0) s.block = 6; mFrac = 0; s.cond = 0; s.epp = 0; }   // без Na⁺ канали няма потенциал на действие и в самото влакно
     } else {
       const nf = sstep(p.V, K.Vn0, K.Vn1);
       s.nerveFrac = nf;
       if (nf <= 0) { s.block = 1; s.cond = 0; s.epp = 0; }
+      else if (d === DRUG.ttx) { s.block = 6; s.cond = 0; s.epp = 0; }
       else if (d === DRUG.lido) { s.block = 2; s.cond = 0; s.epp = 0; }   // импулсът тръгва, но спира в участъка с анестетик
       else { s.cond = 1; mFrac = synapse(nf); }
       tArr = L.tCond + L.tSyn + L.tEC;

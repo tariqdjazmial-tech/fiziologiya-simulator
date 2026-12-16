@@ -1,5 +1,6 @@
 /* ===== frogprep-ui: картата „Опит с жабешки препарат“ =====
-   Добавя макро-опита към ap (праг и степенуване) и synapse (нервно-мускулно предаване),
+   Добавя макро-опита към ap (праг и степенуване), channels (четири канала в една верига),
+   synapse (нервно-мускулно предаване) и skeletal (сумация и тетанус),
    без да пипа старите изгледи. Моделът е в frogprep.js, 3D-то — в frogprep-3d.js.
    Опитът е класическият практикум: препарат от Rana, стимулатор, кимограф. */
 (function () {
@@ -21,27 +22,46 @@
     ["curneo", EN("Кураре + неостигмин", "Curare + neostigmine"), EN("снема блока", "reverses the block")],
     ["neo", EN("Неостигмин", "Neostigmine"), EN("блок на ацетилхолинестеразата", "acetylcholinesterase block")],
     ["lowca", EN("Малко Ca²⁺, много Mg²⁺", "Low Ca²⁺, high Mg²⁺"), EN("по-малко освободени везикули", "fewer vesicles released")],
-    ["dant", EN("Дантролен", "Dantrolene"), EN("блок на рианодиновия рецептор", "ryanodine receptor block")]
+    ["dant", EN("Дантролен", "Dantrolene"), EN("блок на рианодиновия рецептор", "ryanodine receptor block")],
+    ["ttx", EN("Тетродотоксин", "Tetrodotoxin"), EN("блок на Na⁺ каналите на нерва и мускула", "Na⁺ channel block in nerve and muscle")]
   ];
+  /* за всяка тема: кои вещества се показват (≤5), с какво започва опитът и на какво да гледаш */
+  const TOPIC = {
+    ap: { drugs: ["ringer", "lido", "ttx", "curare", "dant"],
+      lead: EN("Гледай прага и степенуването: един аксон отговаря по закона „всичко или нищо“, но нервът е сноп от влакна с различен праг, затова съкращението расте със силата на стимула до максималния.",
+        "Watch threshold and grading: a single axon obeys the all-or-none law, but the nerve is a bundle of fibres with different thresholds, so the twitch grows with stimulus strength up to the maximal one.") },
+    channels: { drugs: ["ringer", "ttx", "lowca", "curare", "dant"],
+      lead: EN("Четири канала в една верига: потенциалзависимият Na⁺ канал (тетродотоксин), пресинаптичният Ca²⁺ канал (малко Ca²⁺, много Mg²⁺), никотиновият рецептор (кураре) и рианодиновият рецептор (дантролен). Спри всеки поотделно и виж докъде стига сигналът.",
+        "Four channels in one chain: the voltage-gated Na⁺ channel (tetrodotoxin), the presynaptic Ca²⁺ channel (low Ca²⁺, high Mg²⁺), the nicotinic receptor (curare) and the ryanodine receptor (dantrolene). Block each in turn and see how far the signal gets.") },
+    synapse: { drugs: ["ringer", "curare", "curneo", "neo", "lowca"],
+      lead: EN("Гледай потенциала на крайната пластинка: нормално е два пъти над прага (фактор на сигурност), затова всеки нервен импулс дава мускулен. Веществата го свалят под прага или го задържат твърде дълго.",
+        "Watch the endplate potential: normally it is twice the threshold (the safety factor), so every nerve impulse gives a muscle one. The drugs push it below threshold or keep it up for too long.") },
+    skeletal: { drugs: ["ringer", "curare", "dant", "lowca"], f: 20,
+      lead: EN("Гледай честотата: под 10 Hz мускулът се отпуска напълно между стимулите, над 15 Hz съкращенията се сумират в назъбен тетанус, а над 50 Hz кривата се изглажда. Силата расте, защото Ca²⁺ не успява да се върне в ретикулума.",
+        "Watch the frequency: below 10 Hz the muscle relaxes fully between stimuli, above 15 Hz the twitches summate into incomplete tetanus, and above 50 Hz the trace becomes smooth. Force rises because Ca²⁺ cannot return to the reticulum in time.") }
+  };
   const BLOCK = {
     1: [EN("Стимулът е подпрагов", "The stimulus is subthreshold"), EN("Нервът не се възбужда: нито едно влакно не достига прага.", "The nerve is not excited: no fibre reaches threshold.")],
     2: [EN("Проводимостта е спряна", "Conduction is stopped"), EN("Лидокаинът блокира Na⁺ каналите в участъка под електрода — импулсът тръгва, но не стига до мускула. Директното дразнене на мускула още дава съкращение.", "Lidocaine blocks the Na⁺ channels under the electrode — the impulse starts but never reaches the muscle. Direct muscle stimulation still contracts.")],
     3: [EN("Предаването в синапса е спряно", "Transmission at the synapse is blocked"), EN("Потенциалът на крайната пластинка остава под прага, затова мускулното влакно не дава потенциал на действие.", "The endplate potential stays below threshold, so the muscle fibre fires no action potential.")],
     4: [EN("Свързването възбуждане–съкращение е нарушено", "Excitation–contraction coupling is impaired"), EN("Мускулният потенциал на действие е нормален, но от саркоплазмения ретикулум излиза малко Ca²⁺.", "The muscle action potential is normal, but little Ca²⁺ leaves the sarcoplasmic reticulum.")],
+    6: [EN("Няма потенциал на действие", "No action potential"), EN("Тетродотоксинът запушва потенциалзависимите Na⁺ канали и на нерва, и на мускулното влакно. Затова не помага и директното дразнене на мускула — за разлика от лидокаина върху нерва и от курарето.", "Tetrodotoxin plugs the voltage-gated Na⁺ channels of both the nerve and the muscle fibre. So even direct muscle stimulation fails — unlike lidocaine on the nerve or curare.")],
     5: [EN("Деполяризационен блок", "Depolarising block"), EN("Натрупаният ацетилхолин държи крайната пластинка деполяризирана и Na⁺ каналите остават инактивирани.", "Accumulated acetylcholine keeps the endplate depolarised and the Na⁺ channels inactivated.")]
   };
   // надписи вътре в 3D сцената (frogprep-3d.js ги чете през T())
   ["електроди|electrodes", "електрод|electrode", "кимограф|kymograph"].forEach(x => { const [bg, en] = x.split("|"); EN(bg, en); });
   const MODE = [EN("покой", "at rest"), EN("единични съкращения", "single twitches"), EN("назъбен тетанус", "incomplete tetanus"), EN("гладък тетанус", "smooth tetanus")];
 
-  function card(body) {
+  function card(body, id) {
     const M = window.__M && window.__M.frogprep; if (!M) return;
+    const cfg = TOPIC[id] || TOPIC.ap, list = DRUGS.filter(x => cfg.drugs.indexOf(x[0]) >= 0).sort((a, b) => cfg.drugs.indexOf(a[0]) - cfg.drugs.indexOf(b[0]));
     const c = el("div", "card"); c.style.marginTop = "14px"; body.appendChild(c);
     c.appendChild(el("h3", null, EN("Опит с жабешки препарат", "Frog nerve–muscle preparation")));
     const p = el("p", "small", EN(
       "Класическият препарат: бедрената кост е захваната в щипка, освободеният <i>n. ischiadicus</i> лежи върху два платинени електрода, а ахилесовото сухожилие е вързано с конец за записващ лост над кимографа. Дразниш нерва и проследяваш цялата верига — стимул → нервен импулс → синапс → мускулен потенциал на действие → Ca²⁺ → съкращение. Всяко вещество прекъсва веригата на различно място.",
       "The classic preparation: the femur is held in a clamp, the dissected <i>sciatic nerve</i> rests on two platinum electrodes, and the Achilles tendon is tied by a thread to a writing lever over the kymograph. Stimulate the nerve and follow the whole chain — stimulus → nerve impulse → synapse → muscle action potential → Ca²⁺ → contraction. Each substance interrupts the chain at a different point."));
-    p.style.cssText = "margin:0 0 10px;color:var(--muted);max-width:80ch"; c.appendChild(p);
+    p.style.cssText = "margin:0 0 6px;color:var(--muted);max-width:80ch"; c.appendChild(p);
+    const lead = el("p", "small", cfg.lead); lead.style.cssText = "margin:0 0 10px;max-width:80ch"; c.appendChild(lead);
 
     const w3 = el("div"); w3.id = "frog3d_" + Math.random().toString(36).slice(2, 7);
     w3.style.cssText = "position:relative;width:100%;height:440px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at center,#20232b,#111318)";
@@ -49,13 +69,13 @@
 
     /* --- управление --- */
     const row = (lab) => { const d = el("div"); d.style.marginTop = "10px"; if (lab) { const h = el("div", "small", lab); h.style.cssText = "color:var(--muted);margin-bottom:4px"; d.appendChild(h); } c.appendChild(d); return d; };
-    const p0 = M.params0(); const P = Object.assign({}, p0); let S = M.init(P);
+    const p0 = M.params0(); const P = Object.assign({}, p0); if (cfg.f) P.f = cfg.f; let S = M.init(P);
     const sSite = row(EN("Къде дразним", "Where we stimulate")); const tgS = el("div", "toggle"); sSite.appendChild(tgS);
     SITES.forEach(([k, lab, hint], i) => { const b = el("button", "b" + (i ? "" : " primary"), lab); b.title = hint;
       b.onclick = () => { P.site = i; S = M.init(P); tgS.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === i)); upd(); }; tgS.appendChild(b); });
     const sDrug = row(EN("Разтвор или вещество", "Solution or drug")); const tgD = el("div", "toggle"); sDrug.appendChild(tgD);
-    DRUGS.forEach(([k, lab, hint], i) => { const b = el("button", "b" + (i ? "" : " primary"), lab); b.title = hint;
-      b.onclick = () => { P.drug = i; S = M.init(P); tgD.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === i)); upd(); }; tgD.appendChild(b); });
+    list.forEach(([k, lab, hint], i) => { const b = el("button", "b" + (i ? "" : " primary"), lab); b.title = hint;
+      b.onclick = () => { P.drug = M.DRUG[k]; S = M.init(P); tgD.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === i)); upd(); }; tgD.appendChild(b); });
 
     const ctr = row();
     const slV = window.slider(ctr, { label: EN("Сила на стимула", "Stimulus strength"), min: 0, max: 3, step: 0.05, value: P.V, d: 2, unit: "V",
@@ -137,8 +157,8 @@
 
   function wrap(id) {
     const orig = VIEWS[id]; if (typeof orig !== "function" || orig.__frog) return;
-    const w = function (body) { const r = orig.call(this, body); try { card(body); } catch (e) { console.error("frogprep", e); } return r; };
+    const w = function (body) { const r = orig.call(this, body); try { card(body, id); } catch (e) { console.error("frogprep", e); } return r; };
     w.__frog = 1; VIEWS[id] = w;
   }
-  ["ap", "synapse"].forEach(wrap);
+  ["ap", "channels", "synapse", "skeletal"].forEach(wrap);
 })();
