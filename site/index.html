@@ -4018,6 +4018,31 @@ function stgXF(ctx,st,dt,ph){const G=ctx.G,sc=G.scene,X=ctx._xf||(ctx._xf={i:st.
       X.ov.style.opacity=(1-e).toFixed(3);X.ov.style.transform=rm?"":`scale(${(X.dir>0?1+0.45*e:1-0.22*e).toFixed(4)})`;X.ov.style.filter=`blur(${(e*6).toFixed(1)}px)`;if(k>=1){X.t=-1;X.ov.style.opacity="0"}}
     return}
   if(X.pend>0){X.pend-=dt;if(sig()!==X.sig){X.pend=0;X.t=0;X.ov.style.opacity="1";X.ov.style.transform="";X.ov.style.filter=""}}}
+/* предварително компилиране на шейдърите на скритите обекти (следващите етапи): по един на ≈130 ms, докато върви текущият етап.
+   Обектът се рисува с 1 триъгълник в буфер 4×4 px при същите светлини, среда и кодиране → програмата е готова, преди етапът да се покаже.
+   Без това първият кадър на всеки нов етап чака компилацията (стотици ms) и смяната „засича“. Изключва се с window.__noWarm=1. */
+function stgWarm(ctx,dt){const G=ctx.G,T=G.T||window.THREE,W=ctx._wm||(ctx._wm={t0:0,scan:0,q:[],seen:new Set(),n:0,L:[]});
+  if(!T||G.dead||window.__noWarm||W.n>160||G.ren.shadowMap.enabled)return;
+  const now=performance.now();if(!W.t0)W.t0=now+1200;if(now-W.t0<130)return;W.t0=now;const sc=G.scene,ren=G.ren;{const sp=G.cv.closest&&G.cv.closest("#tab_sim");if(sp&&sp.classList.contains("pz-pre"))return}   // истинско време: dt е ограничен до 0,05 s
+  if(!W.q.length){if(now<W.scan)return;W.scan=now+1500;W.L.length=0;const env=sc.environment?"e":"-",base=T.Object3D.prototype.onBeforeRender;
+    const walk=(o,vis,top)=>{const v=vis&&o.visible;if(o.isLight)W.L.push([o,top]);
+      else if(!v&&(o.isMesh||o.isPoints||o.isLine)&&o.material&&!Array.isArray(o.material)&&o.onBeforeRender===base){
+        const k=o.material.uuid+"|"+o.material.version+env+(o.isInstancedMesh?(o.instanceColor?"I":"i"):o.isSkinnedMesh?"s":o.isPoints?"p":o.isLine?"l":"m");
+        if(!W.seen.has(k)){W.seen.add(k);W.q.push([o,top])}}
+      const ch=o.children;for(let i=0;i<ch.length;i++)walk(ch[i],v,top)};
+    for(let i=0;i<sc.children.length;i++)walk(sc.children[i],true,sc.children[i]);
+    if(!W.q.length)return}
+  const it=W.q.shift(),o=it[0],top=it[1];let a=o;while(a&&a!==sc)a=a.parent;if(!a)return;   // междувременно махнат от сцената
+  if(!W.rt){W.rt=new T.WebGLRenderTarget(4,4);W.rt.texture.encoding=ren.outputEncoding;W.geo=new T.BufferGeometry();
+    const f=(n,k)=>W.geo.setAttribute(n,new T.BufferAttribute(new Float32Array(3*k),k));f("position",3);f("normal",3);f("uv",2);f("color",3);f("tangent",4)}
+  const shown=[],cam=G.cam,mask=cam.layers.mask,g0=o.geometry,fc=o.frustumCulled,lm=o.layers.mask,lmask=[];
+  try{for(a=o;a&&a!==sc;a=a.parent)if(!a.visible){a.visible=true;shown.push(a)}
+    for(let i=0;i<W.L.length;i++){const l=W.L[i][0];lmask.push(l.layers.mask);if(W.L[i][1]===l||W.L[i][1]===top)l.layers.enable(31);else l.layers.disable(31)}
+    o.geometry=W.geo;o.frustumCulled=false;o.layers.enable(31);cam.layers.set(31);
+    ren.setRenderTarget(W.rt);ren.render(sc,cam);W.n++}
+  catch(e){W.n=999;console.warn("stgWarm",e)}
+  finally{ren.setRenderTarget(null);cam.layers.mask=mask;o.geometry=g0;o.frustumCulled=fc;o.layers.mask=lm;
+    for(let i=0;i<lmask.length;i++)W.L[i][0].layers.mask=lmask[i];for(let i=0;i<shown.length;i++)shown[i].visible=false}}
 function stageViewer(parent,cfg,before){
   if(cfg.mechs){const m0=cfg.mechs[0];cfg.stages=m0.stages;cfg.center=m0.center;cfg.cycle=true}
   const card=document.createElement("div");card.className="card stage-card";card.style.padding="12px";
@@ -4069,7 +4094,7 @@ function stageViewer(parent,cfg,before){
   (ctx,dt)=>{st.t+=dt;if(window.__stgAdv){st.u=Math.min(1,st.u+window.__stgAdv);window.__stgAdv=0}
     if(st.play||st.once){const d=dur.get()*(cfg.stages[st.i].dm||1);if(st.u<1)st.u=Math.min(1,st.u+dt/d);else if(st.once){st.once=0}else{st.hold+=dt;if(st.hold>0.8){go(st.i+1)}}}
     if(ctx.ready)stgXF(ctx,st,dt,0);
-    if(ctx.ready){if(cfg.foc){const fk=(st.mech||"")+":"+st.i;if(ctx._fk!==fk){ctx._fk=fk;const F=(st.mech&&cfg.foc[st.mech])||cfg.foc,f=F[st.i];if(f)ctx.G.flyTo(f[0],f[1],f[2],f[3],f[4]!=null?f[4]:(cfg.cam.th||0.3),f[5]!=null?f[5]:(cfg.cam.phi||1.2))}}cfg.update(ctx,st.i,st.u,dt,st.t);ctx.G.render(cfg.labels?cfg.labels(ctx,st.i,st.u):[]);stgXF(ctx,st,dt,1)}else ctx.G.render();
+    if(ctx.ready){if(cfg.foc){const fk=(st.mech||"")+":"+st.i;if(ctx._fk!==fk){ctx._fk=fk;const F=(st.mech&&cfg.foc[st.mech])||cfg.foc,f=F[st.i];if(f)ctx.G.flyTo(f[0],f[1],f[2],f[3],f[4]!=null?f[4]:(cfg.cam.th||0.3),f[5]!=null?f[5]:(cfg.cam.phi||1.2))}}cfg.update(ctx,st.i,st.u,dt,st.t);ctx.G.render(cfg.labels?cfg.labels(ctx,st.i,st.u):[]);stgXF(ctx,st,dt,1);stgWarm(ctx,dt)}else ctx.G.render();
     if(cfg.stats&&ctx.ready&&(cnt++%8===0))q("st").innerHTML=statsHTML(cfg.stats(ctx,st.i,st.u))});
   (window.__cleanups=window.__cleanups||[]).push(stop);(window.__stg=window.__stg||{})[cfg.id]={st,go:i=>{st.play=0;st.once=1;go(i);setB()},mech:setMech};
   return {st,go,card}}
