@@ -18,7 +18,7 @@
   const COL = {
     heat: 0xe8590c, warm: 0xe03131, cold: 0x1c7ed6, vap: 0xa5d8ff, sweat: 0x74c0fc, rbc: 0xc92a2a, art: 0xc2566b, vein: 0x3b5bdb,
     na: 0xf76707, ach: 0xcc5de8, gland: 0xd0788a, il1: 0x9c36b5, cox: 0xd6336c, pge: 0xf783ac, ep3: 0x4c6ef5, asp: 0x495057,
-    fib: 0xa61e4d, atp: 0x9386ba, h: 0xe03131, ucp: 0xe8590c, fat: 0xff8a65, mito: 0x7a2e2e, setm: 0xdee2e6, nerve: 0xadb5bd,
+    fib: 0xa61e4d, atp: 0x9386ba, h: 0xe03131, ucp: 0xd9480f, fat: 0xff8a65, mito: 0x7a2e2e, setm: 0xdee2e6, nerve: 0xadb5bd,
     mac: 0x8c6f82, neur: 0xb48a9b, hyp: 0xc2566b
   };
   const hx = c => "#" + c.toString(16).padStart(6, "0");
@@ -43,8 +43,8 @@
       "<b>Преоптичната област</b> съдържа топлочувствителни неврони, чиято честота расте с температурата на кръвта. Хипоталамусът сравнява ядрото със <b>зададената точка</b>: над нея включва вазодилатация и потене, под нея — вазоконстрикция и треперене.",
       "The <b>preoptic area</b> holds warm-sensitive neurons whose firing rises with blood temperature. The hypothalamus compares the core with the <b>set point</b>: above it, vasodilation and sweating; below it, vasoconstriction and shivering."],
     ["Студ: треперене и кафява мазнина", "Cold: shivering and brown fat", "Треперене", "Shivering", "5",
-      "Хипоталамусът отчита и студа от кожата. При <b>треперене</b> двигателните единици се съкращават по различно време. Няма външна работа и цялата енергия става топлина. В митохондриите на <b>кафявата мазнина</b> H⁺ се връщат в матрикса през <b>UCP1</b>, заобикалят ATP-синтазата и отделят топлина.",
-      "The hypothalamus also senses cooling of the skin. During <b>shivering</b>, motor units contract at different times. No external work is done, so all the energy becomes heat. In <b>brown fat</b> mitochondria, H⁺ return to the matrix through <b>UCP1</b>, bypassing ATP synthase and releasing heat."],
+      "Охлаждането на кожата усилва сигнала за студ от хипоталамуса. При <b>треперене</b> двигателните единици се съкращават по различно време. Без външна работа цялата енергия става топлина. Топлопродукцията може да нарасне 4–5 пъти. В митохондриите на <b>кафявата мазнина</b> H⁺ се връщат в матрикса през <b>UCP1</b>, заобикалят ATP-синтазата и отделят топлина.",
+      "Skin cooling increases the cold signal from the hypothalamus. During <b>shivering</b>, motor units contract at different times. With no external work, all the energy becomes heat. Heat production can rise four to fivefold. In <b>brown fat</b> mitochondria, H⁺ return to the matrix through <b>UCP1</b>, bypassing ATP synthase and releasing heat."],
     ["Треска от втрисането до кризата", "Fever from chills to crisis", "Треска", "Fever", "6",
       "IL-1 активира COX-2 в ендотела. <b>PGE₂</b> се свързва с EP3 на преоптичния неврон и Tset расте. Под Tset съдовете се свиват и мускулите треперят. На платото Tc ≈ Tset. <b>Антипиретикът</b> блокира COX-2, Tset спада и започва потене. Грешката отчита и температурата на кожата.",
       "IL-1 activates endothelial COX-2. <b>PGE₂</b> binds to EP3 on the preoptic neuron and raises Tset. Below Tset, vessels narrow and muscles shiver. At the plateau Tc ≈ Tset. An <b>antipyretic</b> blocks COX-2, Tset falls and sweating starts. Error includes skin temperature."],
@@ -89,7 +89,7 @@
     art: L("артериола", "arteriole"), ava: L("AV анастомоза", "AV anastomosis"), vp: L("венозен плексус", "venous plexus"), epi: L("епидермис", "epidermis"),
     gl: L("потна жлеза", "sweat gland"), duct: L("канал", "duct"), vap: L("пара", "vapour"), poa: L("преоптична област", "preoptic area"),
     neu: L("неврон", "neuron"), set: L("зададена точка", "set point"), hypo: L("Хипоталамус", "Hypothalamus"),
-    skinInput: L("С кожа", "With skin"), max: L("максимум", "maximum"), matrix: L("матрикс", "matrix"),
+    max: L("максимум", "maximum"), matrix: L("матрикс", "matrix"),
     normal: L("Комфорт", "Comfort"), chills: L("Втрисане", "Chills"), plateau: L("Плато", "Plateau"),
     crisis: L("Криза", "Crisis"), hyper: L("Хипертермия", "Hyperthermia"), cold: L("Студ", "Cold"),
     heat: L("Затопляне", "Warming"), cool: L("Охлаждане", "Cooling"), steady: L("Равновесие", "Equilibrium"),
@@ -672,10 +672,11 @@
     side.rotateZ(-Math.PI / 2); side.translate(3.725, 0, 0);
     const cap = new T.CircleGeometry(0.198, lo ? 16 : 32);
     cap.rotateY(Math.PI / 2); cap.translate(7.45, 0, 0);
-    const ends = tissue(0xa34c5c), nerve = tissue(0x8796b0), branches = [], paths = [];
+    const ends = tissue(0xa34c5c), nerve = tissue(0x8796b0), branches = [];
     const root = [[-3.48, 2.34, 0], [-4.22, 1.88, 0], [-4.32, 1.34, 0]];
     const tube = (pts, radius) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), 16, radius, 6);
     branches.push(tube(root, 0.065));
+    m.input = mkPath(T, root, 16); m.drive = 0;
     const order = [2, 4, 0, 5, 1, 3];
     for (let k = 0; k < order.length; k++) {
       const y = (2.5 - order[k]) * 0.425, x = -3.18 + 0.08 * Math.sin(k * 4);
@@ -683,24 +684,22 @@
       mat.emissive.copy(lin(T, 0xff542b));
       f.add(new T.Mesh(side, mat), new T.Mesh(cap, ends));
       f.position.set(x, y, -0.55); f.rotation.y = -0.15; m.bundle.add(f);
-      m.fibres.push({ f, mat, y });
       const arm = [root[2], [-4.14 + 0.06 * k, y + 0.38, 0], [-3.7, y, -0.18], [x + 0.23, y, -0.38]];
       branches.push(tube(arm, 0.035), sph(T, 0.088, x + 0.23, y, -0.38));
-      paths.push(mkPath(T, root.concat(arm.slice(1)), 30));
+      m.fibres.push({ f, mat, y, path: mkPath(T, arm, 16) });
     }
     m.bundle.add(new T.Mesh(merge(T, branches), nerve));
     const solid = color => new T.MeshBasicMaterial({ color: lin(T, color), toneMapped: false });
     const bead = new T.SphereGeometry(1, lo ? 8 : 12, lo ? 6 : 9);
     const wave = [];
-    for (let i = 0; i <= 16; i++) wave.push([0.059 * Math.sin(i * Math.PI / 8), i / 16, 0]);
+    for (let i = 0; i <= 16; i++) wave.push([0.048 * Math.sin(i * Math.PI / 8), i / 16, 0]);
     const heat = solid(COL.heat);
     ctx.mp = {
-      signal: pool(T, m.bundle, bead, solid(COL.sweat), 18),
-      heat: pool(T, m.bundle, tube(wave, 0.032), heat, 9),
-      tips: pool(T, m.bundle, new T.ConeGeometry(0.105, 0.19, 10), heat, 9),
+      signal: pool(T, m.bundle, bead, solid(COL.sweat), 10),
+      heat: pool(T, m.bundle, tube(wave, 0.041), heat, 12),
+      tips: pool(T, m.bundle, new T.ConeGeometry(0.105, 0.19, 10), heat, 12),
       h: pool(T, m.membrane, bead, tissue(COL.h), lo ? 8 : 12)
     };
-    m.signal = stream(ctx.mp.signal, paths, 18, { size: 0.091, fade: 0.06 });
     buildBrownFat(ctx, T, tissue);
     buildUCP(ctx, T, tissue);
   }
@@ -708,17 +707,17 @@
   function buildBrownFat(ctx, T, tissue) {
     const g = ctx.musc.cell, lo = ctx.low, real = ctx.real;
     // --- кафява мастна клетка: многокапкова, централно ядро, много митохондрии ---
-    const CC = new T.Vector3(0, 0, 0), RC = 1.0;
-    const mem = new T.Mesh(lumpy(T, RC, CC.x, CC.y, CC.z, 9, 1, 0.95, 1, 0.03), physMat(T, 0x8a4a44, { roughness: 0.3, transparent: true, opacity: 0.42, depthWrite: false, clearcoat: real ? 0.6 : 0 }, real)); mem.renderOrder = 5; g.add(mem);
-    const nuc = new T.Mesh(lumpy(T, 0.27, CC.x + 0.15, CC.y - 0.05, CC.z - 0.05, 10, 1, 0.9, 1, 0.05), physMat(T, 0x6b5560, { roughness: 0.5 }, real)); g.add(nuc);
+    const centre = new T.Vector3(0.15, -0.05, -0.05);
+    const mem = new T.Mesh(lumpy(T, 1, 0, 0, 0, 9, 1, 0.95, 1, 0.03), physMat(T, 0x8a4a44, { roughness: 0.3, transparent: true, opacity: 0.42, depthWrite: false, clearcoat: real ? 0.6 : 0 }, real)); mem.renderOrder = 5; g.add(mem);
+    const nuc = new T.Mesh(lumpy(T, 0.27, centre.x, centre.y, centre.z, 10, 1, 0.9, 1, 0.05), physMat(T, 0x6b5560, { roughness: 0.5 }, real)); g.add(nuc);
     const Rl = RNG(91), nL = lo ? 14 : 22, fat = new T.InstancedMesh(new T.SphereGeometry(1, lo ? 10 : 16, lo ? 8 : 12), physMat(T, COL.fat, { roughness: 0.18, clearcoat: real ? 0.8 : 0, emissive: lin(T, 0x3a1206), emissiveIntensity: 0.2 }, real), nL);
-    let kL = 0; for (let tries = 0; tries < 400 && kL < nL; tries++) { const r = 0.09 + Rl() * 0.14, d = Math.cbrt(Rl()) * (RC - r - 0.08), u = Rl() * 2 - 1, a = Rl() * 6.283, s = Math.sqrt(1 - u * u);
-      _v[0].set(CC.x + d * s * Math.cos(a), CC.y + d * u, CC.z + d * s * Math.sin(a)); if (_v[0].distanceTo(nuc.position.set(CC.x + 0.15, CC.y - 0.05, CC.z - 0.05)) < 0.27 + r) continue;
+    let kL = 0; for (let tries = 0; tries < 400 && kL < nL; tries++) { const r = 0.09 + Rl() * 0.14, d = Math.cbrt(Rl()) * (0.92 - r), u = Rl() * 2 - 1, a = Rl() * 6.283, s = Math.sqrt(1 - u * u);
+      _v[0].set(d * s * Math.cos(a), d * u, d * s * Math.sin(a)); if (_v[0].distanceTo(centre) < 0.27 + r) continue;
       _v.s.set(r, r, r); _m[0].compose(_v[0], _q[5], _v.s); fat.setMatrixAt(kL++, _m[0]); }
-    nuc.position.set(0, 0, 0); fat.count = kL; g.add(fat);
+    fat.count = kL; g.add(fat);
     const mg = new T.SphereGeometry(1, lo ? 7 : 10, lo ? 5 : 8); mg.scale(0.13, 0.055, 0.055);
     const mm = physMat(T, COL.mito, { roughness: 0.45, emissive: lin(T, COL.heat), emissiveIntensity: 0 }, real), nM = lo ? 45 : 75, mi = new T.InstancedMesh(mg, mm, nM);
-    for (let k = 0; k < nM; k++) { const d = 0.35 + Rl() * 0.55, u = Rl() * 2 - 1, a = Rl() * 6.283, s = Math.sqrt(1 - u * u); _v[0].set(CC.x + d * s * Math.cos(a), CC.y + d * u, CC.z + d * s * Math.sin(a));
+    for (let k = 0; k < nM; k++) { const d = 0.35 + Rl() * 0.55, u = Rl() * 2 - 1, a = Rl() * 6.283, s = Math.sqrt(1 - u * u); _v[0].set(d * s * Math.cos(a), d * u, d * s * Math.sin(a));
       _v.e.set(Rl() * 6, Rl() * 6, Rl() * 6); _q[0].setFromEuler(_v.e); _v.s.set(1, 1, 1); _m[0].compose(_v[0], _q[0], _v.s); mi.setMatrixAt(k, _m[0]); }
     g.add(mi); ctx.musc.mito = mm;
     const glow = ctx.musc.glow = glowMat(T, COL.heat, 0.1);
@@ -773,29 +772,38 @@
     const nst = S.nst > 0 ? clamp(S.nst / (S.p.nst * S.p.M0), 0, 1) : 0;
     // Фазите са забавени за наблюдение. Броят влакна е схематичен.
     const active = Math.ceil(tr * m.fibres.length);
-    m.phase += dt * (5 + 14 * tr);
+    // Сигналът за студ може да предхожда треперенето. По клоновете има
+    // импулси само към активни влакна, преди съответното съкращение.
+    const cold = clamp(-S.err, 0, 1.2), signals = Math.ceil(3 * cold);
+    m.drive = (m.drive + dt * (0.6 + cold)) % 1;
+    for (let j = 0; j < signals; j++) {
+      put(pools.signal, pathAt(m.input, (m.drive + j / signals) % 1, _v[0]), 0.094);
+    }
+    m.phase = (m.phase + dt * (5 + 14 * tr)) % (2 * Math.PI);
     for (let k = 0; k < m.fibres.length; k++) {
-      const unit = m.fibres[k], wave = Math.sin(m.phase + k * 2.4);
+      const unit = m.fibres[k], angle = m.phase + k * 2.4, wave = Math.sin(angle);
+      if (k < active) put(pools.signal, pathAt(unit.path, (angle / (2 * Math.PI) + 0.75) % 1, _v[0]), 0.084);
       const pulse = k < active ? Math.sqrt(tr) * (0.5 + wave * 0.5) : 0;
       const length = 1 - 0.15 * pulse, radius = 1 / Math.sqrt(length);
       unit.f.scale.set(length, radius, radius);
       unit.f.position.y = unit.y + 0.027 * pulse;
       unit.mat.emissiveIntensity = k < active ? 0.17 + 0.47 * pulse : 0;
     }
-    const cold = clamp(-S.err, 0, 1.2);
-    runS(m.signal, Math.ceil(15 * cold), 0.22 + 0.72 * cold, dt, t);
-    // Топлинен поток нагоре. Дължината на вълните следва мощността на треперенето.
-    for (let j = 0; j < pools.heat.max && tr > 0; j++) {
-      const len = tr * (0.73 + 0.08 * Math.sin(t * 6 + j)), pos = _v[0].set(-2.82 + 0.82 * j, 1.23, 0);
+
+    // Две струи на активна единица. Сумарната им дължина е пропорционална на shiv.
+    const jets = 2 * active;
+    for (let j = 0; j < jets; j++) {
+      const len = tr * pools.heat.max / jets * (0.73 + 0.09 * Math.sin(t * 6 + j * Math.PI));
+      const pos = _v[0].set(-3.14 + 6.53 * (j + 0.5) / jets, 1.27, 0.22);
       _m[0].makeScale(1, len, 1).setPosition(pos);
       pools.heat.m.setMatrixAt(pools.heat.k++, _m[0]);
-      pos.y += len + 0.09; put(pools.tips, pos, 1);
+      pos.y += len + 0.085; put(pools.tips, pos, Math.min(1, len * 6));
     }
     m.mito.emissiveIntensity = 0.55 * nst; m.glow.opacity = 0.22 * nst;
-    m.ucp.emissiveIntensity = 0.55 * nst;
+    m.ucp.emissiveIntensity = 0.36 * nst;
     const gap = nst ? 0.12 + 0.06 * nst : 0;
     m.halves[0].position.x = 0.55 - 0.26 - gap; m.halves[1].position.x = 0.55 + 0.26 + gap;
-    const count = Math.ceil(pools.h.max * nst);
+    const count = nst ? Math.max(1, Math.round(pools.h.max * nst)) : 0;
     m.transit = (m.transit + dt * nst * 1.25) % 1;
     for (let k = 0; k < count; k++) {
       const u = (m.transit + k / count) % 1, bend = 2 * u - 1;
@@ -926,8 +934,8 @@
       const sx = span * unit / 10, sy = h * unit / 10;
       m.bundle.scale.set(sx, sy, Math.min(sx, sy)); m.bundle.position.y = sy;
       m.cell.scale.setScalar(Math.min(1.32 * sx, 1.22 * sy));
-      m.cell.position.set(-3.1 * sx, -2.85 * sy, 0);
-      m.membrane.scale.set(sx, sy, Math.min(sx, sy)); m.membrane.position.y = -2.85 * sy;
+      m.cell.position.set(-3.1 * sx, -2.74 * sy, 0);
+      m.membrane.scale.set(sx, sy, Math.min(sx, sy)); m.membrane.position.y = -2.74 * sy;
       return;
     }
     const fever = i === 5;
@@ -965,18 +973,17 @@
     const write = ctx.write, mid = w / 2, span = ctx.span, font = w < 520 ? 12 : 15;
     const cold = S.err < 0 ? ice : muted, hot = S.shiv ? coral : muted;
     const full = S.shiv > 0 && S.shiv >= S.p.shmax;
-    write(TT(LB.hypo), mid + 17, 27, font + 2, ink, w - 218);
     // Положителната посока тук е към студ. В derived err има обратен знак и кожна поправка.
-    write("Tset − Tc  " + signed(S.Tset - S.Tc, 2) + " °C", mid - span * 0.24, h * 0.133, font, ink, span * 0.47);
-    write(TT(LB.skinInput) + "  " + signed(-S.err, 2) + " °C", mid + span * 0.24, h * 0.133, font, cold, span * 0.47);
+    write("Tset − Tc  " + signed(S.Tset - S.Tc, 2) + " °C", mid + span * 0.26, h * 0.133, font, ink, span * 0.44);
+    write(TT(LB.hypo) + "  " + signed(-S.err, 2) + " °C", mid - span * 0.235, h * 0.133, font, cold, span * 0.51);
     write(TT(LB.shiv) + "  " + fx(S.shiv, 0) + " W" + (full ? " · " + TT(LB.max) : ""),
       mid, h * 0.576, font + 3, hot, span);
     const left = mid - span * 0.31, channel = mid + span * 0.055, right = mid + span * 0.31;
-    write(TT(LB.nst), left, h * 0.94, font, ink, span * 0.36);
-    write(fx(S.nst, 1) + " W", left, h * 0.98, font + 2, S.nst ? coral : muted, span * 0.32);
-    write("H⁺  " + (S.nst ? "↓" : "×") + "  UCP1", channel, h * 0.652, font + 1, S.nst ? coral : muted, span * 0.28);
-    write(TT(LR.atp[1]), right, h * 0.652, font, muted, span * 0.22);
-    write(TT(LB.matrix), channel, h * 0.95, font, muted, span * 0.27);
+    write(TT(LB.nst), left, h * 0.929, font, ink, span * 0.36);
+    write(fx(S.nst, 1) + " W", left, h * 0.969, font + 2, S.nst ? coral : muted, span * 0.32);
+    write("H⁺  " + (S.nst ? "↓" : "×") + "  UCP1", channel, h * 0.644, font + 1, S.nst ? coral : muted, span * 0.28);
+    write(TT(LR.atp[1]), right, h * 0.644, font, muted, span * 0.22);
+    write(TT(LB.matrix), channel, h * 0.94, font, muted, span * 0.27);
   }
 
   function drawFever(ctx, S, w, h) {
