@@ -369,7 +369,7 @@ const raw=Uint8Array.from(atob('nhIAADXsxzNt/TXsxzNt/QAAoA93+Hk94AZ3+Hk94AYAAKAP
 const count=new Uint32Array(raw,0,1)[0],poses=new Int16Array(raw,4,8*count);
 const head=new T.BufferGeometry(),skin=tissue(0xffffff),base=new Float32Array(count*3);
 const coords=new Float32Array(count*2),delta=new Float32Array(count*3),colors=new Float32Array(count*3);
-const skinTone=new T.Color(0xb98c79),lipTone=new T.Color(0x995956);
+const skinTone=new T.Color(0xb87865),lipTone=new T.Color(0x994e51);
 for(let i=0;i<count;i++){
  const j=8*i;
  for(let a=0;a<3;a++){
@@ -378,6 +378,10 @@ for(let i=0;i<count;i++){
  const x=base[3*i],y=base[3*i+1],z=base[3*i+2];
  coords[2*i]=.5+x*.164;coords[2*i+1]=.5+y*.16;
  const lip=poses[j+6]/4000,shade=poses[j+7]/4000;
+ // Subtle asymmetric volume and vermilion furrows. Both jaw poses retain the same landmarks.
+ const fullness=.053*lip*bell(x/1.26);
+ base[3*i+2]+=fullness-.007*lip*sin(87*x+3*y);
+ base[3*i+1]+=.024*sin(1.6*x)*lip;
  const ao=(.83+.14*(1-lip))*(.985+.015*rand())*shade;
  const tone=skinTone.clone().lerp(lipTone,lip);
  tone.multiplyScalar(ao).toArray(colors,i*3);
@@ -386,11 +390,17 @@ const current=new T.BufferAttribute(base.slice(),3);
 head.setAttribute('position',current);
 head.setAttribute('color',new T.BufferAttribute(colors,3));head.setAttribute('uv',new T.BufferAttribute(coords,2));
 head.setIndex(new T.BufferAttribute(new Uint16Array(raw,4+count*16),1));
-skin.vertexColors=true;skin.specular.setHex(0x171112);skin.shininess=19;skin.bumpScale=.001;
+skin.vertexColors=true;skin.specular.setHex(0x171112);skin.shininess=38;skin.bumpScale=.0003;
 skin.onBeforeCompile=shader=>{
  shader.vertexShader='varying vec3 localPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalPos=position;');
  shader.fragmentShader='varying vec3 localPos;\n'+shader.fragmentShader.replace('#include <fog_fragment>',`
  #include <fog_fragment>
+ vec2 cheek=localPos.xy;
+ float fine=fract(sin(dot(floor(cheek*282.),vec2(12.987,78.233)))*1426.);
+ float lip=clamp((vColor.g-vColor.b-.025)*-23.,0.,1.);
+ float groove=sin(94.*cheek.x+sin(28.*cheek.x)+cheek.y*8.);
+ gl_FragColor.rgb*=.976+.049*fine+.015*groove*lip;
+ gl_FragColor.rgb+=vec3(.044,.023,.023)*lip*max(0.,groove)*max(0.,normal.y);
  vec2 radial=(localPos.xy-vec2(0.,.26))/vec2(4.09,3.62);
  float fade=smoothstep(.55,1.0,length(radial));
  gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.0706,.0353,.0627),fade);`);
@@ -514,7 +524,7 @@ tract.traverse(obj=>{
 // Keep the exterior serosal layer softly lit.
 stomach.material.map=plexus;stomach.material.shininess=26;stomach.material.specular.setHex(0x322627);
 stomach.material.color.setHex(0xa16d68);
-const lamp=new T.DirectionalLight(0xfff6f3,1.05);lamp.position.set(-2,3,4);tract.add(lamp);
+const lamp=new T.DirectionalLight(0xfff6f3,1.05);lamp.position.set(-3.2,2.4,3.8);tract.add(lamp);
 const copy=[
  ['Digestive system','Inside<br>digestion',''],
  ['Oral cavity','Swallowing','The tongue pushes the bolus into the pharynx.'],
@@ -652,7 +662,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -746,7 +756,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The

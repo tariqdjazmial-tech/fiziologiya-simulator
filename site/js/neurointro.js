@@ -1,5 +1,5 @@
 /* ===== Въведение „Нервна система“ =====
-   1) поглед отгоре: лекар на бюро разглежда ЕКГ ленти;
+   1) лекарят разглежда ЕКГ лента на бюрото, гледан в три четвърти;
    2) при скрол камерата влиза в главата: за кратко се вижда мозъкът, после невронна мрежа, в която сигналът минава от неврон на неврон;
    3) при следващ скрол — зареждащ екран „PhysioNova“ и началната страница.
    Модели: мозък — „Brain AS.stl“, Agnieszka Starostecka, CC BY 4.0 (Wikimedia Commons), опростен в m/brain.txt;
@@ -81,6 +81,19 @@ const css=`
   #hxo .snd .t{display:none}
   #hxo .brandx{top:calc(50% - 15vh - 10px)}#hxo .load{top:calc(50% + 15vh + 22px)}#hxo.ecg .hint{bottom:calc(max(26px,env(safe-area-inset-bottom,0px)) + 100px)}
 }
+#hxo .cr{color:#c3becb;max-width:min(48vw,560px);text-shadow:0 1px 5px #090a16}
+#hxo .side span{color:#e4e6ed}
+#hxo .side b{font-family:Piazzolla,Georgia,serif;font-weight:600;line-height:1.07}
+#hxo:not(.ecg) .vig{background:linear-gradient(90deg,rgba(8,9,20,.89),transparent 40%,transparent 60%,rgba(8,9,20,.85)),linear-gradient(0deg,#08091693,transparent 30%,transparent 80%,#08091684)}
+@media(max-aspect-ratio:1/1){
+ #hxo .side.r{display:none}
+ #hxo .side.l{top:max(66px,8%);max-width:90%;transform:none}
+ #hxo .side b{font-size:clamp(23px,6.1vw,32px)}
+ #hxo .side small{margin-bottom:6px}
+ #hxo .side span{margin-top:5px}
+ #hxo .cr{max-width:91vw;bottom:8px;top:auto;font-size:9px}
+ #hxo:not(.ecg) .vig{background:linear-gradient(#080919dc,transparent 40%,transparent 62%,#080916db)}
+}
 @media (prefers-reduced-motion:reduce){#hxo .hint span{animation:none}}
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
@@ -93,7 +106,7 @@ ov.innerHTML=`<canvas class="gl" aria-hidden="true"></canvas><div class="vig"></
  <button class="hint" type="button"><em>Scroll to look inside</em> <span>↓</span></button>
  <button class="snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9a4 4 0 0 1 0 6"/><path class="w2" d="M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="t">Tap to hear the neurons</span></button>
  <button class="skip" type="button">Skip</button>
- <div class="cr">Models: doctor — <a href="http://www.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a> base mesh, CC0<span class="crn"> · neuron — <a href="https://sketchfab.com/3d-models/22fa9afe14724d9bbcffcc1160d6c447" target="_blank" rel="noopener">thatdudeart</a>, CC BY 4.0</span><span class="crb"> · brain — <a href="https://commons.wikimedia.org/wiki/File:Brain_AS.stl" target="_blank" rel="noopener">Agnieszka Starostecka</a>, CC BY 4.0</span></div>`;
+ <div class="cr">Models: doctor — <a href="http://www.makehumancommunity.org/" target="_blank" rel="noopener">MakeHuman</a> base mesh, CC0 · Adapted <a href="https://casual-effects.com/data/" target="_blank" rel="noopener">LPS Head</a> © I-R Entertainment Ltd. · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a><span class="crn"> · neuron — <a href="https://sketchfab.com/3d-models/22fa9afe14724d9bbcffcc1160d6c447" target="_blank" rel="noopener">thatdudeart</a>, CC BY 4.0</span><span class="crb"> · brain — <a href="https://commons.wikimedia.org/wiki/File:Brain_AS.stl" target="_blank" rel="noopener">Agnieszka Starostecka</a>, CC BY 4.0</span></div>`;
 const $=s=>ov.querySelector(s);
 const HX=window.HXC;if(HX)HX.overlay(ov);
 
@@ -169,7 +182,7 @@ const getNeuron=()=>load(GLTF).then(waitG).then(()=>fetch("m/cell_neuron.txt")).
       return axon&&geos.length?{geos,axon}:null}).catch(e=>{console.warn(e);return null});
 const getMesh=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.text()}).then(decodeMesh).catch(()=>null);
 if(RM){noGL()}else{
-  load(THREE_URL).then(()=>Promise.all([Promise.resolve(null),getNeuron(),getMesh("m/doctor.txt")])).then(([b,n,d])=>{if(!ended&&phase==="pre")build(b,n,d)}).catch(e=>{console.error(e);noGL()});
+  Promise.all([load(THREE_URL),load("js/intro-portrait.js").catch(()=>null)]).then(()=>Promise.all([Promise.resolve(null),getNeuron(),getMesh("m/doctor.txt")])).then(([b,n,d])=>{if(!ended&&phase==="pre")build(b,n,d)}).catch(e=>{console.error(e);noGL()});
 }
 setTimeout(()=>{if(phase==="pre")noGL()},20000);
 
@@ -192,15 +205,15 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 function canvasTex(w,h,draw,rep,srgb=true){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.anisotropy=8;if(srgb)t.encoding=THREE.sRGBEncoding;return t}
 function noiseFill(g,w,h,base,amp){g.fillStyle=base;g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*amp;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0)}
 /* ЕКГ лента: тясна и дълга, розова милиметрова мрежа, едно или две отвеждания */
-function ecgStrip(seed,two){const W=2048,Hh=two?300:200;return canvasTex(W,Hh,(g,w,h)=>{g.fillStyle="#fff8f7";g.fillRect(0,0,w,h);const top=two?26:22,bot=8;
+function ecgStrip(seed,two){const W=2048,Hh=two?300:200;return canvasTex(W,Hh,(g,w,h)=>{g.fillStyle="#e1ccd5";g.fillRect(0,0,w,h);const top=two?26:22,bot=8;
   for(let x=0;x<w;x+=6){g.strokeStyle=x%30===0?"rgba(222,84,104,.6)":"rgba(238,150,164,.36)";g.lineWidth=x%30===0?1.2:.6;g.beginPath();g.moveTo(x+.5,top);g.lineTo(x+.5,h-bot);g.stroke()}
   for(let y=top;y<h-bot;y+=6){g.strokeStyle=(y-top)%30===0?"rgba(222,84,104,.6)":"rgba(238,150,164,.36)";g.lineWidth=(y-top)%30===0?1.2:.6;g.beginPath();g.moveTo(0,y+.5);g.lineTo(w,y+.5);g.stroke()}
   g.fillStyle="#3a3a40";g.font="600 14px system-ui,sans-serif";g.fillText("25 mm/s · 10 mm/mV · HR 7"+seed+" · "+(seed%2?"sinus rhythm":"PR 0.16 s · QRS 0.09 s"),12,16);
   const beat=(p,a)=>g1(p,.12,.022,.13)+g1(p,.205,.007,-.14)+g1(p,.23,.009,a)+g1(p,.255,.009,-.24)+g1(p,.5,.04,.3);
-  const lead=(y0,a,lab,c)=>{g.strokeStyle=c;g.lineWidth=2;g.lineJoin="round";g.beginPath();for(let x=0;x<w;x+=1.5){const t=x/150+seed*.21,p=(t%(.78+seed*.01))/(.78+seed*.01);g[x?"lineTo":"moveTo"](x,y0-beat(p,a)*52)}g.stroke();g.fillStyle=c;g.font="700 15px system-ui";g.fillText(lab,8,y0-50)};
+  const lead=(y0,a,lab,c)=>{g.strokeStyle=c;g.lineWidth=3.7;g.lineJoin="round";g.beginPath();for(let x=0;x<w;x+=1.5){const t=x/150+seed*.21,p=(t%(.78+seed*.01))/(.78+seed*.01);g[x?"lineTo":"moveTo"](x,y0-beat(p,a)*52)}g.stroke();g.fillStyle=c;g.font="700 15px system-ui";g.fillText(lab,8,y0-50)};
   if(two){lead(top+110,1,"II","#1d1d22");lead(top+232,.8,"V5","#C8102E")}else lead(top+118,1,["II","V1","V5","aVF"][seed%4],seed%3?"#1d1d22":"#C8102E")})}
 /* ===================================================================== */
-function build(brainG,neuronG,docG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
+function build(brainG,neuronG,docG){if(!docG||!window.PNPortrait){noGL();return}const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
   const cv=$("canvas.gl");
   R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(MOBILE?1.5:1.75,devicePixelRatio||1));
   R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.93;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
@@ -219,13 +232,13 @@ function build(brainG,neuronG,docG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z
     m.customProgramCacheKey=()=>"nrim"+pw;return m};
 
   /* ================= 1. кабинет ================= */
-  const S1=new T.Scene();S1.background=HX?HX.backdrop(T,{top:"#202226",bot:"#0d0e10",y:.3,r:.65,glow:"rgba(150,156,166,.26)"}):new T.Color(0x16171a);S1.environment=ENV;S1.fog=new T.Fog(0x16171a,3.2,6.5);
+  const S1=new T.Scene();S1.background=new T.Color(0x0c1020);S1.environment=ENV;S1.fog=new T.Fog(0x0c1020,3.2,6.5);
   const floorT=canvasTex(512,512,(g,w,h)=>{noiseFill(g,w,h,"#2a2b2f",18);for(let i=0;i<w;i+=128){g.fillStyle="rgba(0,0,0,.25)";g.fillRect(i,0,2,h)}},[6,6]);
   const floor=new T.Mesh(new T.PlaneGeometry(12,12),new T.MeshStandardMaterial({map:floorT,roughness:.85,envMapIntensity:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S1.add(floor);
   /* бюро от орех */
   const wood=canvasTex(1024,512,(g,w,h)=>{g.fillStyle="#4a2e1d";g.fillRect(0,0,w,h);for(let i=0;i<260;i++){const y=rnd(0,h),a=rnd(.03,.12);g.strokeStyle=`rgba(${rnd(20,40)|0},${rnd(10,22)|0},${rnd(6,14)|0},${a})`;g.lineWidth=rnd(.6,3);g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.006+i)*rnd(2,8));g.stroke()}
     for(let i=0;i<120;i++){const y=rnd(0,h);g.strokeStyle=`rgba(150,95,60,${rnd(.03,.08)})`;g.lineWidth=rnd(.5,1.5);g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.005+i*2)*5);g.stroke()}});
-  const deskM=new T.MeshPhysicalMaterial({map:wood,roughness:.42,clearcoat:.6,clearcoatRoughness:.25,envMapIntensity:.6});
+  const deskM=new T.MeshPhysicalMaterial({map:wood,roughness:.81,clearcoat:.08,clearcoatRoughness:.25,envMapIntensity:.6});
   const DY=.75;const desk=new T.Mesh(new T.BoxGeometry(1.7,.04,.9),deskM);desk.position.set(0,DY-.02,0);desk.castShadow=desk.receiveShadow=true;S1.add(desk);
   [[-.8,-.4],[.8,-.4],[-.8,.4],[.8,.4]].forEach(([x,z])=>{const l=new T.Mesh(new T.BoxGeometry(.05,DY-.04,.05),new T.MeshStandardMaterial({color:0x1d1e21,roughness:.5,metalness:.6}));l.position.set(x,(DY-.04)/2,z);l.castShadow=true;S1.add(l)});
   /* ЕКГ ленти: тесни и дълги, леко извити краища; една виси от ръба, една е в ръцете на лекаря */
@@ -241,13 +254,13 @@ function build(brainG,neuronG,docG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z
   {const L=.55,gm=new T.PlaneGeometry(.06,L,3,160);const P=gm.attributes.position;for(let i=0;i<P.count;i++){const py=P.getY(i)+L/2;const z0=.3,y=DY+.0012;let pz,pyy;if(py<z0){pz=-.12+py;pyy=y}else{const a=(py-z0);const ang=Math.min(Math.PI/2,a*9);pz=-.12+z0+Math.sin(ang)/9+Math.max(0,a-Math.PI/18)*0;pyy=y-(1-Math.cos(ang))/9-Math.max(0,a-Math.PI/18)}P.setXYZ(i,P.getX(i),pyy,pz)}
     gm.computeVertexNormals();const tx=ecgStrip(7,false);tx.rotation=Math.PI/2;tx.center.set(.5,.5);const m=new T.Mesh(gm,new T.MeshStandardMaterial({map:tx,roughness:.9,side:T.DoubleSide,envMapIntensity:.25}));m.position.set(-.62,0,.33);m.castShadow=true;S1.add(m)}
   /* лентата в ръцете: опъната между двете ръце, краищата падат към бюрото */
-  const held=(()=>{const L=.7,gm=new T.PlaneGeometry(L,.06,280,3);const P=gm.attributes.position;for(let i=0;i<P.count;i++){const px=P.getX(i),ax=Math.abs(px);let y;if(ax<.2)y=.0245-.0015*Math.cos(px/.2*Math.PI/2);else{const a=ax-.2;y=Math.max(.0025,.0245-a*.32-a*a*1.5)}P.setZ(i,y+.0006*Math.sin(px*30))}gm.computeVertexNormals();
-    const m=new T.Mesh(gm,new T.MeshStandardMaterial({map:ecgStrip(5,false),roughness:.9,side:T.DoubleSide,envMapIntensity:.25}));m.rotation.set(-Math.PI/2,0,.0);m.position.set(0,DY,.12);m.castShadow=true;m.receiveShadow=true;S1.add(m);return m})();
+  const held=(()=>{const L=.7,gm=new T.PlaneGeometry(L,.129,280,3);const P=gm.attributes.position;for(let i=0;i<P.count;i++){const px=P.getX(i),ax=Math.abs(px);let y;if(ax<.2)y=.01-.0015*Math.cos(px/.2*Math.PI/2);else{const a=ax-.2;y=Math.max(.0025,.01-a*.32-a*a*1.5)}P.setZ(i,y+.0006*Math.sin(px*30))}gm.computeVertexNormals();
+    const m=new T.Mesh(gm,new T.MeshStandardMaterial({map:ecgStrip(5,true),roughness:.9,side:T.DoubleSide,envMapIntensity:.25}));m.rotation.set(-Math.PI/2,0,.0);m.position.set(0,DY,.145);m.castShadow=true;m.receiveShadow=true;S1.add(m);return m})();
   /* химикалка, чаша кафе, стетоскоп, лампа, телефон */
   const pen=new T.Group();{const b=new T.Mesh(new T.CylinderGeometry(.0045,.0045,.14,16),new T.MeshPhysicalMaterial({color:0x1d1d22,roughness:.25,clearcoat:1}));pen.add(b);const tip=new T.Mesh(new T.ConeGeometry(.0045,.012,16),new T.MeshStandardMaterial({color:0xc0c4ca,metalness:1,roughness:.25}));tip.position.y=-.076;tip.rotation.x=Math.PI;pen.add(tip);
     const clip=new T.Mesh(new T.BoxGeometry(.002,.04,.003),tip.material);clip.position.set(.005,.045,0);pen.add(clip)}
   pen.rotation.set(Math.PI/2,0,.9);pen.position.set(.22,DY+.005,.02);pen.traverse(o=>{if(o.isMesh)o.castShadow=true});S1.add(pen);
-  const mug=new T.Group();{const pr=[[0,0],[.038,0],[.04,.004],[.042,.09],[.044,.095],[.039,.095],[.037,.01],[0,.01]].map(p=>new T.Vector2(p[0],p[1]));const cm=new T.MeshPhysicalMaterial({color:0xeeeeea,roughness:.3,clearcoat:.8});mug.add(new T.Mesh(new T.LatheGeometry(pr,48),cm));
+  const mug=new T.Group();{const pr=[[0,0],[.038,0],[.04,.004],[.042,.09],[.044,.095],[.039,.095],[.037,.01],[0,.01]].map(p=>new T.Vector2(p[0],p[1]));const cm=new T.MeshPhysicalMaterial({color:0xe0e0ec,roughness:.3,clearcoat:.8});mug.add(new T.Mesh(new T.LatheGeometry(pr,48),cm));
     const cof=new T.Mesh(new T.CircleGeometry(.037,40),new T.MeshPhysicalMaterial({color:0x2a160c,roughness:.08,clearcoat:1}));cof.rotation.x=-Math.PI/2;cof.position.y=.075;mug.add(cof);
     const h=new T.Mesh(new T.TorusGeometry(.022,.006,12,24,Math.PI),cm);h.position.set(.043,.05,0);h.rotation.z=-Math.PI/2;mug.add(h)}
   mug.position.set(.62,DY,-.28);mug.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S1.add(mug);
@@ -259,85 +272,78 @@ function build(brainG,neuronG,docG){const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z
   const lamp=new T.Group();{const lm=new T.MeshStandardMaterial({color:0x1b1c1f,metalness:.7,roughness:.35});const base=new T.Mesh(new T.CylinderGeometry(.07,.08,.02,32),lm);lamp.add(base);
     const arm=new T.Mesh(new T.CylinderGeometry(.008,.008,.42,12),lm);arm.position.set(.05,.2,0);arm.rotation.z=-.25;lamp.add(arm);const head=new T.Mesh(new T.ConeGeometry(.07,.12,32,1,true),lm);head.position.set(.16,.39,.04);head.rotation.z=1.0;head.material.side=T.DoubleSide;lamp.add(head)}
   lamp.position.set(-.72,DY,-.36);lamp.traverse(o=>{if(o.isMesh)o.castShadow=true});S1.add(lamp);
+  // Contact shadows under the paper and cuffs, independent of the shadow-map resolution.
+  const contact=canvasTex(128,128,(ctx,w,h)=>{
+    const g=ctx.createRadialGradient(64,64,2,64,64,64);
+    g.addColorStop(0,"#090818b8");g.addColorStop(1,"#09081800");
+    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  });
+  for(const sign of [-1,1]){
+    const shade=new T.Mesh(new T.PlaneGeometry(.155,.28),new T.MeshBasicMaterial({map:contact,transparent:true,depthWrite:false,opacity:.76}));
+    shade.rotation.set(-Math.PI/2,0,-sign*.57);shade.position.set(sign*.099,DY+.0108,.155);S1.add(shade);
+  }
 
   /* ---- лекарят: седнал, наведен над листа; построен от гладки форми ---- */
-  const coatT=canvasTex(256,256,(g,w,h)=>{noiseFill(g,w,h,"#eef0f2",14);g.globalAlpha=.07;for(let i=0;i<w;i+=3){g.fillStyle=i%6?"#000":"#fff";g.fillRect(i,0,1,h)}},[4,4]);
-  const coatB=canvasTex(256,256,(g,w,h)=>noiseFill(g,w,h,"#808080",60),[6,6],false);
-  const coatM=new T.MeshStandardMaterial({map:coatT,bumpMap:coatB,bumpScale:.0012,roughness:.86,envMapIntensity:.35});
-  const skinM=rim(new T.MeshPhysicalMaterial({color:0xc58b6e,roughness:.55,clearcoat:.15,envMapIntensity:.35,transparent:true}),0xffc8b0,.25);
-  const hairT=canvasTex(512,512,(g,w,h)=>{g.fillStyle="#1f160f";g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const x=rnd(0,w),y=rnd(0,h),l=rnd(18,60),a=rnd(-.35,.35)+Math.PI/2;g.strokeStyle=`rgba(${rnd(60,110)|0},${rnd(42,75)|0},${rnd(25,45)|0},${rnd(.15,.5)})`;g.lineWidth=rnd(.5,1.4);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l*.5+rnd(-6,6),y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}},[2,1]);
-  const hairM=new T.MeshStandardMaterial({map:hairT,roughness:.55,envMapIntensity:.5,transparent:true});
   const doc=new T.Group();S1.add(doc);
-  const ell=(r,sx,sy,sz,m,seg=48)=>{const me=new T.Mesh(new T.SphereGeometry(r,seg,Math.round(seg*.7)),m);me.scale.set(sx,sy,sz);me.castShadow=true;me.receiveShadow=true;return me};
   /* стол */
-  const chairM=new T.MeshStandardMaterial({color:0x22242a,roughness:.75,envMapIntensity:.25});
-  const back=new T.Mesh(new T.CylinderGeometry(.25,.25,.42,48,1,true,-1.0,2.0),chairM);back.material.side=T.DoubleSide;back.scale.set(1,1,.4);back.position.set(0,.86,.98);back.rotation.set(.12,0,0);back.castShadow=true;doc.add(back);
+  const chairM=new T.MeshStandardMaterial({color:0x060811,roughness:.83,envMapIntensity:.12});
+  const back=new T.Mesh(new T.SphereGeometry(.237,44,30),chairM);back.material.side=T.DoubleSide;back.scale.set(1,1.25,.25);back.position.set(0,.766,.96);back.rotation.set(.12,0,0);back.castShadow=true;doc.add(back);
   const seat=new T.Mesh(new T.BoxGeometry(.5,.07,.48),chairM);seat.position.set(0,.47,.78);seat.castShadow=true;seat.receiveShadow=true;doc.add(seat);
   const cpost=new T.Mesh(new T.CylinderGeometry(.025,.025,.42,16),new T.MeshStandardMaterial({color:0x2a2c31,metalness:.8,roughness:.3}));cpost.position.set(0,.22,.8);doc.add(cpost);
-  let headG,docMats=[],docAnim=null;
+  let headG,docAnim=null;
   if(docG&&docG.isBufferGeometry){/* базов човек на MakeHuman (CC0), поставен седнал и оцветен по области — design/tools/posehuman.py */
-    const dm=rim(new T.MeshPhysicalMaterial({vertexColors:true,roughness:.72,clearcoat:.12,clearcoatRoughness:.6,envMapIntensity:.35,transparent:true}),0xffffff,.18,3);docMats.push(dm);
-    const sk=docG.userData.skel;let body;
-    if(sk){dm.skinning=true;body=new T.SkinnedMesh(docG,dm);const bl=sk.map(()=>new T.Bone());sk.forEach((b,i)=>{const p=b.par>=0?sk[b.par].piv:[0,0,0];bl[i].position.set(b.piv[0]-p[0],b.piv[1]-p[1],b.piv[2]-p[2]);(b.par>=0?bl[b.par]:body).add(bl[i])});
-      body.rotation.y=Math.PI;body.position.set(0,.456,.75);doc.add(body);doc.updateMatrixWorld(true);body.bind(new T.Skeleton(bl));
-      const Q=sk.map(b=>new T.Quaternion(b.q[0],b.q[1],b.q[2],b.q[3])),I=new T.Quaternion(),tmp=new T.Quaternion(),ax=new T.Vector3(1,0,0),az=new T.Vector3(0,0,1),ay=new T.Vector3(0,1,0);
-      /* цикъл: ръката се вдига към главата, почесва, после се връща върху лентата */
-      docAnim=t=>{const P=8.5,c=t%P,up=c<1.1?sm(0,1.1,c):c<3.0?1:c<4.1?1-sm(3.0,4.1,c):0;const scr=c>1.0&&c<3.1?Math.sin((c-1)*18)*sm(1.0,1.3,c)*(1-sm(2.8,3.1,c)):0;
-        for(let i=2;i<6;i++)bl[i].quaternion.copy(I).slerp(Q[i],up);
-        bl[5].quaternion.multiply(tmp.setFromAxisAngle(ax,scr*.22));bl[4].quaternion.multiply(tmp.setFromAxisAngle(az,scr*.05));
-        bl[1].quaternion.setFromAxisAngle(az,-.12*up).multiply(tmp.setFromAxisAngle(ay,.06*Math.sin(t*.4)))}}
-    else{body=new T.Mesh(docG,dm);body.rotation.y=Math.PI;body.position.set(0,.456,.75);doc.add(body)}
-    body.castShadow=true;body.receiveShadow=true;
-    /* коса: кичури върху скалпа и 10 полупрозрачни слоя („черупки“), по-дълги към върха */
-    const GL_N=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.z),ph=acos(clamp(d.y,-1.,1.));return vn(vec3(th*150.,ph*7.,0.))*.65+vn(vec3(th*360.,ph*16.,5.))*.35;}`;
-    {const prev=dm.onBeforeCompile;dm.onBeforeCompile=sh=>{prev(sh);sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvOP=position;");
-      sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vOP;\n"+GL_N).replace("#include <color_fragment>","#include <color_fragment>\n{float hm=step(vColor.r,.04)*step(vColor.b*1.6,vColor.r);float n=strand(vOP);diffuseColor.rgb*=mix(1.,.45+1.1*n,hm);}")};dm.customProgramCacheKey=()=>"docskin"}
-    if(sk){const col=docG.attributes.color,ix=docG.index.array,hi=[];for(let t=0;t<ix.length;t+=3){let ok=1;for(let j=0;j<3;j++){const v=ix[t+j],r=col.getX(v),b=col.getZ(v);if(!(r<.045&&r>b*1.5)){ok=0;break}}if(ok)hi.push(ix[t],ix[t+1],ix[t+2])}
-      const hg=new T.BufferGeometry();["position","normal","skinIndex","skinWeight"].forEach(a=>hg.setAttribute(a,docG.attributes[a]));hg.setIndex(hi);
-      const NS=10;for(let l=1;l<=NS;l++){const L=l/NS;const hm=new T.MeshStandardMaterial({color:new T.Color(0x22160f).lerp(new T.Color(0x3a281b),L*.7).convertSRGBToLinear(),roughness:.55,metalness:0,skinning:true,envMapIntensity:.45});
-        hm.onBeforeCompile=sh=>{sh.uniforms.uOff={value:.00075*l};sh.uniforms.uL={value:L};hm.userData.sh=sh;
-          sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nuniform float uOff;varying vec3 vOP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvOP=position;transformed+=objectNormal*uOff;");
-          sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform float uL;varying vec3 vOP;\n"+GL_N).replace("#include <alphatest_fragment>","#include <alphatest_fragment>\n{float n=strand(vOP);if(n<uL*.62+.3)discard;diffuseColor.rgb*=.75+.55*n;}")};
-        hm.customProgramCacheKey=()=>"hairshell"+l;docMats.push(hm);
-        const shl=new T.SkinnedMesh(hg,hm);shl.rotation.y=Math.PI;shl.position.copy(body.position);shl.renderOrder=2;doc.add(shl);doc.updateMatrixWorld(true);shl.bind(body.skeleton,body.bindMatrix)}}
-    headG=new T.Group();headG.position.set(0,1.099,.395);headG.rotation.x=-.95;doc.add(headG);
-    /* яка на престилката и стетоскоп около врата */
-    const nk=V(0,.999,.549),ax=V(0,.07,-.088).normalize();const collar=new T.Mesh(new T.TorusGeometry(.068,.016,14,48),new T.MeshStandardMaterial({color:0xeef0f2,roughness:.85,envMapIntensity:.35}));collar.position.copy(nk).addScaledVector(ax,-.01);collar.quaternion.setFromUnitVectors(V(0,0,1),ax);collar.castShadow=true;doc.add(collar);docMats.push(collar.material);collar.material.transparent=true;
-    const tm=new T.MeshPhysicalMaterial({color:0x1b1d22,roughness:.32,clearcoat:.8,transparent:true});docMats.push(tm);
-    const cc=collar.position.clone().addScaledVector(ax,.02),e1=V(1,0,0),e2=V(0,0,0).crossVectors(e1,ax).normalize(),RR=.09,sp=[];
-    for(let k=0;k<=14;k++){const th=-1.75+3.5*k/14;sp.push(cc.clone().addScaledVector(e1,Math.sin(th)*RR).addScaledVector(e2,Math.cos(th)*RR))}
-    [-1,1].forEach(sg=>{const e=sp[sg<0?0:sp.length-1];const q1=e.clone().addScaledVector(e2,-.035).addScaledVector(ax,-.035).add(V(sg*.006,0,0)),q2=q1.clone().addScaledVector(e2,-.02).addScaledVector(ax,-.07);if(sg<0){sp.unshift(q1);sp.unshift(q2)}else{sp.push(q1);sp.push(q2)}});
-    const tube=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sp),140,.006,10,false),tm);tube.castShadow=true;doc.add(tube);
+    const portraits=window.PNPortrait;
+    portraits.tailor(T,docG,true);
+    const dm=new T.MeshStandardMaterial({vertexColors:true,roughness:.7,envMapIntensity:.22,skinning:!!docG.userData.skel});
+    dm.onBeforeCompile=sh=>{
+      sh.vertexShader="varying vec3 rest;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nrest=position;");
+      sh.fragmentShader="varying vec3 rest;\n"+sh.fragmentShader.replace("#include <color_fragment>",`
+       #include <color_fragment>
+       float fabric=mix(smoothstep(.35,.68,vColor.b),1.,smoothstep(.39,.46,rest.z))*(1.-smoothstep(.482,.49,rest.z));
+       float grain=fract(sin(dot(floor(rest*2740.),vec3(3.43,5.2,12.9)))*4412.);
+       float inset=(1.-smoothstep(.0,.004,abs(rest.x)-.27*(rest.y-.263)))*step(.15,rest.z);
+       vec3 twill=vec3(.399,.47,.609)*(.88+.17*grain+.043*sin(138.*rest.y+34.*rest.z));
+       twill*=.74+.26*smoothstep(.33,.51,rest.y+abs(rest.x)*.52);
+       twill*=1.-.27*exp(-abs(abs(rest.x)-.185-.055*(.46-rest.y))*520.)*step(.37,rest.y);
+       twill*=1.-.26*exp(-abs(rest.z-.478)*780.)*step(.12,abs(rest.x));
+       // Soft occlusion beneath the cuff and along the knuckles resting on the ECG.
+       float nail=smoothstep(.72,.90,vColor.r)*(1.-smoothstep(.48,.75,vColor.g));
+       vec3 hand=mix(vec3(.48,.206,.149),vec3(.66,.306,.24),nail);
+       hand*=.65+.35*smoothstep(.303,.328,rest.y);
+       hand*=.57+.43*smoothstep(.500,.540,rest.z);
+       vec3 skin=mix(diffuseColor.rgb,hand,smoothstep(.47,.49,rest.z));
+       diffuseColor.rgb=mix(skin*vec3(.89,.76,.83)*(.925+.15*grain),mix(twill,vec3(.022,.048,.098),inset),fabric);`);
+    };
+    const sk=docG.userData.skel,body=sk?new T.SkinnedMesh(docG,dm):new T.Mesh(docG,dm);
+    body.rotation.y=Math.PI;body.position.set(0,.456,.75);doc.add(body);
+    body.castShadow=body.receiveShadow=true;
+    let neck=body,wrist=null;
+    if(sk){
+      const bl=sk.map(()=>new T.Bone());
+      sk.forEach((b,i)=>{const p=b.par>=0?sk[b.par].piv:[0,0,0];bl[i].position.set(b.piv[0]-p[0],b.piv[1]-p[1],b.piv[2]-p[2]);(b.par>=0?bl[b.par]:body).add(bl[i])});
+      doc.updateMatrixWorld(true);body.bind(new T.Skeleton(bl));neck=bl[1];wrist=bl[5];
+    }
+    const anchor=new T.Group();neck.add(anchor);
+    anchor.position.set(0,.603,.329);
+    if(sk)anchor.position.sub(V(...sk[1].piv));
+    anchor.rotation.x=.735;
+    headG=anchor;
+    {
+      const face=portraits.create(T,"doctor");face.scale.set(.097,.097,.097);
+      face.position.set(0,-.791,-.046);anchor.add(face);
+      docAnim=t=>{
+        face.userData.clock.value=t;
+        if(wrist){
+          const trace=.5-.5*Math.cos(t*1.27);
+          wrist.rotation.y=.086*trace-.015;
+          wrist.rotation.x=-.016*Math.sin(t*1.27)**2;
+        }
+        neck.rotation.set(.019*Math.sin(1.48*t),.057*Math.sin(.82*t)-.02,.024*Math.sin(.87*t+.23));
+      };
+    }
+    portraits.coat(T,doc);
+
 }
-  else{
-  /* тяло в бяла престилка, наведено напред */
-  const torso=new T.Group();torso.position.set(0,.56,.68);torso.rotation.x=-.42;doc.add(torso);
-  const chest=ell(.2,1,1.55,.62,coatM);chest.position.set(0,.3,0);torso.add(chest);
-  const belly=ell(.19,1,1,.7,coatM);belly.position.set(0,.06,.01);torso.add(belly);
-  [-1,1].forEach(s=>{const sh=ell(.085,1.05,.85,1,coatM);sh.position.set(s*.19,.53,-.01);torso.add(sh)});
-  const collar=new T.Mesh(new T.TorusGeometry(.07,.022,12,32),coatM);collar.position.set(0,.6,-.02);collar.rotation.x=Math.PI/2-.2;torso.add(collar);
-  const neck=new T.Mesh(new T.CylinderGeometry(.048,.055,.12,24),skinM);neck.position.set(0,.66,-.03);torso.add(neck);
-  /* глава, наведена към листа */
-  headG=new T.Group();headG.position.set(0,.78,-.08);headG.rotation.x=-.5;torso.add(headG);
-  docMats.push(skinM,hairM);const skull=ell(.1,.86,1.02,1.08,skinM,64);headG.add(skull);
-  const hair=new T.Mesh(new T.SphereGeometry(.104,64,40,0,Math.PI*2,0,Math.PI*.58),hairM);hair.scale.set(.88,1.04,1.11);hair.rotation.x=.35;hair.position.set(0,.004,.01);hair.castShadow=true;headG.add(hair);
-  const hair2=ell(.104,.9,.82,1.1,hairM,48);hair2.position.set(0,-.012,.035);headG.add(hair2);
-  [-1,1].forEach(s=>{const e=ell(.024,.45,1,.75,skinM,24);e.position.set(s*.086,-.01,.0);headG.add(e)});
-  const nose=ell(.016,.8,1,1.3,skinM,24);nose.position.set(0,-.03,-.105);headG.add(nose);
-  /* ръце: ръкави на престилката, китки и пръсти, държащи листа */
-  const arm=(s)=>{const sh=V(s*.2,.53,-.01).applyEuler(torso.rotation).add(torso.position);const el=V(s*.27,DY+.06,.36),wr=V(s*.12,DY+.04,.16);
-    const up=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([sh,sh.clone().lerp(el,.5).add(V(s*.02,0,0)),el]),24,.058,20,false),coatM);up.castShadow=true;doc.add(up);
-    const fo=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([el,el.clone().lerp(wr,.5).add(V(0,.012,0)),wr]),24,.048,20,false),coatM);fo.castShadow=true;doc.add(fo);
-    [el].forEach(p=>{const j=ell(.058,1,1,1,coatM,24);j.position.copy(p);doc.add(j)});
-    const cuff=new T.Mesh(new T.TorusGeometry(.044,.008,10,24),coatM);cuff.position.copy(wr);cuff.lookAt(el);doc.add(cuff);
-    const hand=new T.Group();hand.position.copy(wr).add(V(-s*.025,.008,-.05));hand.rotation.y=s*.5;doc.add(hand);
-    const palm=ell(.042,.95,.42,1.15,skinM,32);hand.add(palm);
-    for(let f=0;f<4;f++){const fx=(f-1.5)*.017,fl=[.05,.056,.053,.045][f];const fg=new T.Mesh(new T.CylinderGeometry(.0075,.007,fl,12),skinM);fg.rotation.x=Math.PI/2-.25;fg.position.set(fx,.004,-.045-fl/2);fg.castShadow=true;hand.add(fg)}
-    const th=new T.Mesh(new T.CylinderGeometry(.009,.008,.045,12),skinM);th.position.set(-s*.032,.012,-.02);th.rotation.set(Math.PI/2,0,s*.8);hand.add(th)};
-  arm(-1);arm(1);
-  }
   /* мозъкът вътре в главата (появява се, когато главата стане прозрачна) */
   let brain=null,brainM=null;
   if(brainG&&brainG.isBufferGeometry){brainG.computeBoundingBox();const bb=brainG.boundingBox,c=bb.getCenter(V(0,0,0)),sz=bb.getSize(V(0,0,0)),L=Math.max(sz.x,sz.y,sz.z);brainG.translate(-c.x,-c.y,-c.z);brainG.scale(.165/L,.165/L,.165/L);
@@ -345,12 +351,11 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
     brain=new T.Mesh(brainG,brainM);brainM.opacity=1;brainM.transparent=false;brain.scale.setScalar(30)}
 
   /* светлини: топла настолна лампа и студена светлина от прозорец */
-  const key=new T.SpotLight(0xffe2c0,3.2,6,.65,.55,1.4);key.position.set(-.6,1.65,-.4);key.target.position.set(.05,DY,.05);key.castShadow=true;key.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);key.shadow.bias=-.0002;key.shadow.radius=4;S1.add(key,key.target);
-  const win=new T.DirectionalLight(0xcfe0ff,.9);win.position.set(2.5,3.2,1.2);win.castShadow=true;win.shadow.mapSize.set(1024,1024);win.shadow.camera.left=-1.2;win.shadow.camera.right=1.2;win.shadow.camera.top=1.2;win.shadow.camera.bottom=-1.2;win.shadow.bias=-.0003;win.shadow.radius=6;S1.add(win);
-  S1.add(new T.HemisphereLight(0xffffff,0x1a1b1e,.35));
-  /* кино: конус от настолната лампа в лека мъгла, прах в светлината, студен контражур по главата и раменете */
-  {const rl=new T.DirectionalLight(0xbcd0ff,.6);rl.position.set(-1.5,1.7,-1.6);S1.add(rl)}
-  let dust1=null,dust2=null;if(HX){S1.add(HX.beam(T,V(-.56,DY+.39,-.32),V(.05,DY-.02,.05),.045,.5,0xffe6dc,.09));dust1=HX.dust(T,V(-.15,DY+.32,-.1),V(1.1,.7,.9),170,0xffffff,.006,.55);S1.add(dust1)}
+  const key=new T.SpotLight(0xffdad6,1.37,6,.86,.75,1.4);key.position.set(.49,1.51,-.39);key.target.position.set(.05,DY,.05);key.castShadow=true;key.shadow.mapSize.set(MOBILE?512:1024,MOBILE?512:1024);key.shadow.bias=-.0002;key.shadow.radius=4;S1.add(key,key.target);
+  const win=new T.DirectionalLight(0x92b7ff,.54);win.position.set(2.5,3.2,1.2);win.castShadow=true;win.shadow.mapSize.set(1024,1024);win.shadow.camera.left=-1.2;win.shadow.camera.right=1.2;win.shadow.camera.top=1.2;win.shadow.camera.bottom=-1.2;win.shadow.bias=-.0003;win.shadow.radius=6;S1.add(win);
+  const rimLight=new T.DirectionalLight(0xb1cfff,1.12);rimLight.position.set(-1,1,2);S1.add(rimLight);
+  S1.add(new T.HemisphereLight(0xf7ecff,0xa26b74,.195));
+  let dust1=null,dust2=null;if(HX){dust1=HX.dust(T,V(-.15,DY+.32,-.1),V(1.1,.7,.9),170,0xffffff,.006,.55);S1.add(dust1)}
 
   if(!brain){const c=$(".cr .crb");if(c)c.remove()}if(!(neuronG&&neuronG.geos)){const c=$(".cr .crn");if(c)c.remove()}
   /* ================= мозък (отделна тъмна сцена) ================= */
@@ -432,14 +437,14 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
     NEU.forEach((n,i)=>{n.glow=Math.max(0,n.glow-dt*1.6);n.m.emissiveIntensity=n.glow*.4;if(n.m.userData.rimI)n.m.userData.rimI.value=.5+n.glow*1.4;if(n.m.userData.uG)n.m.userData.uG.value=n.glow;halo[i].material.opacity=n.glow*.42;halo2[i].material.opacity=n.glow*.1;n.out.forEach(o=>{o.bt.material.emissiveIntensity=Math.max(0,o.bt.material.emissiveIntensity-dt*2.5)})})}
 
   /* ---------- размер ---------- */
-  function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<.8?60:36;cam.updateProjectionMatrix()}
+  function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1?57:39;cam.updateProjectionMatrix()}
   size();addEventListener("resize",size);
 
   /* ---------- камера и времева линия ---------- */
   const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
   const fadeEl=$(".fade");
   doc.updateMatrixWorld(true);const headW=()=>headG.getWorldPosition(V(0,0,0));
-  const A={p:V(.55,2.9,1.55),l:V(0,DY,.12)},B={p:V(.32,1.95,1.05),l:V(0,DY+.08,.2)};
+  const A={p:V(.63,1.44,-.58),l:V(0,.914,.28)},B={p:V(.46,1.197,-.331),l:V(0,.929,.316)};
   let tt=0,last=performance.now(),cur=1;
   const DUR=4.6;
   R.compile(S1,cam);setC("ready");phase="intro";
@@ -448,20 +453,20 @@ float strand(vec3 p){vec3 d=normalize(p-vec3(0.,.635,.335));float th=atan(d.x,d.
   /* етапи на гмуркането (секунди) */
   const D={head:3.6,brain:brain?2.6:0,neu:9};
   const t1=D.head,t2=t1+D.brain,t3=t2,t4=t3+D.neu,t6=t4;
-  const C1=new T.Color(0x16171a),C0=new T.Color(0x050507),hp0=V(0,0,0);let hpFix=null;
+  const C1=new T.Color(0x0c1020),C0=new T.Color(0x050507),hp0=V(0,0,0);let hpFix=null,startPose=null;
   function frame(n){if(ended)return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000);last=n;tt+=dt;
     if(spikeT>0)spikeT=Math.max(0,spikeT-dt*4);
     /* дишане и леко движение на главата */
-    const br=Math.sin(tt*1.35);doc.scale.set(1+.004*br,1+.003*br,1+.004*br);if(docAnim&&cur===1)docAnim(window.__nxDocT!=null?window.__nxDocT:tt+2.5);
+    const br=Math.sin(tt*1.35);doc.scale.set(1+.002*br,1+.001*br,1+.002*br);if(docAnim&&cur===1)docAnim(window.__nxDocT!=null?window.__nxDocT:tt);
     if(window.__nxT!=null){tt=window.__nxT;window.__nxT=null}let fade=0;
-    if(diveT<0){/* кабинетът отгоре */
+    if(diveT<0){/* приближаване към лекаря */
       const u=ease(cl(tt/DUR,0,1));cam.position.copy(A.p).lerp(B.p,u);const lk=A.l.clone().lerp(B.l,u);const k=u>=1?1:0;cam.position.x+=Math.sin(tt*.3)*.02*k;cam.lookAt(lk);cur=1}
     else{diveT+=dt;const d=diveT;
       if(d<t1||(brain&&d<t2)){/* плавно спускане към главата; стаята потъва в тъмнина */
-        if(!hpFix)hpFix=headW().clone();const hp=hpFix;
+        if(!hpFix){hpFix=headW().clone();startPose={p:cam.position.clone(),l:A.l.clone().lerp(B.l,ease(cl(tt/DUR,0,1)))}}const hp=hpFix;
         if(d<t1){cur=1;const x=cl(d/D.head,0,1),u=x*x*(2-x)*(.4+.6*x)+(1-(.4+.6*x))*x*x*(3-2*x);
-          const to=hp.clone().add(V(.012,.06,.05));cam.position.copy(B.p).lerp(to,u);const lk=B.l.clone().lerp(hp,Math.min(1,u*1.25));cam.lookAt(lk);
-          const k=sm(.45,1,x);(S1.background.isColor?S1.background:(S1.background=new T.Color())).lerpColors(C1,C0,k);S1.fog.color.copy(S1.background);S1.fog.near=lerp(3.2,.02,k);S1.fog.far=lerp(6.5,.12,Math.pow(k,.7));
+          const to=hp.clone().add(V(.043,.047,-.076));cam.position.copy(startPose.p).lerp(to,u);const lk=startPose.l.clone().lerp(hp,Math.min(1,u*1.25));cam.lookAt(lk);
+          const k=sm(.45,1,x);S1.background.lerpColors(C1,C0,k);S1.fog.color.copy(S1.background);S1.fog.near=lerp(3.2,.02,k);S1.fog.far=lerp(6.5,.12,Math.pow(k,.7));
           fade=Math.max(fade,sm(.88,1,x)*.8);setText(x<.86?"office":"neuron")}
         else{cur=4;const v=cl((d-t1)/D.brain,0,1);cam.position.set(Math.sin(v*1.1-.5)*6.5,1.6-.6*v,Math.cos(v*1.1-.5)*6.5);cam.lookAt(0,0,0);brainPivot.rotation.y=.2*v;
           if(brainM.userData.uW)brainM.userData.uW.value=-3+((d-t1)*2.4%1)*6;setText("brain");fade=Math.max(fade,(1-sm(0,.35,d-t1))*.85,sm(.85,1,v)*.85)}}
