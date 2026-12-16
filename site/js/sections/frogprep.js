@@ -30,7 +30,7 @@
 
   function params0() { return { site: 0, V: 1.2, f: 1, T: 20, drug: 0 }; }
   function init(p) {
-    return { t: 0, tNext: 0.15, c: 0, F: 0, R: 0, fac: 0, n: 1, ach: 0,
+    return { t: 0, tNext: 0.05, c: 0, F: 0, R: 0, fac: 0, n: 1, ach: 0,
       q: [],                                   // чакащи събития [време, вид, стойност]
       ev: 0, tStim: -9, nerveFrac: 0, cond: 0, epp: 0, mAP: 0, rel: 1, block: 0,
       Fmax: 0, Fmin: 0, pk: 0, tr: 0, _w: 0, _mx: 0, _mn: 1 };
@@ -87,7 +87,11 @@
     while (left > 1e-9) {
       const h = Math.min(left, 0.0005); left -= h;
       // стимулатор
-      if (p.f > 0 && s.t >= s.tNext) { stimulus(s, p); s.tNext += 1 / p.f; if (s.tNext < s.t) s.tNext = s.t + 1 / p.f; }
+      if (p.f > 0) {
+        const iv = 1 / p.f;
+        if (s.tNext > s.t + iv) s.tNext = s.t + iv;      // честотата е вдигната по време на опита
+        if (s.t >= s.tNext) { stimulus(s, p); s.tNext += iv; if (s.tNext < s.t) s.tNext = s.t + iv; }
+      }
       // пристигане на мускулния ПД → освобождаване на Ca²⁺
       while (s.q.length && s.q[0][0] <= s.t) { const e = s.q.shift(); s.c += e[2]; s.R = e[1]; }
       // синапс
@@ -102,7 +106,8 @@
       s.t += h;
       // прозорец за връх / пулсация (за разпознаване на тетанус)
       if (s.F > s._mx) s._mx = s.F; if (s.F < s._mn) s._mn = s.F; s._w += h;
-      const win = p.f > 0 ? Math.max(0.25, 2 / p.f) : 0.5;
+      // прозорецът винаги покрива поне един интервал между стимулите, за да хване поне едно съкращение
+      const win = p.f > 0 ? Math.min(2.5, Math.max(0.12, 1.15 / p.f)) : 0.5;
       if (s._w >= win) { s.Fmax = s._mx; s.Fmin = s._mn; s._mx = 0; s._mn = 1; s._w = 0; }
     }
     return s;
@@ -111,7 +116,8 @@
   function derived(s, p) {
     const L = latency(p), nerveRoute = p.site !== 2;
     const lat = nerveRoute ? L.tCond + L.tSyn + L.tEC : L.tEC;
-    const pk = s.Fmax, rip = pk > 0.02 ? (s.Fmax - s.Fmin) / pk : 0;
+    const pk = Math.max(s.Fmax, s._mx);                 // върхът се показва веднага
+    const rip = s.Fmax > 0.02 ? (s.Fmax - s.Fmin) / s.Fmax : 1;
     // 0 покой · 1 единични съкращения · 2 назъбен тетанус · 3 гладък тетанус
     const mode = pk < 0.02 ? 0 : rip > 0.9 ? 1 : rip > 0.08 ? 2 : 3;
     return { lat_ms: lat * 1000, cv: L.cv, tCond_ms: L.tCond * 1000, tSyn_ms: L.tSyn * 1000, tEC_ms: L.tEC * 1000,
