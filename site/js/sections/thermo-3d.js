@@ -1,4 +1,4 @@
-/* Терморегулация. Един общ разрез за етапи 1 и 7, отделни увеличения за 2–6.
+/* Терморегулация. Един общ разрез за етапи 1, 6 и 7, отделни увеличения за 2–5.
    SEC3D.thermo.mount(wrap, getState) чете състоянието на модела и връща stop. */
 (function () {
   "use strict";
@@ -45,16 +45,16 @@
     ["Студ: треперене и кафява мазнина", "Cold: shivering and brown fat", "Треперене", "Shivering", "5",
       "Под зададената точка мускулният тонус расте до <b>треперене</b>: топлопродукцията се увеличава до 4–5 пъти. До мускула <b>кафявата мастна клетка</b> получава норадреналин и през <b>UCP1</b> връща H⁺ без ATP — чиста топлина.",
       "Below the set point muscle tone rises into <b>shivering</b>: heat production increases up to 4–5-fold. Next to the muscle a <b>brown fat cell</b> receives noradrenaline and lets H⁺ back through <b>UCP1</b> without ATP — pure heat."],
-    ["Треска: PGE₂ вдига зададената точка", "Fever: PGE₂ raises the set point", "Треска", "Fever", "6",
-      "<b>Интерлевкин-1</b> активира в съдовия ендотел <b>COX-2</b>, която прави <b>PGE₂</b>. Той потиска топлочувствителните неврони и зададената точка се вдига: тялото трепери. <b>Антипиретикът</b> блокира COX — точката пада и започва потене.",
-      "<b>Interleukin-1</b> activates <b>COX-2</b> in vascular endothelium, which makes <b>PGE₂</b>. It inhibits warm-sensitive neurons and the set point rises: the body shivers. An <b>antipyretic</b> blocks COX — the set point falls and sweating begins."],
-    ["Топлинен баланс и зададена точка", "Heat balance and set point", "Баланс", "Balance", "7",
-      "Сравни температурата на ядрото със <b>зададената точка</b>. При треска първо се измества точката и започва треперене. При влажна жега точката остава на място, потта се стича и при положителен баланс ядрото се загрява.",
-      "Compare core temperature with the <b>set point</b>. In fever the set point rises first and shivering begins. In humid heat the set point stays put, sweat runs off and a positive heat balance warms the core."]
+    ["Треска от втрисането до кризата", "Fever from chills to crisis", "Треска", "Fever", "6",
+      "IL-1 активира COX-2 в ендотела. <b>PGE₂</b> се свързва с EP3 на преоптичния неврон и Tset расте. Под Tset съдовете се свиват и мускулите треперят. На платото Tc ≈ Tset. <b>Антипиретикът</b> блокира COX-2, Tset спада и започва потене. Грешката отчита и температурата на кожата.",
+      "IL-1 activates endothelial COX-2. <b>PGE₂</b> binds to EP3 on the preoptic neuron and raises Tset. Below Tset, vessels narrow and muscles shiver. At the plateau Tc ≈ Tset. An <b>antipyretic</b> blocks COX-2, Tset falls and sweating starts. Error includes skin temperature."],
+    ["Топлопродукция, загуби и баланс", "Heat production, losses and balance", "Баланс", "Balance", "7",
+      "<b>Балансът</b> е топлопродукцията минус загубите. Стрелка към кожата означава приток. При влажна жега тялото може да се загрява без промяна на Tset. В студена вода губи топлина дори при треперене. Скоростта в °C/h е средна за ядрото и кожата.",
+      "<b>Heat balance</b> is production minus losses. An arrow towards the skin means heat gain. In humid heat the body can store heat with no rise in Tset. In cold water losses can exceed production even with shivering. The rate in °C/h is averaged over core and skin."]
   ];
   const STG = SD.map(a => { L(a[0], a[1]); L(a[2], a[3]); L(a[5], a[6]); EN["#. " + a[0]] = "#. " + a[1]; EN[a[4] + ". " + a[0]] = a[4] + ". " + a[1]; EN[a[4] + ". " + a[2]] = a[4] + ". " + a[3]; EN["<span>" + a[4] + "</span>" + a[2]] = "<span>" + a[4] + "</span>" + a[3]; return { t: a[0], short: a[2], badge: a[4], d: a[5] }; });
-  const LVL = ["body", "skin", "skin", "hypo", "musc", "fever", "body"];
-  const DEPTH = { body: 0, skin: 1, hypo: 1, musc: 1, fever: 2 };
+  const LVL = ["body", "skin", "skin", "hypo", "musc", "fever", "balance"];
+  const DEPTH = { body: 0, balance: 0, skin: 1, hypo: 1, musc: 1, fever: 2 };
 
   // ---------- легенда по етап (3–7 реда; само цветовете, които са в кадъра) ----------
   const LR = {
@@ -73,18 +73,28 @@
     ucp: [hx(COL.ucp), L("UCP1 / топлина", "UCP1 / heat"), "box"], fat: [hx(COL.fat), L("мастна капка", "lipid droplet")],
     mito: [hx(COL.mito), L("митохондрии", "mitochondria"), "box"], il1: [hx(COL.il1), "IL-1β", "box"], cox: [hx(COL.cox), "COX-2", "box"],
     pge: [hx(COL.pge), "PGE₂"], ep3: [hx(COL.ep3), L("EP3 рецептор", "EP3 receptor"), "box"], asp: [hx(COL.asp), L("аспирин", "aspirin")],
-    tc: [hx(COL.warm), L("термометър: Tc", "thermometer: Tc")]
+    tc: ["#ff8a80", L("ядро (Tc)", "core (Tc)")],
+    prod: ["#ff8a65", L("топлопродукция", "heat production")],
+    cond: ["#adb5bd", L("кондукция", "conduction")],
+    evap: [hx(COL.sweat), L("изпарение", "evaporation")],
+    store: [hx(COL.warm), L("натрупване", "storage")],
+    deficit: [hx(COL.cold), L("охлаждане", "cooling")]
   };
   Object.keys(LR).forEach(k => { const [c, l, sh] = LR[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[l]) EN[i + l] = i + EN[l]; });
   const LEGS = [["hot", "cool", "flow", "vein", "rad", "conv", "mist"], ["rbc", "art", "vein", "heat", "vap", "gland"], ["sweat", "vap", "na", "ach", "gland", "heat"],
-    ["core", "cold", "imp", "setm", "hyp"], ["fib", "mito", "fat", "nor", "h", "ucp"], ["il1", "cox", "pge", "ep3", "asp", "imp", "tc"], ["hot", "cool", "flow", "vein", "rad", "conv", "mist"]];
+    ["core", "cold", "imp", "setm", "hyp"], ["fib", "mito", "fat", "nor", "h", "ucp"], ["il1", "cox", "pge", "ep3", "tc", "setm", "mist"], ["prod", "rad", "conv", "evap", "cond", "store", "deficit"]];
   const legRows = i => LEGS[i].map(k => LR[k]);
   const LB = {
     core: L("ядро", "core"), skin: L("кожа", "skin"), air: L("въздух", "air"), water: L("вода", "water"), shiv: L("треперене", "shivering"), nst: L("кафява мазнина", "brown fat"),
     art: L("артериола", "arteriole"), ava: L("AV анастомоза", "AV anastomosis"), vp: L("венозен плексус", "venous plexus"), epi: L("епидермис", "epidermis"),
     gl: L("потна жлеза", "sweat gland"), duct: L("канал", "duct"), vap: L("пара", "vapour"), poa: L("преоптична област", "preoptic area"),
     neu: L("неврон", "neuron"), set: L("зададена точка", "set point"), fib: L("мускулни влакна", "muscle fibres"), bat: L("кафява мазнина", "brown fat"),
-    asp: L("аспирин", "aspirin")
+    normal: L("Комфорт", "Comfort"), chills: L("Втрисане", "Chills"), plateau: L("Плато", "Plateau"),
+    crisis: L("Криза", "Crisis"), hyper: L("Хипертермия", "Hyperthermia"), cold: L("Студ", "Cold"),
+    heat: L("Затопляне", "Warming"), cool: L("Охлаждане", "Cooling"), steady: L("Равновесие", "Equilibrium"),
+    blocked: L("COX-2 блокирана", "COX-2 blocked"), err: L("Грешка", "Error"),
+    base: L("Обмяна", "Basal"), work: L("Работа", "Work"), mean: L("средно", "mean"),
+    loss: L("Загуби", "Losses"), prod: L("Продукция", "Production"), blood: L("Кръвоток", "Blood flow")
   };
 
   // ---------- общи помощници (без заделяне на памет в кадъра) ----------
@@ -248,8 +258,12 @@
 
   function buildBody(ctx, T, G) {
     const g = new T.Group(), lo = ctx.low, real = ctx.real;
-    g.name = "lvBody"; G.scene.add(g); ctx.LV.body = { g, base: 1 };
-    const b = ctx.cut = { core: new T.Color(), skin: new T.Color(), arteries: [], veins: [] };
+    // Един комплект геометрии и пулове се премества между трите изгледа.
+    for (const name of ["body", "balance"]) {
+      const root = new T.Group(); G.scene.add(root); ctx.LV[name] = { g: root, base: 1 };
+    }
+    ctx.LV.body.g.add(g);
+    const b = ctx.cut = { g, pale: new T.Color(0xb9d3ed), cool: new T.Color(COL.cold), hot: new T.Color(0xff8a65), core: new T.Color(), skin: new T.Color(), arteries: [], veins: [] };
     const { tEpi, tDer, tSurf } = ctx.maps;
     const grain = canvasTex(T, lo ? 512 : 1024, 256, (c, w, h) => {
       const rnd = RNG(29);
@@ -262,17 +276,21 @@
       }
     });
     grain.encoding = T.sRGBEncoding;
-    const tissue = (tex, tint, mix) => tintTissue(physMat(T, 0xffffff, {
+    // На мобилни устройства тъканта ползва директното осветление без скъпите
+    // отражения от средата и тройното семплиране на една и съща карта.
+    const tissue = (tex, tint, mix) => tintTissue(lo ? new T.MeshPhongMaterial({
+      map: tex, shininess: real ? 22 : 8, specular: lin(T, 0x41404a)
+    }) : physMat(T, 0xffffff, {
       map: tex, bumpMap: real ? tex : null, bumpScale: 0.029, roughness: 0.76,
       roughnessMap: real ? tex : null, clearcoat: lo ? 0 : 0.64, clearcoatRoughness: 0.27
     }, real), tint, mix);
     const muscle = tissue(grain, b.core, 0.32), dermis = tissue(tDer, b.skin, 0.62);
     const epi = tissue(tEpi, b.skin, 0.52), surface = tissue(tSurf, b.skin, 0.58);
     const top = (x, z) => skTop(x, z) - 1, ridge = (x, z) => 1.2 + 0.5 * (skDej(x, z) - 1.95);
-    const base = (x, z) => skHyp(x, z) + 0.72, n = lo ? 64 : 128;
-    g.add(slab(T, top, ridge, n, 20, [epi, epi, surface, epi, epi, epi]));
-    g.add(slab(T, ridge, base, n, 20, dermis));
-    g.add(slab(T, base, () => -2.88, n, 20, muscle));
+    const base = (x, z) => skHyp(x, z) + 0.72, n = lo ? 48 : 128, depth = lo ? 10 : 20;
+    g.add(slab(T, top, ridge, n, depth, [epi, epi, surface, epi, epi, epi]));
+    g.add(slab(T, ridge, base, n, depth, dermis));
+    g.add(slab(T, base, () => -2.88, n, depth, muscle));
 
     // Напречнонабраздени снопове по предния срез. Фазите се различават.
     b.bundles = [];
@@ -280,15 +298,16 @@
       const path = [];
       for (let k = 0; k <= 16; k++) path.push(new T.Vector3(-3.98 + k * 0.4975,
         -1.13 - j * 0.378 + 0.065 * Math.sin(k * 0.6 + j), 1.905));
-      const fibre = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(path), 48, 0.22, 16), muscle);
+      const fibre = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(path), lo ? 28 : 48, 0.22, lo ? 10 : 16), muscle);
       g.add(fibre); b.bundles.push(fibre);
     }
     // Топъл/студен въздух над свободната повърхност, с преливане към графита.
+    const paths = b.paths = new T.Group(); g.add(paths);
     const haze = new T.SpriteMaterial({ map: radTex(T), transparent: true, opacity: 0.72, depthWrite: false, toneMapped: false });
     const air = new T.Sprite(haze); air.position.set(0, 2.7, -1.6); air.scale.set(15, 5.6, 1);
-    g.add(air); b.air = haze;
-    b.rad1 = heatArrow(T, g, -2.65, true); b.rad2 = heatArrow(T, g, -1.47, true);
-    b.conv1 = heatArrow(T, g, 1.47, false); b.conv2 = heatArrow(T, g, 2.65, false);
+    paths.add(air); b.air = haze;
+    b.rad1 = heatArrow(T, paths, -2.65, true); b.rad2 = heatArrow(T, paths, -1.47, true);
+    b.conv1 = heatArrow(T, paths, 1.47, false); b.conv2 = heatArrow(T, paths, 2.65, false);
 
     // Съдове на среза. Две артериални разклонения, директен AV шънт и повърхностен плексус.
     const blood = (color, opacity) => physMat(T, color, { roughness: 0.46, transparent: true, opacity, depthWrite: false }, real);
@@ -324,7 +343,8 @@
         }
       });
       tex.encoding = T.sRGBEncoding;
-      dermis.map = dermis.bumpMap = dermis.roughnessMap = tex;
+      dermis.map = tex;
+      if (!lo) dermis.bumpMap = dermis.roughnessMap = tex;
     }
     const twigs = [];
     for (let j = 0; j < 8; j++) {
@@ -355,8 +375,15 @@
   function updBody(ctx, S, dt, t) {
     const b = ctx.cut, va = vesselWidth(S.vaso);
     tcol(b.core, S.Tc, 0); tcol(b.skin, S.Ts, 0); tcol(b.air.color, S.p.ta, 1);
-    const scale = Math.min(0.022, 1.74 / Math.max(Math.abs(S.rad), Math.abs(S.conv)));
-    b.rad1(S.rad, scale); b.rad2(S.rad, scale); b.conv1(S.conv, scale); b.conv2(S.conv, scale);
+    if (ctx.si === 5) {
+      // При втрисане бледата кожа издава свития съд дори когато Ts още не е спаднала.
+      b.skin.lerp(b.pale, clamp(1 - S.sbf / 0.19, 0, 1));
+    } else if (ctx.si === 6) {
+      b.core.lerp(S.bal < 0 ? b.cool : b.hot, clamp(Math.abs(S.bal) / 110, 0, 1));
+    } else {
+      const scale = Math.min(0.022, 1.74 / Math.max(Math.abs(S.rad), Math.abs(S.conv)));
+      b.rad1(S.rad, scale); b.rad2(S.rad, scale); b.conv1(S.conv, scale); b.conv2(S.conv, scale);
+    }
     b.arteries[0].set(0.043 + 0.24 * va); b.arteries[1].set(0.034 + 0.207 * va);
     b.branch.set(0.023 + 0.104 * va);
     b.veins[0].set(0.074 + 0.15 * va); b.veins[1].set(0.042 + 0.093 * va);
@@ -393,7 +420,7 @@
 
   const gaugePos = temp => clamp((temp - 3400) / 8, 1, 99).toFixed(1) + "%";
   function bodyLabels(ctx, S) {
-    const g = ctx.LV.body.g, b = ctx.cut, A = b.anchors;
+    const g = ctx.cut.g, b = ctx.cut, A = b.anchors;
     // Кеширане до промяна на видимите стойности.
     if (b.ta !== S.p.ta || b.water !== S.p.water) {
       b.ta = S.p.ta; b.water = S.p.water;
@@ -717,7 +744,8 @@
   // =====================================================================================
   const NEU = { x: 1.0, y: 6.8, z: -1.6, a: 0.55, s: 4.6 };
   function buildFever(ctx, T, G) {
-    const g = new T.Group(); g.name = "lvFever"; G.scene.add(g); ctx.LV.fever = { g, base: 1 }; const real = ctx.real, lo = ctx.low;
+    const g = new T.Group(), root = new T.Group(); G.scene.add(root); root.add(g);
+    ctx.LV.fever = { g: root, base: 1 }; ctx.capillary = g; const real = ctx.real, lo = ctx.low;
     const RI = 2.45, RO = 2.8, LEN = 12;
     const tEndo = canvasTex(T, 256, 256, (c, w, h) => { const R0 = RNG(101); c.fillStyle = "#b8606f"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(90,30,48,0.55)"; c.lineWidth = 2;
       for (let k = 0; k < 7; k++) { const y0 = k * h / 6 + R0() * 10; c.beginPath(); c.moveTo(0, y0); for (let x = 0; x <= w; x += 16) c.lineTo(x, y0 + 8 * Math.sin(x * 0.03 + k * 2)); c.stroke(); }
@@ -732,7 +760,7 @@
     NU.forEach(([x, a], ni) => { const pv = new T.Group(); pv.rotation.x = a; g.add(pv); const n0 = new T.Mesh(lumpy(T, 0.55, 0, 0, 0, 11 + ni, 1.9, 0.95, 0.45, 0.06), nm); n0.position.set(x, 0, -RI + 0.05); pv.add(n0);
       [[-1.25, 0.55], [1.2, -0.45], [-0.3, -0.85], [0.5, 0.85]].forEach(([dx, dy], k) => { const c = new T.Mesh(lumpy(T, 0.2, 0, 0, 0, 20 + k + ni * 4, 1.2, 0.9, 0.8, 0.12), cxm); c.position.set(x + dx, dy, -RI + 0.12); pv.add(c);
         pv.updateMatrix(); const w = c.position.clone().applyMatrix4(pv.matrix); coxW.push(w); for (let j = 0; j < 2; j++) ctx.aspW.push(new T.Vector3(x + dx + (j ? 0.16 : -0.14), dy + (j ? 0.1 : -0.06), -RI + 0.3).applyMatrix4(pv.matrix)); }); });
-    ctx.coxW = coxW;
+
     // перивазален макрофаг (извън стената)
     const mac = new T.Mesh(merge(T, [lumpy(T, 1, -4.0, 3.4, -1.7, 31, 1.9, 0.85, 1.2, 0.12), lumpy(T, 0.35, -5.6, 3.0, -1.3, 32, 2, 0.6, 0.7, 0.1), lumpy(T, 0.3, -2.4, 3.9, -2.0, 33, 1.8, 0.6, 0.7, 0.1)]), physMat(T, COL.mac, { roughness: 0.5 }, real)); g.add(mac);
     // неврон (топлочувствителен) с дендрити към капиляра и аксон
@@ -747,18 +775,23 @@
     // пулове
     const ilg = merge(T, [sph(T, 0.5, -0.4, 0, 0, 10), sph(T, 0.5, 0.4, 0.05, 0, 10), sph(T, 0.45, 0, 0.6, 0.1, 10)]);
     const pgg = merge(T, [sph(T, 0.35, -0.5, 0, 0, 8), sph(T, 0.3, 0, 0.18, 0, 8), sph(T, 0.3, 0.45, -0.05, 0, 8), sph(T, 0.25, 0.85, 0.15, 0, 8)]);
-    ctx.fp = { il1: pool(T, g, ilg, pmat(T, COL.il1, { emissiveIntensity: 0.3 }), 70, 6), pge: pool(T, g, pgg, pmat(T, COL.pge, { emissiveIntensity: 0.35 }), 80, 6),
+    ctx.fp = { il1: pool(T, g, ilg, pmat(T, COL.il1, { emissiveIntensity: 0.3 }), 70, 6), pge: pool(T, g, pgg, pmat(T, COL.pge, { emissiveIntensity: 0.65 }), 30, 6),
       asp: pool(T, g, new T.SphereGeometry(1, 10, 8), physMat(T, COL.asp, { roughness: 0.4, emissive: lin(T, 0x1a1d20), emissiveIntensity: 0.2 }, real), ctx.aspW.length, 6),
       imp: pool(T, g, new T.SphereGeometry(1, 10, 8), pmat(T, COL.heat, { emissiveIntensity: 0.7 }), 20, 8) };
     // IL-1β: по кръвта в лумена и към рецепторите на ендотела; от макрофага към стената
     const ilP = [], Ri = RNG(111); for (let k = 0; k < 6; k++) { const y = (Ri() - 0.5) * 2.6, z = -Ri() * 1.6 + 0.3; ilP.push(mkPath(T, [[-6.6, y, z], [-2, y + 0.3 * Math.sin(k), z], [2, y - 0.2, z + 0.2], [6.6, y, z]], 20)); }
     coxW.forEach((w, k) => { if (k % 2) return; const y = (Ri() - 0.5) * 1.5; ilP.push(mkPath(T, [[-6.6, y, -0.3], [w.x - 1.5, w.y * 0.5, w.z * 0.5], [w.x, w.y * 0.88, w.z * 0.88]], 16)); });
     [[-4.0, 2.7, -1.6], [-3.0, 2.9, -1.9]].forEach(p => ilP.push(mkPath(T, [p, [p[0] + 0.3, 2.4, p[2] * 0.9], [p[0] + 0.5, 1.6, -1.9]], 8)));
-    ctx.fS = { il1: stream(ctx.fp.il1, ilP, 70, { size: 0.36, jit: 0.15, seed: 112 }) };
+    ctx.fS = { il1: stream(ctx.fp.il1, ilP, 70, { size: 0.29, jit: 0.15, seed: 112 }) };
     // PGE₂: из ендотела навън към EP3 на дендритите
-    const mkPg = () => { const pgP = []; coxW.forEach((w, k) => { const e = epW[k % epW.length], o = w.clone().multiplyScalar(RO / Math.max(0.1, Math.hypot(w.y, w.z))); o.x = w.x; o.y = w.y * RO / Math.max(0.1, Math.hypot(w.y, w.z)) + 0.3;
-      pgP.push(mkPath(T, [w.clone(), new T.Vector3(o.x, Math.max(o.y, RO + 0.3), Math.min(o.z, -0.6)), new T.Vector3((o.x + e.x) / 2, (RO + e.y) / 2 + 0.3, (e.z - 1.2) / 2), e.clone()], 24)); });
-    return stream(ctx.fp.pge, pgP, 80, { size: 0.28, jit: 0.2, seed: 113 }); };
+    const mkPg = () => {
+      const pgP = coxW.map((w, k) => {
+        const e = epW[k % epW.length];
+        return mkPath(T, [w, [w.x, RO + 0.35, 0.3],
+          [(w.x + e.x) / 2, RO + 0.85, 0.1], e], 24);
+      });
+      return stream(ctx.fp.pge, pgP, 30, { size: 0.49, jit: 0.23, seed: 113, fade: 0 });
+    };
     ctx.fS.pge = mkPg();
     ctx.fS.imp = stream(ctx.fp.imp, [mkPath(T, [SO.clone()].concat(AX), 40)], 20, { size: 0.16, seed: 114, fade: 0.05 });
     // реален неврон (ORG "neuron", CC BY; нормализиран: сома в 0, аксон по +X с дължина 1, userData.axon/tips)
@@ -773,24 +806,24 @@
       for (const q of tips) if (pick.length < 2 && Math.abs(q.x - pick[0].x) > 1.5) pick.push(q);
       if (pick.length === 2) { pick.sort((a, b) => a.x - b.x);
         pick.forEach((q, j) => { const c0 = epW[3 * j + 1].clone(), dl = q.clone().sub(c0); for (let k = 0; k < 3; k++) { epW[3 * j + k].add(dl); epMs[3 * j + k].position.add(dl); } });
-        ctx.fS.pge = mkPg(); ctx.fA.ep3 = epW[4].clone().add(new T.Vector3(0.6, 0, 0)); }
+        ctx.fS.pge = mkPg(); }
       const ax = ex.axon.filter(q => Math.abs(q[2]) < 0.1).map(W); if (ax.length > 3) ctx.fS.imp = stream(ctx.fp.imp, [mkPath(T, ax, 40)], 20, { size: 0.16, seed: 114, fade: 0.05 });
       orgUse(ctx, "fever", "neuron");
     }).catch(() => { /* остава процедурният неврон */ });
-    ctx.gF = mkGauge(ctx, T, g, 6); ctx.gF.g.position.set(7.6, 2.8, -1); ctx.gF.g.scale.setScalar(1.3);
     const sc = scaleBar(T, 5, "5 µm", 0.9); if (sc) { sc.position.set(-6.2, -3.9, 0.5); g.add(sc); }
-    ctx.fA = { il1: new T.Vector3(-5.2, 0.9, 0.2), cox: coxW[4].clone().add(new T.Vector3(0, 0.6, 0.5)), pge: new T.Vector3(1.65, 4.9, -0.9), asp: coxW[8].clone().add(new T.Vector3(0, -0.5, 0.6)), ep3: epW[4].clone().add(new T.Vector3(0.6, 0, 0)) };
   }
   function updFever(ctx, S, dt, t) {
     const py = clamp(S.p.pyro / 3, 0, 1), an = clamp(S.p.anti, 0, 1), act = py * (1 - an);
     ctx.coxM.emissiveIntensity = 0.08 + 0.9 * act;
-    runS(ctx.fS.il1, 70 * py, 0.07, dt, t);
-    runS(ctx.fS.pge, 80 * clamp((S.Tset - 37) / 3, 0, 1) * (1 - 0.7 * an) + 2 * act, 0.09, dt, t);
-    const P = ctx.fp.asp, v = _v[2]; if (an > 0.02) for (let k = 0; k < ctx.aspW.length; k++) { v.copy(ctx.aspW[k]); v.x += 0.02 * Math.sin(t * 5 + k); put(P, v, 0.14 * an, null); }
+    runS(ctx.fS.il1, (ctx.low ? 32 : 54) * py, 0.07, dt, t);
+    // Схематични частици, а не концентрация. Блокадата е незабавна,
+    // докато Tset и Tc продължават да се изменят според модела.
+    runS(ctx.fS.pge, 30 * act, 0.24, dt, t);
+    const P = ctx.fp.asp, v = _v[2]; if (an > 0.02) for (let k = 0; k < ctx.aspW.length; k++) { v.copy(ctx.aspW[k]); v.x += 0.02 * Math.sin(t * 5 + k); put(P, v, 0.24 * an, null); }
     // топлочувствителният неврон: импулси ∝ err (PGE₂ го потиска → импулсите оредяват)
     const fr = clamp(0.55 + 0.6 * S.err, 0.06, 1.6); runS(ctx.fS.imp, 20 * clamp(fr, 0.1, 1), 0.25 * fr + 0.05, dt, t);
     ctx.neuM.emissiveIntensity = 0.05 + 0.12 * clamp(fr, 0, 1.2);
-    updGauge(ctx.gF, S, t);
+    updBody(ctx, S, dt, t);
   }
 
   function scaleBar(T, len, label, size) {
@@ -798,11 +831,144 @@
     return null;
   }
 
+  // Измервателен слой над разреза. Скалите остават четими при завъртане.
+  const signed = (x, d) => Math.abs(x) < 0.5 * Math.pow(10, -d) ? fx(0, d) : sgn(x, d);
+  const ink = "#f1f3f5", muted = "#ced4da", ice = "#74c0fc", coral = "#ff8a65";
+  function buildReadout(ctx) {
+    const panel = ctx.panel = document.createElement("canvas");
+    panel.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    panel.hidden = true;
+    ctx.G.cv.parentElement.appendChild(panel);
+    const c = ctx.pen = panel.getContext("2d");
+    ctx.write = (text, x, y, size, color, width) => {
+      c.font = "600 " + size + "px Commissioner, sans-serif";
+      c.fillStyle = color; c.fillText(text, x, y, width);
+    };
+    ctx.sources = [TT(LB.base), TT(LB.shiv), "UCP1", TT(LB.work)];
+    ctx.losses = [TT(LR.rad[1]), TT(LR.conv[1]), TT(LR.evap[1]), TT(LR.cond[1])];
+    ctx.watts = new Float64Array(8);
+  }
+
+  function layoutReadout(ctx, w, h, fever) {
+    const dpr = Math.min(window.devicePixelRatio || 1, ctx.low ? 1.5 : 2);
+    ctx.panel.width = Math.round(w * dpr); ctx.panel.height = Math.round(h * dpr);
+    ctx.pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.pen.textAlign = "center"; ctx.pen.textBaseline = "middle";
+    // Размерът на равнината през фокуса при началния ракурс на make3D.
+    const unit = 40 * Math.tan(ctx.G.cam.fov * Math.PI / 360) * Math.max(1, Math.pow(1.3 * h / w, 0.8)) / h;
+    const span = ctx.span = Math.min(w - 12, h * (fever ? 1.37 : 1.06)), cut = ctx.cut.g;
+    cut.rotation.set(0.21, -0.17, 0);
+    if (fever) {
+      const k = Math.min(span * 0.034, h * 0.031), cap = ctx.capillary;
+      cap.scale.setScalar(k * unit);
+      cap.position.set(-span * 0.253 * unit, -3.1 * k * unit, 0);
+      cut.scale.setScalar(Math.min(span * 0.047, h * 0.061) * unit);
+      cut.position.set(span * 0.234 * unit, -0.008 * h * unit, 0);
+    } else {
+      cut.scale.set(span * 0.091 * unit, h * 0.063 * unit, h * 0.063 * unit);
+      cut.position.set(0, 0.032 * h * unit, 0);
+    }
+  }
+  function updateReadout(ctx, S, i) {
+    const w = ctx.G.cv.clientWidth, h = ctx.G.cv.clientHeight;
+    if (!w || !h) return;
+    if (ctx.panelStage !== i || ctx.pw !== w || ctx.ph !== h) {
+      layoutReadout(ctx, w, h, i === 5);
+      ctx.panelStage = i; ctx.pw = w; ctx.ph = h; ctx.lastDraw = -1;
+    }
+    if (ctx.lastDraw >= 0 && (ctx.t - ctx.lastDraw < 0.1 ||
+      (ctx.lastTime === S.t && ctx.lastState === S.p && ctx.lastBal === S.bal && ctx.lastAnti === S.p.anti && ctx.lastPyro === S.p.pyro))) return;
+    ctx.lastDraw = ctx.t; ctx.lastTime = S.t; ctx.lastState = S.p; ctx.lastBal = S.bal;
+    ctx.lastAnti = S.p.anti; ctx.lastPyro = S.p.pyro;
+    ctx.pen.clearRect(0, 0, w, h);
+    if (i === 5) drawFever(ctx, S, w, h);
+    else drawBalance(ctx, S, w, h);
+  }
+
+  function drawFever(ctx, S, w, h) {
+    const c = ctx.pen, write = ctx.write, mid = w / 2, span = ctx.span, small = w < 520;
+    const fever = S.Tset > 37.05;
+    const phase = fever ? (S.Tc < S.Tset && S.err < -0.2 ? LB.chills :
+      S.Tc > S.Tset && S.err > 0.1 ? LB.crisis : LB.plateau) :
+      S.err < -0.2 ? LB.cold : S.err > 0.1 ? LB.hyper : LB.normal;
+    const tone = S.err < -0.2 ? ice : S.err > 0.1 ? coral : ink;
+    const left = mid - span * 0.25, right = mid + span * 0.25, col = span * 0.48;
+    const font = small ? 12 : 15;
+    write(TT(phase) + " · " + fx(S.t, 0) + " min", mid, 27, font + 3, tone, w - 184);
+    write("Tc  " + fx(S.Tc, 2) + " °C", left, 0.137 * h, font + 1, LR.tc[0], col);
+    write("Tset  " + fx(S.Tset, 2) + " °C", right, 0.137 * h, font + 1, ink, col);
+    // Отделни маркери дори при съвпадение. err включва и поправката от кожата.
+    const lo = Math.min(36, Math.floor(S.Tc)), hi = Math.max(40, Math.ceil(S.Tc));
+    const start = mid - span * 0.43, scale = span * 0.86 / (hi - lo), y = h * 0.19;
+    const tc = start + (S.Tc - lo) * scale, set = start + (S.Tset - lo) * scale;
+    c.fillStyle = "#868e96"; c.fillRect(start, y - 1, span * 0.86, 2);
+    for (let d = lo; d <= hi; d++) c.fillRect(start + (d - lo) * scale - 1, y - 4, 2, 8);
+    c.fillStyle = tone; c.fillRect(tc, y - 3, set - tc, 6);
+    c.fillStyle = LR.tc[0]; c.beginPath(); c.arc(tc, y + 2, 6, 0, 2 * Math.PI); c.fill();
+    c.fillStyle = ink; c.beginPath(); c.moveTo(set, y); c.lineTo(set - 7, y - 11); c.lineTo(set + 7, y - 11); c.fill();
+    write("Tc − Tset  " + signed(S.Tc - S.Tset, 2) + " °C", left, h * 0.24, font, muted, col);
+    write(TT(LB.err) + "  " + signed(S.err, 2) + " °C", right, h * 0.24, font, tone, col);
+    // Връзка между двата мащаба на разреза.
+    const dx = small ? 7 : 26, cy = h * 0.51;
+    c.strokeStyle = tone; c.lineWidth = 2; c.beginPath(); c.moveTo(mid - dx, cy);
+    c.lineTo(mid + dx, cy); c.moveTo(mid + dx - 6, cy - 5);
+    c.lineTo(mid + dx, cy); c.lineTo(mid + dx - 6, cy + 5); c.stroke();
+    const count = ctx.fp.pge.m.count;
+    write("IL-1  +" + fx(S.p.pyro, 1) + " °C", left, 0.78 * h, font, muted, col);
+    write(S.p.anti ? TT(LB.blocked) : "COX-2 → PGE₂", left, 0.835 * h, font, S.p.anti ? coral : ink, col);
+    write("PGE₂ × " + count + " → EP3", left, 0.89 * h, font, count ? LR.pge[0] : muted, col);
+    write(TT(LB.blood) + "  " + fx(S.sbf, 2) + " L/min", right, 0.78 * h, font, ink, col);
+    write(TT(LB.shiv) + "  " + fx(S.shiv, 0) + " W", right, 0.835 * h, font, S.shiv > 0 ? ice : muted, col);
+    write(TT(LR.sweat[1]) + "  " + fx(S.sweat, 2) + " L/h · " + TT(LR.evap[1]) + " " + fx(S.ev, 0) + " W", right, 0.89 * h, font, S.sweat > 0 ? ice : muted, col);
+  }
+
+  // Стъблата имат общ линеен мащаб във W. Върхът пази посоката при малки потоци.
+  const fluxColors = [LR.rad[0], LR.conv[0], LR.evap[0], LR.cond[0]];
+  function drawFlux(ctx, x, width, h, k, scale, font) {
+    const c = ctx.pen, write = ctx.write, value = ctx.watts[k], loss = k < 4;
+    const y = h * (loss ? 0.332 : 0.697), len = Math.abs(value) * scale;
+    const color = loss ? fluxColors[k] : coral;
+    write(loss ? ctx.losses[k] : ctx.sources[k - 4], x, h * (loss ? 0.131 : 0.896), font, muted, width);
+    write((value < 0 ? signed(value, 1) : fx(value, 1)) + " W", x, h * (loss ? 0.175 : 0.852), font + 1, ink, width);
+    if (!value) return;
+    const tip = y + (loss ? 0 : 10 + len) - (value < 0 ? 0 : 10 + len);
+    const base = tip + (value < 0 ? -10 : 10);
+    c.fillStyle = color; c.fillRect(x - 4, base, 8, value < 0 ? -len : len);
+    c.beginPath(); c.moveTo(x, tip); c.lineTo(x - 9, base); c.lineTo(x + 9, base); c.fill();
+  }
+  function drawBalance(ctx, S, w, h) {
+    const c = ctx.pen, write = ctx.write, span = ctx.span, mid = w / 2, a = ctx.watts;
+    const font = w < 520 ? 12 : 14, n = S.p.act ? 4 : 3;
+    a[0] = S.rad; a[1] = S.conv; a[2] = S.ev; a[3] = S.cond;
+    a[4] = S.M - S.shiv - S.nst - S.p.act; a[5] = S.shiv; a[6] = S.nst; a[7] = S.p.act;
+    let peak = 100;
+    for (let k = 0; k < 8; k++) peak = Math.max(peak, Math.abs(a[k]));
+    write(TT(LB.loss) + "  " + signed(S.loss, 1) + " W", mid, 27, font + 2, ink, w - 194);
+    write(TT(LB.prod) + "  " + fx(S.M, 1) + " W", mid, 0.956 * h, font + 2, coral, span);
+    const scale = (h * 0.122 - 10) / peak;
+    for (let k = 0; k < 4 + n; k++) {
+      const width = span / (k < 4 ? 4 : n);
+      drawFlux(ctx, mid - span / 2 + ((k % 4) + 0.5) * width, width - 4, h, k, scale, font);
+    }
+    // bal е за цялото тяло. Еквивалентът в °C/h ползва Cc + Cs от spec, не dTc/dt.
+    const rate = S.bal * 3600 / (194000 + 48600), zero = Math.abs(S.bal) < 0.05;
+    const tone = zero ? ink : S.bal < 0 ? ice : coral;
+    const title = zero ? LB.steady : S.bal < 0 ? LB.cool : LB.heat;
+    const width = Math.min(span * 0.69, 236), y = h * 0.596;
+    c.fillStyle = "rgba(22,23,28,0.91)";
+    c.fillRect(mid - width / 2, y - 25, width, 50);
+    write(TT(title) + "  " + signed(S.bal, 1) + " W", mid, y - 10, font + 2, tone, width - 10);
+    write(TT(LB.mean) + "  " + signed(rate, 2) + " °C/h", mid, y + 10, font, ink, width - 10);
+    c.fillStyle = "#868e96"; c.fillRect(mid - width / 2, y + 23, width, 3);
+    c.fillStyle = tone; c.fillRect(mid, y + 22, zero ? 0 : width * 0.5 * clamp(S.bal / 300, -1, 1), 5);
+    c.fillStyle = ink; c.fillRect(mid - 1, y + 20, 2, 9);
+  }
+
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
   const OVERVIEW = [0, 0.36, 0.45, 14.1, 0.27, 1.27];
   const FOC = [OVERVIEW, [-0.55, 0.18, 1.65, 11.9, 0.12, 1.27], [0.86, 0.46, 1.85, 12.9, 0.24, 1.29], [1.0, -0.3, 0, 10, 0.0, 1.5],
-    [0.1, -1.0, 1.1, 16, 0.55, 1.15], [0.8, 3.3, 0, 21.5, 0.12, 1.48], OVERVIEW];
-  const PH = [0.86, 1.1, 1.07, 1.18, 1.12, 1.14, 0.86];
+    [0.1, -1.0, 1.1, 16, 0.55, 1.15], [0, 0, 0, 20, 0, Math.PI / 2], [0, 0, 0, 20, 0, Math.PI / 2]];
+  const PH = [0.86, 1.1, 1.07, 1.18, 1.12, 1, 1];
   const narrow = () => typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches;
 
   // ---------- изграждане ----------
@@ -813,6 +979,7 @@
     G.cv.parentElement.style.background = "radial-gradient(ellipse at 50% 45%, #333438, #17181b 80%)";
     ctx.maps = tissueMaps(T);
     buildBody(ctx, T, G); buildSkin(ctx, T, G); buildHypo(ctx, T, G); buildMusc(ctx, T, G); buildFever(ctx, T, G);
+    buildReadout(ctx);
     ctx.labP = []; for (let k = 0; k < 6; k++) ctx.labP.push(["", new T.Vector3()]); ctx.labOut = [];
     Object.keys(ctx.LV).forEach(k => { ctx.LV[k].g.visible = false; });
     if (window.__THERMO_DBG) window.__thermoDbg = { ctx, T };
@@ -824,13 +991,24 @@
     ctx.zF = ctx.zF || new ctx.T.Vector3(); const f = FOC[i]; ctx.zF.set(f[0], f[1], f[2]);
     const el = ctx.G.cv.closest(".stage-card"), lg = el && el.querySelector(".legend");
     if (lg) lg.innerHTML = legRows(i).map(([c, l, sh]) => `<span><i class="${sh || "dot"}" style="background:${c}"></i>${TT(l)}</span>`).join("");
+    if (lv === "body" || lv === "fever" || lv === "balance") {
+      ctx.LV[lv].g.add(ctx.cut.g);
+      ctx.cut.paths.visible = i === 0;
+      ctx.cut.g.scale.setScalar(1); ctx.cut.g.position.set(0, 0, 0); ctx.cut.g.rotation.set(0, 0, 0);
+    }
+    ctx.panel.hidden = i < 5;
+    ctx.panelStage = -1;
     orgCredit(ctx, lv);
   }
   // кредити по CC BY: само моделите от текущото ниво
   function orgCredit(ctx, lv) {
     const ids = (ctx.org && ctx.org[lv]) || [], wrap = ctx.G && ctx.G.cv.parentElement; if (!wrap) return;
     if (ids.length && window.ORG && ORG.credit) { try { ORG.credit(wrap, ids); } catch (e) { /* без надпис */ } }
-    const cr = wrap.querySelector(".credit3d.org"); if (cr) cr.style.display = ids.length ? "" : "none";
+    const cr = wrap.querySelector(".credit3d.org"); if (cr) {
+      cr.style.display = ids.length ? "" : "none";
+      cr.style.setProperty("top", lv === "fever" ? "auto" : "", "important");
+      cr.style.setProperty("bottom", lv === "fever" ? "6px" : "", "important");
+    }
   }
   function orgUse(ctx, lv, id) { ctx.org = ctx.org || {}; const a = ctx.org[lv] = ctx.org[lv] || []; if (a.indexOf(id) < 0) a.push(id); if (ctx.si >= 0 && LVL[ctx.si] === lv) orgCredit(ctx, lv); }
   function label(ctx, txt, grp, local) { if (ctx.nl >= 5 || !local) return; const L0 = ctx.labP[ctx.nl++]; L0[0] = txt; L0[1].copy(local); grp.localToWorld(L0[1]); ctx.labOut.push(L0); }
@@ -842,26 +1020,27 @@
     if (ctx.zt < 1) { ctx.zt = Math.min(1, ctx.zt + dt / 1.25); const e = 1 - Math.pow(1 - ctx.zt, 3), kz = ctx.z0 + (1 - ctx.z0) * e; lv.g.scale.setScalar(lv.base * kz); lv.g.position.copy(ctx.zF).multiplyScalar(1 - kz); }
     else { lv.g.scale.setScalar(lv.base); lv.g.position.set(0, 0, 0); }
     const L0 = LVL[i];
-    if (L0 === "body") { updBody(ctx, S, dt, t); }
+    if (L0 === "body" || L0 === "balance") { updBody(ctx, S, dt, t); }
     else if (L0 === "skin") { updSkin(ctx, S, dt, t); endAll(ctx.sp); }
     else if (L0 === "hypo") { updHypo(ctx, S, dt, t); endAll(ctx.hp); }
     else if (L0 === "musc") { updMusc(ctx, S, dt, t); endAll(ctx.mp); }
     else { updFever(ctx, S, dt, t); endAll(ctx.fp); }
-    ctx.labOut.length = 0; ctx.nl = 0; if (ctx.zt < 0.92) return; lv.g.updateMatrixWorld(true);
+    ctx.labOut.length = 0; ctx.nl = 0;
+    if (i >= 5) { updateReadout(ctx, S, i); return; }
+    if (ctx.zt < 0.92) return; lv.g.updateMatrixWorld(true);
     if (L0 === "body") bodyLabels(ctx, S);
     else if (i === 1) { const g = lv.g, A = ctx.sA; label(ctx, TT(LB.art), g, A.art); label(ctx, TT(LB.ava), g, A.ava); label(ctx, TT(LB.vp), g, A.vp); label(ctx, TT(LB.epi), g, A.epi); }
     else if (i === 2) { const g = lv.g, A = ctx.sA; label(ctx, TT(LB.gl), g, A.gl); label(ctx, TT(LB.duct), g, A.duct); if (S.sweat > 0.03 && !S.p.water) label(ctx, "Na⁺", g, A.na); if (S.ev > 0) label(ctx, TT(LB.vap), g, A.vap); }
     else if (i === 3 && ctx.hA) { const g = lv.g, A = ctx.hA; label(ctx, TT(LB.poa), g, A.poa); label(ctx, TT(LB.neu), g, A.neu); _v[0].copy(ctx.gH.ring.position).applyMatrix4(ctx.gH.g.matrix); _v[0].x -= 0.1; _v[0].y += 0.25; label(ctx, TT(LB.set), g, _v[0]); }
     else if (i === 4) { const g = lv.g, A = ctx.mA; label(ctx, TT(LB.fib), g, A.fib); label(ctx, TT(LB.bat), g, A.bat); label(ctx, "UCP1", g, A.ucp); }
-    else if (i === 5) { const g = lv.g, A = ctx.fA; if (S.p.pyro > 0.05) label(ctx, "IL-1", g, A.il1); label(ctx, "COX-2", g, A.cox); if (S.Tset > 37.05 && S.p.anti <= 0.02) label(ctx, "PGE₂", g, A.pge); if (S.p.anti > 0.02) label(ctx, TT(LB.asp), g, A.asp); else label(ctx, "EP3", g, A.ep3);
-      _v[0].copy(ctx.gF.ring.position).applyMatrix4(ctx.gF.g.matrix); _v[0].y += 0.5; label(ctx, TT(LB.set), g, _v[0]); }
   }
   function stats(ctx, i) {
     const V = ctx.V; if (!V) return []; const W = " W";
-    if (i === 0 || i === 6) return [[TT(LR.rad[1]), sgn(V.rad, 1) + W], [TT(LR.conv[1]), sgn(V.conv, 1) + W], [TT(L("Изпарение", "Evaporation")), fx(V.ev, 0) + W], [TT(L("Продукция", "Production")), fx(V.M, 0) + W], [TT(L("Загуби", "Losses")), fx(V.loss, 0) + W], [TT(L("Баланс", "Balance")), sgn(V.bal, 0) + W]];
+    if (i === 6) return [["Tc", fx(V.Tc, 2) + " °C"], ["Tset", fx(V.Tset, 2) + " °C"], [TT(LB.prod), fx(V.M, 1) + W], [TT(LB.loss), fx(V.loss, 1) + W], [TT(L("Баланс", "Balance")), signed(V.bal, 1) + W]];
+    if (i === 0) return [[TT(LR.rad[1]), sgn(V.rad, 1) + W], [TT(LR.conv[1]), sgn(V.conv, 1) + W], [TT(L("Изпарение", "Evaporation")), fx(V.ev, 0) + W], [TT(L("Продукция", "Production")), fx(V.M, 0) + W], [TT(L("Загуби", "Losses")), fx(V.loss, 0) + W], [TT(L("Баланс", "Balance")), sgn(V.bal, 0) + W]];
     if (i === 1) return [[TT(L("Кожен кръвоток", "Skin blood flow")), fx(V.sbf, 2) + " L/min"], [TT(L("Ядро → кожа", "Core → skin")), fx(V.qcs, 0) + W], ["Ts", fx(V.Ts, 1) + " °C"]];
     if (i === 2) return [[TT(L("Пот", "Sweat")), fx(V.sweat, 2) + " L/h"], [TT(L("Изпарение", "Evaporation")), fx(V.ev, 0) + W], [TT(L("Макс. изпарение", "Max evaporation")), fx(V.emax, 0) + W], [TT(L("Капе", "Drips")), fx(V.drip, 2) + " L/h"]];
-    if (i === 3) return [["Tc", fx(V.Tc, 2) + " °C"], [TT(L("Зададена точка", "Set point")), fx(V.Tset, 2) + " °C"], [TT(L("Грешка", "Error")), sgn(V.err, 2) + " °C"]];
+    if (i === 3) return [["Tc", fx(V.Tc, 2) + " °C"], [TT(L("Зададена точка", "Set point")), fx(V.Tset, 2) + " °C"], [TT(L("Грешка", "Error")), signed(V.err, 2) + " °C"]];
     if (i === 4) return [[TT(L("Треперене", "Shivering")), fx(V.shiv, 0) + W], [TT(L("Кафява мазнина", "Brown fat")), fx(V.nst, 1) + W], [TT(L("Продукция", "Production")), fx(V.M, 0) + W]];
     return [[TT(L("Пироген", "Pyrogen")), "+" + fx(V.p.pyro, 1) + " °C"], [TT(L("Зададена точка", "Set point")), fx(V.Tset, 1) + " °C"], ["Tc", fx(V.Tc, 1) + " °C"], [TT(L("Антипиретик", "Antipyretic")), V.p.anti > 0.5 ? TT(L("да", "yes")) : TT(L("не", "no"))]];
   }
@@ -880,6 +1059,7 @@
   }
   function dispose(ctx) {
     if (!ctx || ctx.dead) return; ctx.dead = true;
+    if (ctx.panel) ctx.panel.remove();
     try {
       const G = ctx.G; if (!G) return; const seen = new Set();
       G.scene.traverse(o => { if (o.isInstancedMesh && o.dispose) o.dispose(); if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (seen.has(m)) return; seen.add(m); ["map", "bumpMap", "normalMap", "roughnessMap", "aoMap"].forEach(k => { if (m[k] && !seen.has(m[k])) { seen.add(m[k]); m[k].dispose(); } }); m.dispose(); }); });
