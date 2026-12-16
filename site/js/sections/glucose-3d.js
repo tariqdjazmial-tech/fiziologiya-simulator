@@ -1,9 +1,9 @@
 /* ===== glucose: 3D — глюкозна хомеостаза (инсулин и глюкагон). САМО рендерира getState(); не смята физиология. =====
    Един 3D прозорец, плавен зуум между нива, всяко в свой мащаб:
-     тяло (MakeHuman CC0, m/patient.txt, седнало → със стол; стомах и дуоденум BodyParts3D bd_stom/bd_duo; черен дроб org_liver;
-     бъбреци org_kidney, подравнени по bd_kidR/L; мозък org_brain; сърце makeRealHeart; панкреас процедурно в извивката на дуоденума)
+     органите без фигура (стомах и дуоденум BodyParts3D bd_stom/bd_duo; черен дроб org_liver; бъбреци org_kidney, подравнени по bd_kidR/L;
+     мозък org_brain; панкреас процедурно в извивката на дуоденума; мускул и мастна тъкан процедурно; съдове между тях)
      → островче на Лангерханс (1 ед. = 15 µm; β в центъра, α и δ по периферията, капиляри, ацинуси) → β-клетка (1 ед. = 1 µm)
-     → мускулно влакно и адипоцит (1 ед. = 10 µm) → хепатоцити и синусоид (1 ед. = 5 µm) → проксимален тубул (1 ед. = 5 µm) → тялото.
+     → мускулно влакно и адипоцит (1 ед. = 10 µm) → хепатоцити и синусоид (1 ед. = 5 µm) → проксимален тубул (1 ед. = 5 µm) → органите.
    PDB (уголемени спрямо клетките): GLUT2/GLUT4 = GLUT1 (glut1_c/n), K_ATP = Kir2.2 (cm_kir_x), Ca²⁺ канал = Cav1.1 (cm_cav_a/b),
      рецептор на глюкагона = β2AR–Gs (gpcr_r + gpcr_ga/gb/gg), SGLT2 (sglt_c/n), Na⁺/K⁺-ATPase (cm_nka_x). Инсулиновият рецептор и инсулинът
      (хексамер) са процедурни (spec.scene3d.uncertain).
@@ -36,8 +36,8 @@
   // ---------- текстове ----------
   const TX = {
     title: L("Глюкозна хомеостаза: инсулин и глюкагон", "Glucose homeostasis: insulin and glucagon"),
-    intro: L("Зуум от тялото до островчето, β-клетката, мускула, хепатоцита и бъбречния тубул. Истински модели: тяло MakeHuman (CC0), стомах и дуоденум BodyParts3D, черен дроб, бъбрек и мозък (Sketchfab, CC BY), белтъци от PDB (GLUT1 вместо GLUT2/4, Kir2.2 вместо K_ATP, Cav1.1, β2AR–Gs вместо рецептора на глюкагона, SGLT, Na⁺/K⁺-ATPase). Панкреасът, островчето, инсулинът и рецепторът му са схематични. Белтъците са уголемени спрямо клетките.",
-      "A zoom from the body to the islet, the β-cell, muscle, the hepatocyte and the kidney tubule. Real models: MakeHuman body (CC0), BodyParts3D stomach and duodenum, liver, kidney and brain (Sketchfab, CC BY), PDB proteins (GLUT1 for GLUT2/4, Kir2.2 for K_ATP, Cav1.1, β2AR–Gs for the glucagon receptor, SGLT, Na⁺/K⁺-ATPase). The pancreas, the islet, insulin and its receptor are schematic. Proteins are enlarged relative to the cells."),
+    intro: L("Зуум от органите до островчето, β-клетката, мускула, хепатоцита и бъбречния тубул. Истински модели: стомах и дуоденум BodyParts3D, черен дроб, бъбрек и мозък (Sketchfab, CC BY), белтъци от PDB (GLUT1 вместо GLUT2/4, Kir2.2 вместо K_ATP, Cav1.1, β2AR–Gs вместо рецептора на глюкагона, SGLT, Na⁺/K⁺-ATPase). Панкреасът, мускулът, мастната тъкан, островчето, инсулинът и рецепторът му са схематични. Белтъците са уголемени спрямо клетките.",
+      "A zoom from the organs to the islet, the β-cell, muscle, the hepatocyte and the kidney tubule. Real models: BodyParts3D stomach and duodenum, liver, kidney and brain (Sketchfab, CC BY), PDB proteins (GLUT1 for GLUT2/4, Kir2.2 for K_ATP, Cav1.1, β2AR–Gs for the glucagon receptor, SGLT, Na⁺/K⁺-ATPase). The pancreas, muscle, adipose tissue, the islet, insulin and its receptor are schematic. Proteins are enlarged relative to the cells."),
     introS: L("Опростен изглед: същите нива със схематични белтъци (без PDB), без отражения от среда.", "Simplified view: the same levels with schematic proteins (no PDB), without environment reflections."),
     load: L("Зареждане на модела…", "Loading the model…")
   };
@@ -48,11 +48,11 @@
     ["Мускул: GLUT4 излиза на мембраната", "Muscle: GLUT4 moves to the membrane", "Мускул", "Muscle", "4", "Инсулинът се свързва с <b>рецептора си</b> — тирозинкиназа. Везикули с <b>GLUT4</b> се вграждат в мембраната на мускула и мастната клетка и глюкозата влиза ≥15 пъти по-бързо. При <b>работа</b> контракцията вкарва GLUT4 и без инсулин.", "Insulin binds its <b>receptor</b>, a tyrosine kinase. <b>GLUT4</b> vesicles fuse with the membrane of muscle and fat cells and glucose enters ≥15 times faster. During <b>exercise</b> contraction inserts GLUT4 even without insulin."],
     ["Черен дроб: склад и помпа", "Liver: store and pump", "Черен дроб", "Liver", "5", "След хранене инсулинът кара хепатоцита да поема глюкоза и да трупа <b>гликоген</b>. На гладно <b>глюкагонът</b> през рецептор, G<sub>s</sub> и <b>cAMP</b> разгражда гликогена, а глюконеогенезата прави нова глюкоза — ≈0,85 mmol/min нощем.", "After a meal insulin makes the hepatocyte take up glucose and build <b>glycogen</b>. In fasting <b>glucagon</b>, via its receptor, G<sub>s</sub> and <b>cAMP</b>, breaks glycogen down and gluconeogenesis makes new glucose — ≈0.85 mmol/min at night."],
     ["Бъбрек: праг ≈10 mmol/L", "Kidney: threshold ≈10 mmol/L", "Бъбрек", "Kidney", "6", "Проксималният тубул връща цялата филтрирана глюкоза чрез <b>SGLT2</b> заедно с Na⁺. Над ≈10 mmol/L (180 mg/dL) преносителите се насищат и глюкозата остава в урината — <b>глюкозурия</b>, която повлича вода.", "The proximal tubule returns all filtered glucose via <b>SGLT2</b> together with Na⁺. Above ≈10 mmol/L (180 mg/dL) the transporters saturate and glucose stays in the urine — <b>glucosuria</b>, which drags water with it."],
-    ["Тялото: равновесие или диабет", "The body: balance or diabetes", "Баланс", "Balance", "7", "Здравият връща глюкозата под 7,8 mmol/L за 2 h. При <b>тип 1</b> няма инсулин: глюкозата е > 14, мазнините стават <b>кетотела</b>. При <b>тип 2</b> инсулинът е висок, но тъканите не отговарят. Под ≈3,6 mmol/L идват глюкагон и <b>адреналин</b>.", "A healthy person brings glucose below 7.8 mmol/L within 2 h. In <b>type 1</b> there is no insulin: glucose is > 14 and fat turns into <b>ketone bodies</b>. In <b>type 2</b> insulin is high but tissues do not respond. Below ≈3.6 mmol/L glucagon and <b>adrenaline</b> step in."],
+    ["Между органите: баланс или диабет", "Between organs: balance or diabetes", "Баланс", "Balance", "7", "Здравият връща глюкозата под 7,8 mmol/L за 2 h. При <b>тип 1</b> няма инсулин: глюкозата е > 14, мазнините стават <b>кетотела</b>. При <b>тип 2</b> инсулинът е висок, но тъканите не отговарят. Под ≈3,6 mmol/L идват глюкагон и <b>адреналин</b>.", "A healthy person brings glucose below 7.8 mmol/L within 2 h. In <b>type 1</b> there is no insulin: glucose is > 14 and fat turns into <b>ketone bodies</b>. In <b>type 2</b> insulin is high but tissues do not respond. Below ≈3.6 mmol/L glucagon and <b>adrenaline</b> step in."],
   ];
   const STG = SD.map(a => { L(a[0], a[1]); L(a[2], a[3]); L(a[5], a[6]); EN["#. " + a[0]] = "#. " + a[1]; EN[a[4] + ". " + a[0]] = a[4] + ". " + a[1]; EN[a[4] + ". " + a[2]] = a[4] + ". " + a[3]; EN["<span>" + a[4] + "</span>" + a[2]] = "<span>" + a[4] + "</span>" + a[3]; return { t: a[0], short: a[2], badge: a[4], d: a[5] }; });
-  const LVL = ["body", "islet", "beta", "musc", "hep", "kid", "body"];
-  const DEPTH = { body: 0, islet: 1, beta: 2, musc: 2, hep: 2, kid: 2 };
+  const LVL = ["org", "islet", "beta", "musc", "hep", "kid", "org"];
+  const DEPTH = { org: 0, islet: 1, beta: 2, musc: 2, hep: 2, kid: 2 };
 
   // ---------- легенда по етап (3–7 реда; само цветовете в кадъра) ----------
   const LR = {
@@ -243,7 +243,7 @@
     const ids = (ctx.org && ctx.org[lv]) || [], wrap = ctx.G && ctx.G.cv.parentElement; if (!wrap) return;
     if (ids.length && window.ORG && ORG.credit) { try { ORG.credit(wrap, ids); } catch (e) { /* без надпис */ } }
     const cr = wrap.querySelector(".credit3d.org"); if (cr) cr.style.display = ids.length ? "" : "none";
-    wrap.querySelectorAll(".credit3d:not(.org)").forEach(e => { e.style.display = lv === "body" ? "" : "none"; });
+    wrap.querySelectorAll(".credit3d:not(.org)").forEach(e => { e.style.display = lv === "org" ? "" : "none"; });
   }
   function orgUse(ctx, lv, id) { ctx.org = ctx.org || {}; const a = ctx.org[lv] = ctx.org[lv] || []; if (a.indexOf(id) < 0) a.push(id); if (ctx.si >= 0 && LVL[ctx.si] === lv) orgCredit(ctx, lv); }
   function pca(P) {
@@ -263,65 +263,39 @@
   }
 
   // =====================================================================================
-  // НИВО 1: ТЯЛО (1 ед. = 1 m × 3; седнало, лице към +z, дясната страна при x < 0). BodyParts3D → тялото: p' = 0,044·p + t
+  // НИВО 1: ОРГАНИТЕ, без фигура (1 ед. = 1 m × 3; изглед отпред). Схема на процеса с истински органи: стомах, дуоденум, панкреас, черен дроб и
+  // портална вена са във взаимното си анатомично положение (BodyParts3D: p' = 0,044·p + t). Бъбреците са свалени под тях, а мозъкът, мускулът и
+  // мастната тъкан са отстрани; свързват ги съдове. Потребителите на глюкоза извън червото и черния дроб се показват само на последния етап.
   // =====================================================================================
-  const BS = 3, BD = [0.044, 0.0035, 0.309, -0.027];
-  function buildBody(ctx, T, G) {
-    const g = lvl(ctx, G, "body"), R = new T.Group(); R.scale.setScalar(BS); R.position.set(0, -0.19 * BS, -0.18 * BS); g.add(R); ctx.bR = R;
-    const k = ctx.bk = ctx.low ? 0.55 : 1;
+  const BS = 3, BD = [0.044, 0.0035, 0.309, -0.027], OC = [0.03, 0.275, 0];   // OC: средата на схемата → началото на света
+  function buildOrg(ctx, T, G) {
+    const g = lvl(ctx, G, "org"), R = new T.Group(); R.scale.setScalar(BS); R.position.set(-OC[0] * BS, -OC[1] * BS, -OC[2] * BS); g.add(R); ctx.bR = R;
+    ctx.bk = ctx.low ? 0.55 : 1;
     ctx.bp = { glc: pool(T, R, molGeo(T, "glc"), pmat(T, COL.glc, { emissiveIntensity: 0.22 }), 130, 5), ins: pool(T, R, molGeo(T, "ins"), pmat(T, COL.ins, { emissiveIntensity: 0.22 }), 70, 5),
       gcg: pool(T, R, molGeo(T, "gcg"), pmat(T, COL.gcg, { emissiveIntensity: 0.2 }), 50, 5), ket: pool(T, R, molGeo(T, "ket"), pmat(T, COL.fat, { emissiveIntensity: 0.18 }), 40, 5) };
     ctx.bdM = new T.Matrix4().makeTranslation(BD[1], BD[2], BD[3]).multiply(new T.Matrix4().makeScale(BD[0], BD[0], BD[0]));
-    const U = ["m/patient.txt", "m/bd_stom.txt", "m/bd_duo.txt", "m/bd_liver.txt", "m/bd_kidR.txt", "m/bd_kidL.txt", "m/bd_spleen.txt"];
-    Promise.all(U.map(u => ld(ctx, T, u))).then(gs => { if (ctx.dead || gs.some(x => !x)) return; for (let i = 1; i < gs.length; i++) gs[i].applyMatrix4(ctx.bdM); onBody(ctx, T, gs); })
-      .catch(e => { if (!ctx.dead) console.warn("glucose-3d: body", e && e.message); });
-    void k;
+    const U = ["m/bd_stom.txt", "m/bd_duo.txt", "m/bd_liver.txt", "m/bd_kidR.txt", "m/bd_kidL.txt", "m/bd_spleen.txt"];
+    Promise.all(U.map(u => ld(ctx, T, u))).then(gs => { if (ctx.dead || gs.some(x => !x)) return; gs.forEach(q => q.applyMatrix4(ctx.bdM)); onOrg(ctx, T, gs); })
+      .catch(e => { if (!ctx.dead) console.warn("glucose-3d: organs", e && e.message); });
   }
-  function skinShader(m, U) {
-    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uOp;")
-        .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.96,fr);}"); };
+  // тръба с променлив радиус по оста: rad(u, j) → радиус на пръстена при u ∈ [0, 1], връх j
+  function varTube(T, pts, segs, rs, rad) {
+    const cur = new T.CatmullRomCurve3(pts, false, "centripetal"), tg = new T.TubeGeometry(cur, segs, 1, rs, false), pa = tg.attributes.position, c = new T.Vector3();
+    for (let i = 0; i <= segs; i++) { cur.getPointAt(i / segs, c); for (let j = 0; j <= rs; j++) { const k = i * (rs + 1) + j, r = rad(i / segs, j); pa.setXYZ(k, c.x + (pa.getX(k) - c.x) * r, c.y + (pa.getY(k) - c.y) * r, c.z + (pa.getZ(k) - c.z) * r); } }
+    tg.computeVertexNormals(); return tg;
   }
   const cen = g => { const p = g.attributes.position, c = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { c.x += p.getX(i); c.y += p.getY(i); c.z += p.getZ(i); } return c.multiplyScalar(1 / Math.max(1, p.count)); };
-  function onBody(ctx, T, gs) {
-    if (ctx.dead) return; const [g, gSt, gDu, gLi, gKR, gKL, gSp] = gs, R = ctx.bR, real = ctx.real;
-    g.computeVertexNormals(); const P = g.attributes.position.array, n = P.length / 3;
-    let top = -9; for (let i = 0; i < n; i++) if (P[3 * i + 1] > top) top = P[3 * i + 1];
-    let zB = 9, zF = -9; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (Math.abs(x) < 0.03 && y > top - 0.12 && y < top - 0.06) { if (z < zB) zB = z; if (z > zF) zF = z; } }
-    // кожа: полупрозрачна по Френел
-    const U = ctx.skinU = { uOp: { value: real ? 0.26 : 0.32 } };
-    const pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; R.add(pre);
-    const sm = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.56, clearcoat: ctx.low ? 0 : 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true })
-      : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
-    skinShader(sm, U); sm.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(g, sm); skin.renderOrder = 3; R.add(skin);
-    // стол (моделът е седнал)
-    {
-      let yb = 9, yf = 9, zb = 9, zk = -9;
-      for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (y < yf) yf = y; if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y;
-        if (Math.abs(x) < 0.12 && y > 0.2 && y < 0.45 && z < zb) zb = z; if (Math.abs(x) < 0.25 && y > -0.05 && y < 0.25 && z > zk) zk = z; }
-      const z0 = zb - 0.02, z1 = Math.min(zk - 0.05, z0 + 0.48), wS = 0.48, tS = 0.045, yS = yb - 0.004;
-      const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
-      const ex = { depth: tS, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 };
-      const cm = physMat(T, 0x3d4248, { roughness: 0.78, transparent: true }, real), lm = physMat(T, 0x9aa1a8, { roughness: 0.32, metalness: 0.85, transparent: true }, real), ch = new T.Group();   // прозрачен списък → сортира се след дълбочината на тялото
-      const seat = new T.Mesh(new T.ExtrudeGeometry(rr(wS, z1 - z0, 0.05), ex), cm); seat.rotation.x = Math.PI / 2; seat.position.set(0, yS, (z0 + z1) / 2); ch.add(seat);
-      const bH = 0.42, back = new T.Mesh(new T.ExtrudeGeometry(rr(wS * 0.92, bH, 0.05), Object.assign({}, ex, { depth: 0.035 })), cm); back.position.set(0, yS + 0.06 + bH / 2, z0 - 0.07); back.rotation.x = -0.12; ch.add(back);
-      const lg = new T.CylinderGeometry(0.013, 0.011, 1, 12), hL = yS - tS - yf;
-      [[-1, z0 + 0.04], [1, z0 + 0.04], [-1, z1 - 0.04], [1, z1 - 0.04]].forEach(([sx, z]) => { const l = new T.Mesh(lg, lm); l.scale.y = hL; l.position.set(sx * (wS / 2 - 0.04), yf + hL / 2, z); ch.add(l); });
-      [-1, 1].forEach(sx => { const p = new T.Mesh(lg, lm); p.scale.y = 0.5; p.position.set(sx * (wS / 2 - 0.06), yS + 0.18, z0 - 0.055); ch.add(p); });
-      ch.traverse(o => { if (o.isMesh) o.renderOrder = 2.6; }); R.add(ch);   // след дълбочината на тялото → не прозира през торса
-    }
-    // четириглави бедрени мускули (двете бедра): подмрежа, свита към оста на бедрото; светят ∝ Ug4
-    const thA = [];
-    [-1, 1].forEach(sd => { const tx = [], ty = []; [0.08, 0.16, 0.24, 0.32].forEach(z0 => { let sx = 0, sy = 0, c = 0; for (let i = 0; i < n; i++) { const x = P[3 * i] * sd, y = P[3 * i + 1], z = P[3 * i + 2]; if (x > 0.03 && x < 0.22 && y > -0.02 && y < 0.24 && Math.abs(z - z0) < 0.02) { sx += P[3 * i]; sy += y; c++; } } tx.push(c ? sx / c : 0.11 * sd); ty.push(c ? sy / c : 0.11); });
-      thA.push(z => { const f = clamp((z - 0.08) / 0.24 * 3, 0, 2.999), i = Math.floor(f), w = f - i; return [tx[i] + (tx[i + 1] - tx[i]) * w, ty[i] + (ty[i + 1] - ty[i]) * w]; }); });
-    ctx.musM = physMat(T, 0x5c1016, { roughness: 0.5, clearcoat: real ? 0.6 : 0, clearcoatRoughness: 0.25, emissive: lin(T, COL.glc), emissiveIntensity: 0 }, real);
-    { const I = g.index.array; [-1, 1].forEach((sd, si) => { const ax = thA[si], inR = i => { const x = P[3 * i] * sd, y = P[3 * i + 1], z = P[3 * i + 2]; return x > 0.035 && x < 0.205 && y > -0.015 && y < 0.225 && z > 0.1 && z < 0.385; };
-      const map = new Int32Array(n).fill(-1), pos = [], idx = [];
-      for (let f = 0; f < I.length; f += 3) { const a = I[f], b = I[f + 1], c = I[f + 2]; if (!(inR(a) && inR(b) && inR(c))) continue;
-        [a, b, c].forEach(v => { if (map[v] < 0) { map[v] = pos.length / 3; const z = P[3 * v + 2], [cx, cy] = ax(z), s = 0.76 * Math.pow(Math.max(0.12, Math.sin(Math.PI * clamp((z - 0.1) / 0.285, 0, 1))), 0.45); pos.push(cx + (P[3 * v] - cx) * s, cy + (P[3 * v + 1] - cy) * s, z); } idx.push(map[v]); }); }
-      if (idx.length) { const mg = new T.BufferGeometry(); mg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); mg.setIndex(idx); mg.computeVertexNormals(); const me = new T.Mesh(mg, ctx.musM); me.renderOrder = 0; R.add(me); } }); }
-    // --- органи (BodyParts3D, вече в рамката на тялото) ---
-    const add = (geo, mat, ro) => { const m = new T.Mesh(geo, mat); m.renderOrder = ro == null ? 0.5 : ro; R.add(m); return m; };
+  function onOrg(ctx, T, gs) {
+    if (ctx.dead) return; const [gSt, gDu, gLi, gKR, gKL, gSp] = gs, R = ctx.bR, real = ctx.real;
+    const SY = ctx.sysG = new T.Group(); SY.visible = false; R.add(SY);   // само на последния етап: бъбреци, надбъбреци, мускул, мастна тъкан и съдовете към тях
+    // подредба: широк кадър (iPad) — потребителите вдясно; тесен (телефон) — мозъкът горе, останалите долу
+    const LY = ctx.nw ? { bc: [0.02, 0.555, 0], kx: 0.012, mA: [0.15, 0.205, 0], mB: [0.225, 0.06, 0], mL: [0.19, 0.012, 0], fc: [-0.18, 0.125, 0], T2: [0.04, 0.462, -0.012], T3: [0.036, 0.488, -0.006], bN: [0.03, 0.512, 0],
+      mN: [[0.115, 0.468, 0], [0.172, 0.38, 0], [0.18, 0.26, 0], [0.166, 0.152, 0]], fV: [[-0.15, 0.2, 0.01], [-0.12, 0.28, 0.02]], dA0: [0.02, 0.43, -0.045] }
+      : { bc: [0.275, 0.4, 0], kx: 0.035, mA: [0.185, 0.225, 0], mB: [0.365, 0.14, 0], mL: [0.295, 0.12, 0], fc: [-0.255, 0.19, 0], T2: [0.09, 0.468, -0.01], T3: [0.165, 0.452, 0], bN: [0.212, 0.418, 0],
+        mN: [[0.196, 0.385, 0], [0.228, 0.3, 0], [0.255, 0.205, 0]], fV: [[-0.19, 0.25, 0.012], [-0.115, 0.3, 0.02]], dA0: [0.05, 0.44, -0.045] }, P3 = a => new T.Vector3(a[0], a[1], a[2]);
+    gKR.translate(-LY.kx, -0.145, 0.03); gKL.translate(LY.kx, -0.145, 0.03);   // бъбреците: под стомаха и черния дроб, за да се виждат
+    // --- органи (BodyParts3D, в обща рамка) ---
+    const add = (geo, mat, ro, par) => { const m = new T.Mesh(geo, mat); m.renderOrder = ro == null ? 0.5 : ro; (par || R).add(m); return m; };
     gSt.computeVertexNormals(); gDu.computeVertexNormals();
     ctx.stM = shellMat(T, COL.stom, real ? 0.34 : 0.4, { roughness: 0.5 }, real); add(gSt, ctx.stM, 2); add(gDu, ctx.stM, 2);
     const cS = cen(gSt), cD = cen(gDu), cL = cen(gLi), cSp = cen(gSp), cKR = cen(gKR), cKL = cen(gKL); gSp.dispose();
@@ -342,11 +316,11 @@
     ctx.livM = [];
     const livFb = () => { const m = add(gLi, orgMat(T, COL.liver, {}, real), 0.4); ctx.livM.push(m.material); };
     if (window.ORG && ORG.load) ORG.load("liver").then(o => { if (ctx.dead) { o.userData.dispose(); return; } const h = new T.Group(); o.rotation.x = Math.PI / 2; h.add(o); ORG.fit(h, lW * 1.02); h.position.add(lC); R.add(h); ctx.livD = o.userData.dispose; gLi.dispose();
-      o.traverse(m => { if (m.isMesh) { m.renderOrder = 0.4; m.material.emissive = lin(T, COL.glc); m.material.emissiveIntensity = 0; if (!real) { m.material.clearcoat = 0; m.material.envMapIntensity = 0.3; } ctx.livM.push(m.material); } }); orgUse(ctx, "body", "liver"); })
+      o.traverse(m => { if (m.isMesh) { m.renderOrder = 0.4; m.material.emissive = lin(T, COL.glc); m.material.emissiveIntensity = 0; if (!real) { m.material.clearcoat = 0; m.material.envMapIntensity = 0.3; } ctx.livM.push(m.material); } }); orgUse(ctx, "org", "liver"); })
       .catch(() => { if (!ctx.dead) livFb(); }); else livFb();
     // бъбреци (Sketchfab), подравнени по главните оси на bd_kidR/L; надбъбреци върху горните полюси
     ctx.kidM = [];
-    const kidFb = () => [gKR, gKL].forEach(k => { k.computeVertexNormals(); const m = add(k, orgMat(T, 0x8a3b3b, {}, real), 0.3); ctx.kidM.push(m.material); });
+    const kidFb = () => [gKR, gKL].forEach(k => { k.computeVertexNormals(); const m = add(k, orgMat(T, 0x8a3b3b, {}, real), 0.3, SY); ctx.kidM.push(m.material); });
     if (window.ORG && ORG.load && !ctx.low) Promise.all([ORG.load("kidney"), ORG.load("kidney")]).then(ks => {
       if (ctx.dead) { ks.forEach(k => k.userData.dispose()); return; } ctx.kidD = ks.map(k => k.userData.dispose);
       ks.forEach((kg, side) => { const ref = side ? gKL : gKR; kg.updateMatrixWorld(true); const Pk = [], v = new T.Vector3();
@@ -358,35 +332,44 @@
         const mB = new T.Matrix4().makeBasis(V(...ba[0]), V(...ba[1]), V(...cr(ba[0], ba[1]))), mA = new T.Matrix4().makeBasis(V(...aa[0]), V(...aa[1]), V(...cr(aa[0], aa[1])));
         const Rm = mB.multiply(mA.transpose()), s = (B.ext[0].hi - B.ext[0].lo) / Math.max(1e-6, A.ext[0].hi - A.ext[0].lo);
         const gg = new T.Group(); gg.add(kg); gg.quaternion.setFromRotationMatrix(Rm); gg.scale.setScalar(s);
-        const cA = V(...A.c).multiplyScalar(s).applyQuaternion(gg.quaternion); gg.position.set(B.c[0], B.c[1], B.c[2]).sub(cA); R.add(gg);
+        const cA = V(...A.c).multiplyScalar(s).applyQuaternion(gg.quaternion); gg.position.set(B.c[0], B.c[1], B.c[2]).sub(cA); SY.add(gg);
         kg.traverse(o => { if (o.isMesh) { o.renderOrder = 0.3; o.material.emissive = lin(T, COL.glc); o.material.emissiveIntensity = 0; if (!real) { o.material.clearcoat = 0; o.material.envMapIntensity = 0.3; } ctx.kidM.push(o.material); } }); });
-      gKR.dispose(); gKL.dispose(); orgUse(ctx, "body", "kidney");
+      gKR.dispose(); gKL.dispose(); orgUse(ctx, "org", "kidney");
     }).catch(() => { if (!ctx.dead) kidFb(); }); else kidFb();
     gKR.computeBoundingBox(); gKL.computeBoundingBox();
     ctx.adrM = physMat(T, 0x8f3f6e, { roughness: 0.6, emissive: lin(T, COL.adr), emissiveIntensity: 0 }, real);
-    [[gKR.boundingBox, 1], [gKL.boundingBox, -1]].forEach(([b, sd]) => { const c = b.getCenter(V(0, 0, 0)); add(lumpy(T, 1, c.x + sd * 0.008, b.max.y + 0.004, c.z, 5 + sd, 0.016, 0.011, 0.008, 0.12, 14), ctx.adrM, 0.35); });
-    // мозък (Sketchfab) в черепа
-    if (window.ORG && ORG.load) ORG.load("brain", { clearcoat: 0.3 }).then(o => { if (ctx.dead) { o.userData.dispose(); return; } ctx.brD = o.userData.dispose; placeBrain(ctx, T, R, o, { top, zB, zF }); orgUse(ctx, "body", "brain"); }).catch(() => {});
-    // сърце от ЕКГ
-    const hrt = V(0.02, 0.49, 0.03);
-    if (typeof makeRealHeart === "function") makeRealHeart(ctx.G).then(Hh => {
-      if (ctx.dead) return; const hw = new T.Group(); hw.position.copy(hrt); hw.scale.setScalar(0.115 / 5.6); hw.rotation.set(-0.3, 0, 0.49); hw.add(Hh.root); R.add(hw);
-      Hh.root.traverse(o => { if (o.isMesh) o.renderOrder = 0.8; }); if (!ctx.real && ctx.G.scene.environment) { ctx.G.scene.environment.dispose(); ctx.G.scene.environment = null; }
-    }).catch(e => { if (!(e && e.dead) && !ctx.dead) console.warn("glucose-3d: heart", e && e.message); });
-    // голям оментум (мастна тъкан) пред червата — само на последния етап
-    ctx.omen = add(lumpy(T, 1, 0.005, 0.2, 0.085, 9, 0.12, 0.075, 0.03, 0.14, 28), shellMat(T, COL.fat, 0.3, { roughness: 0.5 }, real), 2.2); ctx.omen.visible = false;
+    [[gKR.boundingBox, 1], [gKL.boundingBox, -1]].forEach(([b, sd]) => { const c = b.getCenter(V(0, 0, 0)); add(lumpy(T, 1, c.x + sd * 0.008, b.max.y + 0.004, c.z, 5 + sd, 0.016, 0.011, 0.008, 0.12, 14), ctx.adrM, 0.35, SY); });
+    // мозък (Sketchfab), в истински размер спрямо органите; резерва — процедурен
+    const bc = P3(LY.bc);
+    const brFb = () => { if (!ctx.dead) add(lumpy(T, 1, bc.x, bc.y, bc.z, 3, 0.075, 0.055, 0.06, 0.07, 26), orgMat(T, 0xb98a94, {}, real), 0.5); };
+    if (window.ORG && ORG.load) ORG.load("brain", { clearcoat: 0.3 }).then(o => { if (ctx.dead) { o.userData.dispose(); return; } ctx.brD = o.userData.dispose; placeBrain(ctx, T, R, o, bc); orgUse(ctx, "org", "brain"); }).catch(brFb); else brFb();
+    // скелетен мускул: вретеновиден корем със снопчета и сухожилия в двата края; свети ∝ Ug4
+    ctx.musM = physMat(T, 0x5c1016, { roughness: 0.5, clearcoat: real ? 0.6 : 0, clearcoatRoughness: 0.25, emissive: lin(T, COL.glc), emissiveIntensity: 0 }, real);
+    const mA = P3(LY.mA), mB = P3(LY.mB), mc = mA.clone().lerp(mB, 0.5);
+    {
+      const up = V(0.003, 0.006, 0.006), dir = mB.clone().sub(mA).normalize(), NS = ctx.low ? 20 : 28;
+      add(varTube(T, [mA, mA.clone().lerp(mB, 0.33).add(up), mA.clone().lerp(mB, 0.66).add(up), mB], 48, NS, (u, j) => (0.0048 + 0.03 * Math.pow(Math.sin(Math.PI * clamp((u - 0.08) / 0.84, 0, 1)), 0.7)) * (1 + 0.05 * Math.cos(j / NS * Math.PI * 2 * 9 + u * 2.5))), ctx.musM, 0.5, SY);
+      const ten = (p, sg) => varTube(T, [p.clone().addScaledVector(dir, 0.026 * sg), p.clone().addScaledVector(dir, 0.004 * sg), p.clone().addScaledVector(dir, -0.018 * sg), p.clone().addScaledVector(dir, -0.04 * sg)], 14, 10, u => 0.0105 - 0.0072 * Math.pow(u, 0.6));
+      add(merge(T, [ten(mA, 1), ten(mB, -1)]), physMat(T, 0xa99aa6, { roughness: 0.55, clearcoat: real ? 0.25 : 0 }, real), 0.5, SY);
+    }
+    // мастна тъкан: делче от адипоцитни гроздове; източник на кетотелата (∝ K)
+    const fc = P3(LY.fc);
+    { const Rf = RNG(41), fl = []; for (let i = 0; i < (ctx.low ? 26 : 38); i++) { const a = Rf() * 6.283, b = Math.acos(2 * Rf() - 1), r = 0.5 + 0.5 * Math.pow(Rf(), 0.5);
+        fl.push(lumpy(T, 0.0125 + 0.007 * Rf(), fc.x + 0.052 * r * Math.sin(b) * Math.cos(a), fc.y + 0.036 * r * Math.cos(b), fc.z + 0.03 * r * Math.sin(b) * Math.sin(a), 50 + i, 1, 1, 1, 0.09, 10)); }
+      fl.push(lumpy(T, 1, fc.x, fc.y, fc.z, 7, 0.046, 0.031, 0.026, 0.08, 16));
+      ctx.omen = add(paintGeo(T, merge(T, fl), 0xe8785c), physMat(T, 0xffffff, { vertexColors: true, roughness: 0.6, clearcoat: real ? 0.22 : 0, clearcoatRoughness: 0.4, envMapIntensity: 0.45 }, real), 0.5, SY); }
     // --- съдове и пътища (изчислени от геометрията) ---
     const smv = cD.clone().add(V(0.012, -0.03, 0.006)), pvN = neck.clone().add(V(-0.004, 0.0, -0.013)), porta = lC.clone().add(V(0.02, -0.028, -0.012));
-    const hv = lC.clone().add(V(0.03, 0.03, -0.02)), arch = V(0.012, 0.565, 0.0), carot = V(0.028, 0.66, 0.005), brain = V(0, top - 0.09, (zB + zF) / 2);
-    const dA = [V(0.008, 0.5, -0.035), V(0.006, 0.4, -0.04), V(0.004, 0.3, -0.035), V(0.0, 0.2, -0.02)];
-    const fem = sd => { const [x1, y1] = thA[sd](0.14), [x2, y2] = thA[sd](0.26); return [V(0.055 * (sd ? 1 : -1), 0.14, 0.0), V(x1, y1 + 0.02, 0.14), V(x2, y2 + 0.02, 0.26)]; };
+    const hv = lC.clone().add(V(0.03, 0.03, -0.02)), T1 = V(0.03, 0.435, -0.012), T2 = P3(LY.T2), T3 = P3(LY.T3), bN = P3(LY.bN);
+    const dA = [P3(LY.dA0), V(0.014, 0.34, -0.06), V(0.005, 0.23, -0.05), V(0.004, 0.178, -0.015)];   // низходящ клон зад органите → бъбреците
+    const mN = LY.mN.map(P3), rN = c => V(c.x * 0.45, c.y + 0.032, c.z - 0.012);
+    const fV = [fc.clone().add(V(0.045, 0.012, 0.0))].concat(LY.fV.map(P3));
     const sv = [tail, body.clone().add(V(0, -0.004, -0.012)), pvN];
     const VP = { gutTop: V(cS.x - 0.02, cS.y + 0.06, cS.z - 0.01) };
     const vm = physMat(T, COL.vein, { roughness: 0.45, transparent: true, opacity: 0.75, emissive: lin(T, COL.vein), emissiveIntensity: 0.08 }, real);
-    const vg = [tube(T, [smv, pvN, porta], 0.0055, 30, 10), tube(T, sv, 0.0035, 30, 8), tube(T, [hv, V(0.015, 0.45, 0.0), hrt], 0.006, 24, 8), tube(T, [hrt, arch, carot, brain], 0.0035, 30, 8), tube(T, [arch].concat(dA), 0.005, 30, 8)];
-    [0, 1].forEach(sd => vg.push(tube(T, [dA[3]].concat(fem(sd)), 0.0035, 24, 8)));
-    [cKR, cKL].forEach(c => vg.push(tube(T, [V(0.004, c.y, -0.035), c], 0.0028, 10, 6)));
-    add(merge(T, vg), vm, 0.7);
+    add(merge(T, [tube(T, [smv, pvN, porta], 0.0055, 30, 10), tube(T, sv, 0.0035, 30, 8), tube(T, [hv, T1, T2, T3, bN, bc], 0.0042, 44, 8)]), vm, 0.7);
+    { const sg = [tube(T, [T2].concat(dA), 0.0046, 30, 8), tube(T, [T3].concat(mN), 0.0035, 24, 8), tube(T, fV, 0.003, 16, 6)];
+      [cKR, cKL].forEach(c => sg.push(tube(T, [dA[3], rN(c), c], 0.0028, 12, 6))); add(merge(T, sg), vm, 0.7, SY); }
     // путь на храната: хранопровод → стомах → пилор → дуоденум (по ъгъла около центъра на С-извивката)
     const duP = []; { const pa = gDu.attributes.position, bins = []; for (let b = 0; b < 14; b++) bins.push([0, 0, 0, 0]);
       for (let i = 0; i < pa.count; i++) { const x = pa.getX(i) - cD.x, y = pa.getY(i) - cD.y; let a = Math.atan2(y, x); if (a < 0) a += 2 * Math.PI; const f = (a - 1.2) / (5.4 - 1.2); if (f < 0 || f >= 1) continue; const b = bins[Math.floor(f * 14)]; b[0] += pa.getX(i); b[1] += pa.getY(i); b[2] += pa.getZ(i); b[3]++; }
@@ -394,22 +377,22 @@
     if (duP.length < 3) duP.push(cD.clone().add(V(-0.02, 0.02, 0)), cD.clone().add(V(-0.03, -0.02, 0)), cD.clone().add(V(0.01, -0.03, 0)));
     const food = mkPath(T, [VP.gutTop, cS, cS.clone().lerp(duP[0], 0.5)].concat(duP), 60);
     const absP = [0.3, 0.5, 0.7].map(f => { const q = duP[Math.min(duP.length - 1, Math.floor(f * duP.length))]; return mkPath(T, [q, smv, pvN, porta, lC], 40); });
-    const sys = { brain: mkPath(T, [lC, hv, V(0.015, 0.45, 0.0), hrt, arch, carot, brain], 50), musc: [0, 1].map(sd => mkPath(T, [lC, hv, hrt, arch].concat(dA, fem(sd)), 60)),
-      kid: [cKR, cKL].map(c => mkPath(T, [hrt, arch, dA[0], dA[1], V(0.004, c.y, -0.035), c], 40)) };
+    const trunk = [lC, hv, T1, T2];
+    const sys = { brain: mkPath(T, trunk.concat([T3, bN, bc]), 50), musc: [mkPath(T, trunk.concat([T3], mN, [mc]), 60)], kid: [cKR, cKL].map(c => mkPath(T, trunk.concat(dA, [rN(c), c]), 56)) };
     const panc = [mkPath(T, [body, sv[1], pvN, porta, lC], 30), mkPath(T, [neck, pvN, porta, lC], 24), mkPath(T, [tail, sv[1], pvN, porta, lC], 34)];
-    const omC = V(0.005, 0.2, 0.085), ket = [-1, 0, 1].map(s => mkPath(T, [omC.clone().add(V(0.05 * s, -0.02, 0.01)), V(0.01 * s, 0.25, 0.0), V(-0.01, 0.33, -0.02), hv, hrt], 30));
+    const ket = [-1, 0, 1].map(s => mkPath(T, [fc.clone().add(V(0.02, 0.012 * s, 0.01 * s))].concat(fV, trunk), 40));
     const k = ctx.bk;
     ctx.bS = { food: stream(ctx.bp.glc, [food], Math.round(40 * k), { size: 0.011, jit: 0.006, seed: 3 }), abs: stream(ctx.bp.glc, absP, Math.round(30 * k), { size: 0.008, jit: 0.002, seed: 4 }),
       brain: stream(ctx.bp.glc, [sys.brain], Math.round(24 * k), { size: 0.0075, jit: 0.0015, seed: 5 }), musc: stream(ctx.bp.glc, sys.musc, Math.round(30 * k), { size: 0.0075, jit: 0.0015, seed: 6 }),
       kid: stream(ctx.bp.glc, sys.kid, Math.round(12 * k), { size: 0.0065, jit: 0.001, seed: 7 }), ins: stream(ctx.bp.ins, panc, Math.round(36 * k), { size: 0.0075, jit: 0.002, seed: 8 }),
       insS: stream(ctx.bp.ins, sys.musc, Math.round(24 * k), { size: 0.0065, jit: 0.0015, seed: 9 }), gcg: stream(ctx.bp.gcg, panc, Math.round(30 * k), { size: 0.0075, jit: 0.002, seed: 10 }),
       ket: stream(ctx.bp.ket, ket, Math.round(30 * k), { size: 0.0075, jit: 0.004, seed: 11 }) };
-    ctx.bA = { stom: cS.clone().add(V(0.035, 0.02, 0.02)), gut: duP[Math.floor(duP.length * 0.45)].clone().add(V(-0.02, 0, 0.02)), liver: lC.clone().add(V(-0.05, 0.01, 0.03)), panc: body.clone().add(V(0.02, -0.004, 0.012)),
-      brain: V(0.0, top - 0.04, zF - 0.02), musc: V(thA[1](0.16)[0] + 0.04, thA[1](0.16)[1] + 0.05, 0.16), kid: cKL.clone().add(V(0.03, -0.01, 0)), adip: omC.clone().add(V(-0.05, -0.03, 0.03)) };
+    ctx.bA = { stom: cS.clone().add(V(0.05, 0.045, 0.02)), gut: duP[Math.floor(duP.length * 0.45)].clone().add(V(-0.02, 0, 0.02)), liver: lC.clone().add(V(-0.05, 0.01, 0.03)), panc: body.clone().add(V(0.02, -0.004, 0.012)),
+      brain: bc.clone().add(V(0.0, 0.078, 0.0)), musc: P3(LY.mL), kid: cKL.clone().add(V(0.0, -0.078, 0.0)), adip: fc.clone().add(V(0.0, -0.068, 0.0)) };
     if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; }
   }
-  // мозък: ориентация по мозъчния ствол (както в hpaxis-3d), вписан в черепа
-  function placeBrain(ctx, T, R, o, head) {
+  // мозък: ориентация по мозъчния ствол (както в hpaxis-3d); дължина 16 cm, изглед в три четвърти
+  function placeBrain(ctx, T, R, o, bc) {
     const h = new T.Group(); h.add(o); h.rotation.y = 0.888; ORG.fit(h, 1);
     o.traverse(m => { if (m.isMesh) { m.material.transparent = true; m.material.opacity = 0.85; m.renderOrder = 1.2; if (!ctx.real) { m.material.clearcoat = 0; m.material.envMapIntensity = 0.3; } } });
     const B = new T.Group(); B.add(h); B.updateMatrixWorld(true);
@@ -418,19 +401,17 @@
     let bb = new T.Box3().setFromPoints(pts); const Hh = bb.max.y - bb.min.y;
     let sx = 0, c = 0; pts.forEach(p => { if (p.y < bb.min.y + 0.2 * Hh) { sx += p.x; c++; } }); const xb = c ? sx / c : 0;
     if (xb < (bb.min.x + bb.max.x) / 2) { h.rotation.y += Math.PI; h.position.x = -h.position.x; h.position.z = -h.position.z; pts.forEach(p => { p.x = -p.x; p.z = -p.z; }); bb = new T.Box3().setFromPoints(pts); }
-    const Lx = bb.max.x - bb.min.x, zc = (bb.min.z + bb.max.z) / 2, Lb = clamp(0.8 * (head.zF - head.zB), 0.14, 0.18), k = Lb / Lx; B.rotation.y = Math.PI / 2; B.scale.setScalar(k);
-    const cy = (bb.min.y + bb.max.y) / 2, cz = (head.zB + head.zF) / 2 - 0.006, yTop = head.top - 0.014, ccx = (bb.min.x + bb.max.x) / 2;
-    B.position.set(-k * zc, yTop - k * (bb.max.y - cy) - k * cy, cz + k * ccx); R.add(B);
+    const Lx = bb.max.x - bb.min.x, k = 0.16 / Lx, bcn = bb.getCenter(new T.Vector3()).multiplyScalar(k); B.rotation.y = Math.PI / 2 - 0.95; B.scale.setScalar(k);
+    B.position.copy(bc).sub(bcn.applyAxisAngle(new T.Vector3(0, 1, 0), B.rotation.y)); R.add(B);
   }
-  function updBody(ctx, S, dt, t, i) {
+  function updOrg(ctx, S, dt, t, i) {
     const B = ctx.bS; if (!B) return; const tp = S.tempo, last = i === 6, k = ctx.bk;
+    if (ctx.sysG) ctx.sysG.visible = last;
     runS(B.food, (6 + 30 * clamp(S.gut / 50, 0, 1)) * k, 0.05 * tp, dt, t);
     runS(B.abs, 26 * S.nRa * k, 0.08 * tp, dt, t);
     runS(B.brain, 18 * S.nUbr * Math.min(1.4, S.nG) * k, 0.07 * tp, dt, t);
-    runS(B.musc, (4 + 22 * S.nUg4) * Math.min(1.3, S.nG) * k, 0.06 * tp, dt, t);
-    runS(B.kid, (last ? 3 + 9 * S.nRen : 3) * Math.min(1.5, S.nG) * k, 0.06 * tp, dt, t);
-    if (last) { runS(B.ins, 34 * S.nSr * k, 0.07 * tp, dt, t); runS(B.insS, 22 * S.nI * k, 0.06 * tp, dt, t); runS(B.gcg, 14 * S.nGcg * k, 0.07 * tp, dt, t); runS(B.ket, 26 * S.nK * k, 0.05 * tp, dt, t); }
-    if (ctx.omen) ctx.omen.visible = last;
+    if (last) { runS(B.musc, (4 + 22 * S.nUg4) * Math.min(1.3, S.nG) * k, 0.06 * tp, dt, t); runS(B.kid, (3 + 9 * S.nRen) * Math.min(1.5, S.nG) * k, 0.06 * tp, dt, t);
+      runS(B.ins, 34 * S.nSr * k, 0.07 * tp, dt, t); runS(B.insS, 22 * S.nI * k, 0.06 * tp, dt, t); runS(B.gcg, 14 * S.nGcg * k, 0.07 * tp, dt, t); runS(B.ket, 26 * S.nK * k, 0.05 * tp, dt, t); }
     const pul = 0.8 + 0.2 * Math.sin(t * 3);
     if (ctx.pcM) ctx.pcM.emissiveIntensity = last ? 0.55 * S.nSr * pul : 0.04;
     ctx.livM && ctx.livM.forEach(m => { m.emissiveIntensity = last ? 0.22 * clamp(Math.abs(S.netL), 0, 1.5) * pul : 0; });
@@ -807,16 +788,16 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0, 1.12, 0.1, 3.9, -0.3, 1.45], [0, 0, 0, 19, 0.2, 1.15], [0, 4.2, -0.5, 30, 0.2, 1.4], [1.5, 1.3, -3.2, 24, 0.62, 1.25], [0, 0.9, 0, 15.5, 0.3, 1.3], [0.3, 0.6, -1.6, 26, 0.62, 1.16], [0, 0.4, 0.12, 2.3, 0.45, 1.45]];
-  const PH = [1.0, 0.95, 1.15, 1.3, 1.18, 1.3, 1.05];
+  const FOC = [[0.25, 0.2, 0, 1.75, -0.12, 1.43], [0, 0, 0, 19, 0.2, 1.15], [0, 4.2, -0.5, 30, 0.2, 1.4], [1.5, 1.3, -3.2, 24, 0.62, 1.25], [0, 0.9, 0, 15.5, 0.3, 1.3], [0.3, 0.6, -1.6, 26, 0.62, 1.16], [0, 0, 0, 2.45, 0.12, 1.43]];
+  const PH = [1.0, 0.95, 1.15, 1.3, 1.18, 1.3, 1.0], FOCN = { 0: [-0.09, 0.48, 0, 2.0, -0.1, 1.45], 6: [-0.07, 0.14, 0, 2.85, 0.1, 1.45] };   // тесен кадър: друга подредба на органите
 
   // ---------- изграждане ----------
   function build(G, T, ctx, H) {
-    H.ctx = ctx; ctx.H = H; ctx.T = T; ctx.dead = false; ctx.real = isReal(); ctx.low = LOW(); tmp(T); ctx.LV = {}; ctx.si = -1; ctx.zt = 1; ctx.t = 0;
+    H.ctx = ctx; ctx.H = H; ctx.T = T; ctx.dead = false; ctx.real = isReal(); ctx.low = LOW(); ctx.nw = narrow(); tmp(T); ctx.LV = {}; ctx.si = -1; ctx.zt = 1; ctx.t = 0;
     if (ctx.real && typeof MK !== "undefined" && MK.env) { try { G.scene.environment = MK.env(T, G.ren); } catch (e) { /* без среда */ } }
     G.ren.toneMappingExposure = ctx.real ? 1.0 : 1.1;
     const wrapEl = G.cv.parentElement, msg = document.createElement("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1"; msg.textContent = TT(TX.load); wrapEl.appendChild(msg); ctx.msg = msg;
-    buildBody(ctx, T, G); buildIslet(ctx, T, G); buildBeta(ctx, T, G); buildMusc(ctx, T, G); buildHep(ctx, T, G); buildKid(ctx, T, G);
+    buildOrg(ctx, T, G); buildIslet(ctx, T, G); buildBeta(ctx, T, G); buildMusc(ctx, T, G); buildHep(ctx, T, G); buildKid(ctx, T, G);
     ctx.labP = []; for (let k = 0; k < 6; k++) ctx.labP.push(["", new T.Vector3()]); ctx.labOut = []; ctx.nmax = narrow() ? 4 : 5;
     ctx.V = { G: 5, I: 7, Ii: 7, Gcg: 75, gut: 0, Gly: 70, K: 0.17, sr: 1, inc: 1, katp: 0.9, Vb: -68, glut4: 0.03, Ra: 0, Ug4: 0.1, Ubr: 0.46, GL: 0.42, GS: 0.07, netL: 0.77, ren: 0, uglu: 0, adr: 1, ex: 0, tempo: 1 };
     Object.keys(ctx.LV).forEach(k => { ctx.LV[k].g.visible = false; });
@@ -836,7 +817,7 @@
     const lv = LVL[i], prev = ctx.si >= 0 ? LVL[ctx.si] : null;
     Object.keys(ctx.LV).forEach(k => { ctx.LV[k].g.visible = k === lv; });
     if (prev && prev !== lv) { const deeper = DEPTH[lv] > DEPTH[prev] || (DEPTH[lv] === DEPTH[prev] && i > ctx.si); ctx.z0 = deeper ? 0.3 : 2.4; ctx.zt = 0; } else if (!prev) { ctx.zt = 1; }
-    ctx.zF = ctx.zF || new ctx.T.Vector3(); const f = FOC[i]; ctx.zF.set(f[0], f[1], f[2]);
+    ctx.zF = ctx.zF || new ctx.T.Vector3(); const f = (ctx.nw && FOCN[i]) || FOC[i]; ctx.zF.set(f[0], f[1], f[2]);
     const el = ctx.G.cv.closest(".stage-card"), lg = el && el.querySelector(".legend");
     if (lg) lg.innerHTML = legRows(i).map(([c, l, sh]) => `<span><i class="${sh || "dot"}" style="background:${c}"></i>${TT(l)}</span>`).join("");
     orgCredit(ctx, lv);
@@ -849,7 +830,7 @@
     if (ctx.zt < 1) { ctx.zt = Math.min(1, ctx.zt + dt / 1.25); const e = 1 - Math.pow(1 - ctx.zt, 3), kz = ctx.z0 + (1 - ctx.z0) * e; lv.g.scale.setScalar(lv.base * kz); lv.g.position.copy(ctx.zF).multiplyScalar(1 - kz); }
     else { lv.g.scale.setScalar(lv.base); lv.g.position.set(0, 0, 0); }
     const L0 = LVL[i];
-    if (L0 === "body") { updBody(ctx, S, dt, t, i); const P = ctx.bp; Object.keys(P).forEach(k => endP(P[k])); }
+    if (L0 === "org") { updOrg(ctx, S, dt, t, i); const P = ctx.bp; Object.keys(P).forEach(k => endP(P[k])); }
     else if (L0 === "islet") updIslet(ctx, S, dt, t); else if (L0 === "beta") updBeta(ctx, S, dt, t); else if (L0 === "musc") updMusc(ctx, S, dt, t); else if (L0 === "hep") updHep(ctx, S, dt, t); else updKid(ctx, S, dt, t);
     ctx.labOut.length = 0; ctx.nl = 0; if (ctx.zt < 0.92) return; lv.g.updateMatrixWorld(true);
     const A = ctx.bA, g = lv.g;
@@ -874,11 +855,11 @@
     return [glc, [TT(L("Инсулин", "Insulin")), fx(V.I, 0) + " " + U_.mu], [TT(L("Глюкагон", "Glucagon")), fx(V.Gcg, 0) + " " + U_.pg], [TT(L("Кетотела", "Ketones")), fx(V.K, 2) + " " + U_.mm]];
   }
   function mkCfg(H, id, h) {
-    const nw = narrow();
+    const nw = narrow(), foc = FOC.map((f, k) => (nw ? FOCN[k] || [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]] : f));
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 7,
-      cam: { r: FOC[0][3], th: FOC[0][4], phi: FOC[0][5], target: [FOC[0][0], FOC[0][1], FOC[0][2]], min: 1.5, max: 60, fov: 38 },
-      foc: FOC.map((f, k) => (nw ? [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]] : f)),
+      cam: { r: foc[0][3], th: foc[0][4], phi: foc[0][5], target: [foc[0][0], foc[0][1], foc[0][2]], min: 0.9, max: 60, fov: 38 },
+      foc,
       legend: legRows(0), stages: STG,
       build(G, T, ctx) { ctx.G = G; build(G, T, ctx, H); },
       update(ctx, i, u, dt) { if (!ctx.dead && !H.dead) update(ctx, i, u, dt); },
