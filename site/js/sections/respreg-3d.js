@@ -1,8 +1,8 @@
 /* ===== respreg: 3D „Регулация на дишането“ — ствол → нерви → диафрагма; хеморецептори (микро). САМО рендерира getState(). =====
    getState() = {...s, ...derived, p} от site/js/sections/respreg.js (живото състояние на стария изглед, window.__R3); при липса — MOCK() от spec.json.
    Сцени (една активна; смяната е с кратко преливане):
-     макро (cm; началото е стерналният ъгъл; без човешка фигура — само участващите органи, в истинско взаимно разположение) — етапи 1, 2, 4, 5, 6, 7:
-       мозък — „Human brain, Cerebrum & Brainstem“ (pranktoy, CC BY 4.0, ORG);
+     макро (cm, рамката на тялото: началото е стерналният ъгъл) — етапи 1, 2, 4, 5, 6, 7:
+       тяло — базовият човек на MakeHuman (CC0, m/patient.txt), полупрозрачно; мозък — „Human brain, Cerebrum & Brainstem“ (pranktoy, CC BY 4.0, ORG);
        бели дробове — HuBMAP HRA (CC BY 4.0, hraLungRaw()), вписани в кутията на BodyParts3D; трахея, бронхи, диафрагма, аорта — BodyParts3D © DBCLS (CC BY-SA 2.1 JP);
        гръбначен мозък, n. phrenicus, n. vagus, n. IX, каротидни артерии и каротидно телце — процедурни, по анатомични опорни точки в същата рамка;
        ядрата на дихателния център (ДДГ, пре-Бьотцингер, ВДГ, пневмотаксичен) — групи неврони, увеличени, поставени спрямо оста на ствола от модела на мозъка;
@@ -28,12 +28,12 @@
   const RNG = seed => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
   const lin = (T, h) => (typeof LIN === "function" ? LIN(T, h) : new T.Color(h).convertSRGBToLinear());
   const now = () => performance.now() / 1000;
-  const BODY_M = [0, 0.545, 0.108];   // стерналният ъгъл в общата рамка на моделите m/bp_*.txt (m) → начало на координатите (както в ecg-3d.js)
+  const BODY_M = [0, 0.545, 0.108];   // стерналният ъгъл в patient.txt (m) → начало на рамката (както в ecg-3d.js)
   const BPL = { min: [-11.8, -16.8, -18.2], max: [11.5, 7.0, -1.6] };   // кутия на m/bp_lungs.txt в тази рамка (cm), измерена веднъж
 
   // ---------- цветове (ZC / 3D_API.md; без зелено, жълто, златисто, кремаво) ----------
   const C = {
-    brain: "#c8737c", act: "#fd7e14", actD: "#6e3a40", aff: "#5c7cfa", cmd: "#be4bdb", nerve: "#a8969f", cord: "#b9a6ae",
+    skin: "#c7a4a6", brain: "#c8737c", act: "#fd7e14", actD: "#6e3a40", aff: "#5c7cfa", cmd: "#be4bdb", nerve: "#a8969f", cord: "#b9a6ae",
     lung: "#c4566a", aw: "#a27c86", dia: "#8f3a33", art: "#b02a37", cut: "#dee2e6",
     o2: "#ff6b6b", co2: "#adb5bd", h: "#e03131", hco3: "#1c7ed6", h2o: "#99e9f2", k: "#7950f2", ca: "#74c0fc", atp: "#ff8787", prot: "#9c36b5",
     endo: "#bf98a2", tj: "#4c3d5e", astro: "#7d7296", neu: "#9c6f80", nuc: "#4a3a63", glom: "#b07f92", ves: "#5c4a6e", rbc: "#9a1b24",
@@ -43,18 +43,18 @@
   // ---------- текстове ----------
   const TX = {
     title: L("Регулация на дишането в 3D: от ствола до диафрагмата", "Control of breathing in 3D: from the brainstem to the diaphragm"),
-    intro: L("Показани са само участващите органи: мозъкът, дихателните пътища, белите дробове и диафрагмата са реални модели в истински мащаб и взаимно разположение. Ядрата на ствола и хеморецепторите са увеличени, за да се виждат. Импулсите и йоните не са в мащаб.",
-      "Only the organs involved are shown: the brain, airways, lungs and diaphragm are real models at true scale and in their true relative positions. The brainstem nuclei and the chemoreceptors are enlarged so that they can be seen. Impulses and ions are not to scale."),
+    intro: L("Тялото, мозъкът, белите дробове и диафрагмата са реални модели в истински мащаб; ядрата на ствола и хеморецепторите са увеличени, за да се виждат. Импулсите и йоните не са в мащаб.",
+      "The body, brain, lungs and diaphragm are real models at true scale; the brainstem nuclei and the chemoreceptors are enlarged so that they can be seen. Impulses and ions are not to scale."),
     introS: L("Опростен изглед: същите сцени без отражения от среда.", "Simplified view: the same scenes without environment reflections."),
     load: L("Зареждане на моделите…", "Loading the models…"),
-    credit: L("3D: мозък — pranktoy (CC BY 4.0); бели дробове — HuBMAP HRA (CC BY 4.0); бронхи, диафрагма, аорта — BodyParts3D © DBCLS (CC BY-SA 2.1 JP)",
-      "3D: brain — pranktoy (CC BY 4.0); lungs — HuBMAP HRA (CC BY 4.0); bronchi, diaphragm, aorta — BodyParts3D © DBCLS (CC BY-SA 2.1 JP)"),
-    creditS: L("3D: pranktoy (CC BY 4.0), HuBMAP HRA (CC BY 4.0), BodyParts3D © DBCLS (CC BY-SA 2.1 JP)", "3D: pranktoy (CC BY 4.0), HuBMAP HRA (CC BY 4.0), BodyParts3D © DBCLS (CC BY-SA 2.1 JP)"),
+    credit: L("3D: тяло — MakeHuman (CC0); мозък — pranktoy (CC BY 4.0); бели дробове — HuBMAP HRA (CC BY 4.0); бронхи, диафрагма, аорта — BodyParts3D © DBCLS (CC BY-SA 2.1 JP)",
+      "3D: body — MakeHuman (CC0); brain — pranktoy (CC BY 4.0); lungs — HuBMAP HRA (CC BY 4.0); bronchi, diaphragm, aorta — BodyParts3D © DBCLS (CC BY-SA 2.1 JP)"),
+    creditS: L("3D: MakeHuman (CC0), pranktoy (CC BY 4.0), HuBMAP HRA (CC BY 4.0), BodyParts3D © DBCLS (CC BY-SA 2.1 JP)", "3D: MakeHuman (CC0), pranktoy (CC BY 4.0), HuBMAP HRA (CC BY 4.0), BodyParts3D © DBCLS (CC BY-SA 2.1 JP)"),
     drg: L("Дорзална група", "Dorsal group"), pbc: L("Пре-Бьотцингер", "Pre-Bötzinger"), vrg: L("Вентрална група", "Ventral group"), prg: L("Пневмотаксичен ц.", "Pneumotaxic centre"),
     cordL: L("Гръбначен мозък", "Spinal cord"), phr: L("Диафрагмален нерв", "Phrenic nerve"), c35: L("C3–C5", "C3–C5"), dia: L("Диафрагма", "Diaphragm"), lungs: L("Бели дробове", "Lungs"),
     cbody: L("Каротидно телце", "Carotid body"), n9: L("Нерв IX", "Nerve IX"), cca: L("Каротидна артерия", "Carotid artery"), glom: L("Гломусна клетка", "Glomus cell"), kch: L("K⁺ канали", "K⁺ channels"), term: L("Окончание IX", "IX ending"),
     vagus: L("Блуждаещ нерв", "Vagus nerve"), recp: L("Рецептори за разтягане", "Stretch receptors"), vagot: L("Ваготомия", "Vagotomy"),
-    cortex: L("Моторна кора", "Motor cortex"), prop: L("От проприоцепторите", "From proprioceptors"), stem: L("Ствол", "Brainstem"), chemo: L("Хемочувствителна зона", "Chemosensitive area"),
+    cortex: L("Моторна кора", "Motor cortex"), muscle: L("Мускули", "Muscles"), stem: L("Ствол", "Brainstem"), chemo: L("Хемочувствителна зона", "Chemosensitive area"),
     cap: L("Капиляр", "Capillary"), tj: L("Плътни връзки", "Tight junctions"), csf: L("Ликвор", "CSF"), neuron: L("Хемочувствителен неврон", "Chemosensitive neuron"), astro: L("Астроцит", "Astrocyte"), feet: L("Крачета на астроцити", "Astrocyte end-feet"), peri: L("Перицит", "Pericyte"),
     // HUD
     apnea: L("Апнея: няма рампа, диафрагмата е неподвижна", "Apnoea: no ramp, the diaphragm is still"), hvOn: L("волева хипервентилация", "voluntary hyperventilation"), bhOn: L("задържане на дъха", "breath-hold"),
@@ -95,8 +95,8 @@
 
   // „В 3D:“ — какво се движи и кое е опростено (над легендата)
   const MZD = [
-    L("В 3D: мозъкът е реален модел, полупрозрачен, за да се виждат ядрата в ствола. Ядрата (двустранни) са групи неврони, увеличени ≈10×; светят ∝ активността: дорзалната група ∝ рампата, пре-Бьотцингер — при всяко вдишване, пневмотаксичният център ∝ pnx. Опиатите (sens) ги затъмняват.",
-      "In 3D: the brain is a real model, made see-through so that the nuclei in the brainstem can be seen. The nuclei (bilateral) are groups of neurons enlarged ≈10×; they glow ∝ activity: the dorsal group ∝ the ramp, pre-Bötzinger at every inspiration, the pneumotaxic centre ∝ pnx. Opioids (sens) dim them."),
+    L("В 3D: тялото е полупрозрачно, мозъкът е реален модел. Ядрата (двустранни) са групи неврони, увеличени ≈10×; светят ∝ активността: дорзалната група ∝ рампата, пре-Бьотцингер — при всяко вдишване, пневмотаксичният център ∝ pnx. Опиатите (sens) ги затъмняват.",
+      "In 3D: the body is see-through, the brain is a real model. The nuclei (bilateral) are groups of neurons enlarged ≈10×; they glow ∝ activity: the dorsal group ∝ the ramp, pre-Bötzinger at every inspiration, the pneumotaxic centre ∝ pnx. Opioids (sens) dim them."),
     L("В 3D: импулсите тръгват от C3–C5 по двата диафрагмални нерва с честота ∝ рампата. Диафрагмата слиза ∝ обема (vol) и белите дробове се раздуват; при апнея няма импулси и диафрагмата стои.",
       "In 3D: impulses leave C3–C5 along both phrenic nerves at a rate ∝ the ramp. The diaphragm descends ∝ volume (vol) and the lungs inflate; in apnoea there are no impulses and the diaphragm is still."),
     L("В 3D: срез през вентралната повърхност на продълговатия мозък в истински мащаб (µm): еритроцит 7,5 µm в капиляр ≈7 µm. Ендотелът е непрекъснат, с плътни връзки (тъмни шевове), базална мембрана и перицит; крачетата на астроцитите го покриват почти изцяло. CO₂ минава бариерата, H⁺ и HCO₃⁻ от кръвта отскачат от плътните връзки. CO₂ + H₂O → H⁺ + HCO₃⁻; H⁺ стига до невроните на RTN под пията и те светят ∝ централния стимул. Молекулите са увеличени, движението е забавено.",
@@ -105,14 +105,15 @@
       "In 3D: the carotid bifurcation in the neck (true scale); the body glows ∝ the hypoxic drive and sends impulses along nerve IX to the brainstem. Inset: a glomus cell — K⁺ channels close ∝ the drive, Ca²⁺ enters, vesicles release transmitter."),
     L("В 3D: рецепторите за разтягане в бронхите пращат импулси по вагуса при всяко вдишване ∝ обема (над ≈0,6 L). При ваготомия нервът е прекъснат (маркер) и дишането е по-бавно и по-дълбоко.",
       "In 3D: stretch receptors in the bronchi send impulses along the vagus at every inspiration ∝ volume (above ≈0.6 L). After vagotomy the nerve is cut (marker) and breathing is slower and deeper."),
-    L("В 3D: при натоварване до ствола стигат импулси от моторната кора и — през задните коренчета и нагоре по гръбначния мозък — от проприоцепторите в мускулите и ставите, ∝ нервния стимул; честотата и дълбочината растат. Крайниците не са показани: коренчетата са отрязани. На височина свети и каротидното телце.",
-      "In 3D: in exercise the brainstem receives impulses from the motor cortex and — through the dorsal roots and up the spinal cord — from proprioceptors in the muscles and joints, ∝ the neural drive; rate and depth increase. The limbs are not shown: the roots are cut. At altitude the carotid body glows as well."),
+    L("В 3D: при натоварване импулси от моторната кора и от мускулите на краката стигат до ствола ∝ нервния стимул; честотата и дълбочината растат. На височина свети и каротидното телце.",
+      "In 3D: in exercise impulses from the motor cortex and the leg muscles reach the brainstem ∝ the neural drive; rate and depth increase. At altitude the carotid body glows as well."),
     L("В 3D: при опиати ядрата са тъмни и рампата е рядка (∝ sens). При ХОББ + висок O₂ каротидното телце угасва и CO₂ в кръвта (сиво, ∝ PaCO₂) се натрупва.",
       "In 3D: with opioids the nuclei are dim and the ramp is rare (∝ sens). In COPD + high O₂ the carotid body goes dark and CO₂ in the blood (grey, ∝ PaCO₂) accumulates.")
   ];
 
   // ---------- легенда по етап (3–7 реда; само цветове, които са в сцената) ----------
   const LR = {
+    skin: [C.skin, L("тяло (полупрозрачно)", "body (see-through)"), "box"],
     brain: [C.brain, L("мозък и ствол", "brain and brainstem"), "box"],
     nuc: [C.act, L("ядра и импулси към диафрагмата: ∝ активност", "nuclei and impulses to the diaphragm: ∝ activity")],
     nerve: [C.nerve, L("гръбначен мозък и нерви", "spinal cord and nerves"), "box"],
@@ -139,8 +140,8 @@
     cut: [C.cut, L("прекъснат вагус (ваготомия)", "cut vagus (vagotomy)")],
     aw: [C.aw, L("трахея и бронхи", "trachea and bronchi"), "box"]
   };
-  const LEGS = [["brain", "nuc", "nerve"], ["nuc", "nerve", "lung", "dia", "aw"], ["co2w", "hpN", "hco3", "endo", "astro", "neu", "affN"],
-    ["art", "cb", "aff", "kch", "ca", "atp", "o2"], ["aff", "nerve", "aw", "lung", "nuc", "cut"], ["cmd", "nuc", "aff", "brain", "nerve", "lung", "dia"], ["nuc", "cb", "co2b", "o2", "lung", "dia", "nerve"]];
+  const LEGS = [["skin", "brain", "nuc", "nerve"], ["nuc", "nerve", "lung", "dia", "skin"], ["co2w", "hpN", "hco3", "endo", "astro", "neu", "affN"],
+    ["art", "cb", "aff", "kch", "ca", "atp", "o2"], ["aff", "nerve", "aw", "lung", "nuc", "cut"], ["cmd", "nuc", "aff", "lung", "skin", "brain"], ["nuc", "cb", "co2b", "o2", "lung", "dia", "nerve"]];
   const sw = (c, sh) => (Array.isArray(c) ? c : [c]).map(x => `<i class="${sh || "dot"}" style="background:${x}"></i>`).join("");   // ред с един или няколко цвята
   Object.keys(LR).forEach(k => { const [c, bg, sh] = LR[k], i = sw(c, sh); EN[i + bg] = i + EN[bg]; });
   const PN = { normal: L("Норма", "Normal"), co2: L("Вдишване на 5 % CO₂", "Breathing 5 % CO₂"), alt: L("Височина 4000 m", "Altitude 4000 m"), acid: L("Метаболитна ацидоза", "Metabolic acidosis"),
@@ -287,15 +288,11 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
   function pathAt(pa, u, out) { const f0 = clamp(u, 0, 1) * pa.N, i = Math.min(pa.N - 1, Math.floor(f0)), f = f0 - i, P = pa.P, k = 3 * i; return out.set(P[k] + (P[k + 3] - P[k]) * f, P[k + 1] + (P[k + 4] - P[k + 1]) * f, P[k + 2] + (P[k + 5] - P[k + 2]) * f); }
 
   // ================= КОНФИГУРАЦИЯ =================
-  // камера по етап: [x, y, z, r, th, phi]; макро в cm (начало — стерналният ъгъл), микро в µm (около началото). Без фигура: кадърът обхваща само органите от текста на етапа.
-  // 1: целият мозък със ствола (отстрани); 2: C3–C5 → диафрагма; 5: бронхи → вагус → ствол; 6: отзад-встрани (гръбначният мозък и коренчетата са отпред); 7: общ план
-  const FOCW = [[0, 28.4, -11.6, 26, 1.2, 1.6], [0, -4.8, -9, 74, 0.35, 1.5], [0, 3, 0, 55, 0.36, 1.4], [2.2, 15.2, -9.4, 30, 1.05, 1.52],
-    [0, 1.8, -10, 72, 0.5, 1.52], [0, 4, -11, 110, 2.55, 1.5], [0, 4, -10, 108, 0.5, 1.5]];
-  const NARK = [1.7, 1, 1, 1, 1, 1, 1];   // тесен екран: по-далечна камера, за да се побере обектът по ширина
-  let FOC = FOCW;
+  // камера по етап: [x, y, z, r, th, phi]; макро в cm (рамката на тялото), микро в µm (около началото)
+  const FOC = [[0, 25, -12.4, 18, 1.2, 1.62], [0, -8, -9, 56, 0.35, 1.5], [0, 3, 0, 55, 0.36, 1.4], [2.2, 15.2, -9.4, 30, 1.05, 1.52],
+    [0, -1, -10, 52, 0.5, 1.52], [0, -22, 2, 128, 0.75, 1.45], [0, 4, -10, 86, 0.5, 1.5]];
   const SCN = [0, 0, 1, 0, 0, 0, 0];   // етап → сцена (0 = макро, 1 = кръвно-мозъчна бариера)
-  function mkCfg(H, id, h, nar) {
-    FOC = nar ? FOCW.map((f, i) => { const q = f.slice(); q[3] *= NARK[i]; return q; }) : FOCW;
+  function mkCfg(H, id, h) {
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 9,
       cam: (f => ({ r: f[3], th: f[4], phi: f[5], target: [f[0], f[1], f[2]], min: 3, max: 320, fov: 38 }))(FOC[1]),
@@ -332,7 +329,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     macroBuild(ctx, T);
   }
 
-  // ================= МАКРО: мозък, бели дробове, дихателни пътища, диафрагма, нерви (без човешка фигура) =================
+  // ================= МАКРО: тяло, мозък, бели дробове, диафрагма, нерви =================
   // поле на дишането (еднакво за бели дробове, бронхи, диафрагма, нерви и импулси): основите слизат с D·w(y), гръдният кош се разширява с e
   const BRV = "{float y0=transformed.y;float fd=y0>uYB?1.:1.-smoothstep(0.,1.,clamp((uYB-y0)/12.,0.,1.));float w=y0>uYB?smoothstep(0.,1.,clamp((uYA-y0)/max(uYA-uYB,1.),0.,1.)):fd;float e=uBE*fd*smoothstep(0.,1.,clamp((uYT-y0)/max(uYT-uYB,1.),0.,1.));transformed.y-=uBD*w;transformed.x*=1.+e;transformed.z=uZC+(transformed.z-uZC)*(1.+1.3*e);}";
   function brPatch(ctx, m) {
@@ -366,7 +363,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
 
   function macroBuild(ctx, T) {
     const g = ctx.gM, low = ctx.low;
-    ctx.U = { brain: { uA0: { value: 0.3 }, uA1: { value: 0.95 } }, lung: { uA0: { value: 0.3 }, uA1: { value: 1 } } };
+    ctx.U = { skin: { uA0: { value: 0.04 }, uA1: { value: 0.4 } }, brain: { uA0: { value: 0.3 }, uA1: { value: 0.95 } }, lung: { uA0: { value: 0.3 }, uA1: { value: 1 } } };
     ctx.med = { yb: 21.3, x0: 0, z0: -13.2, sx: 0, sz: 0.5, r: 1.0 };   // ос на продълговатия мозък (уточнява се от модела на мозъка)
     // светещ ореол (адитивен спрайт) — за ядрата, хеморецепторите, кората и мускулите
     { const cv = document.createElement("canvas"); cv.width = cv.height = 64; const c = cv.getContext("2d"), gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -379,16 +376,17 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     const ni = new Uint8Array(n), off = new Float32Array(n * 3); let q = 0;
     NUCS.forEach((N, j) => { for (let s = 0; s < 2; s++) { for (let k = 0; k < N[5]; k++) { let x, y, z; do { x = R() * 2 - 1; y = R() * 2 - 1; z = R() * 2 - 1; } while (x * x + y * y + z * z > 1); ni[q] = j * 2 + s; off.set([x, y, z], 3 * q); q++; } glow(N[0], C.act, 2.4 * Math.max(...N[4])); } });
     im.count = n; ctx.nuc = { im, ni, off, n, act: new Float32Array(NUCS.length) };
-    glow("cb", C.act, 1.1); glow("cb", C.act, 1.1); glow("cortex", C.cmd, 4); glow("cortex", C.cmd, 4);
+    glow("cb", C.act, 1.1); glow("cb", C.act, 1.1); glow("cortex", C.cmd, 4); glow("cortex", C.cmd, 4); glow("muscle", C.cmd, 7); glow("muscle", C.cmd, 7);
     placeNuclei(ctx);
     buildImp(ctx, T);
-    // зареждане: мозък, бели дробове → BodyParts3D → нерви
-    const st = ctx.ld = { lung: 0, bp: 0, brain: 0 };
+    // зареждане: мозък, тяло, бели дробове → BodyParts3D → нерви
+    const st = ctx.ld = { lung: 0, bp: 0, brain: 0, body: 0 };
     const fin = () => { if (ctx.dead) return; if (st.lung && st.bp && st.brain && !ctx.nerv) { try { buildNerves(ctx, T); } catch (e) { console.error("respreg-3d nerves", e); ctx.nerv = 1; } }
-      if (st.lung && st.bp && st.brain && ctx.msg) { ctx.msg.remove(); ctx.msg = null; } };
+      if (st.lung && st.bp && st.brain && st.body && ctx.msg) { ctx.msg.remove(); ctx.msg = null; } };
     const warn = (w, e) => { if (!ctx.dead) console.warn("respreg-3d: " + w, e && e.message); };
     (window.ORG && ORG.load ? ORG.load("brain") : Promise.reject(new Error("no ORG"))).then(o => { if (!ctx.dead) onBrain(ctx, T, o); }).catch(e => warn("brain", e)).then(() => { st.brain = 1; fin(); });
     const hasMK = typeof MK !== "undefined" && MK.loadMesh;
+    if (hasMK) MK.loadMesh(T, "m/patient.txt").then(g0 => { if (!ctx.dead) onBody(ctx, T, g0); }).catch(e => warn("body", e)).then(() => { st.body = 1; fin(); }); else st.body = 1;
     const src = typeof hraLungRaw === "function" ? hraLungRaw().catch(() => typeof lungRaw === "function" ? lungRaw() : Promise.reject(new Error("no lungs"))) : typeof lungRaw === "function" ? lungRaw() : Promise.reject(new Error("no lungRaw"));
     src.then(raw => { if (!ctx.dead) onLungs(ctx, T, raw); }).catch(e => warn("lungs", e)).then(() => {
       st.lung = 1; if (!hasMK) { st.bp = 1; return fin(); }
@@ -403,6 +401,11 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
       ctx.glows[N[0]][s].position.copy(c); } });
     Nn.im.instanceMatrix.needsUpdate = true;
   }
+  function onBody(ctx, T, g0) {
+    const geo = g0.clone().applyMatrix4(bodyMat(T)); if (!geo.attributes.normal) geo.computeVertexNormals();
+    const m = new T.MeshPhysicalMaterial({ color: lin(T, C.skin), roughness: 0.5, metalness: 0, clearcoat: ctx.real && !ctx.low ? 0.25 : 0, clearcoatRoughness: 0.4, envMapIntensity: ctx.real ? 0.5 : 0.2, side: T.FrontSide });
+    fresA(m, ctx.U.skin, "sk"); const me = new T.Mesh(geo, m); me.renderOrder = 9; ctx.gM.add(me); ctx.body = me;
+  }
   function onBrain(ctx, T, o) {
     o.updateMatrixWorld(true); const v = new T.Vector3(), P = [];
     o.traverse(m => { if (m.isMesh) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); P.push(v.x, v.y, v.z); } } });
@@ -416,7 +419,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     const inner = new T.Group(); inner.add(o); inner.position.set(-cx, 0, -cz);
     const W = new T.Group(); W.add(inner); W.rotation.y = th - Math.PI / 2; W.scale.setScalar(k); W.position.set(0, 36.6 - y1 * k, -10.3 - (a1 + a0) / 2 * k); ctx.gM.add(W); ctx.brain = W;
     o.traverse(m => { if (m.isMesh) { m.material.side = T.FrontSide; fresA(m.material, ctx.U.brain, "bn"); if (!ctx.real) { m.material.clearcoat = 0; } m.renderOrder = 7; } });
-    // ос на продълговатия мозък от върховете на модела (в общата рамка)
+    // ос на продълговатия мозък от върховете на модела (в рамката на тялото)
     W.updateMatrixWorld(true); const Q = []; let yb = 1e9;
     o.traverse(m => { if (m.isMesh) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); Q.push(v.x, v.y, v.z); if (v.y < yb) yb = v.y; } } });
     const sl = []; for (let h = 0.25; h < 3.2; h += 0.5) { let sx = 0, sz = 0, c = 0; for (let i = 0; i < Q.length; i += 3) { const y = Q[i + 1] - yb; if (y >= h - 0.25 && y < h + 0.25 && Math.abs(Q[i]) < 2.4) { sx += Q[i]; sz += Q[i + 2]; c++; } } if (c > 6) sl.push([h, sx / c, sz / c]); }
@@ -452,7 +455,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     });
   }
   function onBP(ctx, T, [gA0, gB0, gD0, gO0]) {
-    const bm = bodyMat(T), neck = g => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y > 2) P.setZ(i, P.getZ(i) + 3.5 * sm((y - 2) / 9)); } return g; };   // мозъкът и съдовете на шията са по-напред от шията на BodyParts3D → трахеята се наклонява към тях
+    const bm = bodyMat(T), neck = g => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y > 2) P.setZ(i, P.getZ(i) + 3.5 * sm((y - 2) / 9)); } return g; };   // шията на MakeHuman е по-напред от тази на BodyParts3D
     const awM = brPatch(ctx, pMat(ctx, C.aw, { pat: 5, ps: 1.6, ns: 0.9, na: 0.2, bump: 0.2, ro: 0.55, cc: 0.15, sss: 0.1, tr: 1, op: 0.38, env: 0.35 }));
     ctx.aw = [];
     [gA0, gB0].forEach(g0 => { if (!g0) return; const g = neck(g0.clone().applyMatrix4(bm)); g.computeVertexNormals(); const me = new T.Mesh(g, awM); me.renderOrder = 5; ctx.gM.add(me); ctx.aw.push(me); });
@@ -466,28 +469,21 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
       g.computeVertexNormals();
       const m = brPatch(ctx, pMat(ctx, C.dia, { ns: 0.8, na: 0.3, bump: 0.25, ro: 0.5, cc: 0.35, sss: 0.15, tr: 1, op: 0.88 })); const me = new T.Mesh(g, m); me.renderOrder = 4; ctx.gM.add(me); ctx.dia = me;
     }
-    if (gO0) { const g = cutBelow(gO0.clone().applyMatrix4(bm), -24.5); /* коремната аорта не участва: срезът е зад диафрагмата */ g.computeVertexNormals(); const me = new T.Mesh(g, pMat(ctx, C.art, { ns: 1, na: 0.25, bump: 0.2, ro: 0.4, cc: 0.5, tr: 1, op: 0.55 })); me.renderOrder = 4; ctx.gM.add(me); ctx.aorta = me; }
-  }
-  function cutBelow(geo, y0) {   // равен срез: маха триъгълниците изцяло под y0 и изравнява пресечените до y0 (еднократно, при зареждане)
-    const P = geo.attributes.position, I = geo.index, n = I ? I.count : P.count, keep = [];
-    for (let i = 0; i < n; i += 3) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, c = I ? I.getX(i + 2) : i + 2; if (P.getY(a) > y0 || P.getY(b) > y0 || P.getY(c) > y0) keep.push(a, b, c); }
-    for (let i = 0; i < P.count; i++) if (P.getY(i) < y0) P.setY(i, y0);
-    geo.setIndex(keep); return geo;
+    if (gO0) { const g = gO0.clone().applyMatrix4(bm); g.computeVertexNormals(); const me = new T.Mesh(g, pMat(ctx, C.art, { ns: 1, na: 0.25, bump: 0.2, ro: 0.4, cc: 0.5, tr: 1, op: 0.55 })); me.renderOrder = 4; ctx.gM.add(me); ctx.aorta = me; }
   }
   function diaY(ctx, x, z) {   // връх на диафрагмата в (x, z) (карта на височините; резерва — купол)
     const t = ctx.dtop, c = hmI(x, z); if (t && c >= 0 && t[c] > -1e8) return t[c];
     return -9 - 0.02 * (x * x) - 0.03 * (z + 9) * (z + 9);
   }
 
-  // ---- нерви, гръбначен мозък, каротидни артерии (процедурни, по анатомични опорни точки в общата рамка) ----
+  // ---- нерви, гръбначен мозък, каротидни артерии (процедурни, по опорни точки в рамката на тялото) ----
   function tube(ctx, T, pts, r, m, seg) { const crv = new T.CatmullRomCurve3(pts, false, "centripetal"), me = new T.Mesh(new T.TubeGeometry(crv, seg || Math.max(16, Math.round(crv.getLength() / 0.6)), r, ctx.low ? 6 : 8, false), m); ctx.gM.add(me); return me; }
   function buildNerves(ctx, T) {
     ctx.nerv = 1; ctx.nMs = []; const V = (x, y, z) => new T.Vector3(x, y, z), M = ctx.med, at = (h, dx, dz) => medAt(ctx, h, V(0, 0, 0)).add(V(dx || 0, 0, dz || 0));
     const nM = ctx.nM = brPatch(ctx, pMat(ctx, C.nerve, { pat: 5, ps: 3, ns: 3, na: 0.25, bump: 0.15, ro: 0.62, cc: 0.12, sss: 0.15, env: 0.3, tr: 1, op: 1, dw: true })), cM = ctx.cM = pMat(ctx, C.cord, { pat: 5, ps: 2.2, ns: 2, na: 0.25, bump: 0.2, ro: 0.6, cc: 0.15, sss: 0.15, env: 0.3, tr: 1, op: 1, dw: true });
-    // гръбначен мозък: от продълговатия мозък по гръбначния канал до конуса (L1–L2, малко под куполите на диафрагмата)
-    const cord = [at(0.4), at(-1.2), V(M.x0, 14, -12.7), V(0, 10, -13.2), V(0, 6, -14.6), V(0, 2, -16.2), V(0, -4, -17.4), V(0, -12, -17.6), V(0, -20, -17.2), V(0, -24.4, -16.8)];
+    // гръбначен мозък: от продълговатия мозък по гръбначния канал до L1
+    const cord = [at(0.4), at(-1.2), V(M.x0, 14, -12.7), V(0, 10, -13.2), V(0, 6, -14.6), V(0, 2, -16.2), V(0, -4, -17.4), V(0, -12, -17.6), V(0, -20, -17.2), V(0, -28, -16.5), V(0, -34, -15.8)];
     ctx.cordM = tube(ctx, T, cord, 0.5, cM); ctx.cordP = cord;
-    { const me = new T.Mesh(taper(T, new T.CatmullRomCurve3([V(0, -24.2, -16.82), V(0, -25.6, -16.7), V(0, -27.2, -16.55)]), 0.5, 0.1, 8, ctx.low ? 6 : 8), cM); ctx.gM.add(me); }   // conus medullaris
     const cordAt = y => { for (let k = 1; k < cord.length; k++) if (cord[k].y <= y) { const a = cord[k - 1], b = cord[k], f = (a.y - y) / Math.max(1e-6, a.y - b.y); return a.clone().lerp(b, f); } return cord[cord.length - 1].clone(); };
     const drg = s => nucPos(ctx, 0, s, V(0, 0, 0)), pbc = s => nucPos(ctx, 1, s, V(0, 0, 0)), nts = s => drg(s);
     ctx.lab = { cordP: cordAt(11).add(V(0, 0, -0.6)) };
@@ -550,13 +546,12 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     [-1, 1].forEach((s, j) => {
       const c0 = cp[j]; ctx.glows.cortex[j].position.copy(c0);
       ctx.cmd.push(addPath(ctx, T, [c0, V(s * 1.6, (c0.y + M.yb) / 2 + 2.5, c0.z - 0.5), at(3.4, s * 0.6, 0), pbc(s)], 2, false, 0.3));
-      // проприоцептори (мускули, стави) → задни коренчета на лумбалното задебеление → нагоре по гръбначния мозък → ствол. Крайниците не се показват: коренчетата са отрязани след ганглия.
-      [-19.6, -22.6].forEach((y, q) => { const e = cordAt(y).add(V(s * 0.36, 0, -0.22)), rt = [e.clone().add(V(s * 3.5, -5.4, 0.9)), e.clone().add(V(s * 2.3, -3.5, 0.35)), e.clone().add(V(s * 1.05, -1.5, -0.05)), e];
-        tube(ctx, T, rt, 0.13, cM, 14); const gn = new T.Mesh(new T.SphereGeometry(1, 12, 8), cM); gn.position.copy(rt[1]); gn.scale.set(0.3, 0.46, 0.3); gn.rotation.z = s * 0.55; ctx.gM.add(gn);   // спинален ганглий
-        const up = cord.filter(p => p.y > y + 1).reverse().map(p => p.clone().add(V(s * 0.25, 0, 0))), o = addPath(ctx, T, rt.concat(up, [drg(s)]), 2, false, 0.5); o.k = 0.5; ctx.cmd.push(o);
-        if (s < 0 && q) ctx.lab.prop = rt[0].clone(); });
+      const mus = V(s * 13.5, -49, 16); ctx.glows.muscle[j].position.copy(mus);
+      const leg = [mus, V(s * 11.5, -47, 3), V(s * 7, -44, -9), V(s * 1.2, -36.5, -15.3)], up = cord.slice().reverse().map(p => p.clone().add(V(s * 0.25, 0, 0)));
+      tube(ctx, T, leg.concat([up[0]]), 0.16, nM);
+      ctx.cmd.push(addPath(ctx, T, leg.concat(up, [drg(s)]), 2, false, 0.5));
     });
-    ctx.lab.cortex = cp[1];
+    ctx.lab.cortex = cp[1]; ctx.lab.muscle = V(13.5, -49, 16);
   }
   // ---- импулси: капсули по пътищата; честотата се задава всеки кадър, без нови обекти ----
   function buildImp(ctx, T) {
@@ -849,8 +844,8 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     // дишане: основите на белите дробове и диафрагмата слизат ∝ обема (само визуално: ≈4,5 cm/L, най-много 7 cm), гръдният кош се разширява малко
     B.uBD.value = clamp(4.5 * vol, 0, 7); B.uBE.value = 0.03 * clamp(vol, 0, 3);
     // прозрачност по етап
-    { const U = ctx.U, bn = i === 0 ? [0.16, 0.78] : [0.45, 1], lu = i === 4 ? [0.2, 0.9] : i === 3 || i === 0 ? [0.45, 1] : [0.86, 1];
-      U.brain.uA0.value = bn[0]; U.brain.uA1.value = bn[1]; U.lung.uA0.value = lu[0]; U.lung.uA1.value = lu[1];
+    { const U = ctx.U, sk = i === 5 ? [0.05, 0.4] : i === 0 ? [0.02, 0.16] : [0.015, 0.17], bn = i === 0 ? [0.16, 0.78] : [0.45, 1], lu = i === 4 ? [0.2, 0.9] : i === 3 || i === 0 ? [0.45, 1] : [0.86, 1];
+      U.skin.uA0.value = sk[0]; U.skin.uA1.value = sk[1]; U.brain.uA0.value = bn[0]; U.brain.uA1.value = bn[1]; U.lung.uA0.value = lu[0]; U.lung.uA1.value = lu[1];
       const no = i === 0 ? 0.3 : 1; if (ctx.nM) { ctx.nM.opacity = no; ctx.nM.depthWrite = no > 0.9; } if (ctx.cM) { ctx.cM.opacity = i === 0 ? 0.45 : 1; ctx.cM.depthWrite = i !== 0; } }
     // активност на ядрата
     const Nn = ctx.nuc, A = Nn.act, insp = num(S.insp, 0) > 0 && !ap;
@@ -867,6 +862,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
     if (ctx.cbM) ctx.cbM.emissiveIntensity = 0.06 + 2.2 * d;
     ctx.glows.cb.forEach(gl => { gl.material.opacity = 0.03 + 0.55 * d; gl.scale.setScalar(gl.userData.size * (0.5 + 0.8 * d)); });
     ctx.glows.cortex.forEach(gl => { gl.material.opacity = 0.45 * ex; gl.scale.setScalar(gl.userData.size * (0.6 + 0.5 * ex)); });
+    ctx.glows.muscle.forEach(gl => { gl.material.opacity = 0.45 * ex; gl.scale.setScalar(gl.userData.size * (0.6 + 0.5 * ex)); });
     // честота на импулсите по пътищата
     if (ctx.nerv && ctx.phr) {
       const vag = num(S.vag, 0) > 0, hr = vag ? clamp((vol - 0.6) * 1.2, 0, 1) : num(S.hering, 0);   // при ваготомия рецепторите пак се дразнят, но сигналът спира в среза
@@ -875,7 +871,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
       ctx.vag.forEach(v => { if (v.path) { v.path.rate = ap ? 0 : 1.1 * vol + 5 * hr; v.path.cutS = vag ? v.path.cutAt : 2; } else { v.brM.visible = !vag; } });
       ctx.cut.forEach(r => { r.visible = vag; });
       ctx.chemo.forEach(o => { o.rate = 0.25 + 0.45 * Math.max(0, num(S.cen, 0)); });
-      ctx.cmd.forEach(o => { o.rate = clamp(0.22 * num(S.exr, 0), 0, 10) * (o.k || 1); });
+      ctx.cmd.forEach(o => { o.rate = clamp(0.22 * num(S.exr, 0), 0, 10); });
     }
     const cam = ctx.G.cam, Fi = FOC[i], dl = Math.max(1, cam.position.distanceTo(ctx._e.set(Fi[0], Fi[1], Fi[2])));
     impUpd(ctx, dt, clamp(0.0042 * dl, 0.06, 0.8));
@@ -897,14 +893,13 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
   }
   function macroLab(ctx, S, i) {
     const W = p => ctx.gM.localToWorld(p), p = ctx._d, Lb = ctx.lab || {};
-    const nl = (j, s, dx, dy, dz) => W(nucPos(ctx, j, s, p).add(ctx._c.set(dx, dy, dz || 0)));
-    // етап 1: камерата гледа отстрани → дорзалните ядра получават етикет надясно (−z), вентралните — наляво (+z); така не се застъпват и не лягат върху кредитите
-    if (i === 0) { const k = ctx.G.cv.clientWidth < 520 ? 1.22 : 1; label(ctx, TT(TX.prg), nl(3, 1, 1.6 * k, 0.5, -4.1 * k)); label(ctx, TT(TX.drg), nl(0, 1, 1.5 * k, -0.25, -3.9 * k)); label(ctx, TT(TX.pbc), nl(1, 1, -1.5 * k, 0.4, 3.9 * k)); label(ctx, TT(TX.vrg), nl(2, 1, -1.5 * k, -0.8, 3.9 * k)); return; }
+    const nl = (j, s, dx, dy) => W(nucPos(ctx, j, s, p).add(ctx._c.set(dx, dy, 0)));
+    if (i === 0) { label(ctx, TT(TX.prg), nl(3, -1, -1.4, 0.4)); label(ctx, TT(TX.drg), nl(0, -1, -1.5, 0)); label(ctx, TT(TX.pbc), nl(1, 1, 1.5, 0.1)); label(ctx, TT(TX.vrg), nl(2, 1, 1.4, -0.6)); return; }
     if (!ctx.nerv || !ctx.lab) return;
     if (i === 1) { label(ctx, TT(TX.c35), W(p.copy(Lb.c35))); if (Lb.phr1) label(ctx, TT(TX.phr), W(brCPU(ctx, p.copy(Lb.phr1).add(ctx._c.set(2, 0, 0))))); label(ctx, TT(TX.dia), W(brCPU(ctx, p.copy(Lb.dia)))); return; }
     if (i === 3) { if (Lb["cb1"]) label(ctx, TT(TX.cbody), W(p.copy(Lb["cb1"]).add(ctx._c.set(0.6, -0.3, 0)))); insetLab(ctx); return; }
     if (i === 4) { label(ctx, TT(TX.recp), W(brCPU(ctx, p.copy(Lb.recp)))); label(ctx, TT(num(S.vag, 0) > 0 ? TX.vagot : TX.vagus), W(p.copy(num(S.vag, 0) > 0 ? Lb.cut : Lb["vag1"]))); label(ctx, TT(TX.drg), nl(0, -1, -1.5, 0.3)); return; }
-    if (i === 5) { if (Lb.cortex) label(ctx, TT(TX.cortex), W(p.copy(Lb.cortex).add(ctx._c.set(1.5, 1, 0)))); if (Lb.prop) label(ctx, TT(TX.prop), W(p.copy(Lb.prop).add(ctx._c.set(-9.5, 0.6, -6)))); label(ctx, TT(TX.stem), nl(0, 1, 2, 0)); return; }
+    if (i === 5) { if (Lb.cortex) label(ctx, TT(TX.cortex), W(p.copy(Lb.cortex).add(ctx._c.set(1.5, 1, 0)))); label(ctx, TT(TX.muscle), W(p.copy(Lb.muscle))); label(ctx, TT(TX.stem), nl(0, 1, 2, 0)); return; }
     if (i === 6) { label(ctx, TT(TX.pbc), nl(1, 1, 1.8, 0)); if (Lb["cb1"]) label(ctx, TT(TX.cbody), W(p.copy(Lb["cb1"]).add(ctx._c.set(0.8, 0, 0)))); label(ctx, TT(TX.dia), W(brCPU(ctx, p.copy(Lb.dia)))); }
   }
 
@@ -1014,7 +1009,7 @@ ${PAT === 5 ? "float s=fract(vMP.y*uPs+.25*e3n(vMP*.7));diffuseColor.rgb*=.86+.1
       if (!wrap || !wrap.parentNode || typeof stageViewer !== "function") return () => {};
       const par = wrap.parentNode, next = wrap.nextSibling, id = wrap.id || "w3" + ID, hpx = parseInt(wrap.style.height, 10) || 460;
       wrap.remove();
-      let sv = null; try { sv = stageViewer(par, mkCfg(H, id, hpx, (par.clientWidth || window.innerWidth) < 560), next); } catch (e) { console.error(e); }
+      let sv = null; try { sv = stageViewer(par, mkCfg(H, id, hpx), next); } catch (e) { console.error(e); }
       return () => { H.dead = true; dispose(H.ctx); if (sv && sv.card && sv.card.parentNode) sv.card.remove(); };
     },
     _ctx: null

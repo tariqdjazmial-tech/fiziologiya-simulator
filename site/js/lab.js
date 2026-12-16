@@ -23,6 +23,7 @@
 html.fs-lock #zlabHost{display:none}
 `;
   const ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const PIN = false;   // 16.12.2026, анкета: „Не искам симулацията да слиза надолу, когато скролвам надолу“ → закачането е изключено, остава само подредбата на плъзгачите
   let st = null, raf = 0, host = null;
 
   function ensure() {
@@ -81,7 +82,7 @@ html.fs-lock #zlabHost{display:none}
     raf = 0; if (!st) return;
     if (st.pinned ? !st.ph.isConnected : !st.box.isConnected) { drop(); return; }
     const fs = document.documentElement.classList.contains("fs-lock"), hid = !st.sim.offsetParent;
-    if (st.off || fs || hid || innerHeight < 540) { unpin(); return; }
+    if (!PIN || st.off || fs || hid || innerHeight < 540) { unpin(); return; }
     const top = topEdge(), h = pinH(), ref = (st.pinned ? st.ph : st.box).getBoundingClientRect(), m = st.mk.getBoundingClientRect();
     // сцената е излязла нагоре, а картата на модела е на екрана и под лентата остава място за работа
     const want = ref.bottom < top + h * 0.45 && m.top < innerHeight - 140 && m.bottom > top + h + 160;
