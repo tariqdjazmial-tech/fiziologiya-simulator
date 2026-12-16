@@ -19,7 +19,7 @@
 
   // ---------- цветове (без зелено, жълто, златисто, кремаво; костта — сиво-бежово-розова) ----------
   const COL = {
-    ca: 0x74c0fc, pth: 0x9c36b5, d3: 0x4c6ef5, pho: 0xf06595, bone: 0xa99b98, bound: 0x956ac9, na: 0xf76707, trace: 0xbac8ff, ct: 0xe8590c, cap: 0xe03131,
+    ca: 0x74c0fc, pth: 0x9c36b5, d3: 0x4c6ef5, pho: 0xf06595, bone: 0xa99b98, bound: 0x8055b5, na: 0xf76707, trace: 0xbac8ff, ct: 0xe8590c, cap: 0xe03131,
     casr: 0x1c7ed6, gq: 0xe64980, mem: 0xff8a65, hp: 0xe03131, calb: 0x1c7ed6, rbc: 0x7a1414, oc: 0x8f5a6c, ob: 0x4a5f96, wall: 0xa06c7c,
     ent: 0x9a5f6a, nuc: 0x5a3d5c, ptT: 0x8a4a62, thy: 0x8c2f3f, art: 0xa3222c, vein: 0x5a1c3a, eso: 0x94505a
   };
@@ -67,10 +67,10 @@
   const legRows = i => LEGS[i].map(k => LR[k]);
   const LB = {
     total: L("Общ Ca", "Total Ca"), bound: L("Свързан Ca", "Bound Ca"), phosphate: L("Фосфат", "Phosphate"),
-    channel: L("Na⁺ канал", "Na⁺ channel"), rest: L("покой", "rest"), threshold: L("праг", "threshold"),
+    rest: L("покой", "rest"), threshold: L("праг", "threshold"),
     fusion: L("Сливания", "Fusions"), exc: L("Възбудимост", "Excitability"),
     thy: L("щитовидна", "thyroid"), ptg1: L("паращитовидна", "parathyroid"), ves: L("кръвоносен съд", "blood vessel"), ct: L("калцитонин", "calcitonin"),
-    gran: L("гранули PTH", "PTH granules"), ob: L("остеобласт", "osteoblast"), oc: L("остеокласт", "osteoclast"), lac: L("лакуна H⁺", "H⁺ lacuna"), hap: L("хидроксиапатит", "hydroxyapatite"),
+    d3: L("Калцитриол", "Calcitriol"), balance: L("Баланс", "Balance"), ob: L("остеобласт", "osteoblast"), oc: L("остеокласт", "osteoclast"), lac: L("лакуна H⁺", "H⁺ lacuna"), hap: L("хидроксиапатит", "hydroxyapatite"),
     calb: L("калбиндин", "calbindin"), hyd: L("1α-хидроксилаза", "1α-hydroxylase"), ent: L("ентероцит", "enterocyte")
   };
 
@@ -333,16 +333,16 @@
   function buildPlasma(ctx, T, G) {
     const g = lvl(ctx, G, "plasma"), b = ctx.plasma = {}, R = RNG(123);
     const wall = new T.CylinderGeometry(3.6, 3.6, 14, ctx.low ? 32 : 60, 1, true, Math.PI / 2, Math.PI);
-    wall.rotateZ(Math.PI / 2);
+    wall.rotateZ(Math.PI / 2); wall.scale(1, 1, 0.76);
     const tex = grainTex(T, "#853344", 41, [2, 3]);
     tex.encoding = T.sRGBEncoding;
-    g.add(new T.Mesh(wall, physMat(T, 0xffffff, { side: T.DoubleSide, map: tex, bumpMap: tex, bumpScale: 0.09, roughness: 0.68 }, ctx.real)));
+    g.add(new T.Mesh(wall, physMat(T, 0xffffff, { side: T.DoubleSide, map: tex, bumpMap: tex, bumpScale: 0.035, roughness: 0.74 }, ctx.real)));
     const rim = [];
     for (const sign of [-1, 1]) {
       const edge = new T.CylinderGeometry(0.16, 0.16, 14, 10);
       edge.rotateZ(Math.PI / 2); edge.translate(0, sign * 3.6, 0); rim.push(edge);
       const arc = new T.TorusGeometry(3.6, 0.16, 8, 32, Math.PI);
-      arc.rotateY(Math.PI / 2); arc.rotateX(-Math.PI / 2); arc.translate(7 * sign, 0, 0); rim.push(arc);
+      arc.rotateY(Math.PI / 2); arc.rotateX(-Math.PI / 2); arc.scale(1, 1, 0.76); arc.translate(7 * sign, 0, 0); rim.push(arc);
     }
     g.add(new T.Mesh(merge(T, rim), physMat(T, COL.art, { roughness: 0.6 }, ctx.real)));
     b.rbc = pool(T, g, molGeo(T, "rbc"), rbcMat(T, ctx.real), 6);
@@ -373,25 +373,25 @@
     for (let i = 0; i < 6; i++) {
       const u = (i / 6 + t * 0.028) % 1;
       q.setFromEuler(_v.e.set(0.9, 0.2, 0.7 * Math.sin(t * 0.6 + i)));
-      put(b.rbc, v.set(14 * u - 7, 1.2 * Math.sin(i * 4 + t * 0.5), -2.2), Math.min(1, 12 * u, 12 - 12 * u), q);
+      put(b.rbc, v.set(12.6 * u - 6.3, 0.94 * Math.sin(i * 4 + t * 0.5), -1.44), Math.min(0.87, 10 * u, 10 - 10 * u), q);
     }
     for (let i = 0; i < free; i++) {
-      const x = -6.12 + i % 6 * 1.03, y = 1.9 - Math.floor(i / 6) * 3.6 / Math.ceil(free / 6);
+      const x = -5.43 + i % 6 * 0.91, y = 1.9 - Math.floor(i / 6) * 3.6 / Math.ceil(free / 6);
       put(b.ca, v.set(x + 0.27 * Math.cos(t + i * 5), y + 0.23 * Math.sin(t + i * 2), 0.36 * Math.cos(i + t)), 1);
     }
     const groups = Math.ceil(bound / 4);
     for (let i = 0; i < groups; i++) {
-      const x = 1.25 + i % 3 * 2 + 0.12 * Math.cos(i + t), y = 2.2 - (Math.floor(i / 3) + 0.5) * 3.9 / Math.ceil(groups / 3);
+      const x = 1.1 + i % 3 * 1.88 + 0.12 * Math.cos(i + t), y = 2.2 - (Math.floor(i / 3) + 0.5) * 3.9 / Math.ceil(groups / 3);
       const z = 0.23 * Math.sin(i * 3 + t);
       put(b.sites, v.set(x, y, z), 1);
       for (let j = 0; j < 4 && 4 * i + j < bound; j++)
         put(b.ca, v.set(x + (j % 2 ? 0.34 : -0.34), y + (j < 2 ? 0.25 : -0.25), z + 0.28), 1);
     }
-    const n = Math.round(S.P * 20);
+    const n = Math.min(b.pho.max, Math.round(S.P * 20));
     for (let i = 0; i < n; i++) {
       const u = (i / n + t * 0.04) % 1;
       q.setFromEuler(_v.e.set(i, t, 3 * u));
-      put(b.pho, v.set(12.6 * u - 6.3, -2.18 + 0.18 * Math.cos(i * 2 + t), 0.4), 0.52, q);
+      put(b.pho, v.set(11.36 * u - 5.68, -2.18 + 0.18 * Math.cos(i * 2 + t), 0.4), 0.52, q);
     }
     endP(b.ca); endP(b.sites); endP(b.pho); endP(b.rbc);
   }
@@ -428,7 +428,7 @@
       me.position.set(0, 4.65, -0.55); g.add(me); return me;
     });
     b.ca = pool(T, g, sph(T, 0.29, 0, 0, 0, 12), pmat(T, COL.ca), 22);
-    b.na = pool(T, g, sph(T, 0.21, 0, 0, 0, 10), pmat(T, COL.na), 24);
+    b.na = pool(T, g, sph(T, 0.21, 0, 0, 0, 10), pmat(T, COL.na, { toneMapped: false }), 24);
     const sc = scaleBar(T, 2, "2 nm", 0.52); if (sc) { sc.position.set(-8.9, -0.76, 0); g.add(sc); }
     // Осцилоскоп в относителни единици. Линията и прагът се преизползват.
     const ink = c => new T.MeshBasicMaterial({ color: lin(T, c), side: T.DoubleSide, toneMapped: false });
@@ -462,7 +462,8 @@
       if (cycles && f > 0 && f < 1) put(b.na, v.set(0, 5.45 - 7.15 * f, 0.16), Math.min(1, f * 10, 10 - f * 10));
     }
     endP(b.na);
-    b.th.y = b.threshold.position.y = -5.86 + clamp(4.45 - S.exc * 2.1, 0.46, 3.62);
+    b.threshold.position.y = -5.86 + clamp(4.45 - S.exc * 2.1, 0.5, 3.62);
+    b.th.y = Math.max(-4.45, b.threshold.position.y);
     const N = b.trace.count / 2;
     for (let i = 0; i < N; i++) {
       const u = i / (N - 1), a = (b.phase + (1 - u) * (5 - cycles)) % 1;
@@ -517,7 +518,7 @@
       ct: pool(T, g, molGeo(T, "x"), pmat(T, COL.ct, { emissiveIntensity: 0.3 }), 40, 3) };
     ctx.pS = { ca: stream(ctx.pp.ca, aP.map(p => mkPath(T, p, 30)), Math.round(60 * k), { size: 0.13, jit: 0.02, seed: 21 }), pth: stream(ctx.pp.pth, vP.map(p => mkPath(T, p, 30)), Math.round(64 * k), { size: 0.16, jit: 0.02, seed: 22 }),
       ct: stream(ctx.pp.ct, cP.map(p => mkPath(T, p, 30)), Math.round(36 * k), { size: 0.15, jit: 0.03, seed: 23 }) };
-    const sc = scaleBar(T, 1, "1 cm", 0.4); if (sc) { sc.rotation.y = Math.PI; sc.position.set(4.6, -6.4, -3.2); g.add(sc); }
+    const sc = scaleBar(T, 1, "1 cm", 0.4); if (sc) { sc.rotation.y = Math.PI; sc.position.set(3.28, -3.62, -3.2); g.add(sc); }
     const sup = pg[1];
     ctx.pA = { thy: V(1.85, 1.7, ZT - 0.3), ptg: sup.p.clone().addScaledVector(sup.n, 0.45), ves: V(-1.55, -2.2, ZT - 1.0), ct: V(-2.0, -0.9, ZT - 0.4) };   // вляво на екрана: щитовидна, паращитовидна; вдясно: калцитонин (във вената), съд
   }
@@ -586,13 +587,15 @@
     ctx.cVes = [vessel(ctx, T, g, [[-13, BAY + 4.6, -2.6], [-4, BAY + 4.1, -2.2], [4, BAY + 4.2, -2.0], [13, BAY + 4.8, -2.6]], 3.0, lo ? 5 : 7, 0.12)];
     const NGr = lo ? 36 : 60; ctx.gr = [];
     for (let tr = 0; ctx.gr.length < NGr && tr < 3000; tr++) { const x = (R() * 2 - 1) * BAX * 0.85, y = (R() * 2 - 1) * BAY * 0.85, z = -0.3 - R() * 3.6; if ((x * x) / (BAX * BAX) + (y * y) / (BAY * BAY) + (z * z) / (BAZ * BAZ) > 0.72) continue;
-      if (Math.hypot(x - NC[0], (y - NC[1]) / 0.9) < 2.8) continue; ctx.gr.push([x, y, z, R(), 0]); }
+      if (Math.hypot(x - NC[0], (y - NC[1]) / 0.9) < 2.8) continue; ctx.gr.push([x, y, z]); }
     ctx.grCore = pool(T, g, new T.SphereGeometry(0.21, 10, 8), physMat(T, 0x591474, { roughness: 0.4, emissive: lin(T, COL.pth), emissiveIntensity: 0.42 }, real), NGr + 12, 1);
     ctx.grHalo = pool(T, g, new T.SphereGeometry(0.28, 14, 10), physMat(T, 0xb7a3c4, { roughness: 0.3, transparent: true, opacity: 0.3, depthWrite: false }, real), NGr + 12, 2);
     const fs = [0.355, 0.465, 0.575, 0.685].map(f => bArc(T, f * Math.PI, 0.2)); ctx.fus = fs.map(s => s.p.clone().addScaledVector(s.n, -0.42));
     ctx.fusionPhase = 0;
+    ctx.fusionNext = 0;
+    ctx.fusionAge = new Float32Array(32).fill(3);
     ctx.cp = { rbc: pool(T, g, molGeo(T, "rbc"), rbcMat(T, real), 12, 1), ca: pool(T, g, sph(T, 0.5, 0, 0, 0, 10), pmat(T, COL.ca, { emissiveIntensity: 0.3 }), 60, 5),
-      pth: pool(T, g, molGeo(T, "pth"), pmat(T, COL.pth, { emissiveIntensity: 0.3 }), 50, 5) };
+      pth: pool(T, g, molGeo(T, "pth"), pmat(T, COL.pth, { emissiveIntensity: 0.3 }), 100, 5) };
     const capAt = x => pathAt(ctx.cVes[0].pa, clamp((x + 13) / 26, 0, 1), new T.Vector3());
     const caP = sl.map((s, j) => { const top = s.p.clone().addScaledVector(s.n, 1.9), c = capAt(s.p.x + (j % 2 ? 1.5 : -1.5)); return mkPath(T, [c, c.clone().lerp(top, 0.5).add(V(0.4, 0, 0.8)), top, top.clone().add(V(-0.5, 0.4, 0.5)), capAt(s.p.x - 2)], 30); });
     const pP = ctx.fus.map(f => { const nn = f.clone().setZ(0).normalize(); return mkPath(T, [f.clone().addScaledVector(nn, 0.5), f.clone().addScaledVector(nn, 1.6).setZ(-0.4), V(f.x * 0.9, BAY + 3.2, -1.6), V(f.x * 0.9 + 4, BAY + 4.0, -1.9)], 24); });
@@ -622,10 +625,17 @@
     }
     // Четири места, разпределени във времето. При норма едно сливане
     // за две екранни секунди. Всяка гранула освобождава свой пакет PTH.
-    const rate = Math.min(8, S.pthT / 7);
-    ctx.fusionPhase = (ctx.fusionPhase + dt * rate) % 4;
-    for (let j = 0; j < 4 && rate > 0; j++) {
-      const age = (ctx.fusionPhase + 4 - j) % 4 / rate, f = ctx.fus[j];
+    // Започналите сливания завършват независимо от промяната на целта.
+    const ages = ctx.fusionAge;
+    ctx.fusionPhase += dt * Math.min(10, S.pthT / 7);
+    if (ctx.fusionPhase >= 1) {
+      ctx.fusionPhase -= 1;
+      ages[ctx.fusionNext] = 0;
+      ctx.fusionNext = (ctx.fusionNext + 1) % ages.length;
+    }
+    for (let slot = 0; slot < ages.length; slot++) {
+      if (ages[slot] > 2.6) continue;
+      const age = ages[slot] += dt, j = slot % 4, f = ctx.fus[j];
       if (age < 1.15) {
         const u = sstep(0, 0.96, age), w = sstep(0.96, 1.15, age);
         v.set(f.x * (0.68 + 0.32 * u), f.y - 3.5 * (1 - u) + 0.24 * w, 0.45);
@@ -705,12 +715,21 @@
       caD: stream(ctx.bnp.ca, dn, Math.round(40 * k), { size: 0.17, jit: 0.1, seed: 63 }), phoD: stream(ctx.bnp.pho, dn, Math.round(30 * k), { size: 0.17, jit: 0.1, seed: 64 }),
       pth: stream(ctx.bnp.pth, pt, Math.round(34 * k), { size: 0.24, jit: 0.1, seed: 65 }) };
     const sc = scaleBar(T, 5, "50 µm", 0.55); if (sc) { sc.position.set(-13.5, -6.2, 2.2); g.add(sc); }
-    ctx.bnA = { ob: V(7.3, bh(7.3, PZ) + 2.3, PZ), oc: V(PX + 1.0, 3.4, PZ - 0.4), rankl: V(3.9, bh(3.9, PZ) + 1.6, PZ), lac: V(PX - 0.6, bh(PX, PZ) + 0.3, PZ + 0.1), hap: V(8.5, -2.6, PZ + 0.05) };
+    const flux = ctx.boneFlux = new T.Group();
+    const blue = pmat(T, COL.ca);
+    const shaft = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.72, 10), blue);
+    shaft.position.y = -0.14;
+    const head = new T.Mesh(new T.ConeGeometry(0.31, 0.28, 12), blue);
+    head.position.y = 0.36; flux.add(shaft, head); flux.position.set(-8.7, 2.7, 2.3); g.add(flux);
+    ctx.bnA = { balance: V(-8.7, 5.7, 2.3), ob: V(7.3, bh(7.3, PZ) + 2.3, PZ), oc: V(PX + 1.0, 3.4, PZ - 0.4), rankl: V(3.9, bh(3.9, PZ) + 1.6, PZ), lac: V(PX - 0.6, bh(PX, PZ) + 0.3, PZ + 0.1), hap: V(8.5, -2.6, PZ + 0.05) };
   }
   function updBone(ctx, S, dt, t) {
     const lo = ctx.low, k = lo ? 0.6 : 1, P = ctx.bnp, v = _v[2];
     runS(ctx.bnS.ca, 34 * S.nRes * k, 0.06, dt, t); runS(ctx.bnS.pho, 24 * S.nRes * k, 0.06, dt, t);
     runS(ctx.bnS.caD, 30 * S.nDep * k, 0.05, dt, t); runS(ctx.bnS.phoD, 20 * S.nDep * k, 0.05, dt, t); runS(ctx.bnS.pth, 30 * S.sP * k, 0.06, dt, t);
+    ctx.boneFlux.visible = Math.abs(S.bal * 40.08) >= 0.5;
+    ctx.boneFlux.rotation.z = S.bal > 0 ? Math.PI : 0;
+    ctx.boneFlux.scale.y = clamp(Math.abs(S.bal) * 1.55, 0.8, 4.6);
     const nH = Math.round(clamp(34 * S.nRes, 0, 60) * (lo ? 0.7 : 1));
     for (let j = 0; j < nH; j++) { const p = ctx.hpP[j]; v.set(p[0] + 0.06 * Math.sin(t * 2.1 + p[3]), p[1] + 0.05 * Math.sin(t * 2.7 + p[3] * 1.3), p[2] + 0.06 * Math.cos(t * 1.9 + p[3])); put(P.hp, v, 0.15, null); }
     ctx.rkl.count = Math.round(ctx.rklN * clamp(0.1 + 1.2 * S.sP, 0, 1));
@@ -850,9 +869,9 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0, 0.42, 0, 19, 0.09, 1.48], [0.9, -0.7, -1.8, 13.5, 2.5, 1.45], [0, 5, 0, 15, 0.08, 1.4], [1.0, 0.6, 0, 28, 0.18, 1.3], [0, -0.2, -1.2, 35, 0.59, 1.36],
+  const FOC = [[0, 0.42, 0, 19, 0.035, 1.5], [0.55, 0.34, -1.8, 17.3, 2.78, 1.45], [0, 5, 0, 15, 0.08, 1.4], [0.56, 0.6, 0, 32, 0.12, 1.3], [0, -0.2, -1.2, 35, 0.59, 1.36],
     [0, -0.45, -0.5, 32, 0.25, 1.36], [0, 0, 0, 25, 0.035, 1.44]];
-  const PH = [1.06, 0.86, 1.16, 1.24, 0.95, 1.04, 1.1];
+  const PH = [1.06, 0.79, 1.16, 1.28, 0.95, 1.04, 1.1];
 
   // ---------- изграждане ----------
   const KEYS = ["Ca", "tCa", "fion", "P", "PTH", "pthT", "D", "CT", "OC", "occ", "hyd", "trpv6", "absCa", "fabs", "res", "dep", "bal", "reab", "FECa", "uCa", "absP", "TmP", "uP", "exc", "net"];
@@ -915,21 +934,22 @@
     } else if (L0 === "nerve") {
       const b = ctx.nerve;
       label(ctx, reading(ctx, "ca", "Ca²⁺", S.Ca, 2, "mmol/L"), g, b.ion);
-      label(ctx, TT(LB.channel), g, b.channel);
+      label(ctx, reading(ctx, "exc", LB.exc, S.exc, 2, "×"), g, b.channel);
       label(ctx, TT(LB.threshold), g, b.th);
-      label(ctx, reading(ctx, "exc", LB.exc, S.exc, 2, "×"), g, b.rest);
+      label(ctx, TT(LB.rest), g, b.rest);
     }
-    else if (i === 1) { const A = ctx.pA; label(ctx, TT(LB.ptg1), g, A.ptg); label(ctx, TT(LB.thy), g, A.thy); label(ctx, TT(LB.ves), g, A.ves); label(ctx, TT(LB.ct), g, A.ct); }
+    else if (i === 1) { const A = ctx.pA; label(ctx, reading(ctx, "PTH", "PTH", S.PTH, 1, "pmol/L"), g, A.ptg); label(ctx, TT(LB.thy), g, A.thy); label(ctx, TT(LB.ves), g, A.ves); label(ctx, reading(ctx, "CT", LB.ct, S.CT, 1, "pg/mL"), g, A.ct); }
     else if (i === 2) {
       const A = ctx.cA;
       label(ctx, reading(ctx, "occ", "CaSR", ctx.csCount, 0, "/ 5"), g, A.casr);
       label(ctx, reading(ctx, "ca", "Ca²⁺", S.Ca, 2, "mmol/L"), g, A.ca);
       label(ctx, "Gq", g, A.gq);
-      label(ctx, reading(ctx, "gran", LB.gran, S.pthT / 3.5, 1, "×"), g, A.gran);
+      label(ctx, reading(ctx, "gran", LB.fusion, Math.min(20, S.pthT / 3.5), 1, "×"), g, A.gran);
     }
-    else if (i === 3) { const A = ctx.bnA; label(ctx, TT(LB.oc), g, A.oc); label(ctx, TT(LB.ob), g, A.ob); label(ctx, TT(LB.lac), g, A.lac); label(ctx, "RANKL", g, A.rankl); label(ctx, TT(LB.hap), g, A.hap); }
-    else if (i === 4) { const A = ctx.kA; label(ctx, "TRPV5", g, A.trpv5); label(ctx, TT(LB.calb), g, A.calb); label(ctx, "NaPi-IIa", g, A.napi); label(ctx, TT(LB.hyd), g, A.hyd); label(ctx, "NCX1", g, A.ncx); }
-    else if (i === 5) { const A = ctx.gA; label(ctx, "TRPV6", g, A.trpv6); label(ctx, TT(LB.calb), g, A.calb); label(ctx, "PMCA1b", g, A.pmca); label(ctx, "VDR", g, A.vdr); label(ctx, TT(LB.ent), g, A.ent); }
+    else if (i === 3) { const A = ctx.bnA; label(ctx, TT(LB.oc), g, A.oc); label(ctx, TT(LB.ob), g, A.ob); label(ctx, TT(LB.lac), g, A.lac); if (!ctx.boneFlux.visible || ctx.nmax > 4) label(ctx, "RANKL", g, A.rankl); if (ctx.boneFlux.visible) label(ctx, reading(ctx, "bal", LB.balance, S.bal * 40.08, 0, MG()), g, A.balance);
+      else label(ctx, TT(LB.hap), g, A.hap); }
+    else if (i === 4) { const A = ctx.kA; label(ctx, reading(ctx, "reab", "TRPV5", S.reab, 2, "×"), g, A.trpv5); label(ctx, TT(LB.calb), g, A.calb); label(ctx, reading(ctx, "tm", "NaPi-IIa", S.TmP, 2, "mmol/min"), g, A.napi); label(ctx, TT(LB.hyd), g, A.hyd); label(ctx, "NCX1", g, A.ncx); }
+    else if (i === 5) { const A = ctx.gA; label(ctx, reading(ctx, "tr", "TRPV6", S.trpv6, 2, "×"), g, A.trpv6); label(ctx, TT(LB.calb), g, A.calb); label(ctx, "PMCA1b", g, A.pmca); label(ctx, reading(ctx, "D", LB.d3, S.D, 0, "pmol/L"), g, A.vdr); label(ctx, TT(LB.ent), g, A.ent); }
   }
   const MG = () => " " + TT(L("mg/ден", "mg/day")), BAS = () => TT(L("× норма", "× normal"));
   function stats(ctx, i) {
