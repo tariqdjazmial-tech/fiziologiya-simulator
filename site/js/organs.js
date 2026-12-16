@@ -9,6 +9,7 @@
 (function () {
   "use strict";
   const M = {
+    menst: { f: "org_menst", n: "Female Reproductive Organs-X Section", a: "CVallance", u: "https://sketchfab.com/3d-models/female-reproductive-organs-x-section-6c89dc45574c40b3981e8de6310d28d4" },
     lungs: { f: "org_lungs", n: "Respiratory System", a: "vikrama1998", u: "https://sketchfab.com/3d-models/none-a7ac43a140644662a9b896b8a8a10f57" },
     liver: { f: "org_liver", n: "Liver", a: "errinroy", u: "https://sketchfab.com/3d-models/none-d0bce1a8e16a4b69b5b235e4248b2d19" },
     kidney: { f: "org_kidney", n: "Medicine: Organ - The human kidney", a: "thepersonS", u: "https://sketchfab.com/3d-models/none-54bd93f545064617bbef79013efd2192" },

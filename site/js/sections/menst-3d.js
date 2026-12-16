@@ -1,14 +1,14 @@
 /* ===== menst: 3D — женска полова ос и менструален цикъл. САМО рендерира getState(); не смята физиология. =====
    Един 3D прозорец, плавен зуум между нива, всяко в свой мащаб:
-     оста като схема със самите органи, без фигура (мозък ORG "brain", CC BY, с хипоталамус и хипофиза; матка, тръби, яйчници — процедурни, 1 ед. = 1 cm; органите са сближени)
+     матка с тръби и яйчници в разрез (ORG menst, CVallance, CC BY 4.0)
      → гонадотроф в предния дял на хипофизата (1 ед. = 1 µm) → яйчник в разрез (1 ед. = 1 mm) → стена на доминантния фоликул
      (1 ед. = 10 µm: тека, базална мембрана, гранулоза, cumulus, ооцит) → жълто тяло и фимбрии (яйчникът отблизо)
-     → ендометриум върху миометриума (1 ед. = 0,5 mm) → отново оста (обратни връзки, температура, hCG, таблетка).
+     → ендометриум върху миометриума (1 ед. = 0,5 mm) → общ план на матката.
    PDB („Реалистичен“): GPCR + хетеротример G (gpcr_r + gpcr_ga/gb/gg) като модел на GnRHR–Gq, LHR–Gs и FSHR–Gs. Молекулите не са в мащаб.
    Мапване (spec.visual_map): gnf → честота на вълните GnRH; FSH, LH, E2, P4, InhA, InhB → брой частици; arom, thec, A4 → светене на гранулозата
      и теката, андростендион; Dfol, sel, afc → диаметър на водещия, брой антрални, атрезия; surge, ov → ореол LH, разкъсване и ооцит към фимбриите;
      CL → размер на жълтото тяло; endo, shed, flow → дебелина, лющене, кръв; P4 → извиване на жлезите и спиралните артерии;
-     BBT → топлина в хипоталамуса; hCG → поток hCG към яйчника и жълтото тяло; pill → таблетка и нейните хормони към хипофизата; ph → фаза.
+     E2h, pf, ts → продължителност и знак на обратната връзка; hCG → поток към яйчника.
    SEC3D.menst.mount(wrap, getState) → stop */
 (function () {
   "use strict";
@@ -27,32 +27,33 @@
 
   // ---------- цветове (spec.scene3d.legend; без зелено, жълто, златисто, кремаво) ----------
   const COL = {
-    gnrh: 0x4dabf7, fsh: 0x1c7ed6, lh: 0x7048e8, e2: 0xe64980, p4: 0xd9480f, inh: 0x868e96, hcg: 0x9c36b5, a4: 0xa61e4d, heat: 0xe8590c,
-    org: 0xb5525c, blood: 0xa51d24, rbc: 0x7a1414, brain: 0xd9a3a3, ant: 0xb06a78, post: 0xc9a6ad, gon: 0xc27c88, nuc: 0x5d4868,
+    gnrh: 0x4dabf7, fsh: 0x1c7ed6, lh: 0x7048e8, e2: 0xe64980, p4: 0xd9480f, inh: 0x868e96, hcg: 0x9c36b5, a4: 0xa61e4d,
+    org: 0xb5525c, blood: 0xa51d24, rbc: 0x7a1414, gon: 0xc27c88, nuc: 0x5d4868,
     strom: 0xb98a8e, antral: 0xd6a2ad, atr: 0x7a4b55, oo: 0xc6a6b3, theca: 0xa8505e, thecE: 0x8a4652, gran: 0xe0a3b0, cl: 0xf08a5d,
-    myo: 0xb5525c, func: 0xd4737f, basal: 0x8f3f4a, gland: 0xe39aa6, art: 0xc92a2a, tube: 0xc48690, vesA: 0x9e3a46, vesV: 0x6b2a3a, pill: 0xadb5bd, bm: 0x7d3a48, cap: 0xb0707c
+    myo: 0xb5525c, func: 0xd4737f, basal: 0x8f3f4a, gland: 0xe39aa6, art: 0xc92a2a, tube: 0xc48690, vesA: 0x9e3a46, vesV: 0x6b2a3a, bm: 0x7d3a48, cap: 0xb0707c
   };
   const hx = c => "#" + c.toString(16).padStart(6, "0");
 
   // ---------- текстове ----------
   const TX = {
     title: L("Женска полова ос и менструален цикъл", "Female reproductive axis and menstrual cycle"),
-    intro: L("Зуум от оста мозък–яйчник–матка до хипофизата, яйчника, стената на фоликула и ендометриума и обратно. В общия план органите са в общ мащаб, но сближени; тънките линии са пътят на хормоните с кръвта. Модел: мозък (CC BY). Матката, тръбите, яйчниците, фоликулите, жълтото тяло и ендометриумът са процедурни, с размери от учебника. PDB: GPCR с G-белтък (модел на GnRHR, FSHR и LHR). Молекулите не са в мащаб.",
-      "A zoom from the brain–ovary–uterus axis to the pituitary, the ovary, the follicle wall and the endometrium and back. In the overview the organs share one scale but are drawn closer together; the thin lines are the route of the hormones in the blood. Model: brain (CC BY). The uterus, tubes, ovaries, follicles, corpus luteum and endometrium are procedural, with textbook dimensions. PDB: GPCR with G protein (model of GnRHR, FSHR and LHR). Molecules are not to scale."),
+    intro: L("Проследи промените в яйчника и маточната лигавица през цикъла. Цветните частици показват преноса на хормони с кръвта. Разрезът е адаптиран, молекулите са увеличени.",
+      "Follow the ovary and uterine lining through the cycle. Coloured particles show hormone transport in the blood. The section is adapted and the molecules are enlarged."),
+    error: L("Моделът на матката не се зареди.", "The uterus model failed to load."),
     introS: L("Опростен изглед: същите нива със схематични белтъци (без PDB), без отражения от среда.", "Simplified view: the same levels with schematic proteins (no PDB), without environment reflections."),
     load: L("Зареждане на модела…", "Loading the model…")
   };
   const SD = [
-["Оста мозък–яйчник–матка", "The brain–ovary–uterus axis", "Общ план", "Overview", "1", "Хипоталамусът (<b>GnRH</b>) управлява хипофизата (<b>FSH, LH</b>), тя — яйчника (<b>естрадиол, прогестерон, инхибин</b>), а те — матката. Цикълът е ≈28 дни: ден 1 е първият ден на менструацията, овулацията е на ден ≈14.", "The hypothalamus (<b>GnRH</b>) drives the pituitary (<b>FSH, LH</b>), the pituitary drives the ovary (<b>estradiol, progesterone, inhibin</b>), and these drive the uterus. The cycle lasts ≈28 days: day 1 is the first day of menses, ovulation is on day ≈14."],
+["Матка, тръби и яйчници", "Uterus, tubes and ovaries", "Матка", "Uterus", "1", "Сравни диаметъра на фоликула с дебелината на <b>ендометриума</b>. С растежа на фоликула се отделя повече естрадиол и лигавицата се удебелява. При менструация кръвта се оттича през шийката.", "Compare follicle diameter with <b>endometrial</b> thickness. As the follicle grows, it releases more estradiol and the lining thickens. During menstruation, blood drains through the cervix."],
 ["Хипофиза: пулсове GnRH → FSH и LH", "Pituitary: GnRH pulses → FSH and LH", "Хипофиза", "Pituitary", "2", "GnRH идва на пулсове по порталните съдове: ≈1/h във фоликуларната фаза, ≈1 на 3–4 h в лутеалната (P4 ги забавя). Бавните пулсове предпочитат <b>FSH</b>, бързите — <b>LH</b>. Естрадиолът и инхибинът свалят отделянето им.", "GnRH arrives in pulses through the portal vessels: ≈1/h in the follicular phase, ≈1 per 3–4 h in the luteal phase (P4 slows them). Slow pulses favour <b>FSH</b>, fast pulses favour <b>LH</b>. Estradiol and inhibin reduce their release."],
 ["Яйчник: кохорта и доминантен фоликул", "Ovary: cohort and dominant follicle", "Яйчник", "Ovary", "3", "FSH (≈9 IU/L на ден 3) набира кохорта антрални фоликули 2–9 mm. Растящите естрадиол и инхибин B свалят FSH до ≈4; оцелява фоликулът с най-много FSH и LH рецептори — <b>доминантният</b>. Останалите атрезират.", "FSH (≈9 IU/L on day 3) recruits a cohort of 2–9 mm antral follicles. Rising estradiol and inhibin B lower FSH to ≈4; only the follicle with the most FSH and LH receptors survives — the <b>dominant</b> one. The rest undergo atresia."],
 ["Фоликул: тека + гранулоза = естрадиол", "Follicle: theca + granulosa = estradiol", "Фоликул", "Follicle", "4", "Двуклетъчен модел: <b>LH</b> кара теката да прави андростендион; той минава в гранулозата, където <b>FSH</b> включва ароматазата → <b>естрадиол</b>. Фоликул ≈18 mm дава E2 ≈225 pg/mL. Задържи ли се E2 над 200 ≈40 h, обратната връзка става положителна.", "Two-cell model: <b>LH</b> makes the theca produce androstenedione; it passes into the granulosa, where <b>FSH</b> switches on aromatase → <b>estradiol</b>. A follicle of ≈18 mm gives E2 ≈225 pg/mL. If E2 stays above 200 for ≈40 h, feedback becomes positive."],
 ["Пик на LH, овулация, жълто тяло", "LH surge, ovulation, corpus luteum", "Овулация", "Ovulation", "5", "Пикът на <b>LH</b> (≈59 IU/L, ≈10× над основата) е на ден 14. ≈16 h след върха фоликулът (≈20 mm) се разкъсва и ооцитът излиза към тръбата. Остатъкът става <b>жълто тяло</b>: на ден 21 P4 ≈15 ng/mL, E2 ≈140, инхибин A ≈54; FSH и LH падат.", "The <b>LH</b> surge (≈59 IU/L, ≈10× baseline) comes on day 14. ≈16 h after the peak the follicle (≈20 mm) ruptures and the oocyte leaves towards the tube. The remnant becomes the <b>corpus luteum</b>: on day 21 P4 ≈15 ng/mL, E2 ≈140, inhibin A ≈54; FSH and LH fall."],
 ["Ендометриум: растеж, секреция, отлепване", "Endometrium: growth, secretion, shedding", "Ендометриум", "Endometrium", "6", "Естрадиолът удебелява ендометриума (≈1 → ≈3,5 mm до овулацията), прогестеронът го прави секреторен (≈4,6 mm на ден 21). Без hCG жълтото тяло регресира ≈14 дни след овулацията; спадът на P4 свива спиралните артерии и слоят се отлепва за ≈5 дни.", "Estradiol thickens the endometrium (≈1 → ≈3.5 mm by ovulation); progesterone makes it secretory (≈4.6 mm on day 21). Without hCG the corpus luteum regresses ≈14 days after ovulation; the fall in P4 constricts the spiral arteries and the layer is shed over ≈5 days."],
-["Оста: температура, hCG, отклонения", "The axis: temperature, hCG, disorders", "Общ план", "Overview", "7", "След овулацията P4 вдига през хипоталамуса базалната температура с ≈0,4 °C. При имплантация <b>hCG</b> (≈36 mIU/mL на ден 28) спасява жълтото тяло и менструация няма. ОК потискат FSH и LH; при PCOS LH/FSH > 2 без овулация; в менопаузата FSH > 40.", "After ovulation P4 acts on the hypothalamus and raises basal body temperature by ≈0.4 °C. With implantation, <b>hCG</b> (≈36 mIU/mL on day 28) rescues the corpus luteum and there is no menses. The pill suppresses FSH and LH; in PCOS LH/FSH > 2 without ovulation; in menopause FSH > 40."]
+["Обратната връзка и пикът на LH", "Feedback and the LH surge", "Обзор", "Overview", "7", "Лентата отчита колко часа <b>E₂</b> е над 200 pg/mL при нисък P₄. След 40 h обратната връзка става положителна (⊕) и LH се покачва рязко. След овулацията жълтото тяло отделя P₄. При имплантация hCG поддържа жълтото тяло.", "The bar tracks hours with <b>E₂</b> above 200 pg/mL and low P₄. After 40 h, feedback turns positive (⊕) and LH surges. After ovulation, the corpus luteum releases P₄. Following implantation, hCG maintains the corpus luteum."]
   ];
   const STG = SD.map(a => { L(a[0], a[1]); L(a[2], a[3]); L(a[5], a[6]); EN["#. " + a[0]] = "#. " + a[1]; EN[a[4] + ". " + a[0]] = a[4] + ". " + a[1]; EN[a[4] + ". " + a[2]] = a[4] + ". " + a[3]; EN["<span>" + a[4] + "</span>" + a[2]] = "<span>" + a[4] + "</span>" + a[3]; return { t: a[0], short: a[2], badge: a[4], d: a[5] }; });
-  const LVL = ["axis", "pit", "ovary", "fol", "ovary", "endo", "axis"], LAST = LVL.length - 1;
+  const LVL = ["axis", "pit", "ovary", "fol", "ovary", "endo", "axis"];
   const DEPTH = { axis: 0, pit: 1, ovary: 1, endo: 1, fol: 2 };
 
   // ---------- легенда (всеки цвят в сцената; кръг = молекула, квадрат = тъкан/белтък) ----------
@@ -60,8 +61,8 @@
     gnrh: [hx(COL.gnrh), "GnRH"], gnrhR: [hx(COL.gnrh), L("GnRH и рецептор", "GnRH and receptor")], fsh: [hx(COL.fsh), "FSH"], lh: [hx(COL.lh), "LH"],
     fshR: [hx(COL.fsh), "FSH, FSHR"], lhR: [hx(COL.lh), "LH, LHR"], e2: [hx(COL.e2), L("естрадиол", "estradiol")], p4: [hx(COL.p4), L("прогестерон", "progesterone")],
     inh: [hx(COL.inh), L("инхибин", "inhibin")], inhA: [hx(COL.inh), L("инхибин A", "inhibin A")], inhB: [hx(COL.inh), L("инхибин B", "inhibin B")],
-    hcg: [hx(COL.hcg), "hCG"], a4: [hx(COL.a4), L("андростендион", "androstenedione")], heat: [hx(COL.heat), L("температура", "temperature")],
-    blood: [hx(COL.blood), L("кръв", "blood")], rbc: [hx(COL.rbc), L("еритроцити", "red cells")], pill: [hx(COL.pill), L("таблетка (ОК)", "pill (OC)"), "box"],
+    hcg: [hx(COL.hcg), "hCG"], a4: [hx(COL.a4), L("андростендион", "androstenedione")],
+    blood: [hx(COL.blood), L("кръв", "blood")], rbc: [hx(COL.rbc), L("еритроцити", "red cells")],
     org: [hx(COL.org), L("матка, яйчници", "uterus, ovaries"), "box"], gon: [hx(COL.gon), L("гонадотроф", "gonadotroph"), "box"],
     strom: [hx(COL.strom), L("строма", "stroma"), "box"], antral: [hx(COL.antral), L("антрален фоликул", "antral follicle"), "box"], atr: [hx(COL.atr), L("атрезирал", "atretic"), "box"],
     oo: [hx(COL.oo), L("ооцит", "oocyte"), "box"], theca: [hx(COL.theca), L("тека", "theca"), "box"], gran: [hx(COL.gran), L("гранулоза", "granulosa"), "box"],
@@ -71,26 +72,26 @@
   // stageViewer превежда реда на легендата заедно с цветната точка → регистрираме и съставния низ
   Object.keys(LR).forEach(k => { const [c, l, sh] = LR[k], en = EN[l]; if (!en) return; const pre = `<i class="${sh || "dot"}" style="background:${c}"></i>`; L(pre + l, pre + en); });
   const legKeys = (i, V) => {
-    if (i === 0) return ["gnrh", "fsh", "lh", "e2", "p4", "org", "blood"];
+    if (i === 0 || i === 6) return ["org", "func", "cl", "e2", "p4", "blood", "hcg"];
     if (i === 1) return ["gnrhR", "fsh", "lh", "e2", "inh", "gon", "rbc"];
     if (i === 2) return ["strom", "antral", "atr", "oo", "fsh", "e2", "inhB"];
     if (i === 3) return ["theca", "gran", "lhR", "fshR", "a4", "e2", "oo"];
     if (i === 4) return ["lh", "cl", "p4", "e2", "inhA", "oo", V && V.hCG > 0.5 ? "hcg" : "strom"];
-    if (i === 5) return ["myo", "func", "basal", "gland", "art", "e2", "p4"];
-    return ["fsh", "lh", "e2", "p4", "heat", V && V.pill > 0.5 ? "pill" : "hcg", "org"];
+    return ["myo", "func", "basal", "gland", "art", "e2", "p4"];
   };
   const LB = {
-    pit: L("хипофиза", "pituitary"), ov: L("яйчник", "ovary"), ut: L("матка", "uterus"), e2: L("естрадиол", "estradiol"), gp: L("GnRH пулс", "GnRH pulse"),
+    day: L("Ден", "Day"), tube: L("маточна тръба", "uterine tube"), endo: L("Ендометриум", "Endometrium"), fol: L("Фоликул", "Follicle"),
+    ov: L("яйчник", "ovary"), e2: L("естрадиол", "estradiol"), gp: L("GnRH пулс", "GnRH pulse"),
     gon: L("гонадотроф", "gonadotroph"), inh: L("инхибин", "inhibin"), ant: L("антрален фоликул", "antral follicle"), dom: L("доминантен", "dominant"), atr: L("атрезия", "atresia"),
     th: L("тека", "theca"), gr: L("гранулоза", "granulosa"), a4: L("андростендион", "androstenedione"), oo: L("ооцит", "oocyte"), surge: L("пик на LH", "LH surge"),
     ovu: L("овулация", "ovulation"), cl: L("жълто тяло", "corpus luteum"), p4: L("прогестерон", "progesterone"), fun: L("функционален слой", "functional layer"),
     sp: L("спирални артерии", "spiral arteries"), gl: L("жлези", "glands"), bas: L("базален слой", "basal layer"), bl: L("кървене", "bleeding"), temp: L("температура", "temperature"),
-    fbN: L("обратна връзка ⊖", "feedback ⊖"), fbP: L("обратна връзка ⊕", "feedback ⊕"), pill: L("таблетка", "pill"), fim: L("фимбрии", "fimbriae")
+    pill: L("ОК", "OC pill"), fim: L("фимбрии", "fimbriae")
   };
   const PHN = [L("менструация", "menses"), L("фоликуларна", "follicular"), L("овулация", "ovulation"), L("лутеална", "luteal"), L("бременност", "pregnancy"), L("ОК", "OC pill"), L("ановулация", "anovulation"), L("менопауза", "menopause")];
 
   // ---------- макет (докато моделът липсва): същите имена; цикълът се върти ден 1→28 за ≈30 s ----------
-  const N0 = { cday: 0, FSH: 8, LH: 5, E2: 30, P4: 0.4, InhA: 4, InhB: 40, hCG: 0, Dfol: 3, CL: 0, ageCL: -1, endo: 4.5, BBT: 36.45, shed: 5, gnf: 1, surge: 0, arom: 0.7, thec: 0.7,
+  const N0 = { E2h: 0, ts: -1, cday: 0, FSH: 8, LH: 5, E2: 30, P4: 0.4, InhA: 4, InhB: 40, hCG: 0, Dfol: 3, CL: 0, ageCL: -1, endo: 4.5, BBT: 36.45, shed: 5, gnf: 1, surge: 0, arom: 0.7, thec: 0.7,
     sel: 0, afc: 8, A4: 1.2, LHFSH: 0.6, day: 1, ga: 0, flow: 0, pill: 0, ph: 0, pf: 0, ov: 0 };
   function MOCK() {
     const ga = (x, m, s) => Math.exp(-0.5 * Math.pow((x - m) / s, 2)), d = ((typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000 % 30) / 30 * 28;
@@ -223,13 +224,13 @@
     return { P, paths, n, ph, j, sp, acc: 0, jit: o.jit || 0, size: o.size || 1, fade: o.fade == null ? 0.12 : o.fade, spin: o.spin == null ? 1 : o.spin };
   }
   function runS(S, cnt, speed, dt, t) {
-    if (!S) return; S.acc += dt * speed; const n = Math.min(S.n, Math.round(cnt)), v = _v[1], q = _q[1], e = _v.e, NP = S.paths.length;
+    if (!S) return; S.acc += dt * speed; const n = Math.min(S.n, Math.ceil(cnt)), v = _v[1], q = _q[1], e = _v.e, NP = S.paths.length;
     for (let i = 0; i < n; i++) {
       const u = (S.ph[i] + S.acc * S.sp[i]) % 1, pa = S.paths[i % NP]; pathAt(pa, u, v);
       if (S.jit) { const w = Math.sin(u * Math.PI); v.x += S.jit * S.j[3 * i] * w; v.y += S.jit * S.j[3 * i + 1] * w; v.z += S.jit * S.j[3 * i + 2] * w; }
       const f = S.fade > 0 ? Math.min(1, u / S.fade, (1 - u) / S.fade) : 1;
       e.set(S.j[3 * i] * 3 + t * S.spin * S.j[3 * i + 1], S.j[3 * i + 1] * 3 + t * S.spin * 0.7, S.j[3 * i + 2] * 3); q.setFromEuler(e);
-      put(S.P, v, S.size * f, q);
+      put(S.P, v, S.size * f * Math.min(1, cnt - i), q);
     }
   }
   // вълна (пулс GnRH): частиците тръгват заедно в началото на пулса и изминават пътя веднъж
@@ -271,143 +272,141 @@
   }
 
   // =====================================================================================
-  // НИВО „ОС“ (1 единица = 1 cm): схема на оста със самите органи, без фигура. Мозък (ORG "brain") с хипоталамус и хипофиза;
-  // матка, тръби и яйчници (процедурни). Органите са в общ мащаб, но са сближени; тънките линии са пътят на хормоните с кръвта, не съдове.
-  // Подредба: в широк кадър мозъкът е горе вляво, а матката долу вдясно; в тесен (телефон) са един под друг.
-  // =====================================================================================
-  const AXU = 0.3, BRL = 16.5, OVL = [5.3, 4.3, -1.6];
-  const LAY = nw => (nw ? { nw: true, brc: [0.6, 8.6, 0], bry: 0.3, pvc: [0, -9.0, 0], tab: [-7.4, -1.4, 1.4], bar: [-11.3, -11.6, 0] }
-    : { nw: false, brc: [-9.9, 5.2, 0], bry: 0.42, pvc: [10.9, -6.6, 0], tab: [-5.5, -6.9, 1.2], bar: [12.6, 9.8, 0] });
+  // Общ разрез за начало и обзор. В GLB оста нагоре е локалната Z,
+  // а към наблюдателя е −Y. Променяме самата повърхност на модела.
+  function cycleMaterial(m, U, ovary) {
+    m.customProgramCacheKey = () => ovary ? "menstFollicle" : "menstLining";
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, U);
+      const decl = "uniform float layer, radius, luteal; varying vec3 section;\n";
+      sh.vertexShader = decl + sh.vertexShader.replace("#include <begin_vertex>", `
+        #include <begin_vertex>
+        section = vec3(position.x, position.z, -position.y);
+        ${ovary ? `
+          // Фоликул на предно-долния полюс. Изпъкналостта затихва към основата.
+          vec3 axis = normalize(vec3(-0.50, -0.43, 0.78));
+          vec3 v = section - vec3(1.90, 0.53, -0.36);
+          float h = dot(v, axis);
+          section = vec3(length(v - h*axis), h, 0.);
+          float cap = (1. - smoothstep(0., radius + 0.04, section.x)) * smoothstep(0., .16, h);
+          transformed += vec3(axis.x,-axis.z,axis.y) * cap * radius * 1.15;
+        ` : `
+          // Еластична деформация край кухината, без движение на серозата и шийката.
+          float y = section.y;
+          float w = smoothstep(-.8, -.35, y)*(1.-smoothstep(.42,.72,y));
+          float x = abs(section.x);
+          float border = .28 + .25*y;
+          float shift = (layer - .065) * w * smoothstep(.0,.12,x)
+                      * (1.-smoothstep(.0,.27,abs(x-border))) * smoothstep(-.92,-.36,section.z);
+          transformed.x -= sign(section.x)*shift;
+        `}
+      `);
+      sh.fragmentShader = decl + sh.fragmentShader.replace("#include <map_fragment>", `
+        #include <map_fragment>
+        ${ovary ? `
+          float f = (1.-smoothstep(.68,1.,section.x/max(.001,radius))) * smoothstep(.03,.18,section.y);
+          vec3 tone = mix(vec3(.51,.24,.32),vec3(.83,.18,.075),luteal);
+          diffuseColor.rgb = mix(diffuseColor.rgb,tone*(.35+diffuseColor.r),.86*f);
+        ` : `
+          float y = section.y;
+          float d = max(abs(section.x) - (.28 + .25*y), y-.5);
+          float lining = smoothstep(-.8,-.45,y)*(1.-smoothstep(.43,.74,abs(section.x)))
+                       * smoothstep(-.08,.0,d + layer*.55)*(1.-smoothstep(.0,.03,d-layer*.63))
+                       * smoothstep(-.92,-.4,section.z);
+          diffuseColor.rgb *= mix(vec3(1.),vec3(1.28,.45,.62),lining);
+          diffuseColor.rgb += vec3(.13,.018,.03)*lining;
+        `}
+      `);
+    };
+  }
   function buildAxis(ctx, T, G) {
-    const R = lvl(ctx, G, "axis", AXU), real = ctx.real, k = ctx.low ? 0.55 : 1, Y = ctx.lay = LAY(ctx.nw); ctx.bR = R; ctx.bk = k;
-    const mol = (key, hex, n) => pool(T, R, molGeo(T, key), pmat(T, hex, { emissiveIntensity: 0.25 }), n, 6);
-    ctx.bp = { gn: mol("pep", COL.gnrh, 30), fsh: mol("gp", COL.fsh, 80), lh: mol("gp", COL.lh, 110), e2: mol("ster", COL.e2, 96), p4: mol("ster", COL.p4, 96), hcg: mol("gp", COL.hcg, 44),
-      bl: pool(T, R, molGeo(T, "drop"), physMat(T, COL.blood, { roughness: 0.3, clearcoat: 0.7 }, real), 30, 6), heat: pool(T, R, new T.SphereGeometry(1, 10, 8), glowMat(T, COL.heat, 0.08), Math.round(56 * k), 5) };
-    ctx.bpL = Object.keys(ctx.bp).map(key => ctx.bp[key]);
-    buildPelvis(ctx, T, R);
-    const pill = new T.Mesh(new T.CylinderGeometry(0.62, 0.62, 0.3, 28), physMat(T, COL.pill, { roughness: 0.6 }, real)); pill.position.set(Y.tab[0], Y.tab[1], Y.tab[2]); pill.rotation.set(1.0, 0.3, 0.25); pill.visible = false; pill.renderOrder = 1; R.add(pill); ctx.pill = pill;
-    const sc = scaleBar(T, 5, "5 cm", 0.9); if (sc) { sc.position.set(Y.bar[0], Y.bar[1], Y.bar[2]); R.add(sc); }
-    const fin = Hp => { if (ctx.dead) return; axisFlows(ctx, T, Hp); if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; } };
-    const fallback = () => { const m = new T.Mesh(lumpy(T, 1, Y.brc[0], Y.brc[1], Y.brc[2], 3, 8.1, 5.7, 6.5, 0.05), shellMat(T, COL.brain, 0.2, {}, real)); m.renderOrder = 1.2; R.add(m); fin(new T.Vector3(Y.brc[0] - 1, Y.brc[1] - 2.4, Y.brc[2] + 0.4)); };
-    if (window.ORG && ORG.load) {
-      ORG.load("brain", { transparent: true, opacity: real ? 0.3 : 0.34, clearcoat: 0.3 }).then(o => {
-        if (ctx.dead) { if (o.userData.dispose) o.userData.dispose(); return; }
-        fin(placeBrain(ctx, T, R, o)); orgUse(ctx, "axis", "brain");
-      }).catch(e => { if (!ctx.dead) { console.warn("menst-3d: brain", e && e.message); fallback(); } });
-    } else fallback();
+    const R = lvl(ctx, G, "axis", 1);
+    const U = { layer: {value: 0}, radius: {value: 0}, luteal: {value: 0} };
+    const A = ctx.axis = { U, ready: false, labels: [], refresh: 0 };
+    A.day = new T.Vector3(0, ctx.nw ? 1.84 : 1.47, 0);
+    A.tube = new T.Vector3(ctx.nw ? -1.12 : -1.05, 1.13, -.08);
+    A.wall = new T.Vector3(ctx.nw ? -1.34 : -1.39, -.64, .14);
+    A.ovary = new T.Vector3(1.56, -.26, .1);
+    const streamAt = (path, color, size, n, seed) => {
+      const cap = ctx.low ? Math.ceil(n * .65) : n;
+      const blood = color === COL.blood;
+      const p = pool(T, R, molGeo(T, blood ? "rbc" : color === COL.hcg ? "gp" : "ster"),
+        pmat(T, color, {roughness: .58, emissiveIntensity: .07}), cap, 2);
+      return stream(p, [mkPath(T, path, 48)], cap, {size, seed, jit: blood ? .032 : .018, fade: .16});
+    };
+    // Схематичен пренос с кръвта. Двете посоки са отделени от лумена на тръбата.
+    const ovarian = [1.76,.44,-.10], wall = [.34,.21,.40];
+    A.e2 = streamAt([ovarian,[1.48,.30,.02],[1.14,.2,.18],[.73,.22,.35],wall], COL.e2, .061, 26, 123);
+    A.p4 = streamAt([ovarian,[1.48,.24,.02],[1.14,.12,.18],[.73,.13,.35],wall], COL.p4, .065, 26, 124);
+    A.hcg = streamAt([wall,[.74,.30,.39],[1.14,.33,.20],[1.5,.39,.02],ovarian], COL.hcg, .056, 24, 125);
+    A.blood = streamAt([[.03,.44,.17],[0,.08,.12],[-.02,-.42,-.18],[0,-.92,-.45],[0,-1.56,-.36],[0,-2.0,-.42]], COL.blood, .039, 48, 127);
+    ORG.load("menst", {roughness: .62, clearcoat: .65, env: .52}).then(obj => {
+      if (ctx.dead) { obj.userData.dispose(); return; }
+      obj.traverse(o => {
+        if (!o.isMesh) return;
+        const m = o.material;
+        m.normalScale.setScalar(.72);
+        if (!ctx.real) { m.clearcoat = 0; m.normalScale.setScalar(0); }
+        if (o.name === "Object_4" || o.name === "Object_3") cycleMaterial(m, U, o.name === "Object_3");
+      });
+      R.add(obj);
+      A.ready = true;
+      orgUse(ctx, "axis", "menst");
+      ctx.msg.remove(); ctx.msg = null;
+    }).catch(() => { if (!ctx.dead) ctx.msg.textContent = TT(TX.error); });
   }
-  // матка (крушовидна, 7,5 × 5 × 2,5 cm), шийка, горна част на влагалището, тръби с фимбрии, яйчници 3 × 2 × 1 cm — изглед отпред
-  function uterusGeo(T, lo) {
-    const pr = [[0.01, -0.25], [0.75, -0.2], [1.15, 0.2], [1.25, 1.1], [1.3, 2.1], [1.45, 2.8], [1.85, 3.5], [2.25, 4.4], [2.5, 5.4], [2.5, 6.2], [2.2, 6.9], [1.5, 7.35], [0.6, 7.55], [0.01, 7.6]];
-    const g = new T.LatheGeometry(new T.SplineCurve(pr.map(p => new T.Vector2(p[0], p[1]))).getPoints(lo ? 28 : 44), lo ? 28 : 44), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); let z = p.getZ(i); z *= 0.85 - 0.33 * sstep(2.6, 4.2, y); if (y > 2.8) z += 0.045 * (y - 2.8) * (y - 2.8);
-      const cx = x * (1 + 0.07 * sstep(5.6, 6.8, y) * Math.abs(x) / 2.5); p.setXYZ(i, cx, y + 0.04 * Math.sin(x * 3 + z * 2), z); }
-    g.computeVertexNormals(); return g;
+  function axisStream(S, amount, dt, t) {
+    // Отделните молекули се появяват и изчезват плавно при промяна на концентрацията.
+    const target = S.n * clamp(amount, 0, 1);
+    S.count = (S.count || 0) + (target - (S.count || 0)) * (1 - Math.exp(-6 * dt));
+    runS(S, S.count, .26, dt, t);
+    endP(S.P);
   }
-  function buildPelvis(ctx, T, R) {
-    const c = ctx.lay.pvc, PG = new T.Group(); PG.position.set(c[0], c[1], c[2]); PG.rotation.x = 0.22; R.add(PG); PG.updateMatrix(); ctx.PG = PG; const real = ctx.real;
-    const gt = grainTex(T, "#c8a0a6", 5, [3, 3], 2600);
-    const om = physMat(T, COL.org, { roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.28, bumpMap: gt, bumpScale: 0.06, emissive: lin(T, COL.org), emissiveIntensity: 0.16 }, real);
-    const ut = new T.Mesh(uterusGeo(T, ctx.low), om); ut.renderOrder = 1; PG.add(ut);
-    const tb = [];
-    [-1, 1].forEach(s => {
-      tb.push(staticTube(T, [[s * 2.2, 6.6, 0], [s * 3.8, 7.15, -0.4], [s * 5.6, 7.25, -1.0], [s * 7.1, 6.4, -1.6], [s * 7.0, 5.2, -2.0]], u => 0.16 + 0.2 * sstep(0.25, 0.7, u) + 0.32 * sstep(0.86, 1, u), 40, 10));
-      for (let f = 0; f < 6; f++) { const a = f / 6 * 6.283, d = [Math.cos(a) * 0.4, -0.5, Math.sin(a) * 0.4]; tb.push(staticTube(T, [[s * 7.0 + d[0] * 0.6, 5.15, -2.0 + d[2] * 0.6], [s * 7.0 + d[0] * 1.6, 4.7, -2.0 + d[2] * 1.6], [s * (6.8 + d[0] * 1.2), 4.0, -2.0 + d[2] * 2]], u => 0.11 * (1 - 0.7 * u), 10, 5)); }
-      tb.push(staticTube(T, [[s * 2.1, 5.9, -0.4], [s * 3.4, 5.0, -1.0], [s * 4.5, 4.0, -1.45]], () => 0.18, 16, 8));     // собствена връзка на яйчника
-      tb.push(lumpy(T, 1, s * OVL[0], OVL[1], OVL[2], 4 + s, 0.55, 1.5, 1.0, 0.07, 24));                                    // яйчник
-    });
-    tb.push(staticTube(T, [[0, -0.2, 0], [0, -1.7, 0.25], [0, -3.1, 0.7]], u => 0.85 * (0.85 + 0.15 * u), 20, 12));        // влагалище (горната част)
-    const t = new T.Mesh(merge(T, tb), om); t.renderOrder = 1; PG.add(t);
+  function updAxis(ctx, S, dt, t) {
+    const A = ctx.axis, U = A.U;
+    if (!A.ready) return;
+    const k = 1 - Math.exp(-7 * dt);
+    const fol = S.afc > 0 && S.ageCL < 0 ? S.Dfol * .012 : 0;
+    U.radius.value += k * (Math.max(fol, .23 * S.CL) - U.radius.value);
+    U.luteal.value += k * ((S.ageCL >= 0 ? 1 : 0) - U.luteal.value);
+    U.layer.value += k * (clamp(.029 * S.endo, .015, .17) - U.layer.value);
+    axisStream(A.e2, S.E2 / 265, dt, t);
+    axisStream(A.p4, S.P4 / 22, dt, t);
+    axisStream(A.hcg, lg(S.hCG) / 3, dt, t);
+    axisStream(A.blood, S.flow / 15, dt, t);
   }
-  // мозък: предната посока се намира по мозъчния ствол (той е отзад и долу); изглед отстрани, челото наляво, леко обърнат към зрителя.
-  // Връща мястото на хипоталамуса (в единиците на нивото), намерено по геометрията на основата на мозъка.
-  function placeBrain(ctx, T, R, o) {
-    const Y = ctx.lay, h = new T.Group(); h.add(o); h.rotation.y = 0.888; ORG.fit(h, 1);
-    o.traverse(m => { if (m.isMesh) { m.material.depthWrite = false; m.renderOrder = 1.2; } });
-    const B = new T.Group(); B.add(h); B.updateMatrixWorld(true);
-    const pts = [], v = new T.Vector3();
-    h.traverse(m => { if (!m.isMesh) return; m.updateMatrixWorld(true); const a = m.geometry.attributes.position, st = Math.max(1, Math.floor(a.count / 3000)); for (let i = 0; i < a.count; i += st) pts.push(v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).clone()); });
-    let bb = new T.Box3().setFromPoints(pts); const Hh = bb.max.y - bb.min.y;
-    let sx = 0, c = 0; pts.forEach(p => { if (p.y < bb.min.y + 0.2 * Hh) { sx += p.x; c++; } }); const xb = c ? sx / c : 0;
-    if (xb < (bb.min.x + bb.max.x) / 2) { h.rotation.y += Math.PI; h.position.x = -h.position.x; h.position.z = -h.position.z; pts.forEach(p => { p.x = -p.x; p.z = -p.z; }); bb = new T.Box3().setFromPoints(pts); }
-    const Lx = bb.max.x - bb.min.x, zc = (bb.min.z + bb.max.z) / 2, hxp = bb.min.x + 0.43 * Lx;
-    let yv = 9; pts.forEach(p => { if (Math.abs(p.x - hxp) < 0.04 * Lx && Math.abs(p.z - zc) < 0.06 * Lx && p.y < yv && p.y > bb.min.y + 0.18 * Hh) yv = p.y; });
-    if (yv > 8) yv = bb.min.y + 0.33 * Hh;
-    const Hf = new T.Vector3(hxp, yv + 0.035 * Lx, zc), cen = bb.getCenter(new T.Vector3());
-    B.scale.setScalar(BRL / Lx); B.rotation.y = Y.bry; B.updateMatrix(); cen.applyMatrix4(B.matrix);
-    B.position.set(Y.brc[0] - cen.x, Y.brc[1] - cen.y, Y.brc[2] - cen.z); B.updateMatrix();
-    R.add(B); ctx.brain = B; return Hf.applyMatrix4(B.matrix);
-  }
-  // хипоталамус, хипофиза и потоците: GnRH (хипоталамус → хипофиза), FSH/LH (хипофиза → яйчници), E2/P4 (яйчници → хипофиза и хипоталамус; яйчници → матка),
-  // hCG (матка → яйчници), кръв (шийка → навън), хормоните на таблетката (→ хипофиза и хипоталамус). Всеки път е сметнат от местата на органите.
-  function axisFlows(ctx, T, H) {
-    const R = ctx.bR, real = ctx.real, PG = ctx.PG, Y = ctx.lay, c = Y.pvc, TAB = Y.tab;
-    const hp = new T.Group(); hp.position.copy(H); hp.rotation.y = Y.bry; R.add(hp); hp.updateMatrix();                  // локално: −x е напред (към челото)
-    const hpR = (a, b, d) => new T.Vector3(a, b, d).applyMatrix4(hp.matrix), toR = (a, b, d) => new T.Vector3(a, b, d).applyMatrix4(PG.matrix);
-    ctx.hypM = new T.Mesh(lumpy(T, 0.65, 0, 0, 0, 5, 1.0, 0.8, 1.2, 0.08), physMat(T, COL.brain, { roughness: 0.45, emissive: lin(T, COL.gnrh), emissiveIntensity: 0.3 }, real)); ctx.hypM.renderOrder = 1; hp.add(ctx.hypM);
-    ctx.pitM = new T.Mesh(lumpy(T, 0.48, -0.56, -1.3, 0, 6, 0.85, 0.8, 1.25, 0.06), physMat(T, COL.ant, { roughness: 0.45, emissive: lin(T, COL.lh), emissiveIntensity: 0.3 }, real)); ctx.pitM.renderOrder = 1; hp.add(ctx.pitM);
-    const post = new T.Mesh(merge(T, [lumpy(T, 0.35, -0.06, -1.26, 0, 7, 0.8, 0.85, 1, 0.06), tube(T, [[0, -0.4, 0], [-0.3, -0.8, 0], [-0.2, -1.1, 0]], 0.12, 8, 8)]), physMat(T, COL.post, { roughness: 0.5 }, real)); post.renderOrder = 1; hp.add(post);
-    ctx.hypG = new T.Mesh(new T.SphereGeometry(1.2, 20, 14), glowMat(T, COL.gnrh, 0.1)); ctx.hypG.renderOrder = 1.5; hp.add(ctx.hypG);
-    ctx.heatG = new T.Mesh(new T.SphereGeometry(2.1, 20, 14), glowMat(T, COL.heat, 0)); ctx.heatG.position.set(-0.8, 0.5, 0); ctx.heatG.renderOrder = 1.5; ctx.heatG.visible = false; hp.add(ctx.heatG);
-    const P = hpR(-0.4, -1.3, 0), N = toR(-OVL[0], OVL[1], OVL[2]), F = toR(OVL[0], OVL[1], OVL[2]), cerv = toR(0, -0.2, 0), fund = toR(0, 7.4, 0.9), body = toR(0, 4.8, 0.3);
-    const ways = [], way = pts => { ways.push(tube(T, pts, 0.11, 96, 6)); return mkPath(T, pts, 90); }, A = ctx.bPa = {}, v3 = (x, y, z) => new T.Vector3(x, y, z);
-    let inP, fl, e2, fb, pitL, ovL, pillL;
-    if (Y.nw) {                                                                                   // един под друг: надолу по средата, обратно отстрани
-      const out = [P.x - 0.2, P.y - 3.0, P.z + 1.0], K = [P.x + 0.3, fund.y + 2.6, 2.0], sh = [-5.6, 2.3, 0.9]; inP = [P.x - 1.6, P.y - 1.6, P.z + 0.7];
-      A.dn = [way([P, out, K, [N.x + 1.4, N.y + 3.9, 2.2], N]), way([P, out, K, [F.x - 1.4, F.y + 3.9, 2.2], F])];
-      A.up = [way([N, [N.x - 2.6, N.y - 1.0, 1.2], [-10.2, c[1] + 6.6, 1.0], [-9.7, 0.2, 1.0], sh, inP, P]),
-        way([F, [F.x + 2.6, F.y - 1.0, 1.2], [10.2, c[1] + 6.6, 1.0], [9.6, -0.2, 1.2], [5.4, 0.3, 3.0], [H.x + 2.6, H.y - 2.6, H.z + 3.4], H])];
-      A.oc = [mkPath(T, [TAB, [-8.6, 0.6, 1.0], sh, inP, P], 60), mkPath(T, [TAB, [-8.6, 0.6, 1.0], sh, inP, H], 60)];
-      fl = v3(K[0] + 3.4, K[1] + 0.6, 2.0); e2 = v3(-8.6, c[1] + 5.0, 1.0); fb = v3(-6.6, c[1] + 1.7, 1.0); pitL = v3(P.x - 3.6, P.y + 0.3, P.z + 1.0); ovL = v3(F.x + 0.9, F.y - 2.6, F.z + 1.0); pillL = v3(TAB[0] + 0.6, TAB[1] - 1.6, TAB[2]);
-    } else {                                                                                      // примка: надолу отгоре (едно стъбло, което се разклонява), обратно отдолу (двата клона се сливат)
-      const out = [P.x + 0.4, P.y - 3.2, P.z + 1.0], D1 = [-6.5, -4.4, 1.6], M = [[-1.5, -9.6, 1.0], [-9.5, -8.4, 1.0], [-15.3, -3.6, 0.8]]; inP = [P.x - 1.5, P.y - 2.4, P.z + 0.7];
-      A.dn = [way([P, out, D1, [-0.8, -4.9, 1.8], [N.x - 1.4, N.y - 2.6, N.z + 1.6], N]),
-        way([P, out, D1, [-1.2, -2.6, 2.0], [2.6, 1.6, 2.4], [c[0] - 1.5, fund.y + 3.1, 2.4], [c[0] + 4.4, fund.y + 2.9, 2.2], [F.x + 1.0, F.y + 2.6, 1.6], F])];
-      A.up = [way([N, [N.x - 0.4, N.y - 3.4, N.z + 1.5], [2.4, -8.6, 1.2], M[0], M[1], M[2], inP, H]),
-        way([F, [F.x + 0.2, F.y - 3.4, -1.4], [c[0] + 1.2, c[1] - 1.8, -3.0], [c[0] - 5.2, c[1] - 3.6, -0.6], M[0], M[1], M[2], inP, P])];
-      A.oc = [mkPath(T, [TAB, [-10.5, -7.9, 1.0], M[2], inP, P], 60), mkPath(T, [TAB, [-10.5, -7.9, 1.0], M[2], inP, H], 60)];
-      fl = v3(-3.6, -3.3, 2.0); e2 = v3(-6.0, -10.2, 1.2); fb = v3(-17.9, -7.0, 0.8); pitL = v3(P.x - 3.0, P.y - 0.2, P.z + 1.0); ovL = v3(F.x + 1.4, F.y - 2.4, F.z + 1.0); pillL = v3(TAB[0] + 3.0, TAB[1] + 0.1, TAB[2]);
+  function axisLabels(ctx, S, g, i) {
+    const A = ctx.axis, a = A.labels;
+    if (!A.ready) return;
+    if (ctx.t >= A.refresh || A.stage !== i || A.ph !== S.ph || A.dayNo !== S.day) {
+      A.ph = S.ph; A.dayNo = S.day;
+      A.refresh = ctx.t + .1; A.stage = i;
+      if (!i) {
+        a[0] = TT(LB.day) + " " + S.day + " · " + TT(PHN[S.ph]);
+        a[1] = TT(LB.tube);
+        a[2] = TT(LB.endo) + " " + fx(S.endo,1) + " mm";
+        a[3] = S.ov > 0 ? TT(LB.ovu) : S.ageCL >= 0 ? TT(LB.cl) + " " + fx(S.CL*100,0) + " %" :
+          S.afc > 0 ? TT(LB.fol) + " " + fx(S.Dfol,1) + " mm" : TT(LB.ov);
+      } else {
+        // E2h се нулира при задействане на пика. ts го маркира до овулацията.
+        const positive = S.ts >= 0 && S.ageCL < 0;
+        const progress = positive ? 1 : S.pf;
+        a[0] = "E₂ " + fx(S.E2,0) + " pg/mL" +
+          '<div style="height:3px;margin:3px 0;background:var(--muted)"><div style="height:100%;background:' +
+          hx(COL.e2) + ';width:' + Math.round(progress*100) + '%"></div></div>' +
+          (positive ? TT(LB.surge) : fx(S.E2h,0) + " / " + fx(S.hours,0) + " h");
+        a[1] = (positive ? "⊕ " : "⊖ ") + "LH " + fx(S.LH,1) + " IU/L";
+        a[2] = S.hCG > .5 ? "hCG " + fx(S.hCG,0) + " mIU/mL" :
+          S.pill ? TT(LB.pill) + " · FSH " + fx(S.FSH,1) + " IU/L" : (ctx.nw ? "BBT" : TT(LB.temp)) + " " + fx(S.BBT,2) + " °C";
+        a[3] = "P₄ " + fx(S.P4,1) + " ng/mL";
+      }
     }
-    A.gn = [mkPath(T, [H, hpR(-0.2, -0.7, 0.2), P], 20), mkPath(T, [hpR(0, 0, -0.2), hpR(-0.1, -0.8, -0.1), hpR(-0.4, -1.2, -0.1)], 20)];
-    A.ut = [N, F].map(o => mkPath(T, [o, [(o.x + body.x) / 2, o.y + 1.2, o.z + 1.4], body], 30));
-    A.hcg = [N, F].map(o => mkPath(T, [fund, [body.x + (o.x - body.x) * 0.6, o.y + 2.6, o.z + 1.6], o], 30));
-    A.blood = [mkPath(T, [toR(-0.2, -0.2, 0), toR(0, -1.7, 0.25), toR(0, -3.2, 0.72), toR(0, -4.4, 1.05)], 24), mkPath(T, [toR(0.2, -0.2, 0), toR(0.15, -1.7, 0.25), toR(0.25, -3.2, 0.72), toR(0.3, -4.4, 1.0)], 24)];
-    const gm = new T.MeshStandardMaterial({ color: lin(T, COL.cap), roughness: 0.7, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false });
-    const wm = new T.Mesh(merge(T, ways), gm); wm.renderOrder = 0.5; R.add(wm);
-    const B = ctx.bS = {}, bp = ctx.bp, sz = 0.78;
-    B.blood = stream(bp.bl, A.blood, 30, { size: 0.5, jit: 0.12, seed: 9, spin: 0.2 });
-    B.gn = stream(bp.gn, A.gn, 30, { size: 0.42, jit: 0.08, seed: 3 });
-    B.fsh = stream(bp.fsh, A.dn, 80, { size: sz, jit: 0.4, seed: 4 }); B.lh = stream(bp.lh, A.dn, 110, { size: sz, jit: 0.4, seed: 5 });
-    B.e2 = stream(bp.e2, A.up, 60, { size: sz, jit: 0.4, seed: 6 }); B.p4 = stream(bp.p4, A.up, 60, { size: sz, jit: 0.4, seed: 7 });
-    B.e2u = stream(bp.e2, A.ut, 12, { size: 0.6, jit: 0.3, seed: 8 }); B.p4u = stream(bp.p4, A.ut, 12, { size: 0.6, jit: 0.3, seed: 10 });
-    B.hcg = stream(bp.hcg, A.hcg, 44, { size: sz, jit: 0.3, seed: 12 });
-    B.oe = stream(bp.e2, A.oc, 12, { size: 0.62, jit: 0.25, seed: 14 }); B.op = stream(bp.p4, A.oc, 12, { size: 0.62, jit: 0.25, seed: 15 });
-    // топлина: прогестеронът вдига зададената температура в терморегулаторния център на хипоталамуса
-    const NH = bp.heat.max, hs = new Float32Array(NH * 4), Rn = RNG(11), hc = hpR(-0.8, 0.5, 0);
-    for (let q = 0; q < NH; q++) { hs[4 * q] = hc.x + (Rn() * 2 - 1) * 1.3; hs[4 * q + 1] = hc.y + (Rn() * 2 - 1) * 0.9; hs[4 * q + 2] = hc.z + (Rn() * 2 - 1) * 1.3; hs[4 * q + 3] = Rn(); }
-    ctx.heatSrc = hs;
-    ctx.bA = { pit: pitL, ov: ovL, ut: v3(body.x, cerv.y + 1.9, 2.2), fl, e2, fb, pill: pillL, heat: v3(hc.x - 2.8, hc.y + 2.8, hc.z + 1.0), hcg: v3(fund.x, fund.y - 0.6, fund.z + 0.5) };
-  }
-  function updAxis(ctx, S, dt, t, i) {
-    const k = ctx.bk, B = ctx.bS, L0 = ctx.bpL, gp = ctx.gT, env = Math.exp(-Math.pow(gp * 1.6, 2)), on = S.pill > 0.5;
-    ctx.pill.visible = on;
-    if (B) {
-      const f = i === LAST ? clamp((S.BBT - 36.25) / 0.6, 0.1, 1.6) : 0, H = ctx.bp.heat, hs = ctx.heatSrc, nh = Math.min(H.max, Math.round(H.max * 0.6 * f)), v = _v[2];
-      ctx.hypM.material.emissiveIntensity = 0.12 + 0.5 * env; ctx.hypG.material.opacity = 0.03 + 0.1 * env; ctx.pitM.material.emissiveIntensity = 0.12 + 0.25 * clamp(S.LH / 15, 0, 2);
-      ctx.heatG.visible = f > 0; ctx.heatG.material.opacity = 0.11 * f;
-      for (let q = 0; q < nh; q++) { const u = (hs[4 * q + 3] + t * 0.11) % 1; v.set(hs[4 * q] + 0.2 * Math.sin(q * 1.7 + t * 1.3), hs[4 * q + 1] + 0.2 + 3.2 * u, hs[4 * q + 2] + 0.2 * Math.cos(q * 2.3 + t)); put(H, v, 1.5 * (0.4 + u) * Math.min(1, u * 6) * (1 - u), null); }
-      runS(B.blood, 12 * clamp(S.flow / 12, 0, 2.5) * k, 0.25, dt, t);
-      burst(B.gn, 26 * k, gp, 0.9);
-      runS(B.fsh, 19 * clamp(S.FSH / 8, 0, 4) * k, 0.07, dt, t); runS(B.lh, 14 * clamp(S.LH / 8, 0, 7.5) * k, 0.07, dt, t);
-      runS(B.e2, 19 * clamp(S.E2 / 150, 0, 3) * k, 0.07, dt, t); runS(B.p4, 19 * clamp(S.P4 / 9, 0, 3) * k, 0.07, dt, t);
-      runS(B.e2u, 6 * clamp(S.E2 / 150, 0, 2), 0.18, dt, t); runS(B.p4u, 6 * clamp(S.P4 / 9, 0, 2), 0.18, dt, t);
-      runS(B.hcg, 14 * clamp(lg(S.hCG) / 2.5, 0, 2.8) * k, 0.1, dt, t);
-      runS(B.oe, on ? 9 * k : 0, 0.09, dt, t); runS(B.op, on ? 9 * k : 0, 0.09, dt, t);
-    }
-    for (let q = 0; q < L0.length; q++) endP(L0[q]);
+    label(ctx, a[0], g, A.day);
+    label(ctx, a[1], g, A.tube);
+    label(ctx, a[2], g, A.wall);
+    label(ctx, a[3], g, A.ovary);
   }
 
-  // =====================================================================================
   // НИВО ГОНАДОТРОФ (1 единица = 1 µm): клетка ≈12 µm, ядро, GnRH рецептори + Gq, гранули FSH и LH, капиляр на вторичния портален плексус
   // =====================================================================================
   const CC = [0, 0.6, 0], CR = 6, NUC = [-1.4, 1.6, -0.4];
@@ -762,9 +761,9 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[-0.25, 0.27, 0, 12.0, 0.14, 1.5], [0.2, -1.1, 0, 10.6, 0.35, 1.4], [1.0, 0.6, 0, 13, 0.3, 1.45], [0, 2.0, 0, 15.5, 0.22, 1.45],
-    [1.5, 0.8, 0, 10.5, 0.4, 1.42], [0, -0.2, -0.8, 13.5, 0.42, 1.36], [-0.45, 0.27, 0, 12.5, -0.16, 1.47]];
-  const FOCN = { 0: [0.17, 1.42, 0, 9.9, 0.1, 1.5], 6: [0.17, 1.42, 0, 9.9, -0.12, 1.48] };       // телефон: органите са един под друг
+  const FOC = [[0, -.21, -.23, 6.95, .14, 1.53], [0.2, -1.1, 0, 10.6, 0.35, 1.4], [1.0, 0.6, 0, 13, 0.3, 1.45], [0, 2.0, 0, 15.5, 0.22, 1.45],
+    [1.5, 0.8, 0, 10.5, 0.4, 1.42], [0, -0.2, -0.8, 13.5, 0.42, 1.36], [0, -.21, -.23, 6.95, -.17, 1.55]];
+  const FOCN = { 0: [0, -.22, -.23, 5.93, .11, 1.53], 6: [0, -.22, -.23, 5.93, -.11, 1.55] };
   const PH = [1.45, 1.15, 1.3, 1.35, 1.25, 1.35, 1.45];
   const narrow = () => typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches;
   const focAt = (k, nw) => { const f = FOC[k]; return nw ? FOCN[k] || [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]] : f; };
@@ -773,8 +772,13 @@
   function build(G, T, ctx, H) {
     H.ctx = ctx; ctx.H = H; ctx.T = T; ctx.dead = false; ctx.real = isReal(); ctx.low = LOW(); ctx.nw = !!H.nw; tmp(T); ctx.LV = {}; ctx.si = -1; ctx.zt = 1; ctx.t = 0;
     ctx.gph = 0; ctx.gT = 9; ctx.dfSite = 0; ctx.clSite = 2; ctx.clR = 0; ctx.ovOn = 0; ctx.ovT = 0; ctx.pAge = -1; ctx.legK = -1;
-    if (ctx.real && typeof MK !== "undefined" && MK.env) { try { G.scene.environment = MK.env(T, G.ren); } catch (e) { /* без среда */ } }
-    G.ren.toneMappingExposure = ctx.real ? 1.0 : 1.1;
+    if (ctx.real) {
+      // make3D вече поставя ключова и контражурна светлина.
+      G.scene.userData.orgLights = G.scene.children.filter(o => o.isDirectionalLight);
+      ORG.env(G).then(() => {
+        if (ctx.dead && G.scene.environment) { G.scene.environment.dispose(); G.scene.environment = null; }
+      });
+    } else G.ren.toneMappingExposure = 1.1;
     const wrapEl = G.cv.parentElement, msg = document.createElement("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1"; msg.textContent = TT(TX.load); wrapEl.appendChild(msg); ctx.msg = msg;
     buildAxis(ctx, T, G); buildPit(ctx, T, G); buildOvary(ctx, T, G); buildFol(ctx, T, G); buildEndo(ctx, T, G);
     ctx.labP = []; for (let k = 0; k < 6; k++) ctx.labP.push(["", new T.Vector3()]); ctx.labOut = [];
@@ -785,13 +789,24 @@
   }
   function readState(ctx) {
     let s = null; try { s = ctx.H.get ? ctx.H.get() : null; } catch (e) { s = null; } if (!s || !isFinite(s.FSH) || !isFinite(s.Dfol)) s = MOCK();
-    const V = ctx.V, f = (x, d) => (isFinite(x) ? +x : d);
-    for (const k in N0) V[k] = f(s[k], N0[k]); return V;
+    const V = ctx.V;
+    for (const k in N0) V[k] = isFinite(s[k]) ? +s[k] : N0[k];
+    V.hours = s.p && s.p.E2hrs || 40;
+    return V;
   }
   function orgCredit(ctx, lv) {
     const ids = (ctx.org && ctx.org[lv]) || [], wrap = ctx.G && ctx.G.cv.parentElement; if (!wrap) return;
     if (ids.length && window.ORG && ORG.credit) { try { ORG.credit(wrap, ids); } catch (e) { /* без надпис */ } }
-    const cr = wrap.querySelector(".credit3d.org"); if (cr) cr.style.display = ids.length ? "" : "none";
+    const cr = wrap.querySelector(".credit3d.org");
+    if (cr) {
+      cr.style.display = ids.length ? "" : "none";
+      if (ctx.nw) {
+        // На телефон над матката стои скалата за продължителността на E₂.
+        cr.style.setProperty("top", "auto", "important");
+        cr.style.setProperty("bottom", "12px", "important");
+        cr.style.setProperty("max-width", "94%", "important");
+      }
+    }
     const ch = [...wrap.querySelectorAll(".credit3d")].filter(c => !c.classList.contains("org")); ch.forEach(c => { c.style.display = lv === "axis" ? "" : "none"; });
   }
   function orgUse(ctx, lv, id) { ctx.org = ctx.org || {}; const a = ctx.org[lv] = ctx.org[lv] || []; if (a.indexOf(id) < 0) a.push(id); if (ctx.si >= 0 && LVL[ctx.si] === lv) orgCredit(ctx, lv); }
@@ -805,6 +820,7 @@
     Object.keys(ctx.LV).forEach(k => { ctx.LV[k].g.visible = k === lv; });
     if (prev && prev !== lv) { const deeper = DEPTH[lv] >= DEPTH[prev]; ctx.z0 = deeper ? 0.3 : 2.4; ctx.zt = 0; } else if (!prev) { ctx.zt = 1; }
     ctx.zF = ctx.zF || new ctx.T.Vector3(); const f = focAt(i, ctx.nw); ctx.zF.set(f[0], f[1], f[2]);
+    if (ctx.msg) ctx.msg.style.display = lv === "axis" ? "flex" : "none";
     orgCredit(ctx, lv);
   }
   function label(ctx, txt, grp, local) { if (ctx.nl >= ctx.nmax || !local) return; const L0 = ctx.labP[ctx.nl++]; L0[0] = txt; L0[1].copy(local); grp.localToWorld(L0[1]); ctx.labOut.push(L0); }
@@ -826,16 +842,12 @@
     if (ctx.zt < 1) { ctx.zt = Math.min(1, ctx.zt + dt / 1.25); const e = 1 - Math.pow(1 - ctx.zt, 3), kz = ctx.z0 + (1 - ctx.z0) * e; lv.g.scale.setScalar(lv.base * kz); lv.g.position.copy(ctx.zF).multiplyScalar(1 - kz); }
     else { lv.g.scale.setScalar(lv.base); lv.g.position.set(0, 0, 0); }
     const L0 = LVL[i];
-    if (L0 === "axis") updAxis(ctx, S, dt, t, i); else if (L0 === "pit") updPit(ctx, S, dt, t); else if (L0 === "ovary") updOvary(ctx, S, dt, t, i); else if (L0 === "fol") updFol(ctx, S, dt, t); else updEndo(ctx, S, dt, t);
+    if (L0 === "axis") updAxis(ctx, S, dt, t); else if (L0 === "pit") updPit(ctx, S, dt, t); else if (L0 === "ovary") updOvary(ctx, S, dt, t, i); else if (L0 === "fol") updFol(ctx, S, dt, t); else updEndo(ctx, S, dt, t);
     // етикети (≤5; ≤4 на телефон; само след зуума)
     ctx.labOut.length = 0; ctx.nl = 0; ctx.nmax = narrow() ? 4 : 5; if (ctx.zt < 0.92) return; lv.g.updateMatrixWorld(true);
-    const g = lv.S, A = ctx.bA;
-    if (L0 === "axis") {
-      if (!A) return;
-      if (i === 0) { label(ctx, TT(LB.pit), g, A.pit); label(ctx, TT(LB.ov), g, A.ov); label(ctx, TT(LB.ut), g, A.ut); label(ctx, "FSH / LH", g, A.fl); label(ctx, TT(LB.e2), g, A.e2); }
-      else { label(ctx, TT(LB.temp), g, A.heat); if (S.pill > 0.5) label(ctx, TT(LB.pill), g, A.pill); else if (S.hCG > 0.5) label(ctx, "hCG", g, A.hcg); label(ctx, TT(LB.ov), g, A.ov); label(ctx, TT(LB.ut), g, A.ut);
-        label(ctx, TT(S.surge > 0.05 || S.pf > 0.5 ? LB.fbP : LB.fbN), g, A.fb); }
-    } else if (i === 1) { const B = ctx.tA; label(ctx, TT(LB.gp), g, B.gp); label(ctx, TT(LB.gon), g, B.cell); label(ctx, "FSH", g, B.fsh); label(ctx, "LH", g, B.lh); label(ctx, TT(LB.inh), g, B.inh); }
+    const g = lv.S;
+    if (L0 === "axis") axisLabels(ctx, S, g, i);
+    else if (i === 1) { const B = ctx.tA; label(ctx, TT(LB.gp), g, B.gp); label(ctx, TT(LB.gon), g, B.cell); label(ctx, "FSH", g, B.fsh); label(ctx, "LH", g, B.lh); label(ctx, TT(LB.inh), g, B.inh); }
     else if (i === 2) { const O = ctx.ov, H = O.U.uH.value, v = _v[5];
       if (H[0].w > 0) label(ctx, TT(LB.dom), g, v.set(H[0].x + H[0].w * 0.2, H[0].y + H[0].w + 1.2, 1));
       if (O.antIdx >= 0) { const h = H[O.antIdx + 2]; label(ctx, TT(LB.ant), g, _v[4].set(h.x, h.y - h.w - 1.4, 1)); }
@@ -853,7 +865,7 @@
   function stats(ctx, i) {
     const V = ctx.V; if (!V) return [];
     const D = [TT(L("Ден", "Day")), fx(V.day, 0) + " · " + TT(PHN[clamp(Math.round(V.ph), 0, 7)])];
-    if (i === 0) return [D, ["FSH", fx(V.FSH, 1) + " IU/L"], ["LH", fx(V.LH, 1) + " IU/L"], ["E₂", fx(V.E2, 0) + " pg/mL"], ["P₄", fx(V.P4, 1) + " ng/mL"]];
+    if (i === 0) return [D, [TT(LB.endo), fx(V.endo,1) + " mm"], [TT(LB.bl), fx(V.flow,1) + " " + TT(L("mL/ден","mL/day"))], ["E₂", fx(V.E2, 0) + " pg/mL"], ["P₄", fx(V.P4, 1) + " ng/mL"]];
     if (i === 1) return [["GnRH", fx(V.gnf, 2) + " " + TT(L("пулса/h", "pulses/h"))], ["FSH", fx(V.FSH, 1) + " IU/L"], ["LH", fx(V.LH, 1) + " IU/L"], [TT(L("Инхибин B", "Inhibin B")), fx(V.InhB, 0) + " pg/mL"]];
     if (i === 2) return [D, ["FSH", fx(V.FSH, 1) + " IU/L"], [TT(L("Водещ фоликул", "Lead follicle")), fx(V.Dfol, 1) + " mm"], [TT(L("Антрални", "Antral")), fx(V.afc, 0)], [TT(L("Подбор", "Selection")), fx(V.sel * 100, 0) + " %"]];
     if (i === 3) return [["E₂", fx(V.E2, 0) + " pg/mL"], [TT(L("Андростендион", "Androstenedione")), fx(V.A4, 2) + " ng/mL"], [TT(L("Ароматаза", "Aromatase")), fx(V.arom * 100, 0) + " %"], [TT(L("E₂ > 200 (от 40 h)", "E₂ > 200 (of 40 h)")), fx(V.pf * 100, 0) + " %"]];
