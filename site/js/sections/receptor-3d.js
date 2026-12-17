@@ -521,9 +521,18 @@
     const sh = []; for (let j = NL - 1; j >= 0; j--) { const f = Math.pow((j + 1) / NL, 1.25), a = j / (NL - 1), gg = halfEll(T, 6.7 + (PRX - 6.7) * f, 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), lo ? 30 : 40, lo ? 16 : 22); setA(gg, "aJ", a); colorGeo(T, gg, shc(a, 0.85), 1); sh.push(gg); }
     const lm = shellMat(T, 0xffffff, lo ? 0.2 : 0.15, { vertexColors: true, roughness: 0.85, clearcoat: 0, envMapIntensity: 0.05 }, real); patch(lm, "cmp", ctx.pU, CMP, null);
     const lam = new T.Mesh(merge(T, sh), lm); lam.renderOrder = 4; g.add(lam);
-    // срезани ръбове на ламелите (по-тъмни концентрични линии, както в хистологичен срез)
-    const rims = []; for (let j = 0; j < NL; j++) { const f = Math.pow((j + 1) / NL, 1.25), rx = 6.7 + (PRX - 6.7) * f, ry = 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), P = []; for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2; P.push(new T.Vector3(rx * Math.cos(a), ry * Math.sin(a), 0)); }
-      const tg = new T.TubeGeometry(new T.CatmullRomCurve3(P, true), 96, 0.04 + 0.03 * f, 4, true); setA(tg, "aJ", j / (NL - 1)); colorGeo(T, tg, shc(j / (NL - 1), 0.62), 1); rims.push(tg); }
+    const rims = [];
+    // срезани ръбове на ламелите, както в хистологичен срез: неравни разстояния (навътре по-гъсто), леко вълнисти,
+    // различна дебелина и сплескани ядра на ламеларните клетки. Равните еднакви елипси изглеждаха като грамофонна плоча.
+    { const NR = lo ? 14 : 18, R = RNG(41), up = new T.Vector3(1, 0, 0), tv = new T.Vector3(), q = new T.Quaternion(), mq = new T.Matrix4();
+      for (let j = 0; j < NR; j++) { const f = Math.pow((j + 1 + (j < NR - 1 ? (R() - 0.5) * 0.5 : 0)) / NR, 1.2), rx = 6.7 + (PRX - 6.7) * f, ry = 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), aJ = clamp((NL * Math.pow(f, 0.8) - 1) / (NL - 1), 0, 1),
+          p1 = R() * 6.283, p2 = R() * 6.283, w = j < NR - 1 ? 1 : 0, rr = a => 1 + w * (0.011 * Math.sin(3 * a + p1) + 0.006 * Math.sin(7 * a + p2)), P = [];
+        for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2, m = rr(a); P.push(new T.Vector3(rx * m * Math.cos(a), ry * m * Math.sin(a), 0)); }
+        const tg = new T.TubeGeometry(new T.CatmullRomCurve3(P, true), 128, (0.045 + 0.06 * f) * (0.8 + 0.5 * R()), 5, true); setA(tg, "aJ", aJ); colorGeo(T, tg, shc(aJ, 0.62), 1); rims.push(tg);
+        const nn = j < 2 ? 0 : 1 + Math.round(f * 3 * R() + 0.6);
+        for (let k = 0; k < nn; k++) { const a = R() * 6.283, m = rr(a), ng = new T.SphereGeometry(1, 10, 6); ng.scale(0.2 + 0.1 * R(), 0.055 + 0.03 * f, 0.09);
+          tv.set(-rx * Math.sin(a), ry * Math.cos(a), 0).normalize(); q.setFromUnitVectors(up, tv); ng.applyMatrix4(mq.makeRotationFromQuaternion(q)); ng.translate(rx * m * Math.cos(a), ry * m * Math.sin(a), 0.03);
+          setA(ng, "aJ", aJ); colorGeo(T, ng, shc(aJ, 0.4), 1); rims.push(ng); } } }
     const rm = physMat(T, 0xffffff, { vertexColors: true, roughness: 0.75, clearcoat: 0, envMapIntensity: 0.08 }, real); patch(rm, "cmpR", ctx.pU, CMP, null); g.add(new T.Mesh(merge(T, rims), rm));
     // вътрешна сърцевина (хемиламели, най-плътна) и окончанието в нея; деформацията на окончанието ∝ def
     const core = halfEll(T, 6.5, 0.95, 0.95, 32, 14); setA(core, "aJ", 0); const cm = physMat(T, 0x5e3a49, { roughness: 0.8, clearcoat: 0, envMapIntensity: 0.05, transparent: true, opacity: 0.75, depthWrite: false, side: T.DoubleSide }, real); patch(cm, "cmpC", ctx.pU, CMP, null);
@@ -545,7 +554,9 @@
     ctx.pAx = mkPath(T, [[PNODE, 0, 0], [-30, 0, 0], [-44, 0, 0]], 0);
     // подкожие отзад: срез през мастна тъкан (Вороной адипоцити ≈100 µm, септи), приглушен
     { const pg = new T.PlaneGeometry(96, 60, 32, 20), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), y = pp.getY(i); pp.setZ(i, -2.2 * (x * x / 2304 + y * y / 900)); } pg.computeVertexNormals(); pg.translate(-6, 0, -14);
-      const fm = physMat(T, 0xffffff, { map: fatTex(T), roughness: 0.72, clearcoat: real ? 0.2 : 0, envMapIntensity: 0.3 }, real); fm.color.setScalar(0.24); g.add(new T.Mesh(pg, fm)); }
+      // краищата на среза избледняват в тъмния фон (иначе ръбът на плоскостта се вижда като черен клин)
+      const am = canvasTex(T, 128, 128, c => { const gr = c.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "#fff"); gr.addColorStop(0.5, "#fff"); gr.addColorStop(1, "#000"); c.fillStyle = "#000"; c.fillRect(0, 0, 128, 128); c.fillStyle = gr; c.fillRect(0, 0, 128, 128); });
+      const fm = physMat(T, 0xffffff, { map: fatTex(T), alphaMap: am, transparent: true, depthWrite: false, roughness: 0.72, clearcoat: real ? 0.2 : 0, envMapIntensity: 0.3 }, real); fm.color.setScalar(0.24); const bk = new T.Mesh(pg, fm); bk.renderOrder = -1; g.add(bk); }
     // сонда отгоре: натиск ∝ stim, трептене при вибрация
     { const pm = physMat(T, 0x9aa1a8, { roughness: 0.28, metalness: 0.85 }, real), pg = new T.Group(); const rod = new T.Mesh(new T.CylinderGeometry(3, 3, 16, 32), pm); rod.position.y = 8 + 1.0; pg.add(rod);
       const tp = new T.Mesh(new T.SphereGeometry(3, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), pm); tp.rotation.x = Math.PI; tp.scale.y = 0.35; tp.position.y = 1.0; pg.add(tp); g.add(pg); ctx.pProbe = pg; }
