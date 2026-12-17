@@ -185,15 +185,7 @@
     return MK.loadMesh(T, url).then(source => {
       if (ctx.dead) return null;
       const geo = source.clone();
-      // Тези локални PDB повърхности са с обърната намотка. Анатомичните
-      // мрежи от nk_* вече са ориентирани правилно.
-      if (url.startsWith("m/mol/")) {
-        const a = geo.index.array;
-        for (let i = 0; i < a.length; i += 3) {
-          const b = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = b;
-        }
-        geo.computeVertexNormals();
-      }
+      // Намотката на PDB повърхностите вече се оправя централно в MK.loadMesh.
       return geo;
     });
   }

@@ -313,15 +313,7 @@
       .then((src) => {
         if (C.dead) return;
         const b = src.clone();
-        if (key === "kir" && C.real) {
-          const f = b.index.array;
-          for (let j = 0; j < f.length; j += 3) {
-            const t = f[j];
-            f[j] = f[j + 2];
-            f[j + 2] = t;
-          }
-          b.computeVertexNormals();
-        }
+        // Намотката на PDB повърхностите вече се оправя централно в MK.loadMesh.
         if (!channel) {
           b.center();
           b.computeBoundingBox();

@@ -4197,6 +4197,9 @@ MK._loadMesh0=function(T,url){if(/\/mol\//.test(url)){MK.usedView=typeof curView
   let o=32;const q=new Uint16Array(u8.buffer,o,nv*3);o+=nv*6;o=(o+3)&~3;const idx=new Uint32Array(u8.buffer.slice(o,o+nf*12));const pos=new Float32Array(nv*3);for(let i=0;i<nv*3;i++)pos[i]=mn[i%3]+q[i]/65535*sz[i%3];
   const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(pos,3));g.setIndex(new T.BufferAttribute(idx,1));const co=o+nf*12;
   if(u8.length>=co+nv*3){const c=new Float32Array(nv*3);for(let i=0;i<nv*3;i++){const v=u8[co+i]/255;c[i]=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}g.setAttribute("color",new T.BufferAttribute(c,3))}
+  /* повърхнините от pdbsurf са с обърната намотка (отрицателен обем): обръщаме триъгълниците, за да се рисува външната страна */
+  if(/\/mol\//.test(url)){let v=0;for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,d=idx[i+2]*3;v+=pos[a]*(pos[b+1]*pos[d+2]-pos[b+2]*pos[d+1])-pos[a+1]*(pos[b]*pos[d+2]-pos[b+2]*pos[d])+pos[a+2]*(pos[b]*pos[d+1]-pos[b+1]*pos[d])}
+    if(v<0)for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t}}
   g.computeVertexNormals();return g})};
 MK.molMat=function(T,o={}){return MK.tagMol(MK.skin(T,new T.MeshPhysicalMaterial(Object.assign({vertexColors:true,roughness:.55,clearcoat:.25,clearcoatRoughness:.5,sheen:new T.Color(0x222222)},o)),{rim:0xffffff,rimI:.35,pow:2.2,env:.45}))};
 /* вписва реална многочастна структура на мястото на стар модел: еднаква височина, мембраната на y=0 в групата */
