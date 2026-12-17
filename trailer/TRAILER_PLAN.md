@@ -19,13 +19,13 @@
 | `01_logo.jpg` | логото и финалния екран |
 | `03_neurons.jpg` | неврони + AP монитор (интро „Лекарят“) |
 | `09_sarcomere.jpg` | саркомер, цикъл на напречните мостове (интро „Маратон“) |
-| `11_thermal.jpg` | термовизия (интро „Терморегулация“) |
 | `20_heart.jpg` | текстурирано сърце с коронарна артерия (ЕКГ — твоят еталон) |
 | `21_lungs.jpg` | бели дробове (газообмен) |
 | `22_kidney.jpg` | бъбрек в разрез (GFR) |
 | `23_stomach.jpg` | стомах и дуоденум (моторика) |
 | `24_capillary_rbc.jpg` | капиляр с еритроцити сред алвеоли |
 | `25_muscle_spindle.jpg` | мускулно вретено с нервни влакна (рефлекс) |
+| `26_app_screen.jpg` | екранът на приложението (газообмен с 3D бял дроб) — какво се вижда на лаптопа на студента |
 
 ## Сценарий (30 s)
 
@@ -36,7 +36,7 @@
 | 8–12 s | Прелитане през бял дроб → в капиляр, еритроцитите се движат | Every breath. | вдишване, въздух |
 | 12–16 s | Неврони, импулс пробягва по аксона, AP пик на монитора | Every impulse. | електрическо „пукане“ |
 | 16–20 s | Бърз монтаж: бъбрек в разрез → стомах се свива → саркомер скъсява | Every system. | ритъмът се ускорява |
-| 20–25 s | Термовизия: тялото преминава от синьо в червено | 46 topics · 3D models · live simulations | кулминация |
+| 20–25 s | **Преход:** органите и процесите се смаляват и влитат в екрана на лаптоп → камерата се отдалечава: студент седи вечер на бюро и учи, на екрана е PhysioNova с 3D белия дроб, светлината от екрана огрява лицето на студента | 3D models · live simulations · tests | музиката се успокоява, тракане по клавиатура |
 | 25–30 s | Бял стъклен екран, лого **PhysioNova** + червена ЕКГ линия | Physiology simulator for medical students | финален удар, тишина |
 
 ## Промпт (английски, за Muse 2)
@@ -57,8 +57,11 @@ Shot 4 (12-16s): a network of pink-white neurons; an electrical impulse races al
   an action-potential spike on a dark monitor. Text: "Every impulse."
 Shot 5 (16-20s): quick cuts - a kidney cut in half, a stomach contracting, a sarcomere shortening
   as myosin heads pull actin. Text: "Every system."
-Shot 6 (20-25s): thermal-camera human body shifting from blue to red.
-  Text: "46 topics · 3D models · live simulations"
+Shot 6 (20-25s): transition - the heart, lungs, neurons, kidney and sarcomere shrink and fly
+  into the glowing screen of a laptop. The camera pulls back to reveal a medical student sitting
+  at a desk in the evening, studying. On the laptop screen is the PhysioNova app (as in the app
+  screenshot reference) with a 3D lung model; the screen light falls on the student's focused face.
+  Soft neutral-white desk lamp (no warm yellow light), dark graphite room, realistic, natural. Text: "3D models · live simulations · tests"
 Shot 7 (25-30s): clean frosted-white screen, the "PhysioNova" logo (dark "Physio", red "Nova")
   with a red ECG line beneath. Text: "Physiology simulator for medical students".
 Sound: deep cinematic heartbeat as the rhythm, airy breath, subtle electric crackles,
