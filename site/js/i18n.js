@@ -36,6 +36,8 @@ function lookup(k){if(location.hash!==LH)setCur();if(CACHE.has(k))return CACHE.g
   if(v==null){const nums=[];const pk=k.replace(/\d+(?:[.,]\d+)?/g,m=>{nums.push(m);return "#"});
     if(nums.length&&G(pk)!=null){let i=0;v=G(pk).replace(/#/g,()=>dec(nums[i++]||"#"))}}
   if(v==null&&/&(?:gt|lt|amp);/.test(k)){const u=k.replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&amp;/g,"&");if(u!==k&&G(u)!=null)v=G(u).replace(/&(?![a-z#]\w*;)/g,"&amp;").replace(/<(?=[\s\d=])/g,"&lt;")} // ключ от innerHTML: „&gt;“ в DOM, „>“ в речника
+  if(v==null){const m=/^(\d+)\. (.+)$/.exec(k);   // надписът на етапа в 3D („3. Фаза 1: зъбец“): номерът + краткото име, което е преведено само като бутон (<span>3</span>…)
+    if(m){let r=G(m[2]);if(r==null){r=G("<span>"+m[1]+"</span>"+m[2]);if(r!=null)r=r.replace(/^<span>\d+<\/span>/,"")}if(r!=null)v=m[1]+". "+r}}
   if(v==null){v=null;if(MISS.size<60000)MISS.add(k)}
   if(CACHE.size<20000)CACHE.set(k,v);return v}
 window.T=s=>{if(LANG!=="en"||typeof s!=="string"||!HAS.test(s))return s;const k=norm(s),v=lookup(k);if(v!=null)return v;const r=G(s);if(r!=null){MISS.delete(k);CACHE.set(k,null);return r}return s};   // ключ с водещ/краен интервал (парче от изречение) — точно съвпадение
