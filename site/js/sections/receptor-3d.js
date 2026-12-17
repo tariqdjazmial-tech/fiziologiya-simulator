@@ -226,8 +226,32 @@
     ld(ctx, T, "m/patient.txt").then(gm => { if (ctx.dead || !gm) return; onBody(ctx, T, gm); }).catch(e => { if (!ctx.dead) console.warn("receptor-3d: body", e && e.message); });
   }
   function skinShader(m, U) {
-    patch(m, "skinF", U, null, fs => fs.replace("#include <common>", "#include <common>\nuniform float uOp;")
-      .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.96,fr);}"));
+    patch(m, "skinF", U, vs => vs.replace("#include <common>", "#include <common>\nattribute float aArm;varying float vArm;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvArm=aArm;"),
+      fs => fs.replace("#include <common>", "#include <common>\nuniform float uOp;varying float vArm;")
+      .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.96,fr)*vArm;}"));
+  }
+  // Само дясната ръка (без цялото тяло): върховете до D от пътя на нерва, свързани по мрежата с върха на пръста
+  // (бедрото до дланта отпада, защото не е свързано с ръката в този радиус). aArm избледнява към рамото и към ръба.
+  function armOnly(T, g, path, D, s0, s1) {
+    const P = g.attributes.position.array, n = P.length / 3, I = g.index ? g.index.array : null, nt = (I ? I.length : n) / 3, vi = k => (I ? I[k] : k);
+    const cum = [0]; for (let k = 0; k + 1 < path.length; k++) cum.push(cum[k] + path[k].distanceTo(path[k + 1]));
+    const w = new Float32Array(n), inn = new Uint8Array(n), canon = new Int32Array(n), map = new Map(), sm = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+    let seed = -1, sd = 1e9;
+    for (let i = 0; i < n; i++) {
+      const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; let bd = 1e9, bs = 0, bx = 0;
+      for (let k = 0; k + 1 < path.length; k++) { const a = path[k], b = path[k + 1], ex = b.x - a.x, ey = b.y - a.y, ez = b.z - a.z, L2 = ex * ex + ey * ey + ez * ez, t = Math.max(0, Math.min(1, ((x - a.x) * ex + (y - a.y) * ey + (z - a.z) * ez) / L2)),
+        dx = x - a.x - t * ex, dy = y - a.y - t * ey, dz = z - a.z - t * ez, d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; bs = cum[k] + t * (cum[k + 1] - cum[k]); bx = a.x + t * ex; } }
+      bd = Math.sqrt(bd); inn[i] = bd < D && bs < s1 && !(bs > 0.45 && x > bx + 0.058) ? 1 : 0; /* над лакътя: без гръдната стена (медиално от ръката) */ w[i] = (1 - sm((bd - D * 0.8) / (D * 0.2))) * (1 - sm((bs - s0) / (s1 - s0)));
+      const key = Math.round(x * 2e4) + "," + Math.round(y * 2e4) + "," + Math.round(z * 2e4), c = map.get(key); if (c === undefined) { map.set(key, i); canon[i] = i; } else canon[i] = c;
+      const q = path[0], ds = (x - q.x) * (x - q.x) + (y - q.y) * (y - q.y) + (z - q.z) * (z - q.z); if (ds < sd) { sd = ds; seed = i; }
+    }
+    const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i; const find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+    for (let t = 0; t < nt; t++) { const a = vi(3 * t), b = vi(3 * t + 1), c = vi(3 * t + 2); if (inn[a] && inn[b] && inn[c]) { const ra = find(canon[a]); par[find(canon[b])] = ra; par[find(canon[c])] = ra; } }
+    const root = find(canon[seed]), remap = new Int32Array(n).fill(-1), pos = [], nor = [], col = [], aw = [], idx = [], N = g.attributes.normal.array, C = g.attributes.color ? g.attributes.color.array : null, cs = C ? g.attributes.color.itemSize : 3;
+    for (let t = 0; t < nt; t++) { const a = vi(3 * t), b = vi(3 * t + 1), c = vi(3 * t + 2); if (!(inn[a] && inn[b] && inn[c]) || find(canon[a]) !== root) continue;
+      [a, b, c].forEach(v => { if (remap[v] < 0) { remap[v] = pos.length / 3; pos.push(P[3 * v], P[3 * v + 1], P[3 * v + 2]); nor.push(N[3 * v], N[3 * v + 1], N[3 * v + 2]); if (C) col.push(C[cs * v], C[cs * v + 1], C[cs * v + 2]); aw.push(w[v]); } idx.push(remap[v]); }); }
+    const o = new T.BufferGeometry(); o.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); o.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); if (C) o.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+    o.setAttribute("aArm", new T.Float32BufferAttribute(aw, 1)); o.setIndex(idx); o.computeBoundingSphere(); return o;
   }
   function onBody(ctx, T, g) {
     if (ctx.dead) return; const R = ctx.bR, real = ctx.real, V = (x, y, z) => new T.Vector3(x, y, z);
@@ -235,27 +259,11 @@
     let top = -9; for (let i = 0; i < n; i++) if (P[3 * i + 1] > top) top = P[3 * i + 1];
     let zB = 9, zF = -9; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (Math.abs(x) < 0.03 && y > top - 0.12 && y < top - 0.06) { if (z < zB) zB = z; if (z > zF) zF = z; } }
     // кожа: полупрозрачна по Френел (нервът и гръбначният мозък се виждат през нея)
-    const U = ctx.skinU = { uOp: { value: real ? 0.24 : 0.3 } };
+    const U = ctx.skinU = { uOp: { value: real ? 0.5 : 0.55 } };
     const pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; R.add(pre);
     const smat = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.56, clearcoat: ctx.low ? 0 : 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true, emissive: lin(T, COL.s1), emissiveIntensity: 0 })
       : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
     skinShader(smat, U); smat.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(g, smat); skin.renderOrder = 3; R.add(skin);
-    // стол (моделът е седнал)
-    {
-      let yb = 9, yf = 9, zb = 9, zk = -9;
-      for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (y < yf) yf = y; if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y;
-        if (Math.abs(x) < 0.12 && y > 0.2 && y < 0.45 && z < zb) zb = z; if (Math.abs(x) < 0.25 && y > -0.05 && y < 0.25 && z > zk) zk = z; }
-      const z0 = zb - 0.02, z1 = Math.min(zk - 0.05, z0 + 0.48), wS = 0.48, tS = 0.045, yS = yb - 0.004;
-      const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
-      const ex = { depth: tS, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 };
-      const cm = physMat(T, 0x3d4248, { roughness: 0.78, transparent: true }, real), lm = physMat(T, 0x9aa1a8, { roughness: 0.32, metalness: 0.85, transparent: true }, real), ch = new T.Group();
-      const seat = new T.Mesh(new T.ExtrudeGeometry(rr(wS, z1 - z0, 0.05), ex), cm); seat.rotation.x = Math.PI / 2; seat.position.set(0, yS, (z0 + z1) / 2); ch.add(seat);
-      const bH = 0.42, back = new T.Mesh(new T.ExtrudeGeometry(rr(wS * 0.92, bH, 0.05), Object.assign({}, ex, { depth: 0.035 })), cm); back.position.set(0, yS + 0.06 + bH / 2, z0 - 0.07); back.rotation.x = -0.12; ch.add(back);
-      const lg = new T.CylinderGeometry(0.013, 0.011, 1, 12), hL = yS - tS - yf;
-      [[-1, z0 + 0.04], [1, z0 + 0.04], [-1, z1 - 0.04], [1, z1 - 0.04]].forEach(([sx, z]) => { const l = new T.Mesh(lg, lm); l.scale.y = hL; l.position.set(sx * (wS / 2 - 0.04), yf + hL / 2, z); ch.add(l); });
-      [-1, 1].forEach(sx => { const p = new T.Mesh(lg, lm); p.scale.y = 0.5; p.position.set(sx * (wS / 2 - 0.06), yS + 0.18, z0 - 0.055); ch.add(p); });
-      ch.traverse(o => { if (o.isMesh) o.renderOrder = 2.6; }); R.add(ch); ctx.yFloor = yf;
-    }
     // връх на показалеца (дясната ръка виси до бедрото): най-предната точка на пръстите
     let tip = V(-0.239, 0.068, 0.423), bz = -9;
     for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (x < -0.15 && x > -0.32 && y > -0.04 && y < 0.12 && z > 0.3 && z > bz) { bz = z; tip.set(x, y, z); } }
@@ -269,10 +277,6 @@
       const rod = new T.Mesh(new T.CylinderGeometry(0.0025, 0.0025, 0.03, 10), pm); rod.position.y = 0.012; pg.add(rod);
       const tp = new T.Mesh(new T.SphereGeometry(0.0034, 14, 10), pm); tp.position.y = -0.003; pg.add(tp);
       pg.quaternion.setFromUnitVectors(V(0, 1, 0), ax); R.add(pg); ctx.bProbe = pg;
-      const base = tip.clone().addScaledVector(ax, 0.075), yf = ctx.yFloor;
-      const st = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, base.y - yf, 12), pm); st.position.set(base.x - 0.05, (base.y + yf) / 2, base.z + 0.02); R.add(st);
-      const arm = new T.Mesh(tube(T, [[base.x - 0.05, base.y + 0.01, base.z + 0.02], [base.x - 0.02, base.y + 0.012, base.z + 0.01], [base.x, base.y, base.z]], 0.004, 12, 8), pm); R.add(arm);
-      const ft = new T.Mesh(new T.CylinderGeometry(0.06, 0.07, 0.015, 24), dm); ft.position.set(base.x - 0.05, yf + 0.0075, base.z + 0.02); R.add(ft);
       ctx.bProbeBase = tip.clone();
     }
     // гръбначен мозък: средна линия, ≈5 cm пред кожата на гърба (от формата на тялото)
@@ -283,11 +287,13 @@
     const d = V(tip.x, tip.y, tip.z), hand = [d, V(tip.x - 0.008, tip.y + 0.03, tip.z - 0.05), V(-0.25, 0.12, 0.33), V(-0.25, 0.2, 0.24), V(-0.245, 0.25, 0.12), V(-0.235, 0.29, 0.025), V(-0.228, 0.42, 0.0), V(-0.19, 0.55, -0.01), V(-0.08, 0.635, -0.035), V(-0.012, cordP[1].y - 0.01, cordP[1].z)];
     ctx.nerveM = physMat(T, COL.myel, { roughness: 0.42, emissive: lin(T, COL.myel), emissiveIntensity: 0.12 }, real);
     const nG = tube(T, hand, 0.0042, 90, 8), nm = new T.Mesh(nG, ctx.nerveM); nm.renderOrder = 1; R.add(nm); ctx.bNerve = nm;
+    { const aG = armOnly(T, g, hand.slice(0, 8), 0.1, 0.63, 0.76); pre.geometry = aG; skin.geometry = aG; g.dispose(); }   // остава само ръката; тялото и столът ги няма
     // мозък (Sketchfab) в черепа; пътят продължава по гръбначния мозък → продълговат мозък → таламус → S1
     const per = mkPath(T, hand, 80); ctx.bPer = per;
     const finish = marks => {
       const upC = [cordP[1], cordP[0]].concat(marks ? [marks.bs, marks.med, marks.th, marks.s1] : [V(0, top - 0.12, (zB + zF) / 2)]);
       ctx.bCen = mkPath(T, upC, 60);
+      if (marks && !ctx.bCordUp) { const cu = new T.Mesh(tube(T, [cordP[1], cordP[0], marks.bs.clone().lerp(cordP[0], 0.5), marks.bs, marks.med], 0.0055, 24, 12), ctx.cordM); cu.renderOrder = 1; R.add(cu); ctx.bCordUp = cu; }   // гръбначният мозък стига до ствола (без празнина)
       ctx.bA = { finger: tip.clone().add(V(-0.03, -0.01, 0.02)), armN: hand[4].clone().add(V(-0.04, -0.01, 0.02)), cord: cordP[3].clone().add(V(0.0, 0, -0.06)), s1: marks ? marks.s1.clone().add(V(0.03, 0.03, 0)) : V(0.05, top - 0.03, 0), myel: hand[6].clone().add(V(-0.05, 0, 0)) };
     };
     finish(null);
@@ -562,7 +568,7 @@
       const tp = new T.Mesh(new T.SphereGeometry(3, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), pm); tp.rotation.x = Math.PI; tp.scale.y = 0.35; tp.position.y = 1.0; pg.add(tp); g.add(pg); ctx.pProbe = pg; }
     ctx.pPP = pulsePool(T, g, 16, 7);
     const sc = scaleBar(T, 10, "0,5 mm", 0.9); if (sc) { sc.position.set(-28, -9, 2); g.add(sc); }
-    ctx.pA = { lam: new T.Vector3(4, 7.2, 0.5), end: new T.Vector3(1.5, -1.2, 1.2), myel: new T.Vector3(-30, 1.2, 0.5), node: new T.Vector3(PNODE, -1.4, 0.5) };
+    ctx.pA = { lam: new T.Vector3(-5.6, 4.3, 0.6), end: new T.Vector3(1.5, -1.2, 1.2), myel: new T.Vector3(-30, 1.2, 0.5), node: new T.Vector3(PNODE, -1.4, 0.5) };
   }
   function fatTex(T) {
     const CW = 512, CH = Math.round(CW * 60 / 96), k = CW / 96, R = RNG(19), S = [];
@@ -847,7 +853,7 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[-0.25, 0.15, 0.3, 7.0, -0.28, 1.32], [0, -13.8, 0, 64, 0.16, 1.3], [-7, 0, 0, 40, 0.3, 1.28], [0, -2, 0, 74, 0.3, 1.15], [4, 8, 0, 108, 0.22, 1.26], [0, -3, -0.5, 34, 1.8, 1.3], [-0.4, 0.35, 0.3, 6.3, -0.38, 1.3]];
+  const FOC = [[-0.33, 0.72, -0.2, 5.3, -0.28, 1.32], [0, -13.8, 0, 64, 0.16, 1.3], [-7, 0, 0, 40, 0.3, 1.28], [0, -2, 0, 74, 0.3, 1.15], [4, 8, 0, 108, 0.22, 1.26], [0, -3, -0.5, 34, 1.8, 1.3], [-0.33, 0.72, -0.2, 5.3, -0.38, 1.3]];
   const PH = [0.92, 0.72, 1.0, 0.95, 1.0, 0.85, 0.92];
 
   // ---------- изграждане ----------
