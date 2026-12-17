@@ -444,7 +444,7 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
  ["pointerup","pointercancel","pointerleave","dragstart"].forEach(n=>addEventListener(n,rel,{passive:true,capture:true}));
  addEventListener("scroll",rel,{passive:true,capture:true});
  // хаптика
- let sw=null;const tick=()=>{try{if(navigator.vibrate){navigator.vibrate(8);return}
+ let sw=null;const tick=()=>{try{if(navigator.vibrate){if(!navigator.userActivation||navigator.userActivation.hasBeenActive)navigator.vibrate(8);return}
    if(!sw){const lb=document.createElement("label");lb.setAttribute("aria-hidden","true");lb.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
     const cb=document.createElement("input");cb.type="checkbox";cb.setAttribute("switch","");cb.tabIndex=-1;lb.appendChild(cb);lb.addEventListener("click",e=>e.stopPropagation());cb.addEventListener("click",e=>e.stopPropagation());document.body.appendChild(lb);sw=lb}
    sw.click()}catch(e){}};

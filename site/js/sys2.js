@@ -1639,7 +1639,7 @@ function viewEnergy(main){zAddStg(main,STG_MITO);mkSim(main,{key:"energy",h2:"Е
     const cs=p.carb/100*0.85;stack(L[0],L[1],[[p.intake*0.15,ZC.red,"белтъци"],[p.intake*(0.85-cs),ZC.gold,"мазнини"],[p.intake*cs,ZC.blue,"въглехидр."]],"Прием",p.intake);
     stack(Rr[0],Rr[1],[[R.bmr,ZC.vio,"основна обмяна"],[R.tef,ZC.teal,"ТЕХ"],[R.act,ZC.grn,"движение"]],"Разход",R.tee);
     // фигура
-    const bx=545,k=Z.cl(R.bmi/22,0.7,2.1);window.__body(g,bx,40,244,{kx:Math.pow(k,0.75),fill:R.bmi>=30?"#e7a77f":R.bmi<18.5?"#e9c4a6":"#e8b896"});
+    const bx=545,k=Z.cl(R.bmi/22,0.7,2.1);window.__body&&window.__body(g,bx,40,244,{kx:Math.pow(k,0.75),fill:R.bmi>=30?"#e7a77f":R.bmi<18.5?"#e9c4a6":"#e8b896"});
     Z.T(g,bx,300,fmt(R.W,1)+" kg · ИТМ "+fmt(R.bmi,1),{fs:11.5,w:700});Z.T(g,250,308,"ТЕХ — термичен ефект на храната (≈ 8–10 %)",{fs:10.5,c:css("--muted")})}})}
 const thPs=T=>0.611*Math.exp(17.27*T/(T+237.3));
 function thFlux(s,p){const A=1.8,set=s.anti?37:p.set,err=s.Tc-set+0.05*(s.Ts-33),fail=s.Tc>41.5,K=A*(5+40*Z.sig((err-0.42)*5)),hc=3+8*Math.sqrt(p.wind),h=hc+4.7,dry=A*h*(s.Ts-p.ta)/(1+0.155*p.clo*h),
@@ -1674,7 +1674,7 @@ function viewThermo(main){zAddStg(main,STG_THCELL);mkSim(main,{key:"thermo",h2:"
   draw(g,p,R,t,dt,s){const tc=T=>{const u=Z.cl((T-20)/22,0,1);return `rgb(${Math.round(60+195*u)},${Math.round(110+40*Math.sin(u*3.14))},${Math.round(230-190*u)})`},env=Z.cl((p.ta+10)/60,0,1);
     Z.box(g,0,0,640,330,`rgb(${Math.round(150+105*env)},${Math.round(190)},${Math.round(255-130*env)})`,null,12,0,0.16);
     const bx=250+(R.sh>20?Math.sin(t*900)*1.5*Math.min(1,R.sh/150):0),sk=tc(s.Ts),co=tc(s.Tc-6+ (s.Tc-37)*3);
-    window.__body(g,bx,22,304,{fill:sk,core:co,kx:1.25});
+    window.__body&&window.__body(g,bx,22,304,{fill:sk,core:co,kx:1.25});
     Z.T(g,bx,160,fmt(s.Tc,1)+"°",{fs:17,w:700,c:"#fff"});Z.T(g,bx,180,"ядро",{fs:10.5,c:"#fff"});Z.T(g,bx-64,224,fmt(s.Ts,1)+"°",{fs:11,w:700});Z.T(g,bx-64,237,"кожа",{fs:10,c:css("--muted")});
     if(p.clo>0.2){g.strokeStyle=css("--muted");g.lineWidth=1+2.5*p.clo;g.globalAlpha=0.5;g.setLineDash([6,4]);g.strokeRect(bx-82,90,164,232);g.setLineDash([]);g.globalAlpha=1}
     // потоци

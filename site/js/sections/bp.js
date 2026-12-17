@@ -128,6 +128,12 @@ return M})();
     cuff: { l: L("Смени маншета (подходящ / тесен / широк)", "Change the cuff (correct / narrow / wide)"), f: (s, p) => { const i = CUFFS.indexOf(nearest(CUFFS, "k", S.p.cuffK)); setHid(Object.assign({}, HID, { cuffK: CUFFS[(i + 1) % 3].k }), s, p); } },
     arm: { l: L("Смени ръката (на нивото / под / над сърцето)", "Change the arm (level / below / above the heart)"), f: (s, p) => { const i = ARMS.indexOf(nearest(ARMS, "h", S.p.armH)); setHid(Object.assign({}, HID, { armH: ARMS[(i + 1) % 3].h }), s, p); } }
   };
+  Object.assign(EV, {
+    tpump: { l: L("Помпай (+30 mmHg)", "Pump (+30 mmHg)"), f: s => { if (!TS || TS.done) return; TS.target = Math.min(300, Math.max(s.Pcuff, TS.target || 0) + 30); HOLD = 1; tBtn(); } },
+    tvalve: { l: L("Отвори вентила", "Open the valve"), f: () => { if (!TS || TS.done || TS.target) return; HOLD ^= 1; tBtn(); } },
+    tlight: { l: L("Светлинен тон: изкл.", "Tone light: off"), f: () => { if (TS) TS.light ^= 1; tBtn(); } },
+    tnext: { l: L("Следващ пациент", "Next patient"), f: () => { if (!TS || TS.i + 1 >= TS.n) tStart(); else { TS.i++; tPatient(); } } }
+  });
   Object.keys(HP).forEach(k => { EV["p_" + k] = hidEv(HP[k]); });
   const PRE = {
     norm: { n: L("Здрав възрастен 120/80", "Healthy adult 120/80"), set: {}, ev: "p_norm", info: L("Правилна техника: ≈118/82, грешка ≈2 mmHg; MAP ≈93.", "Correct technique: ≈118/82, error ≈2 mmHg; MAP ≈93.") },
@@ -382,8 +388,152 @@ const gl=[
   const EXPV = EXP.map((e, i) => { const sl = {}, hid = {}; Object.entries(e.set.sl || {}).forEach(([k, v]) => (KEYS.includes(k) ? sl : hid)[k] = v);
     const o = { pre: e.set.pre, sl }; if (Object.keys(hid).length) { EV["x" + i] = hidEv(hid); o.ev = "x" + i; } return Object.assign({}, e, { set: o }); });
 
+  /* ===== режим „Тест“: непознат пациент; виждат се само манометърът и пулсът, чуват се тоновете.
+     Студентът помпа, отваря вентила, отчита по стрелката и въвежда систолно/диастолно. Физиологията е същият модел M. ===== */
+  let MODE = "learn", TS = null, LP = null, ROOT = null;
+  const NPAT = 5, rnd = (a, b) => Math.round(a + Math.random() * (b - a));
+  const CASES = {
+    norm: { n: L("здрав възрастен", "healthy adult"), mk: () => ({ Strue: rnd(106, 134), Dtrue: rnd(66, 86), HR: rnd(60, 84) }) },
+    htn: { n: L("артериална хипертония", "arterial hypertension"), mk: () => ({ Strue: rnd(152, 186), Dtrue: rnd(94, 110), HR: rnd(66, 88) }) },
+    hypo: { n: L("хипотония с тахикардия", "hypotension with tachycardia"), mk: () => ({ Strue: rnd(86, 98), Dtrue: rnd(50, 62), HR: rnd(92, 108) }) },
+    gap: { n: L("хипертония с аускултаторна празнина", "hypertension with an auscultatory gap"), mk: () => { const S0 = rnd(170, 190); return { Strue: S0, Dtrue: rnd(98, 108), HR: rnd(66, 80), gapLo: S0 - 46, gapHi: S0 - 26 }; } },
+    ar: { n: L("аортна регургитация", "aortic regurgitation"), mk: () => ({ Strue: rnd(146, 162), Dtrue: rnd(40, 50), HR: rnd(78, 90), ar: 1 }) },
+    brady: { n: L("брадикардия", "bradycardia"), mk: () => ({ Strue: rnd(116, 130), Dtrue: rnd(72, 82), HR: rnd(44, 52) }) },
+    af: { n: L("предсърдно мъждене", "atrial fibrillation"), mk: () => ({ Strue: rnd(124, 140), Dtrue: rnd(78, 88), HR: rnd(88, 104), af: 1 }) }
+  };
+  const TXT = {
+    how: L("Напомпай маншета: натискай „Помпай“, докато пулсът на a. radialis изчезне, и добави още 30 mmHg. После отвори вентила, слушай и следи стрелката. Запиши налягането при първия тон (систолно) и при изчезването на тоновете (диастолно), въведи двете числа и натисни „Провери“.",
+      "Inflate the cuff: press “Pump” until the radial pulse disappears, then add 30 mmHg more. Open the valve, listen and watch the needle. Note the pressure at the first tone (systolic) and where the tones vanish (diastolic), enter both numbers and press “Check”."),
+    mute: L("Не чуваш тонове? Включи звука на устройството или „Светлинен тон“.", "No tones? Turn on the device sound or the “Tone light”."),
+    bad: L("Въведи две цели числа в mmHg: систолното трябва да е по-голямо от диастолното.", "Enter two whole numbers in mmHg: the systolic must be higher than the diastolic."),
+    ok: L("Вярно отчитане.", "Correct reading."), no: L("Неточно отчитане.", "Inaccurate reading."),
+    tru: L("Истинско", "True"), you: L("Твоето", "Yours"), err: L("грешка", "error"), dx: L("Пациентът", "The patient"),
+    low: L("Напомпал си само до", "You inflated only to"), low2: L("твърде близо до систолното или под него. Помпай 30 mmHg над изчезването на пулса.", "too close to the systolic or below it. Pump 30 mmHg above the point where the pulse disappears."),
+    gap: L("Тук има аускултаторна празнина: тоновете замлъкват между", "There is an auscultatory gap here: the tones go silent between"), gap2: L("и се появяват пак. При нисък маншет долната граница се взима погрешно за систолно.", "and return. With a low cuff the lower edge is mistaken for the systolic."),
+    fast: L("Изпускал си с около", "You deflated at about"), fast2: L("между два удара стрелката пада с", "between two beats the needle drops by"), fast3: L("затова първият тон се хваща късно. Правилно: 2–3 mmHg/s.", "so the first tone is caught late. Correct: 2–3 mmHg/s."),
+    ar: L("Аортна регургитация: тоновете се чуват почти до 0, затова за диастолно се приема приглушаването (фаза IV), тук около", "Aortic regurgitation: the tones are heard almost down to 0, so the muffling (phase IV) is taken as diastolic, here about"),
+    af: L("Предсърдно мъждене: ударите са неравни по сила, затова се приема отклонение до 10 mmHg; на практика се осредняват няколко измервания.", "Atrial fibrillation: the beats vary in strength, so up to 10 mmHg is accepted; in practice several readings are averaged."),
+    br: L("Брадикардия: ударите са редки, затова изпускай още по-бавно (около 2 mmHg на удар).", "Bradycardia: the beats are sparse, so deflate even more slowly (about 2 mmHg per beat)."),
+    und: L("Подценено систолно обикновено значи пропуснат първи тон: изпускай по-бавно и гледай стрелката в мига на първия удар.", "An underestimated systolic usually means the first tone was missed: deflate more slowly and watch the needle at the very first tap."),
+    fin: L("Край на теста. Верни отчитания:", "End of the test. Correct readings:"), of: L("от", "of"),
+    pat: L("Пациент", "Patient"), right: L("Верни", "Correct"), pulse: L("Пулс на a. radialis", "Radial pulse"), felt: L("осезаем", "palpable"), nofelt: L("не се опипва", "not palpable"),
+    steth: L("Слушалка", "Stethoscope"), tone: L("тон", "tone"), sil: L("тишина", "silence"), listen: L("слушай звука", "listen to the sound"),
+    valve: L("Вентил", "Valve"), shut: L("затворен", "closed"), open: L("отворен", "open"), pumping: L("помпане", "inflating"),
+    sysL: L("Систолно", "Systolic"), diaL: L("Диастолно", "Diastolic"), chk: L("Провери", "Check"), again: L("Нов тест", "New test"), next: L("Следващ пациент", "Next patient"),
+    vOpen: L("Отвори вентила", "Open the valve"), vShut: L("Затвори вентила", "Close the valve"), lOn: L("Светлинен тон: вкл.", "Tone light: on"), lOff: L("Светлинен тон: изкл.", "Tone light: off"),
+    sOn: L("Звук: вкл.", "Sound: on"), sOff: L("Звук: изкл.", "Sound: off"),
+    mLearn: L("Туториал", "Tutorial"), mTest: L("Тест с пациенти", "Patient test"),
+    dLearn: L("Туториал: етапите на измерването в 3D, после лаборатория, в която виждаш артерията, маншета и фазите на Коротков и можеш да пробваш грешките.", "Tutorial: the steps of the measurement in 3D, then a lab where you see the artery, the cuff and the Korotkoff phases and can try out the errors."),
+    dTest: L("Тест: петима непознати пациенти. Виждаш само манометъра и пулса и чуваш тоновете — както в кабинета. Въведи отчитането си и виж оценката.", "Test: five unknown patients. You see only the manometer and the pulse and hear the tones, as in the clinic. Enter your reading and get the result."),
+    rate: L("Скорост на изпускане", "Deflation rate"), snd: L("Звук", "Sound"), on: L("включен", "on"), off: L("изключен", "off")
+  };
+  const q$ = sel => (ROOT ? ROOT.querySelector(sel) : null);
+  function tBtn() {
+    const set = (k, txt) => { const b = q$('[data-ev="' + k + '"]'); if (b) b.textContent = T_(txt); };
+    set("tvalve", HOLD ? TXT.vOpen : TXT.vShut); set("tlight", TS && TS.light ? TXT.lOn : TXT.lOff); set("snd", SND ? TXT.sOn : TXT.sOff);
+    set("tnext", TS && TS.i + 1 >= TS.n ? TXT.again : TXT.next);
+    const nx = q$('[data-ev="tnext"]'); if (nx) nx.style.display = MODE === "test" && TS && TS.done ? "" : "none";
+    ["tpump", "tvalve"].forEach(k => { const b = q$('[data-ev="' + k + '"]'); if (b) b.disabled = !!(TS && TS.done); });
+    const c = q$("#bpTC"); if (c) c.disabled = !!(TS && TS.done);
+  }
+  function tPatient() {
+    const c = CASES[TS.order[TS.i]]; TS.P = Object.assign(M.params0(), c.mk(), { rate: (LP && LP.rate) || 2.5 }); TS.name = c.n;
+    S.p = TS.P; if (S.s) Object.assign(S.s, M.init(TS.P), { rising: 0 }); S.t = 0; S.h = []; S.tn = []; lastRec = -1; UM = { sys: null, dia: null, marks: [] };
+    HOLD = 1; Object.assign(TS, { target: 0, maxP: 0, rateS: null, done: 0, msg: "", palp: 1, beat: -9, toneT: -9, toneA: 0, uS: null, uD: null });
+    ["#bpTS", "#bpTD"].forEach(k => { const e = q$(k); if (e) { e.value = ""; e.disabled = false; } }); tBtn();
+  }
+  function tStart() {
+    const rest = Object.keys(CASES).filter(k => k !== "norm"); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = rest[i]; rest[i] = rest[j]; rest[j] = x; }
+    TS = { i: 0, n: NPAT, order: ["norm"].concat(rest.slice(0, NPAT - 1)), ok: 0, light: TS ? TS.light : 0 }; tPatient();
+  }
+  function tStep(s, p, dt) {
+    const P = S.p = Object.assign(TS.P, { rate: p.rate }), prev = s.Pcuff, pb = s.bi;
+    s.rising = 0; Object.assign(s, M.step(s, P, dt)); s.rising = 0; S.s = s; S.t = s.t;
+    if (TS.target > prev + 0.01) { s.Pcuff = Math.min(TS.target, prev + 70 * dt); if (s.Pcuff >= TS.target - 0.01) TS.target = 0; }
+    else if (HOLD || TS.done) s.Pcuff = prev;
+    if (s.Pcuff > TS.maxP) { TS.maxP = s.Pcuff; TS.rateS = null; }
+    const d = M.derived(s, P);
+    if (TS.rateS == null && prev * P.cuffK >= d.strE && s.Pcuff * P.cuffK < d.strE) TS.rateS = P.rate * (1 + 0.002 * s.Pcuff);
+    if (s.bi !== pb) { TS.palp = s.Pcuff * P.cuffK < d.strE - 8 ? 1 : 0; if (TS.palp) TS.beat = s.t;
+      if (s.toneAmp > 0.2) { TS.toneT = s.t; TS.toneA = s.toneAmp; thump(s.toneAmp, d.korPh === 2 ? "murmur" : d.korPh === 4 ? "muffled" : "crisp"); } }
+  }
+  function tCheck() {
+    if (!TS || TS.done) return; const a = q$("#bpTS"), b = q$("#bpTD"), uS = a ? Math.round(+a.value) : NaN, uD = b ? Math.round(+b.value) : NaN;
+    if (!(uS > 0 && uD > 0 && uS > uD && uS <= 300)) { TS.msg = "<b>" + T_(TXT.bad) + "</b>"; return; }
+    const P = TS.P, mm = " " + T_(U("mmHg")), rS = P.Strue, rD = P.ar ? P.Dtrue + 8 : P.Dtrue, tol = P.af ? 10 : 6, eS = uS - rS, eD = uD - rD, ok = Math.abs(eS) <= tol && Math.abs(eD) <= tol, sg = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+    const out = ["<b>" + T_(ok ? TXT.ok : TXT.no) + "</b> " + T_(TXT.tru) + ": <b>" + rS + " / " + rD + "</b>" + mm + ". " + T_(TXT.you) + ": <b>" + uS + " / " + uD + "</b>" + mm + " (" + T_(TXT.err) + " " + sg(eS) + " / " + sg(eD) + "). " + T_(TXT.dx) + ": " + T_(TS.name) + "."];
+    const lowCuff = TS.maxP < rS + 10;
+    if (lowCuff) out.push(T_(TXT.low) + " " + Math.round(TS.maxP) + mm + " — " + T_(TXT.low2));
+    if (P.gapLo > 0 && (lowCuff || !ok)) out.push(T_(TXT.gap) + " " + P.gapLo + " " + T_(L("и", "and")) + " " + P.gapHi + mm + " " + T_(TXT.gap2));
+    if (TS.rateS != null && TS.rateS > 4) out.push(T_(TXT.fast) + " " + f(TS.rateS, 1) + " " + T_(U("mmHg/s")) + ": " + T_(TXT.fast2) + " ≈" + f(TS.rateS * 60 / P.HR, 0) + mm + ", " + T_(TXT.fast3));
+    if (P.ar) out.push(T_(TXT.ar) + " " + rD + mm + ".");
+    if (P.af) out.push(T_(TXT.af));
+    if (P.HR < 55) out.push(T_(TXT.br));
+    if (!ok && eS < -tol && out.length === 1) out.push(T_(TXT.und));
+    if (ok) TS.ok++; TS.done = 1; TS.uS = uS; TS.uD = uD; TS.good = ok; HOLD = 1; TS.target = 0;
+    if (TS.i + 1 >= TS.n) out.push("<b>" + T_(TXT.fin) + " " + TS.ok + " " + T_(TXT.of) + " " + TS.n + ".</b>");
+    TS.msg = out.join("<br>"); if (a) a.disabled = true; if (b) b.disabled = true; tBtn();
+  }
+  function tNote() { return TS.msg || ("<b>" + T_(TXT.pat) + " " + (TS.i + 1) + " " + T_(TXT.of) + " " + TS.n + ".</b> " + T_(TXT.how) + " " + T_(TXT.mute)); }
+  function tStats() {
+    const mm = " " + T_(U("mmHg")), P = TS.P, rows = [[TXT.pat, (TS.i + 1) + " " + T_(TXT.of) + " " + TS.n], [TXT.right, TS.ok + " " + T_(TXT.of) + " " + (TS.i + (TS.done ? 1 : 0))],
+      [TXT.valve, T_(TS.target ? TXT.pumping : HOLD ? TXT.shut : TXT.open)], [TXT.rate, f(P.rate, 1) + " " + T_(U("mmHg/s"))], [TXT.snd, T_(SND ? TXT.on : TXT.off)]];
+    if (TS.done) rows.push([TXT.tru, P.Strue + " / " + (P.ar ? P.Dtrue + 8 : P.Dtrue) + mm], [TXT.you, TS.uS + " / " + TS.uD + mm]);
+    return rows.map(x => [T_(x[0]), x[1]]);
+  }
+  function drawTest(g) {
+    const s = S.s, F = "Commissioner, sans-serif", W = 640, H = 450, dim = "rgba(255,255,255,.62)", ttl = "rgba(255,255,255,.88)";
+    g.fillStyle = "#16181c"; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic";
+    const txt = (str, x, y, sz, col, w, al) => { g.font = (w || 400) + " " + sz + "px " + F; g.fillStyle = col || ttl; g.textAlign = al || "left"; g.fillText(str, x, y); g.textAlign = "left"; };
+    // манометър: деления през 2 mmHg, числа през 20; без цифрово показание — чете се по стрелката
+    const nar = innerWidth <= 700, cx = nar ? 198 : 216, cy = nar ? 196 : 236, r = nar ? 150 : 186, GM = 300, a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, A = v => a0 + (a1 - a0) * v / GM;
+    if (!nar) txt(T_(TX.gau), 22, 28, 12, ttl, 600);
+    g.fillStyle = "#1f2227"; g.beginPath(); g.arc(cx, cy, r + 12, 0, 6.2832); g.fill(); g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = "#eceff3"; g.beginPath(); g.arc(cx, cy, r + 4, 0, 6.2832); g.fill();
+    for (let v = 0; v <= GM; v += 2) { const a = A(v), big = v % 20 === 0, mid = v % 10 === 0, r2 = r - (big ? 17 : mid ? 12 : 7), co = Math.cos(a), si = Math.sin(a);
+      g.strokeStyle = big || mid ? "#1d1d1f" : "#555a62"; g.lineWidth = big ? 2 : 1; g.beginPath(); g.moveTo(cx + co * r, cy + si * r); g.lineTo(cx + co * r2, cy + si * r2); g.stroke();
+      if (big) txt(String(v), cx + co * (r - 31), cy + si * (r - 31) + 4.5, nar ? 12.5 : 13, "#1d1d1f", 600, "center"); }
+    txt(T_(U("mmHg")), cx, cy + 62, 12, "#555a62", 600, "center");
+    const an = A(cl(s.Pcuff, 0, GM)), co = Math.cos(an), si = Math.sin(an);
+    g.strokeStyle = C.art; g.lineWidth = 2.6; g.lineCap = "round"; g.beginPath(); g.moveTo(cx - co * 26, cy - si * 26); g.lineTo(cx + co * (r - 9), cy + si * (r - 9)); g.stroke(); g.lineCap = "butt";
+    g.fillStyle = "#1d1d1f"; g.beginPath(); g.arc(cx, cy, 8, 0, 6.2832); g.fill(); g.fillStyle = "#adb5bd"; g.beginPath(); g.arc(cx, cy, 3, 0, 6.2832); g.fill();
+    // индикатори: пациент, пулс, слушалка, вентил — вдясно; на телефон са в редове под манометъра (вижда се само лявата част на платното)
+    const kb = Math.max(0, 1 - (S.t - TS.beat) / 0.28), kt = Math.max(0, 1 - (S.t - TS.toneT) / 0.22), okc = "#74c0fc", erc = "#ff8787", P = TS.P;
+    const vTxt = T_(TS.target ? TXT.pumping : HOLD ? TXT.shut : TXT.open) + (!HOLD && !TS.target ? " · " + f(P.rate, 1) + " " + T_(U("mmHg/s")) : "");
+    const rows = [[TXT.pulse, T_(TS.palp ? TXT.felt : TXT.nofelt), TS.palp, C.art, TS.palp ? kb : 0], [TXT.steth, T_(TS.light ? (kt > 0 ? TXT.tone : TXT.sil) : TXT.listen), TS.light && kt > 0, C.tone, kt * (0.4 + 0.6 * TS.toneA)], [TXT.valve, vTxt, !HOLD || TS.target, C.cuff, 0]];
+    const dot = (x, y, on, col, k) => { g.fillStyle = on ? col : "rgba(255,255,255,.14)"; g.beginPath(); g.arc(x, y, on ? 7 + 5 * k : 7, 0, 6.2832); g.fill(); };
+    const head = T_(TXT.pat) + " " + (TS.i + 1) + " " + T_(TXT.of) + " " + TS.n, sc = T_(TXT.right) + ": " + TS.ok + " " + T_(TXT.of) + " " + (TS.i + (TS.done ? 1 : 0));
+    if (nar) {
+      txt(head, 14, 24, 14, "#fff", 700); txt(sc, 384, 24, 12, dim, 400, "right");
+      rows.forEach((q, i) => { const y = 372 + i * 27; dot(26, y - 5, q[2], q[3], q[4] * 0.6); txt(T_(q[0]), 44, y, 12.5, dim, 600); txt(q[1], 384, y, 13.5, "#fff", 600, "right"); });
+      if (TS.done) { g.fillStyle = "rgba(22,24,28,.9)"; g.fillRect(cx - 96, cy + 70, 192, 52); txt(T_(TXT.tru) + " " + P.Strue + " / " + (P.ar ? P.Dtrue + 8 : P.Dtrue), cx, cy + 90, 13.5, "#fff", 700, "center"); txt(T_(TXT.you) + " " + TS.uS + " / " + TS.uD, cx, cy + 112, 13.5, TS.good ? okc : erc, 700, "center"); }
+      return;
+    }
+    const RX = 432; let y = 46;
+    txt(head, RX, y, 17, "#fff", 700); y += 22; txt(sc, RX, y, 12, dim); y += 40;
+    rows.forEach(q => { txt(T_(q[0]), RX, y, 11.5, dim, 600); y += 26; dot(RX + 12, y - 6, q[2], q[3], q[4]); txt(q[1], RX + 32, y - 1, 14, "#fff", 600); y += 40; });
+    if (TS.done) { g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(RX - 10, y - 8, 208, 96);
+      txt(T_(TXT.tru), RX, y + 12, 11.5, dim, 600); txt(P.Strue + " / " + (P.ar ? P.Dtrue + 8 : P.Dtrue), RX, y + 36, 22, "#fff", 700);
+      txt(T_(TXT.you), RX, y + 56, 11.5, dim, 600); txt(TS.uS + " / " + TS.uD, RX, y + 80, 22, TS.good ? okc : erc, 700); }
+  }
+  function applyMode(m) {
+    const prev = MODE; MODE = m; if (!ROOT) return; const test = m === "test", show = (el, on) => { if (el) el.style.display = on ? "" : "none"; };
+    ROOT.querySelectorAll("#bpMode button").forEach(b => { const on = b.dataset.m === m; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    const dsc = q$("#bpModeD"); if (dsc) dsc.textContent = T_(test ? TXT.dTest : TXT.dLearn);
+    ["newm", "pump", "hold", "sys", "dia", "cuff", "arm"].forEach(k => show(q$('[data-ev="' + k + '"]'), !test));
+    ["tpump", "tvalve", "tlight"].forEach(k => show(q$('[data-ev="' + k + '"]'), test));
+    show(q$("#zPre"), !test); show(q$(".stage-card"), !test); show(q$("#zN"), !test); { const fm = q$("#bpT"); if (fm) fm.style.display = test ? "flex" : "none"; } show(q$("#ex"), !test);
+    const exH = q$("#ex"); if (exH && exH.previousElementSibling && exH.previousElementSibling.tagName === "H3") show(exH.previousElementSibling, !test);
+    const leg = q$("#zD"); if (leg) { let e = leg.nextElementSibling; while (e) { if (e.classList && e.classList.contains("legend")) show(e, !test); e = e.nextElementSibling; } }
+    const c1 = q$("#zc1"), c2 = q$("#zc2"); if (c1 && c1.children[1]) show(c1.children[1], !test); show(c2, !test);
+    const sl = q$(".simlead"); show(sl, !test); { const zh = q$(".zhint"); if (zh) zh.style.visibility = test ? "hidden" : ""; const zs = q$(".zscroll"); if (zs) { zs.style.overflowX = test ? "hidden" : "auto"; if (test) zs.scrollLeft = 0; } }
+    if (test) { audio(); SND = 1; if (AC && AC.state === "suspended") AC.resume(); if (!TS || (TS.done && TS.i + 1 >= TS.n) || prev !== "test") tStart(); }
+    else if (prev === "test" && S.s) { S.p = full(LP || {}); Object.assign(S.s, M.init(S.p)); S.t = 0; S.h = []; S.tn = []; HOLD = 0; lastRec = -1; UM = { sys: null, dia: null, marks: [] }; }
+    tBtn();
+  }
+
   function view(main) {
-    HID = HID0(); reset(M.params0());
+    HID = HID0(); reset(M.params0()); MODE = "learn"; TS = null; ROOT = main;
     const cfg = {
       key: ID, h2: L("Измерване на артериалното налягане (метод на Коротков)", "Measuring arterial blood pressure (Korotkoff method)"),
       lead: L("Маншет на мишницата, манометър и слушалка над a. brachialis. Напомпай маншета над систолното, после бавно изпускай въздуха и слушай: първият тон е систолното налягане, изчезването на тоновете — диастолното. Опитай бързо изпускане, тесен маншет, ръка под сърцето и аускултаторна празнина.", "A cuff on the upper arm, a manometer and a stethoscope over the brachial artery. Inflate the cuff above systolic pressure, then let the air out slowly and listen: the first tone is systolic pressure, the disappearance of the tones is diastolic. Try fast deflation, a narrow cuff, an arm below the heart and an auscultatory gap."),
@@ -391,7 +541,8 @@ const gl=[
       ev: Object.fromEntries(Object.entries(EV).map(([k, v]) => [k, { l: v.l ? T_(v.l) : "", f: v.f }])),
       init: p => reset(p),
       step(s, p, dt) {
-        if (!(dt > 0)) return; S.p = full(p); const prev = s.Pcuff, pb = s.bi;
+        if (!(dt > 0)) return; LP = p; if (MODE === "test" && TS) { tStep(s, p, dt); return; }
+        S.p = full(p); const prev = s.Pcuff, pb = s.bi;
         Object.assign(s, M.step(s, S.p, dt)); S.s = s; S.t = s.t;
         if (HOLD && !s.rising) s.Pcuff = prev;
         const d = M.derived(s, S.p);
@@ -400,7 +551,8 @@ const gl=[
         if (s.t - lastRec >= 0.04) { lastRec = s.t; S.h.push({ t: s.t, pc: s.Pcuff, pa: s.rising ? null : d.Part }); if (S.h.length > 1000) S.h.shift(); }
       },
       rec: () => [S.t, S.s.Pcuff],
-      calc: () => null, stats: () => stats(), note: () => note(), draw, plots: [],
+      calc: () => null, stats: () => (MODE === "test" && TS ? tStats() : stats()), note: () => (MODE === "test" && TS ? tNote() : note()),
+      draw: (g, pp, R, t) => (MODE === "test" && TS ? drawTest(g) : draw(g, pp, R, t)), plots: [],
       legend: `<span><i style="background:${C.art}"></i>${T_(L("артерия (пулсова вълна)", "artery (pulse wave)"))}</span><span><i style="background:${C.cuff}"></i>${T_(L("налягане в маншета", "cuff pressure"))}</span><span><i style="background:${C.tone};width:10px;height:10px;border-radius:50%"></i>${T_(L("тон на Коротков", "Korotkoff tone"))}</span>`
     };
     mkSim(main, cfg);
@@ -412,6 +564,21 @@ const gl=[
     const w3 = box.firstElementChild; card.parentNode.insertBefore(w3, card);
     const get = () => Object.assign({}, S.s, M.derived(S.s, S.p), { p: S.p, t: S.t });
     try { const stop = SEC3D[ID].mount(w3, get); if (typeof stop === "function") (window.__cleanups = window.__cleanups || []).push(stop); } catch (e) { console.error(e); }
+    modeUI(main);
+  }
+  // превключвател „Туториал / Тест“ над симулацията + поле за отчитането (само в теста)
+  function modeUI(main) {
+    const card = main.querySelector("#zC") && main.querySelector("#zC").closest(".card"); if (!card || main.querySelector("#bpMode")) return;
+    const bar = document.createElement("div"); bar.style.cssText = "margin:4px 0 12px";
+    bar.innerHTML = '<div class="toggle" id="bpMode" role="group" style="margin:0 0 6px">' + [["learn", TXT.mLearn], ["test", TXT.mTest]].map(m => '<button type="button" data-m="' + m[0] + '" style="min-height:44px;min-width:120px;padding:0 18px;font-size:15px">' + T_(m[1]) + "</button>").join("") + '</div><p class="small" id="bpModeD" style="margin:0"></p>';
+    const first = main.querySelector(".stage-card") || card; first.parentNode.insertBefore(bar, first);
+    bar.querySelectorAll("button").forEach(b => { b.onclick = () => applyMode(b.dataset.m); });
+    const form = document.createElement("div"); form.id = "bpT"; form.style.cssText = "display:none;margin:10px 0 4px;gap:10px 14px;flex-wrap:wrap;align-items:end";
+    const inp = (id, lab) => '<label style="display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)">' + T_(lab) + ', ' + T_(U("mmHg")) + '<input id="' + id + '" type="number" inputmode="numeric" min="20" max="300" step="1" autocomplete="off" style="width:132px;min-height:44px;padding:0 12px;font:inherit;font-size:18px;font-weight:600;color:var(--ink);background:var(--chip);border:1.5px solid var(--muted);border-radius:12px"></label>';
+    form.innerHTML = inp("bpTS", TXT.sysL) + inp("bpTD", TXT.diaL) + '<button type="button" class="b primary" id="bpTC" style="min-height:44px">' + T_(TXT.chk) + "</button>";
+    const st = main.querySelector("#zS"); st.parentNode.insertBefore(form, st);
+    form.querySelector("#bpTC").onclick = tCheck; form.querySelectorAll("input").forEach(i => { i.onkeydown = e => { if (e.key === "Enter") tCheck(); }; });
+    applyMode("learn");
   }
   if (typeof STAGES !== "undefined") delete STAGES[ID];
   zRegister(ID, { name: L("Измерване на артериалното налягане (метод на Коротков)", "Measuring arterial blood pressure (Korotkoff method)"), view, tests, exp: EXPV, gl, en: EN });
