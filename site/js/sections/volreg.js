@@ -146,7 +146,7 @@ const TX={
  comp:L("Телесни течности, L","Body fluids, L"),horm:L("Хормони","Hormones"),bal:L("Баланс за 24 h","24-h balance"),
  ren:L("ренин","renin"),ang:L("Ang II","Ang II"),aldo:L("алдостерон","aldosterone"),
  wi:L("вода: прием","water: intake"),wo:L("вода: отделяне","water: output"),ni:L("Na⁺: прием","Na⁺: intake"),no:L("Na⁺: урина","Na⁺: urine"),
- ur:L("Урина","Urine"),at1:L("AT1 блокиран","AT1 blocked"),aceb:L("ACE блокиран","ACE blocked"),hrs:L("часове","hours")
+ ur:L("Урина","Urine"),at1:L("AT1 блокиран","AT1 blocked"),aceb:L("ACE блокиран","ACE blocked"),hrs:L("часове","hours"),ecfL:L("извънклетъчна течност, L","extracellular fluid, L"),urF:L("урина, mL/min","urine, mL/min"),xn:L("хормони, × норма","hormones, × normal")
 };
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function mix(a,b,u){const A=hex(a),B=hex(b);return "rgb("+A.map((x,i)=>Math.round(x+(B[i]-x)*u)).join(",")+")"}
@@ -211,10 +211,12 @@ const EXP=[
 // верният отговор не стои винаги на едно и също място (същата размяна е приложена и в spec.json)
 const mv=(q,to)=>{const o=q.opts.slice(),x=o[q.a];o[q.a]=o[to];o[to]=x;q.opts=o;q.a=to};
 [1,2,0,2,0,1].forEach((to,i)=>mv(EXP[i],to));
-const LEG=[[COL.na,L("Na⁺ в плазмата − 100 (mmol/L)","plasma Na⁺ − 100 (mmol/L)")],[COL.isf,L("извънклетъчна течност × 2 (L)","extracellular fluid × 2 (L)")],[COL.ur,L("урина × 10 (mL/min)","urine × 10 (mL/min)")],
- [COL.adh,L("ADH (pg/mL)","ADH (pg/mL)")],[COL.ren,L("ренин (× норма)","renin (× normal)")],[COL.ang,L("Ang II (× норма)","Ang II (× normal)")],[COL.aldo,L("алдостерон (× норма)","aldosterone (× normal)")],[COL.anp,L("ANP (× норма)","ANP (× normal)")]];
+const LEG=[[COL.na,L("Na⁺ в плазмата (mmol/L, лява ос)","plasma Na⁺ (mmol/L, left axis)")],[COL.isf,L("извънклетъчна течност (L, дясна ос)","extracellular fluid (L, right axis)")],[COL.ur,L("урина (mL/min)","urine (mL/min)")],
+ [COL.adh,L("ADH (× норма)","ADH (× normal)")],[COL.ren,L("ренин (× норма)","renin (× normal)")],[COL.ang,L("Ang II (× норма)","Ang II (× normal)")],[COL.aldo,L("алдостерон (× норма)","aldosterone (× normal)")],[COL.anp,L("ANP (× норма)","ANP (× normal)")]];
 const ser=(hist,now,i,color,dash)=>({x:hist.map(h=>(h[1]-now)/60),y:hist.map(h=>h[i]),color,width:2.2,dash});
 const win=(hist,now)=>-Math.max(1,Math.min(24,hist.length?(now-hist[0][1])/60:1));
+const ADH0=2.7;   // норма на ADH, pg/mL (spec.json)
+const rng=(hist,i,lo,hi,st)=>{let a=lo,b=hi;hist.forEach(h=>{if(h[i]<a)a=h[i];if(h[i]>b)b=h[i]});return [Math.floor(a/st)*st,Math.ceil(b/st)*st]};
 const top=(hist,ix,lo,st)=>Math.max(lo,Math.ceil(Math.max(0,...hist.map(h=>Math.max(...ix.map(i=>h[i]))))/st)*st);
 
 function view(main){
@@ -226,9 +228,10 @@ function view(main){
     init:p=>{S.rx="";S.last="";S.p=full(p);S.s=M.init(Object.assign(M.params0(),{ev:(PRE[p.pre]||{}).ev||""}));syncRx();return S.s},
     step(s,p,dt){if(!(dt>0))return;S.p=full(p);const m=Math.min(dt,0.1)*(p.sp||5),n=Math.max(1,Math.ceil(m/0.25));for(let i=0;i<n;i++)M.step(S.s,S.p,m/n)},
     calc:()=>null,stats,note,draw,
-    rec:(s,p,t)=>{const d=D_();return [t,S.s.t,d.Na-100,d.ECF*2,S.s.V*10,S.s.ADH,d.renN,d.angN,d.aldoN,d.anpN]},recdt:0.2,hmax:900,
-    plots:[{h:200,f:(p,R,hist)=>{const now=S.s.t;return {xmin:win(hist,now),xmax:0,ymin:0,ymax:top(hist,[2,3,4],70,10),xlabel:T_(TX.hrs),ylabel:"",series:[ser(hist,now,2,COL.na),ser(hist,now,3,COL.isf),ser(hist,now,4,COL.ur)]}}},
-           {h:200,f:(p,R,hist)=>{const now=S.s.t;return {xmin:win(hist,now),xmax:0,ymin:0,ymax:top(hist,[5,6,7,8,9],6,1),xlabel:T_(TX.hrs),ylabel:"",series:[ser(hist,now,5,COL.adh),ser(hist,now,6,COL.ren),ser(hist,now,7,COL.ang),ser(hist,now,8,COL.aldo,[5,4]),ser(hist,now,9,COL.anp,[5,4])]}}}],
+    rec:(s,p,t)=>{const d=D_();return [t,S.s.t,d.Na,d.ECF,S.s.V,S.s.ADH/ADH0,d.renN,d.angN,d.aldoN,d.anpN]},recdt:0.2,hmax:900,
+    plots:[{h:180,f:(p,R,hist)=>{const now=S.s.t,a=rng(hist,2,130,150,10),b=rng(hist,3,10,18,2);return {xmin:win(hist,now),xmax:0,ymin:a[0],ymax:a[1],xlabel:T_(TX.hrs),ylabel:"Na⁺, mmol/L",ycolor:COL.na,y2:{min:b[0],max:b[1],label:T_(TX.ecfL),color:COL.isf},series:[ser(hist,now,2,COL.na),Object.assign(ser(hist,now,3,COL.isf),{ax:2})]}}},
+           {h:180,f:(p,R,hist)=>{const now=S.s.t;return {xmin:win(hist,now),xmax:0,ymin:0,ymax:top(hist,[4],2,2),xlabel:T_(TX.hrs),ylabel:T_(TX.urF),ycolor:COL.ur,series:[ser(hist,now,4,COL.ur)]}}},
+           {h:190,wide:1,f:(p,R,hist)=>{const now=S.s.t;return {xmin:win(hist,now),xmax:0,ymin:0,ymax:top(hist,[5,6,7,8,9],4,1),xlabel:T_(TX.hrs),ylabel:T_(TX.xn),series:[ser(hist,now,5,COL.adh),ser(hist,now,6,COL.ren),ser(hist,now,7,COL.ang),ser(hist,now,8,COL.aldo,[5,4]),ser(hist,now,9,COL.anp,[5,4])],hlines:[{y:1,color:COL.grid||"rgba(120,124,132,.7)"}]}}}],
     legend:LEG.map(x=>`<span><i style="background:${x[0]}"></i>${T_(x[1])}</span>`).join("")});
   const card=main.querySelector(".card");
   if(!(window.SEC3D&&SEC3D[ID])||!card)return;

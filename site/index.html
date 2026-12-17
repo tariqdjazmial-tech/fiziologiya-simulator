@@ -379,22 +379,26 @@ function plot(cv,o){
   cv.__pend=null;
   cv.width=W*dpr; cv.height=H*dpr;
   const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
-  const L=48,R=12,T=10,B=34, pw=W-L-R, ph=H-T-B;
-  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw, Y=y=>T+(1-(y-o.ymin)/(o.ymax-o.ymin))*ph;
+  const y2=o.y2||null, L=48,R=y2?46:12,T=10,B=34, pw=W-L-R, ph=H-T-B;   /* y2 = {min,max,label,color}: втора (дясна) ос за серии с ax:2 */
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw, Y=y=>T+(1-(y-o.ymin)/(o.ymax-o.ymin))*ph, Y2=y2?y=>T+(1-(y-y2.min)/(y2.max-y2.min))*ph:Y;
   g.font='12px "Sofia Sans",-apple-system,"Segoe UI",Arial'; g.textBaseline="middle";
   (o.shade||[]).forEach(s=>{g.fillStyle=s.color;g.fillRect(X(s.x0),T,X(s.x1)-X(s.x0),ph)});
   const ticks=(a,b,n)=>{const step=niceStep((b-a)/n);const out=[];for(let v=Math.ceil(a/step)*step;v<=b+1e-9;v+=step)out.push(+v.toFixed(6));return out};
   g.strokeStyle=css("--grid"); g.fillStyle=css("--muted"); g.lineWidth=1;
+  if(o.ycolor)g.fillStyle=o.ycolor;
   ticks(o.ymin,o.ymax,5).forEach(v=>{g.beginPath();g.moveTo(L,Y(v));g.lineTo(L+pw,Y(v));g.stroke();g.textAlign="right";g.fillText(String(v).replace(".",","),L-5,Y(v))});
+  if(y2){g.fillStyle=y2.color||css("--muted");g.textAlign="left";ticks(y2.min,y2.max,5).forEach(v=>g.fillText(String(v).replace(".",","),L+pw+5,Y2(v)))}
+  g.fillStyle=css("--muted");
   ticks(o.xmin,o.xmax,Math.max(3,Math.floor(pw/70))).forEach(v=>{g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),T+ph);g.stroke();g.textAlign="center";g.fillText(String(v).replace(".",","),X(v),T+ph+11)});
   g.strokeStyle=css("--line"); g.strokeRect(L,T,pw,ph);
   g.fillStyle=css("--muted"); g.textAlign="center"; if(o.xlabel)g.fillText(o.xlabel,L+pw/2,H-7);
-  if(o.ylabel){g.save();g.translate(11,T+ph/2);g.rotate(-Math.PI/2);g.fillText(o.ylabel,0,0);g.restore()}
+  if(o.ylabel){g.save();if(o.ycolor)g.fillStyle=o.ycolor;g.translate(11,T+ph/2);g.rotate(-Math.PI/2);g.fillText(o.ylabel,0,0);g.restore()}
+  if(y2&&y2.label){g.save();g.fillStyle=y2.color||css("--muted");g.translate(W-9,T+ph/2);g.rotate(Math.PI/2);g.fillText(y2.label,0,0);g.restore()}
   g.save(); g.beginPath(); g.rect(L,T,pw,ph); g.clip();
   (o.hlines||[]).forEach(h=>{g.strokeStyle=h.color;g.setLineDash(h.dash||[4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(L,Y(h.y));g.lineTo(L+pw,Y(h.y));g.stroke();g.setLineDash([]);
      if(h.label){g.fillStyle=h.color;g.textAlign="right";g.fillText(h.label,L+pw-4,Y(h.y)-7)}});
   (o.series||[]).forEach(s=>{if(!s.x||!s.x.length)return;g.strokeStyle=s.color;g.lineWidth=s.width||2;g.setLineDash(s.dash||[]);g.beginPath();
-     for(let i=0;i<s.x.length;i++){const px=X(s.x[i]),py=Y(s.y[i]);i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();g.setLineDash([])});
+     const YY=s.ax===2?Y2:Y;for(let i=0;i<s.x.length;i++){const px=X(s.x[i]),py=YY(s.y[i]);i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();g.setLineDash([])});
   (o.marks||[]).forEach(m=>{g.fillStyle=m.color;g.beginPath();g.arc(X(m.x),Y(m.y),4,0,7);g.fill();if(m.label){g.textAlign="left";g.fillText(m.label,X(m.x)+6,Y(m.y)-8)}});
   (o.texts||[]).forEach(t=>{g.fillStyle=t.color||css("--muted");g.textAlign=t.align||"center";g.fillText(t.text,X(t.x),T+9)});
   g.restore();

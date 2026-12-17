@@ -15,7 +15,7 @@ function mkSim(main,c){const pl=c.plots||[],ev=c.ev||{};
    <div class="zscroll" style="overflow-x:auto;-webkit-overflow-scrolling:touch"><canvas id="zC" style="width:100%;min-width:540px;height:${c.ch||340}px;display:block;margin-top:6px"></canvas></div><div class="zhint">↔ плъзни схемата настрани</div>
    <div class="stats" id="zS" style="margin-top:8px"></div>
    <div class="note" id="zN" style="min-height:4.2em"></div>${c.note?`<div class="note" id="zD" style="min-height:3em"></div>`:""}
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">${pl.map((p,i)=>`<canvas class="plot" id="zP${i}" style="height:${p.h||210}px"></canvas>`).join("")}</div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">${pl.map((p,i)=>`<canvas class="plot" id="zP${i}" style="height:${p.h||210}px${p.wide?";grid-column:1/-1":""}"></canvas>`).join("")}</div>
    ${c.legend?`<div class="legend">${c.legend}</div>`:""}
    <div class="grid2 zsl" style="grid-template-columns:1fr 1fr"><div id="zc1"></div><div id="zc2"></div></div></div>
   ${c.after||""}<h3>Експерименти</h3><div id="ex"></div>`;

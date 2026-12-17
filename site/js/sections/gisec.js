@@ -90,7 +90,7 @@ init(p){let s={Vg:50,Ag:0.7,Pg:0,Fg:0,ceph:0,ach:p.vgs/100,sst:1,gas:20,his:1,fu
   const KEYS = ["ppi", "h2b", "atr", "gtum", "pm"];
   const full = p => { const o = Object.assign(M.params0(), EXTRA); KEYS.forEach(k => { if (p[k] != null) o[k] = p[k]; }); return o; };
   const EV = {
-    meal: { l: L("Хранене", "Meal"), f: (s, p) => { s.Vg += p.mealV; s.Pg += p.mealP; s.Fg += p.mealF; s.ceph = 1; } },
+    meal: { l: L("Хранене", "Meal"), f: (s, p) => { const q = full(p || {}); s.Vg += q.mealV; s.Pg += q.mealP; s.Fg += q.mealF; s.ceph = 1; } },   // p от mkSim носи само плъзгачите
     think: { l: L("Мисъл за храна", "Thinking of food"), f: s => { s.ceph = 1; } }
   };
 
@@ -107,8 +107,8 @@ init(p){let s={Vg:50,Ag:0.7,Pg:0,Fg:0,ceph:0,ach:p.vgs/100,sst:1,gas:20,his:1,fu
     g: L("G · гастрин", "G · gastrin"), ecl: L("ECL · хистамин", "ECL · histamine"), par: L("Париетална · HCl", "Parietal · HCl"),
     ceph: L("Цефална", "Cephalic"), gast: L("Стомашна", "Gastric"), int: L("Чревна", "Intestinal"),
     sec: L("S · секретин", "S · secretin"), cck: L("I · CCK", "I · CCK"), panc: L("Панкреас", "Pancreas"), enz: L("ензими", "enzymes"), hco: L("HCO₃⁻ сок", "HCO₃⁻ juice"),
-    brake: L("дуоденална спирачка", "duodenal brake"), min: L("време, min", "time, min"), ph: L("pH в стомаха · HCl ÷5, mmol/h", "gastric pH · HCl ÷5, mmol/h"),
-    hor: L("× гладно: гастрин ÷20 pmol/L, секретин, CCK", "× fasting: gastrin ÷20 pmol/L, secretin, CCK"), flow: L("дебелина на стрелката ∝ сигнала", "arrow width ∝ signal"), vol: L("обем", "volume")
+    brake: L("дуоденална спирачка", "duodenal brake"), min: L("време, min", "time, min"), ph: L("pH в стомаха", "gastric pH"), hcl: L("HCl, mmol/h", "HCl, mmol/h"),
+    hor: L("хормони, × гладно", "hormones, × fasting"), flow: L("дебелина на стрелката ∝ сигнала", "arrow width ∝ signal"), vol: L("обем", "volume")
   };
   function draw(g, p, R, t) {
     const P = S.p, s = S.s, d = M.derived(s, P), F = "Commissioner, sans-serif";
@@ -206,10 +206,11 @@ init(p){let s={Vg:50,Ag:0.7,Pg:0,Fg:0,ceph:0,ach:p.vgs/100,sst:1,gas:20,his:1,fu
     if (d.pH > 4) return T_(L("Храната буферира киселината: pH расте, соматостатинът спира и гастринът се освобождава.", "Food buffers the acid: pH rises, somatostatin stops and gastrin is released."));
     return T_(L("Гладно: ниското pH държи соматостатина включен и гастринът остава нисък.", "Fasting: the low pH keeps somatostatin on and gastrin stays low."));
   }
+  const INK = () => (typeof css === "function" ? css("--ink") : "#1d1d1f");   // pH е с цвета на текста: червеното остава за HCl
   const win = h => { const T = Math.max(60, Math.ceil((h.length ? h[h.length - 1][0] : 0) / 30) * 30); return [Math.max(0, T - 240), T]; };
   const plots = [
-    { f: (p, R, h) => { const w = win(h), x = h.map(a => a[0]); return { xmin: w[0], xmax: w[1], ymin: 0, ymax: 8, xlabel: T_(TX.min), ylabel: T_(TX.ph),
-        series: [{ x, y: h.map(a => a[1]), color: C.H, width: 2.4 }, { x, y: h.map(a => Math.min(8, a[2] / 5)), color: C.hco, width: 2, dash: [5, 3] }], hlines: [{ y: 3, color: C.sst, label: "3" }] }; } },
+    { f: (p, R, h) => { const w = win(h), x = h.map(a => a[0]); return { xmin: w[0], xmax: w[1], ymin: 0, ymax: 8, xlabel: T_(TX.min), ylabel: T_(TX.ph), y2: { min: 0, max: Math.max(40, Math.ceil(Math.max(0, ...h.map(a => a[2])) / 20) * 20), label: T_(TX.hcl), color: C.H },
+        series: [{ x, y: h.map(a => a[1]), color: INK(), width: 2.4 }, { x, y: h.map(a => a[2]), color: C.H, width: 2.2, dash: [5, 3], ax: 2 }], hlines: [{ y: 3, color: C.sst, label: "3" }] }; } },
     { f: (p, R, h) => { const w = win(h), x = h.map(a => a[0]); return { xmin: w[0], xmax: w[1], ymin: 0, ymax: Math.max(6, Math.ceil(Math.max(4, ...h.map(a => a[3] / 20), ...h.map(a => a[4]), ...h.map(a => a[5])) / 2) * 2), xlabel: T_(TX.min), ylabel: T_(TX.hor),
         series: [{ x, y: h.map(a => a[3] / 20), color: C.gas, width: 2.4 }, { x, y: h.map(a => a[4]), color: C.hco, width: 2 }, { x, y: h.map(a => a[5]), color: C.cck, width: 2, dash: [5, 3] }] }; } }
   ];
@@ -338,7 +339,7 @@ const gl=[
       step(s, p, dt) { if (!(dt > 0)) return; S.p = full(p); S.s = Object.assign(s, M.step(s, S.p, dt)); S.t += dt; },
       rec: (s, p, t) => { const d = M.derived(S.s, S.p); return [t, d.pH, d.HCl, S.s.gas, S.s.sec, S.s.cck]; },
       calc: () => null, stats: () => stats(), note: () => note(), draw,
-      legend: `<span><i style="background:${C.H}"></i>H⁺ / HCl</span><span><i style="background:${C.hco}"></i>HCO₃⁻</span><span><i style="background:${C.cl}"></i>Cl⁻</span><span><i style="background:${C.ach}"></i>ACh</span><span><i style="background:${C.gas}"></i>${T_(L("гастрин", "gastrin"))}</span><span><i style="background:${C.his}"></i>${T_(L("хистамин", "histamine"))}</span><span><i style="background:${C.cck}"></i>CCK</span><span><i style="background:${C.sst}"></i>${T_(L("соматостатин", "somatostatin"))}</span>`
+      legend: `<span><i style="background:${C.H}"></i>H⁺ / HCl</span><span><i style="background:${C.hco}"></i>${T_(L("HCO₃⁻ · секретин", "HCO₃⁻ · secretin"))}</span><span><i style="background:${C.cl}"></i>Cl⁻</span><span><i style="background:${C.ach}"></i>ACh</span><span><i style="background:${C.gas}"></i>${T_(L("гастрин", "gastrin"))}</span><span><i style="background:${C.his}"></i>${T_(L("хистамин", "histamine"))}</span><span><i style="background:${C.cck}"></i>CCK</span><span><i style="background:${C.sst}"></i>${T_(L("соматостатин", "somatostatin"))}</span>`
     };
     mkSim(main, cfg);
     const card = main.querySelector(".card");
