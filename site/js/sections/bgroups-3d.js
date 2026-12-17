@@ -1,10 +1,10 @@
 /* ===== bgroups: 3D — кръвни групи и хематологични показатели. САМО рендерира getState(); не смята физиология. =====
    Един 3D прозорец, плавен зуум „макро → микро → нано → макро“, всяко ниво в свой мащаб (както в energy-3d/hbcurve-3d):
-     тяло (1,75 m; MakeHuman CC0, m/patient.txt, седнала поза; слезка m/bd_spleen, черен дроб m/bd_liver) →
+     четирите групи (4 еритроцита A/B/AB/0 с антигени + IgM в плазмата; донорска клетка обикаля) →
      еритроцит (⌀ 7,8 µm; m/cell_rbc, _Bonehead14 CC BY 4.0) с гликокаликс и антигени A/B/H/D →
      антитела (IgG ≈10 nm; PDB igg.txt + процедурен IgM пентамер, 5 единици / 10 рамена) →
      аглутинация (агрегат ⌀ ≈50–100 µm; клетки + IgM мостове) → хемолиза (⌀ 7,8 µm; МАК пора PDB 6H04 mac_x,
-     свободен Hb, макрофаг, бъбрек) → показатели (панел по MCV/MCH/MCHC + хистограма) → обратно тялото (резултат).
+     свободен Hb, макрофаг, бъбрек) → показатели (панел по MCV/MCH/MCHC + хистограма) → плочка за определяне (анти-A, анти-B, анти-D, кръстосана проба).
    Мапване (spec.visual_map): p.dA/dB/dD → брой антигени A/B/D по гликокаликса; igm/igg → IgM пентамер и IgG анти-D;
      agg → плътност на решетката и брой IgM мостове; hemoPct/ivShare → разкъсани клетки, вътре-/извънсъдово;
      fHb → свободен Hb в плазмата и потъмняване на урината; bili → билирубинови частици; aki → светене на бъбрека;
@@ -34,23 +34,23 @@
     agH: 0x74c0fc, agA: 0x1c7ed6, agB: 0x9c36b5, agD: 0xe8590c,
     igm: 0x7950f2, igg: 0xe64980, bridge: 0x7950f2, aggr: 0xc8102e,
     mac: 0x868e96, fhb: 0xc8102e, macro: 0x9c36b5, bili: 0xe8590c, kidney: 0x4dabf7, urine: 0x7a1414,
-    hist: 0x1c7ed6, retic: 0x4dabf7, comp: 0x1c7ed6, inc: 0xc8102e, plasma: 0x6a2530
+    hist: 0x1c7ed6, retic: 0x4dabf7, comp: 0x1c7ed6, inc: 0xc8102e, plasma: 0x6a2530, tile: 0x5f6f82, serum: 0xd7827a, okW: 0xced4da, don: 0xf0603f
   };
   const hx = c => "#" + c.toString(16).padStart(6, "0");
 
   // ---------- текстове ----------
   const TX = {
-    title: L("Кръвни групи: от пробата до антигена и обратно", "Blood groups: from the sample to the antigen and back"),
-    intro: L("Зуум от тялото до еритроцитния антиген и антитялото и обратно. Истински структури: тяло MakeHuman (CC0); еритроцит „Red Blood Cells“ (_Bonehead14, CC BY 4.0); IgG и МАК пора на комплемента (PDB 6H04) от RCSB. IgM пентамерът и антигените A/B/H/D са процедурни. Молекулите не са в точен относителен мащаб.",
-      "A zoom from the body to a red-cell antigen and antibody and back. Real structures: MakeHuman body (CC0); red cell “Red Blood Cells” (_Bonehead14, CC BY 4.0); IgG and the complement MAC pore (PDB 6H04) from RCSB. The IgM pentamer and the A/B/H/D antigens are procedural. Molecules are not to exact relative scale."),
+    title: L("Кръвни групи: антигени, антитела и съвместимост", "Blood groups: antigens, antibodies and compatibility"),
+    intro: L("От четирите групи ABO през антигена и антитялото до плочката за определяне на група. Истински структури: еритроцит „Red Blood Cells“ (_Bonehead14, CC BY 4.0); IgG и МАК пора на комплемента (PDB 6H04) от RCSB. IgM пентамерът и антигените A/B/H/D са процедурни. Молекулите са уголемени спрямо клетката, за да се виждат.",
+      "From the four ABO groups through the antigen and antibody to the blood-typing tile. Real structures: red cell “Red Blood Cells” (_Bonehead14, CC BY 4.0); IgG and the complement MAC pore (PDB 6H04) from RCSB. The IgM pentamer and the A/B/H/D antigens are procedural. Molecules are enlarged relative to the cell so they can be seen."),
     introS: L("Опростен изглед: същите нива със схематични структури, без отражения от среда.", "Simplified view: the same levels with schematic structures, without environment reflections."),
     load: L("Зареждане на модела…", "Loading the model…")
   };
   // [t_bg, t_en, short_bg, short_en, badge_bg, badge_en, d_bg, d_en]
   const SD = [
-    ["Кръвна проба и кръвопреливане", "Blood sample and transfusion", "Тяло", "Body", "4 групи", "4 groups",
-      "Групите <b>ABO</b> и <b>Rh</b> решават коя кръв е безопасна: при <b>съвместима</b> трансфузия клетките на донора преживяват, при <b>несъвместима</b> антителата на реципиента ги разрушават. Пробата дава и ПКК.",
-      "The <b>ABO</b> and <b>Rh</b> groups decide which blood is safe: in a <b>compatible</b> transfusion the donor cells survive, in an <b>incompatible</b> one recipient antibodies destroy them. The sample also gives a CBC."],
+    ["Четирите групи: антиген и антитяло", "The four groups: antigen and antibody", "Групи", "Groups", "A B AB 0", "A B AB 0",
+      "Групата е <b>антигенът</b> върху еритроцита, а в плазмата има <b>антитела срещу липсващия антиген</b>: A → анти-B, B → анти-A, AB → без, 0 → и двете. Донорска клетка отива при реципиента: ако антителата му я разпознаят, се закачат за нея.",
+      "The group is the <b>antigen</b> on the red cell, and plasma holds <b>antibodies against the missing antigen</b>: A → anti-B, B → anti-A, AB → none, 0 → both. A donor cell goes to the recipient: if their antibodies recognise it, they bind to it."],
     ["Еритроцитът и неговите антигени", "The red cell and its antigens", "Антигени", "Antigens", "A B H D", "A B H D",
       "Върху мембраната стърчат захарни вериги с обща основа <b>антиген H</b>; гликозилтрансферази добавят захар и правят <b>A</b> или <b>B</b>. Група 0 няма ензима (само H). <b>D</b> (Rh) е отделен белтък.",
       "Sugar chains on the membrane share the base <b>antigen H</b>; glycosyltransferases add a sugar to make <b>A</b> or <b>B</b>. Group 0 lacks the enzyme (H only). <b>D</b> (Rh) is a separate protein."],
@@ -66,21 +66,23 @@
     ["Показатели: MCV, MCH, анемии", "Indices: MCV, MCH, anaemias", "ПКК", "CBC", "MCV 90", "MCV 90",
       "От Hb, Hct и RBC се смятат <b>MCV</b> (размер), <b>MCH/MCHC</b> (хемоглобин в клетката) и <b>RDW</b>. По MCV анемиите са <b>микроцитни</b> (желязо), <b>нормоцитни</b> или <b>макроцитни</b> (B12/фолат). Ретикулоцитите показват продукцията.",
       "From Hb, Hct and RBC we compute <b>MCV</b> (size), <b>MCH/MCHC</b> (haemoglobin per cell) and <b>RDW</b>. By MCV, anaemias are <b>microcytic</b> (iron), <b>normocytic</b> or <b>macrocytic</b> (B12/folate). Reticulocytes show production."],
-    ["Съвместимост и клиничен резултат", "Compatibility and clinical outcome", "Резултат", "Outcome", "0⁻ / AB", "0⁻ / AB",
-      "<b>0⁻</b> е универсален донор на еритроцити (без A, B, D); <b>AB</b>⁺ — универсален реципиент. За <b>плазма</b> е обратното: <b>AB</b> е универсален донор. Правилото: антигенът на донора не бива да среща антитялото на реципиента.",
-      "<b>0⁻</b> is the universal red-cell donor (no A, B, D); <b>AB</b>⁺ is the universal recipient. For <b>plasma</b> it is reversed: <b>AB</b> is the universal donor. Rule: a donor antigen must not meet a recipient antibody."]
+    ["Определяне на група и кръстосана проба", "Blood typing and cross-match", "Плочка", "Tile", "0⁻ / AB⁺", "0⁻ / AB⁺",
+      "Кръвта на реципиента се смесва с <b>анти-A</b>, <b>анти-B</b> и <b>анти-D</b>: където има антиген, клетките се слепват на зрънца. Четвъртата капка е <b>кръстосаната проба</b> (донорски клетки + плазма на реципиента). <b>0⁻</b> е универсален донор, <b>AB⁺</b> — универсален реципиент.",
+      "The recipient's blood is mixed with <b>anti-A</b>, <b>anti-B</b> and <b>anti-D</b>: where the antigen is present, cells clump into grains. The fourth drop is the <b>cross-match</b> (donor cells + recipient plasma). <b>0⁻</b> is the universal donor, <b>AB⁺</b> the universal recipient."]
   ];
   const STG = SD.map((a, k) => { L(a[0], a[1]); L(a[2], a[3]); L(a[4], a[5]); L(a[6], a[7]); const n = k + 1;
     EN["#. " + a[0]] = "#. " + a[1]; EN[n + ". " + a[0]] = n + ". " + a[1]; EN[n + ". " + a[2]] = n + ". " + a[3]; EN["<span>" + n + "</span>" + a[2]] = "<span>" + n + "</span>" + a[3];
     return { t: a[0], short: a[2], badge: a[4], d: a[6] }; });
-  const LVL = ["body", "rbc", "antibody", "lattice", "hemolysis", "indices", "body"];
-  const DEPTH = { body: 0, rbc: 2, antibody: 4, lattice: 2, hemolysis: 2, indices: 1 };
+  const LVL = ["groups", "rbc", "antibody", "lattice", "hemolysis", "indices", "tile"];
+  const DEPTH = { groups: 1, rbc: 2, antibody: 4, lattice: 2, hemolysis: 2, indices: 1, tile: 0 };
 
   // ---------- легенда по етап (3–7 реда; само цветовете в кадъра; "box" за белтък/антитяло) ----------
   const LR = {
-    tis: [hx(COL.body), L("тяло", "body"), "box"], tis2: [hx(COL.body), L("донор/реципиент", "donor/recipient"), "box"],
+    gA: [hx(COL.agA), L("A и анти-A", "A and anti-A")], gB: [hx(COL.agB), L("B и анти-B", "B and anti-B")],
+    wA: [hx(COL.agA), L("анти-A серум", "anti-A serum")], wB: [hx(COL.agB), L("анти-B серум", "anti-B serum")], wD: [hx(COL.agD), L("анти-D серум", "anti-D serum")],
+    okW: [hx(COL.okW), L("съвместимо", "compatible")], tile: [hx(COL.tile), L("стъклена плочка", "glass tile"), "box"], serum: [hx(COL.serum), L("избистрена плазма", "cleared plasma")],
     rbcred: [hx(COL.rbc), L("еритроцити", "red cells")], spleen: [hx(COL.spleen), L("слезка", "spleen"), "box"],
-    liver: [hx(COL.liver), L("черен дроб", "liver"), "box"], donor: [hx(COL.donor), L("донорска кръв", "donor blood")], chair: [hx(COL.chair), L("стол", "chair"), "box"],
+    liver: [hx(COL.liver), L("черен дроб", "liver"), "box"], donor: [hx(COL.don), L("донорски еритроцит", "donor red cell")],
     memb: [hx(COL.memb), L("мембрана", "membrane"), "box"], agH: [hx(COL.agH), L("антиген H", "antigen H")],
     agA: [hx(COL.agA), L("антиген A", "antigen A")], agB: [hx(COL.agB), L("антиген B", "antigen B")], agD: [hx(COL.agD), L("фактор D", "D factor")],
     igm: [hx(COL.igm), L("IgM пентамер", "IgM pentamer"), "box"], igg: [hx(COL.igg), L("IgG (анти-D)", "IgG (anti-D)"), "box"],
@@ -94,13 +96,13 @@
   };
   Object.keys(LR).forEach(k => { const [c, l, sh] = LR[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[l]) EN[i + l] = i + EN[l]; });
   const LEGS = [
-    ["tis", "rbcred", "spleen", "liver", "donor", "chair"],
+    ["rbcred", "donor", "agH", "gA", "gB"],
     ["memb", "agH", "agA", "agB", "agD"],
     ["igm", "igg", "agA", "agB", "agD"],
     ["rbcred", "bridge", "aggr"],
     ["memb", "mac", "fhb", "macro", "bili", "kidney"],
     ["normo", "hypo", "hist", "retic"],
-    ["tis2", "rbcred", "comp", "inc", "bili"]
+    ["rbcred", "serum", "wA", "wB", "wD", "okW", "inc"]
   ];
   const legRows = i => LEGS[i].map(k => LR[k]);
   const LB = {
@@ -110,7 +112,9 @@
     macro: L("макрофаг", "macrophage"), bili: L("билирубин", "bilirubin"), kidney: L("бъбрек", "kidney"),
     micro: L("микроцит", "microcyte"), normo: L("нормоцит", "normocyte"), macro2: L("макроцит", "macrocyte"), retic: L("ретикулоцит", "reticulocyte"), hist: L("хистограма", "histogram"),
     comp: L("съвместимо", "compatible"), inc: L("несъвместимо", "incompatible"),
-    ig: L("IgM пентамер", "IgM pentamer"), igg: L("IgG", "IgG")
+    ig: L("IgM пентамер", "IgM pentamer"), igg: L("IgG", "IgG"),
+    gr: [L("A: анти-B", "A: anti-B"), L("B: анти-A", "B: anti-A"), L("AB: без антитела", "AB: no antibodies"), L("0: анти-A, анти-B", "0: anti-A, anti-B")],
+    well: [L("анти-A", "anti-A"), L("анти-B", "anti-B"), L("анти-D", "anti-D"), L("кръстосана проба", "cross-match")]
   };
 
   // ---------- макет (докато/ако моделът липсва): сценарий „ABO A→0“ + prog→1 ----------
@@ -239,112 +243,116 @@
   }
 
   // =====================================================================================
-  // НИВО 1 и 7: ТЯЛО (1 ед. = 1 m × 3; седнала поза; слезка/черен дроб, сак → вена, епруветка)
+  // НИВО 1: ЧЕТИРИТЕ ГРУПИ ABO — еритроцит с антигени, антитела в плазмата; донорска клетка отива при реципиента
+  // (клетка ⌀ 7,8 µm; IgM ≈30 nm е силно уголемен, за да се вижда — виж бележката във въведението)
   // =====================================================================================
-  const BS = 3;
-  function buildBody(ctx, T, G) {
-    const g = lvl(ctx, G, "body"), R = new T.Group(); R.scale.setScalar(BS); R.position.set(0, -0.19 * BS, -0.18 * BS); g.add(R); ctx.bR = R;
-    ld(ctx, T, "m/patient.txt").then(geo => { if (geo) onBody(ctx, T, geo); }).catch(e => { if (!ctx.dead) console.warn("bgroups-3d: body", e && e.message); });
-    // слезка и черен дроб вътре в торса (BodyParts3D → процедурна тъкан)
-    const sm = tisM(T, COL.spleen, ctx.real, { roughness: 0.6, clearcoat: ctx.real ? 0.45 : 0, clearcoatRoughness: 0.32 }, { ms: 80, mot: 0.14 });
-    const lm = tisM(T, COL.liver, ctx.real, { roughness: 0.58, clearcoat: ctx.real ? 0.45 : 0, clearcoatRoughness: 0.32 }, { ms: 70, mot: 0.13 });
-    loadOrgan(ctx, T, "m/bd_liver.txt", lm, new T.Vector3(-0.085, 0.36, 0.085), 0.165, 0.7);
-    loadOrgan(ctx, T, "m/bd_spleen.txt", sm, new T.Vector3(0.1, 0.4, -0.01), 0.085, 0.72);
-    // сак с донорска кръв + системата към ръката (поток донорски еритроцити)
-    buildTransfusion(ctx, T, R);
-    // епруветка с ПКК проба
-    buildTube(ctx, T, R);
-    // табло съвместимост (само на етап 7)
-    buildOutcome(ctx, T, R);
-    ctx.bA = { donor: new T.Vector3(0.38, 0.74, 0.06), recip: new T.Vector3(-0.14, 0.5, 0.14), spleen: new T.Vector3(0.14, 0.42, -0.02), liver: new T.Vector3(-0.17, 0.37, 0.1), sample: new T.Vector3(0.54, 0.12, 0.33), comp: new T.Vector3(0.16, 0.82, 0.4) };
+  const grpIdx = (a, b) => (a && b ? 2 : a ? 0 : b ? 1 : 3);   // колони: A, B, AB, 0
+  const GAB = [[["B", -0.66, -2.0], ["B", 0.66, -2.0], ["B", 0, -3.15]], [["A", -0.66, -2.0], ["A", 0.66, -2.0], ["A", 0, -3.15]], [],
+    [["A", -0.66, -2.0], ["B", 0.66, -2.0], ["B", -0.66, -3.25], ["A", 0.66, -3.25]]];   // антитела под всяка колона: [срещу кой антиген, dx, dy]
+  function igmGeo(T) {   // IgM пентамер: 5 Y-единици около обща сърцевина, 10 рамена навън
+    const mono = igMonomer(T, 1.5, 4), parts = [];
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, m = mono.clone(); m.rotateZ(a); m.translate(Math.cos(a + Math.PI / 2), Math.sin(a + Math.PI / 2), 0); parts.push(m); }
+    parts.push(sph(T, 0.42, 0, 0, 0, 12)); mono.dispose();
+    const g = merge(T, parts); g.computeVertexNormals(); return g;
   }
-  function loadOrgan(ctx, T, url, mat, pos, size, ro) {
-    ld(ctx, T, url).then(geo => { if (!geo || ctx.dead) return; geo.computeBoundingBox(); const bb = geo.boundingBox, c = new T.Vector3(); bb.getCenter(c); const sz = new T.Vector3(); bb.getSize(sz);
-      const k = size / Math.max(1e-6, Math.max(sz.x, sz.y, sz.z)); geo.translate(-c.x, -c.y, -c.z); geo.scale(k, k, k); geo.computeVertexNormals();
-      const me = new T.Mesh(geo, mat); me.position.copy(pos); if (ro != null) me.renderOrder = ro; ctx.bR.add(me); }).catch(e => { if (!ctx.dead) console.warn("bgroups-3d:", url, e && e.message); });
+  function buildGroups(ctx, T, G) {
+    const g = lvl(ctx, G, "groups"), real = ctx.real, low = ctx.low, nw = narrow(), V = (x, y, z) => new T.Vector3(x, y, z), CS = 1.15;
+    const cols = ctx.gCols = nw ? [V(-1.9, 4.0, 0), V(1.9, 4.0, 0), V(-1.9, -2.4, 0), V(1.9, -2.4, 0)] : [V(-4.8, 1.3, 0), V(-1.6, 1.3, 0), V(1.6, 1.3, 0), V(4.8, 1.3, 0)];
+    const cg = rbcGeo(T, low ? 24 : 36), anchors = cellAnchors(T, cg, low ? 44 : 70, 51);
+    const gH = glycanGeo(T, "H"), gA = glycanGeo(T, "A");
+    const am = k => physMat(T, COL["ag" + k], { roughness: 0.5, emissive: lin(T, COL["ag" + k]), emissiveIntensity: 0.16 }, real), mats = { H: am("H"), A: am("A"), B: am("B") };
+    // клетка: H е основата върху всяка верига; A/B са допълнителна захар върху H (по-едра шапка в цвета на антигена)
+    const mkCell = (a, b, mat) => { const cgp = new T.Group(), me = new T.Mesh(cg, mat); me.renderOrder = 2; cgp.add(me);
+      const P = { H: pool(T, cgp, gH, mats.H, anchors.length, 2.2), A: pool(T, cgp, gA, mats.A, anchors.length, 2.2), B: pool(T, cgp, gA, mats.B, anchors.length, 2.2) }, q = new T.Quaternion();
+      anchors.forEach((an, idx) => { const m = idx % 10; q.setFromUnitVectors(_v.Y, an.n); _v[2].copy(an.p).addScaledVector(an.n, -0.02);
+        _v.s.set(0.4, 0.4, 0.4); _m[0].compose(_v[2], q, _v.s); P.H.m.setMatrixAt(P.H.k++, _m[0]);
+        const k = a && b ? (m < 3 ? "A" : m < 6 ? "B" : null) : a ? (m < 6 ? "A" : null) : b ? (m < 6 ? "B" : null) : null;
+        if (k) { _v.s.set(0.54, 0.54, 0.54); _m[0].compose(_v[2], q, _v.s); P[k].m.setMatrixAt(P[k].k++, _m[0]); } });
+      ["H", "A", "B"].forEach(k => { P[k].m.count = P[k].set = P[k].k; P[k].m.instanceMatrix.needsUpdate = true; P[k].k = 0; });
+      g.add(cgp); return { g: cgp, P }; };
+    const cm = cellMat(T, real, COL.rbc); cm.userData.uPallor.value = 0.1;
+    ctx.gTilt = new T.Quaternion().setFromEuler(new T.Euler(1.0, 0, 0.1));
+    ctx.gCells = [[1, 0], [0, 1], [1, 1], [0, 0]].map(([a, b], c) => { const o = mkCell(a, b, cm); o.g.position.copy(cols[c]); o.g.scale.setScalar(CS); return o; });
+    // донорска клетка (корал): носи антигените на донора; тръгва от неговата колона към плазмата на реципиента
+    const dm = cellMat(T, real, COL.don); dm.userData.uPallor.value = 0;
+    ctx.gDon = mkCell(1, 1, dm); ctx.gDon.g.visible = false;
+    // антитела в плазмата: анти-A в цвета на A, анти-B в цвета на B (IgM пентамери)
+    const ig = igmGeo(T), abm = k => physMat(T, COL["ag" + k], { roughness: 0.5, clearcoat: real ? 0.35 : 0, emissive: lin(T, COL["ag" + k]), emissiveIntensity: 0.12 }, real);
+    ctx.gAbP = { A: pool(T, g, ig, abm("A"), 6, 2.4), B: pool(T, g, ig, abm("B"), 6, 2.4) };
+    ctx.gAb = []; GAB.forEach((list, c) => list.forEach(([k, dx, dy], n) => ctx.gAb.push({ c, k, home: V(cols[c].x + dx, cols[c].y + dy, 0.25), ph: c * 1.7 + n * 2.3, pos: V(cols[c].x + dx, cols[c].y + dy, 0.25) })));
+    ctx.gA = { cols: cols.map(c => V(c.x, c.y + 1.5, 0)), res: V(0, 0, 0) }; ctx.gT = 0; ctx.gPh = 0;
   }
-  function skinMat(T, real, U) {
-    const m = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.56, clearcoat: LOW() ? 0 : 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true })
-      : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
-    return obc(m, "bgskin", sh => { Object.assign(sh.uniforms, U);
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uOp;uniform float uJaun;")
-        .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.95,fr);gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(1.15,0.86,0.66)+vec3(0.14,0.05,0.0),uJaun);}"); });
+  function updGroups(ctx, S, dt, t) {
+    const p = S.p, cols = ctx.gCols, dI = grpIdx(p.dA, p.dB), rI = grpIdx(p.rA, p.rB), q = _q[2];
+    ctx.gCells.forEach((o, c) => { q.setFromAxisAngle(_v.Y, t * 0.16 + c * 1.3); o.g.quaternion.copy(ctx.gTilt).multiply(q); o.g.position.y = cols[c].y + 0.07 * Math.sin(t * 0.7 + c * 1.9);
+      const on = c === dI || c === rI ? 1.15 : 1.04; o.g.scale.setScalar(o.g.scale.x + (on - o.g.scale.x) * Math.min(1, dt * 3)); });
+    // цикъл 8 s: поява при донора → път → среща с плазмата на реципиента → изчезване
+    const PER = 8, u = (ctx.gT = (ctx.gT + dt) % PER) / PER, D = ctx.gDon, hitA = p.dA && !p.rA ? 1 : 0, hitB = p.dB && !p.rB ? 1 : 0, hit = hitA || hitB;
+    const sc = sstep(0.0, 0.07, u) * (1 - sstep(0.93, 1.0, u)) * 0.92, mv = sstep(0.08, 0.4, u), bind = sstep(0.42, 0.58, u) * (1 - sstep(0.9, 0.97, u));
+    const a = _v[4].copy(cols[dI]), b = _v[5].copy(cols[rI]); a.z += 1.3; a.y -= 0.2; b.y -= 2.55; b.z += 0.55;
+    const tp = _v[6].lerpVectors(a, b, mv); tp.z += 0.9 * Math.sin(Math.PI * mv);
+    if (hit && bind > 0.3) { tp.x += 0.04 * Math.sin(t * 31); tp.y += 0.04 * Math.cos(t * 27); }   // аглутинираната клетка трепти
+    D.g.visible = sc > 0.01; D.g.position.copy(tp); D.g.scale.setScalar(Math.max(0.001, sc)); q.setFromAxisAngle(_v.Y, t * 0.5); D.g.quaternion.copy(ctx.gTilt).multiply(q);
+    D.P.A.m.count = p.dA ? D.P.A.set : 0; D.P.B.m.count = p.dB ? D.P.B.set : 0;
+    ctx.gA.res.set(tp.x, tp.y - 1.25, tp.z); ctx.gShow = u > 0.44 && u < 0.92; ctx.gComp = !hit;
+    // антитела: плуват под своята колона; тези на реципиента, които разпознават донорски антиген, се закачат за клетката
+    const PA = ctx.gAbP.A, PB = ctx.gAbP.B; PA.k = 0; PB.k = 0; let nb = 0;
+    ctx.gAb.forEach(o => { const mine = o.c === rI && ((o.k === "A" && hitA) || (o.k === "B" && hitB)), w = mine ? bind : 0;
+      _v[3].set(o.home.x + 0.12 * Math.sin(t * 0.6 + o.ph), o.home.y + 0.1 * Math.cos(t * 0.5 + o.ph * 1.4), o.home.z);
+      if (w > 0) { const an = nb++ * 2.2 + 0.4; _v[7].set(tp.x + Math.cos(an) * 1.18, tp.y + Math.sin(an) * 0.92, tp.z + 0.2); _v[3].lerp(_v[7], w); }
+      else if (o.c === rI && sc > 0.01) { const dx = _v[3].x - tp.x, dy = _v[3].y - tp.y, d = Math.hypot(dx, dy) || 1, need = 1.75 * sstep(0.25, 0.45, u) * (1 - sstep(0.9, 0.97, u)); if (d < need) { _v[3].x = tp.x + dx / d * need; _v[3].y = tp.y + dy / d * need; } }   // останалите се отместват
+      o.pos.lerp(_v[3], Math.min(1, dt * 5)); q.setFromAxisAngle(_v[8].set(0, 0, 1), t * 0.3 + o.ph); put(o.k === "A" ? PA : PB, o.pos, 0.25, q); });
+    endP(PA); endP(PB);
   }
-  function onBody(ctx, T, g) {
-    if (ctx.dead) return; const R = ctx.bR, real = ctx.real;
-    g.computeVertexNormals(); const P = g.attributes.position.array, n = P.length / 3;
-    const U = ctx.skinU = { uOp: { value: real ? 0.3 : 0.38 }, uJaun: { value: 0 } };
-    const pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; R.add(pre);
-    const sm = skinMat(T, real, U); sm.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(g, sm); skin.renderOrder = 3; R.add(skin);
-    // стол (моделът е седнал)
-    let yb = 9, yf = 9, zb = 9, zk = -9;
-    for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
-      if (y < yf) yf = y; if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y;
-      if (Math.abs(x) < 0.12 && y > 0.2 && y < 0.45 && z < zb) zb = z; if (Math.abs(x) < 0.25 && y > -0.05 && y < 0.25 && z > zk) zk = z; }
-    const z0 = zb - 0.02, z1 = Math.min(zk - 0.05, z0 + 0.48), wS = 0.48, tS = 0.045, yS = yb - 0.004;
-    const ex = { depth: tS, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 };
-    const cm = physMat(T, 0x3d4248, { roughness: 0.78 }, real), lmt = physMat(T, 0x9aa1a8, { roughness: 0.32, metalness: 0.85 }, real), ch = new T.Group();
-    const seat = new T.Mesh(new T.ExtrudeGeometry(rrShape(T, wS, z1 - z0, 0.05), ex), cm); seat.rotation.x = Math.PI / 2; seat.position.set(0, yS, (z0 + z1) / 2); ch.add(seat);
-    const bH = 0.42, back = new T.Mesh(new T.ExtrudeGeometry(rrShape(T, wS * 0.92, bH, 0.05), Object.assign({}, ex, { depth: 0.035 })), cm); back.position.set(0, yS + 0.06 + bH / 2, z0 - 0.07); back.rotation.x = -0.12; ch.add(back);
-    const lg = new T.CylinderGeometry(0.013, 0.011, 1, 12), hL = yS - tS - yf;
-    [[-1, z0 + 0.04], [1, z0 + 0.04], [-1, z1 - 0.04], [1, z1 - 0.04]].forEach(([sx, z]) => { const l = new T.Mesh(lg, lmt); l.scale.y = hL; l.position.set(sx * (wS / 2 - 0.04), yf + hL / 2, z); ch.add(l); });
-    [-1, 1].forEach(sx => { const p = new T.Mesh(lg, lmt); p.scale.y = 0.5; p.position.set(sx * (wS / 2 - 0.06), yS + 0.18, z0 - 0.055); ch.add(p); });
-    ch.traverse(o => { if (o.isMesh) o.renderOrder = 1; }); R.add(ch);
-    if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; }
-  }
-  function buildTransfusion(ctx, T, R) {
-    const real = ctx.real, V = (x, y, z) => new T.Vector3(x, y, z);
-    // сак (плосък пакет) с кръв
-    const bag = new T.Group(); bag.position.set(0.37, 0.76, 0.05); R.add(bag); ctx.bag = bag;
-    const bgm = physMat(T, 0x2a0d0f, { roughness: 0.35, transparent: true, opacity: 0.5, depthWrite: false, clearcoat: real ? 0.6 : 0 }, real);
-    const fluid = physMat(T, COL.donor, { roughness: 0.4, emissive: lin(T, 0x5a1410), emissiveIntensity: 0.2 }, real);
-    const shell = new T.Mesh(new T.SphereGeometry(1, 18, 16), bgm); shell.scale.set(0.072, 0.1, 0.024); shell.renderOrder = 2; bag.add(shell);
-    const fl = new T.Mesh(new T.SphereGeometry(1, 16, 14), fluid); fl.scale.set(0.064, 0.086, 0.018); fl.position.y = -0.008; fl.renderOrder = 1.5; bag.add(fl);
-    const hook = new T.Mesh(new T.TorusGeometry(0.016, 0.005, 8, 14), physMat(T, 0x9aa1a8, { metalness: 0.7, roughness: 0.3 }, real)); hook.position.y = 0.11; bag.add(hook);
-    // система (тръбичка) от сака към ръката (левия лакът/предмишница)
-    const tp = [V(0.37, 0.65, 0.05), V(0.33, 0.52, 0.12), V(0.28, 0.38, 0.2), V(0.24, 0.26, 0.28), V(0.215, 0.2, 0.33)];
-    const tubeG = new T.TubeGeometry(new T.CatmullRomCurve3(tp, false, "centripetal"), 48, 0.007, 8, false);
-    const tubeM = physMat(T, 0xced4da, { roughness: 0.3, transparent: true, opacity: 0.4, depthWrite: false, clearcoat: real ? 0.5 : 0 }, real);
-    const tube = new T.Mesh(tubeG, tubeM); tube.renderOrder = 1.5; R.add(tube);
-    // поток донорски еритроцити по системата + малко навътре в ръката
-    ctx.bp = { donor: pool(T, R, rbcGeo(T, 12), physMat(T, COL.donor, { roughness: 0.46, clearcoat: real ? 0.4 : 0 }, real), ctx.low ? 36 : 70, 1) };
-    const vein = [V(0.215, 0.2, 0.33), V(0.19, 0.19, 0.3), V(0.14, 0.2, 0.26), V(0.08, 0.26, 0.2)];
-    ctx.bS = { donor: stream(ctx.bp.donor, [mkPath(T, tp.concat(vein.slice(1)), 90)], ctx.low ? 28 : 54, { size: 0.0115, jit: 0.0025, seed: 3, fade: 0.05 }) };
-  }
-  function buildTube(ctx, T, R) {
-    const real = ctx.real, tg = new T.Group(); tg.position.set(0.52, 0.03, 0.33); R.add(tg); ctx.tube = tg;
-    const glass = physMat(T, 0xe9ecef, { roughness: 0.15, transparent: true, opacity: 0.28, depthWrite: false, clearcoat: real ? 0.8 : 0 }, real);
-    const body = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.14, 20, 1, true), glass); body.renderOrder = 2; tg.add(body);
-    const bottom = new T.Mesh(new T.SphereGeometry(0.02, 18, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), glass); bottom.position.y = -0.07; bottom.renderOrder = 2; tg.add(bottom);
-    const blood = physMat(T, 0x8a1a20, { roughness: 0.4, emissive: lin(T, 0x3a0a0c), emissiveIntensity: 0.25 }, real);
-    const col = new T.Mesh(new T.CylinderGeometry(0.0185, 0.0185, 0.09, 18), blood); col.position.y = -0.028; col.renderOrder = 1.5; tg.add(col);
-    const colB = new T.Mesh(new T.SphereGeometry(0.0185, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), blood); colB.position.y = -0.0725; colB.renderOrder = 1.5; tg.add(colB);
-    const cap = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.018, 20), physMat(T, COL.inc, { roughness: 0.5 }, real)); cap.position.y = 0.072; tg.add(cap);
-  }
-  function buildOutcome(ctx, T, R) {
-    const real = ctx.real, g = new T.Group(); g.position.set(0.16, 0.66, 0.36); g.visible = false; R.add(g); ctx.outG = g;
-    // пръстен-знак: син (съвместимо) / червен (несъвместимо)
-    ctx.compU = { value: 0 }; // 0 = несъвместимо (червено), 1 = съвместимо (синьо)
-    const ringG = new T.TorusGeometry(0.11, 0.018, 14, 44), ringM = physMat(T, 0xffffff, { roughness: 0.4, emissive: new T.Color(0), emissiveIntensity: 0.6 }, real);
-    ringM.userData.u = ctx.compU;
-    obc(ringM, "bgring", sh => { sh.uniforms.uC = ctx.compU;
+
+  // =====================================================================================
+  // НИВО 7: ПЛОЧКА ЗА ОПРЕДЕЛЯНЕ НА ГРУПА — кръвта на реципиента с анти-A, анти-B, анти-D + кръстосана проба
+  // (ямка ⌀ ≈2 cm; еритроцитите са уголемени, за да се виждат зрънцата на аглутинацията)
+  // =====================================================================================
+  function buildTile(ctx, T, G) {
+    const g = lvl(ctx, G, "tile"), real = ctx.real, low = ctx.low, nw = narrow(), R = RNG(977), V = (x, y, z) => new T.Vector3(x, y, z), RW = 1.12;
+    const tg = new T.Group(); g.add(tg); ctx.tileG = tg;
+    const W = ctx.tW = nw ? [V(-1.6, 0, -1.6), V(1.6, 0, -1.6), V(-1.6, 0, 1.6), V(1.6, 0, 1.6)] : [V(-4.5, 0, 0), V(-1.5, 0, 0), V(1.5, 0, 0), V(4.5, 0, 0)];
+    // стъклена плочка
+    const slab = new T.Mesh(new T.ExtrudeGeometry(rrShape(T, nw ? 6.8 : 12.6, nw ? 6.8 : 3.7, 0.4), { depth: 0.16, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3, curveSegments: 8 }),
+      physMat(T, COL.tile, { roughness: 0.12, transparent: true, opacity: 0.4, depthWrite: false, clearcoat: real ? 1 : 0, clearcoatRoughness: 0.08 }, real));
+    slab.rotation.x = -Math.PI / 2; slab.position.y = -0.25; slab.renderOrder = 1; tg.add(slab);
+    // пръстени на ямките: цветът на серума (анти-A, анти-B, анти-D); четвъртата (кръстосана проба) показва резултата
+    ctx.compU = { value: 1 };
+    const ringG = new T.TorusGeometry(RW + 0.03, 0.05, 10, low ? 36 : 56); ringG.rotateX(Math.PI / 2);
+    const rm = hex => physMat(T, hex, { roughness: 0.4, emissive: lin(T, hex), emissiveIntensity: 0.25 }, real);
+    const xm = obc(physMat(T, 0xffffff, { roughness: 0.4 }, real), "bgring", sh => { sh.uniforms.uC = ctx.compU;
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uC;")
-        .replace("#include <color_fragment>", "#include <color_fragment>\n{vec3 cc=mix(vec3(0.76,0.06,0.18),vec3(0.11,0.49,0.84),uC);diffuseColor.rgb=cc;}")
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=mix(vec3(0.76,0.06,0.18),vec3(0.11,0.49,0.84),uC)*0.5;"); });
-    const ring = new T.Mesh(ringG, ringM); ring.renderOrder = 4; g.add(ring); ctx.outRing = ring;
-    // стрелка донор→реципиент
-    const am = physMat(T, COL.donor, { roughness: 0.5, emissive: lin(T, COL.donor), emissiveIntensity: 0.15 }, real);
-    const arr = new T.Group(); const sh2 = new T.Mesh(new T.CylinderGeometry(0.007, 0.007, 0.13, 12), am), hd = new T.Mesh(new T.ConeGeometry(0.02, 0.045, 16), am);
-    sh2.rotation.z = Math.PI / 2; sh2.position.x = 0.065; hd.rotation.z = Math.PI / 2; hd.position.x = -0.01; arr.add(sh2, hd); arr.position.set(0.14, 0.02, 0); arr.renderOrder = 4; g.add(arr);
+        .replace("#include <color_fragment>", "#include <color_fragment>\n{diffuseColor.rgb=mix(vec3(0.56,0.0,0.03),vec3(0.62,0.66,0.7),uC);}")
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=mix(vec3(0.56,0.0,0.03),vec3(0.62,0.66,0.7),uC)*0.3;"); });
+    [rm(COL.agA), rm(COL.agB), rm(COL.agD), xm].forEach((m, w) => { const r = new T.Mesh(ringG, m); r.position.copy(W[w]); r.position.y = -0.02; r.renderOrder = 1.4; tg.add(r); });
+    // капка: плазма/серум; хомогенно червена без реакция, избистря се при аглутинация
+    const dg = new T.SphereGeometry(RW * 0.985, low ? 24 : 40, 10, 0, Math.PI * 2, 0, Math.PI / 2); dg.scale(1, 0.085, 1);
+    ctx.tDrop = W.map(w => { const m = physMat(T, 0x8f1a1e, { roughness: 0.12, transparent: true, opacity: 0.8, depthWrite: false, clearcoat: real ? 1 : 0, clearcoatRoughness: 0.06 }, real), d = new T.Mesh(dg, m); d.position.copy(w); d.position.y = -0.03; d.renderOrder = 1.6; tg.add(d); return m; });
+    ctx.tC0 = new T.Color(0x8f1a1e).convertSRGBToLinear(); ctx.tC1 = new T.Color(COL.serum).convertSRGBToLinear();
+    // еритроцити: равномерна суспензия ↔ зрънца (клъстери)
+    const N = ctx.tN = low ? 64 : 112, K = 7, cgeo = rbcGeo(T, low ? 8 : 10); ctx.tSc = low ? 0.105 : 0.082;
+    ctx.tPool = pool(T, tg, cgeo, physMat(T, COL.rbc, { roughness: 0.5, clearcoat: real ? 0.3 : 0 }, real), 4 * N, 2);
+    ctx.tU = []; ctx.tCl = []; ctx.tQ = []; ctx.tPh = [];
+    for (let w = 0; w < 4; w++) { const cen = []; for (let k = 0; k < K; k++) { const rr = k ? 0.62 * RW : 0, an = k * 2 * Math.PI / (K - 1) + w * 0.7; cen.push([Math.cos(an) * rr, Math.sin(an) * rr]); }
+      for (let n = 0; n < N; n++) { const rr = 0.9 * RW * Math.sqrt((n + 0.5) / N), an = n * 2.39996 + w;
+        ctx.tU.push(V(W[w].x + Math.cos(an) * rr, 0.03 + 0.02 * R(), W[w].z + Math.sin(an) * rr));
+        const c = cen[n % K], cr = 0.2 * Math.sqrt(R()), ca = R() * 6.283;
+        ctx.tCl.push(V(W[w].x + c[0] + Math.cos(ca) * cr, 0.04 + 0.16 * R(), W[w].z + c[1] + Math.sin(ca) * cr));
+        ctx.tQ.push(new T.Quaternion().setFromEuler(new T.Euler((R() - 0.5) * 0.9, R() * 6.283, (R() - 0.5) * 0.9))); ctx.tPh.push(R() * 6.283); } }
+    ctx.tA = [0, 0, 0, 0];
+    ctx.tL = { w: W.map(w => V(w.x, 0.3, w.z - RW - 0.3)), res: V(W[3].x, 0.3, W[3].z + RW + 0.45) };
   }
-  function updBody(ctx, S, dt, t, i) {
-    const B = ctx.bS; if (B) { const flow = clamp(S.p.Vtx / 300, 0, 1.4) * (S.comp ? 1 : 0.9);
-      runS(B.donor, (ctx.low ? 24 : 48) * (0.3 + flow), 0.11, dt, t); endP(ctx.bp.donor); }
-    // етап 7: табло + жълтеница + потъмняване
-    if (ctx.outG) ctx.outG.visible = i === 6;
-    if (i === 6) { if (ctx.compU) ctx.compU.value += (clamp(S.comp, 0, 1) - ctx.compU.value) * Math.min(1, dt * 4);
-      if (ctx.outRing) ctx.outRing.rotation.z = t * 0.5; }
-    if (ctx.skinU) ctx.skinU.uJaun.value = i === 6 ? clamp((S.bili - 1.5) / 4, 0, 0.8) : 0;
+  function updTile(ctx, S, dt, t) {
+    const p = S.p, N = ctx.tN, P = ctx.tPool, tgt = [p.rA ? 1 : 0, p.rB ? 1 : 0, p.rD ? 1 : 0, S.comp ? 0 : clamp(S.agg * 1.3, 0, 1)]; P.k = 0;
+    ctx.tileG.rotation.z = 0.03 * Math.sin(t * 0.8); ctx.tileG.rotation.x = 0.02 * Math.sin(t * 0.63 + 1);   // плочката се поклаща, както при четене
+    for (let w = 0; w < 4; w++) { const a = (ctx.tA[w] += (tgt[w] - ctx.tA[w]) * Math.min(1, dt * 1.3)), e = sstep(0, 1, a), m = ctx.tDrop[w];
+      m.opacity = 0.82 - 0.5 * e; m.color.copy(ctx.tC0).lerp(ctx.tC1, e);
+      for (let n = 0; n < N; n++) { const k = w * N + n, ph = ctx.tPh[k], jg = 0.03 * (1 - 0.6 * e);
+        _v[3].lerpVectors(ctx.tU[k], ctx.tCl[k], e); _v[3].x += jg * Math.sin(t * 1.7 + ph); _v[3].z += jg * Math.cos(t * 1.3 + ph * 1.7);
+        put(P, _v[3], ctx.tSc, ctx.tQ[k]); } }
+    endP(P);
+    if (ctx.compU) ctx.compU.value += (clamp(S.comp, 0, 1) - ctx.compU.value) * Math.min(1, dt * 4);
   }
 
   // =====================================================================================
@@ -610,10 +618,10 @@
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
   const FOC = [
-    [0, 0.12, 0.05, 8.6, -0.4, 1.4], [0, 0.1, 0, 10.4, 0.34, 1.26], [0.4, 0.1, 0, 9.4, 0.2, 1.42],
-    [0, 0.2, 0, 9.6, 0.45, 1.3], [0.2, 0, 0, 10.6, 0.3, 1.34], [0, 0.6, 0, 8.4, 0.0, 1.5], [0, 0.12, 0.05, 8.6, 0.45, 1.4]
+    [0, 0.1, 0, 12.8, 0.0, 1.5], [0, 0.1, 0, 10.4, 0.34, 1.26], [0.4, 0.1, 0, 9.4, 0.2, 1.42],
+    [0, 0.2, 0, 9.6, 0.45, 1.3], [0.2, 0, 0, 10.6, 0.3, 1.34], [0, 0.6, 0, 8.4, 0.0, 1.5], [0, 0, 0.2, 13.4, 0.0, 0.78]
   ];
-  const PH = [0.82, 0.95, 0.95, 0.95, 0.92, 0.95, 0.82];
+  const PH = [1, 0.95, 0.95, 0.95, 0.92, 0.95, 1], FOCN = { 0: [0, -0.5, 0, 17.6, 0.0, 1.5], 6: [0, 0, 0.3, 17, 0.0, 0.62] };   // телефон: решетка 2×2
   const narrow = () => typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches;
 
   // ---------- изграждане ----------
@@ -623,10 +631,11 @@
     if (ctx.real && typeof MK !== "undefined" && MK.env) { try { G.scene.environment = MK.env(T, G.ren); } catch (e) { /* без среда */ } }
     G.ren.toneMappingExposure = ctx.real ? 1.0 : 1.1;
     const wrapEl = G.cv.parentElement, msg = document.createElement("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1"; msg.textContent = TT(TX.load); wrapEl.appendChild(msg); ctx.msg = msg;
-    buildBody(ctx, T, G); buildRbc(ctx, T, G); buildAntibody(ctx, T, G); buildLattice(ctx, T, G); buildHemolysis(ctx, T, G); buildIndices(ctx, T, G);
+    buildGroups(ctx, T, G); buildTile(ctx, T, G); buildRbc(ctx, T, G); buildAntibody(ctx, T, G); buildLattice(ctx, T, G); buildHemolysis(ctx, T, G); buildIndices(ctx, T, G);
     ctx.labP = []; for (let k = 0; k < 6; k++) ctx.labP.push(["", new T.Vector3()]); ctx.labOut = [];
     ctx.V = MOCK();
     Object.keys(ctx.LV).forEach(k => { ctx.LV[k].g.visible = false; });
+    if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; }
   }
   function readState(ctx) {
     let s = null; try { s = ctx.H.get ? ctx.H.get() : null; } catch (e) { s = null; }
@@ -649,17 +658,17 @@
     if (ctx.zt < 1) { ctx.zt = Math.min(1, ctx.zt + dt / 1.25); const e = 1 - Math.pow(1 - ctx.zt, 3), kz = ctx.z0 + (1 - ctx.z0) * e; lv.g.scale.setScalar(lv.base * kz); lv.g.position.copy(ctx.zF).multiplyScalar(1 - kz); }
     else { lv.g.scale.setScalar(lv.base); lv.g.position.set(0, 0, 0); }
     const L0 = LVL[i];
-    if (L0 === "body") updBody(ctx, S, dt, t, i);
+    if (L0 === "groups") updGroups(ctx, S, dt, t);
+    else if (L0 === "tile") updTile(ctx, S, dt, t);
     else if (L0 === "rbc") updRbc(ctx, S, dt, t);
     else if (L0 === "antibody") updAntibody(ctx, S, dt, t);
     else if (L0 === "lattice") updLattice(ctx, S, dt, t);
     else if (L0 === "hemolysis") updHemolysis(ctx, S, dt, t);
     else if (L0 === "indices") updIndices(ctx, S, dt, t);
     // етикети (≤5, телефон ≤4; само когато зуумът е завършил)
-    ctx.labOut.length = 0; ctx.nl = 0; ctx.labMax = narrow() ? 4 : 5; if (ctx.zt < 0.92) return; lv.g.updateMatrixWorld(true);
-    const A = ctx.bA, g = ctx.bR;
-    if (i === 0 && A) { label(ctx, TT(LB.donor), g, A.donor); label(ctx, TT(LB.recip), g, A.recip); label(ctx, TT(LB.spleen), g, A.spleen); label(ctx, TT(LB.liver), g, A.liver); label(ctx, TT(LB.sample), g, A.sample); }
-    else if (i === 6 && A) { label(ctx, TT(LB.donor), g, A.donor); label(ctx, TT(LB.recip), g, A.recip); label(ctx, TT(S.comp ? LB.comp : LB.inc), g, A.comp); }
+    ctx.labOut.length = 0; ctx.nl = 0; ctx.labMax = narrow() && i !== 0 && i !== 6 ? 4 : 5; if (ctx.zt < 0.92) return; lv.g.updateMatrixWorld(true);
+    if (i === 0 && ctx.gA) { const gg = lv.g, r = ctx.gA; for (let c = 0; c < 4; c++) label(ctx, TT(LB.gr[c]), gg, r.cols[c]); if (ctx.gShow) label(ctx, TT(ctx.gComp ? LB.comp : LB.inc), gg, r.res); }
+    else if (i === 6 && ctx.tL) { const gg = ctx.tileG, r = ctx.tL; for (let w = 0; w < 4; w++) label(ctx, TT(LB.well[w]), gg, r.w[w]); label(ctx, TT(S.comp ? LB.comp : LB.inc), gg, r.res); }
     else if (i === 1 && ctx.rA) { const gg = lv.g, r = ctx.rA; label(ctx, TT(LB.memb), gg, r.memb); label(ctx, "H", gg, r.H); if (S.p.dA) label(ctx, "A", gg, r.A); if (S.p.dB) label(ctx, "B", gg, r.B); if (S.p.dD) label(ctx, "D", gg, r.D); }
     else if (i === 2 && ctx.abA) { const gg = lv.g, r = ctx.abA; label(ctx, TT(LB.ig), gg, r.igm); label(ctx, TT(LB.igg), gg, r.igg); label(ctx, TT(LB.antiA), gg, r.A); label(ctx, TT(LB.antiD), gg, r.D); }
     else if (i === 3 && ctx.lA) { const gg = lv.g, r = ctx.lA; label(ctx, TT(LB.rbcs), gg, r.rbc); if (S.agg > 0.12) { label(ctx, TT(LB.bridge), gg, r.bridge); label(ctx, TT(LB.aggr), gg, r.aggr); } }
@@ -683,7 +692,7 @@
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 7,
       cam: { r: FOC[0][3], th: FOC[0][4], phi: FOC[0][5], target: [FOC[0][0], FOC[0][1], FOC[0][2]], min: 1.5, max: 48, fov: 38 },
-      foc: FOC.map((f, k) => (nw ? [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]] : f)),
+      foc: FOC.map((f, k) => (nw ? FOCN[k] || [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]] : f)),
       legend: legRows(0), stages: STG,
       build(G, T, ctx) { ctx.G = G; build(G, T, ctx, H); },
       update(ctx, i, u, dt) { if (!ctx.dead && !H.dead) update(ctx, i, u, dt); },
