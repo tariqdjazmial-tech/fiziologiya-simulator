@@ -609,8 +609,9 @@ vec3 capCol(vec3 P,inout float rf,inout vec3 em){vec3 c=uNc*(.85+.3*kn3(P*2.2));
     const T = ctx.T, g = new T.Group(), low = ctx.low, R = RNG(type === "pct" ? 31 : type === "tal" ? 32 : 33), V = (x, y, z) => new T.Vector3(x, y, z), K = CT[type];
     const H = K.H, W = K.W, NC = 4, D = W, X0 = -NC * W / 2, cx = i => X0 + (i + 0.5) * W, s = EK / 1000;
     g.add(new T.HemisphereLight(0xffffff, lin(T, "#a08a95"), 0.32)); { const d = new T.DirectionalLight(0xffffff, 0.85); d.position.set(-4, 8, 6); g.add(d); } { const d2 = new T.DirectionalLight(lin(T, "#ffe3ea"), 0.35); d2.position.set(4, -3, -6); g.add(d2); }
-    lightBack(ctx, g, type === "cd" ? "#d9cfd8" : "#dccbd0", type === "cd" ? "#c3b6c4" : "#c7b0b8", "#a99099", 700, 4);
-    const fog = new T.Fog(new T.Color(type === "cd" ? "#cdc2cc" : "#cdb9bf"), 90, 360);
+    // тъмен графитен фон (както в другите теми): на светлия фон водата, микровилите и йоните не се четяха
+    lightBack(ctx, g, "#2b262b", "#1d1a1e", "#3a3238", 700, 4);
+    const fog = new T.Fog(new T.Color("#211d21"), 90, 360);
     const clip = [new T.Plane(V(0, 0, -1), 0)];
     // ---- клетки: два реда (предният е срязан в z = 0 → вътрешността в капачката) ----
     const cU = { uPn: { value: V(0, 0, 1) }, uPd: { value: 0 }, uH: { value: H }, uMi: { value: K.mi }, uMz: { value: K.mz }, uVes: { value: K.ves }, uCy: { value: lin(T, K.col) }, uCm: { value: lin(T, C.mito) } };
@@ -671,26 +672,35 @@ vec3 capCol(vec3 P,inout float rf,inout vec3 em){vec3 c=uNc*(.85+.3*kn3(P*2.2));
     const flows = [];
     const many = (n, f) => { const a = []; for (let k = 0; k < n; k++) a.push(f(k)); return a; };
     if (type === "pct") {
-      flows.push({ k: "na", f: mkFlow("na", C.na, 0.55, 40, many(12, k => pthIn(fam.sglt.pos[k % 4], fam.nka.pos[k % 4]))), v: S => 26 * num(S.naP, 65) / 65, sp: 0.07 });
-      flows.push({ k: "k", f: mkFlow("k", C.k, 0.5, 20, many(8, k => { const b = fam.nka.pos[k % 4]; return [isti(b.x), into(b, -1.2), into(b, 0), into(b, 1.3), cyt(b.x + 1, 0.35), cyt(b.x + 2, 0.5)]; })), v: S => 17 * num(S.naP, 65) / 65, sp: 0.08 });
-      flows.push({ k: "glc", f: mkFlow("glc", C.glc, 0.55, 18, many(8, k => pthIn(fam.sglt.pos[k % 4], fam.glut.pos[k % 4]))), v: S => 12 * num(S.fPct, 125) / 125, sp: 0.06 });
-      flows.push({ k: "h2o", f: mkFlow("h2o", C.h2o, 0.6, 50, many(16, k => k % 4 === 3 ? pthPara(tj(k % 3)) : pthIn(fam.aqA.pos[k % 4], fam.aqB.pos[k % 4]))), v: S => 36 * clamp((num(S.fPct, 125) - num(S.fPctOut, 44)) / 81, 0, 1.5), sp: 0.09 });
+      flows.push({ k: "na", f: mkFlow("na", C.na, 0.85, 40, many(12, k => pthIn(fam.sglt.pos[k % 4], fam.nka.pos[k % 4]))), v: S => 26 * num(S.naP, 65) / 65, sp: 0.07 });
+      flows.push({ k: "k", f: mkFlow("k", C.k, 0.78, 20, many(8, k => { const b = fam.nka.pos[k % 4]; return [isti(b.x), into(b, -1.2), into(b, 0), into(b, 1.3), cyt(b.x + 1, 0.35), cyt(b.x + 2, 0.5)]; })), v: S => 17 * num(S.naP, 65) / 65, sp: 0.08 });
+      flows.push({ k: "glc", f: mkFlow("glc", C.glc, 0.8, 18, many(8, k => pthIn(fam.sglt.pos[k % 4], fam.glut.pos[k % 4]))), v: S => 12 * num(S.fPct, 125) / 125, sp: 0.06 });
+      flows.push({ k: "h2o", f: mkFlow("h2o", C.h2o, 0.78, 50, many(16, k => k % 4 === 3 ? pthPara(tj(k % 3)) : pthIn(fam.aqA.pos[k % 4], fam.aqB.pos[k % 4]))), v: S => 36 * clamp((num(S.fPct, 125) - num(S.fPctOut, 44)) / 81, 0, 1.5), sp: 0.09 });
       lab.a = fam.sglt.pos[1]; lab.b = fam.nka.pos[2]; lab.c = fam.glut.pos[3]; lab.bb = V(cx(0) + 1, H + K.mv + 0.3, -0.4);
     } else if (type === "tal") {
-      flows.push({ k: "na", f: mkFlow("na", C.na, 0.55, 24, many(8, k => pthIn(fam.nkcc.pos[k % 4], fam.nka.pos[k % 4]))), v: S => 18 * num(S.nkcc2, 1), sp: 0.07 });
-      flows.push({ k: "k", f: mkFlow("k", C.k, 0.5, 18, many(8, k => { const a = fam.nkcc.pos[k % 4], b = fam.kir.pos[k % 4]; return [lum(a.x), into(a, 2.2), into(a, 0.3), into(a, -1.2), cyt((a.x + b.x) / 2, 0.72), into(b, -1.2), into(b, 0), into(b, 1.5), lum(b.x)]; })), v: S => 12 * num(S.nkcc2, 1), sp: 0.07 });
-      flows.push({ k: "cl", f: mkFlow("cl", C.cl, 0.5, 36, many(8, k => pthIn(fam.nkcc.pos[k % 4], fam.clc.pos[k % 4]))), v: S => 30 * num(S.nkcc2, 1), sp: 0.07 });
-      flows.push({ k: "ca", f: mkFlow("ca", C.ca, 0.55, 8, many(3, k => pthPara(tj(k)))), v: S => 6 * num(S.nkcc2, 1), sp: 0.06 });
-      flows.push({ k: "mg", f: mkFlow("ca", C.mg, 0.55, 8, many(3, k => pthPara(tj(k) + 0.02))), v: S => 6 * num(S.nkcc2, 1), sp: 0.055 });
+      flows.push({ k: "na", f: mkFlow("na", C.na, 0.85, 24, many(8, k => pthIn(fam.nkcc.pos[k % 4], fam.nka.pos[k % 4]))), v: S => 18 * num(S.nkcc2, 1), sp: 0.07 });
+      flows.push({ k: "k", f: mkFlow("k", C.k, 0.78, 18, many(8, k => { const a = fam.nkcc.pos[k % 4], b = fam.kir.pos[k % 4]; return [lum(a.x), into(a, 2.2), into(a, 0.3), into(a, -1.2), cyt((a.x + b.x) / 2, 0.72), into(b, -1.2), into(b, 0), into(b, 1.5), lum(b.x)]; })), v: S => 12 * num(S.nkcc2, 1), sp: 0.07 });
+      flows.push({ k: "cl", f: mkFlow("cl", C.cl, 0.78, 36, many(8, k => pthIn(fam.nkcc.pos[k % 4], fam.clc.pos[k % 4]))), v: S => 30 * num(S.nkcc2, 1), sp: 0.07 });
+      flows.push({ k: "ca", f: mkFlow("ca", C.ca, 0.8, 8, many(3, k => pthPara(tj(k)))), v: S => 6 * num(S.nkcc2, 1), sp: 0.06 });
+      flows.push({ k: "mg", f: mkFlow("ca", C.mg, 0.8, 8, many(3, k => pthPara(tj(k) + 0.02))), v: S => 6 * num(S.nkcc2, 1), sp: 0.055 });
       lab.a = fam.nkcc.pos[1]; lab.b = fam.kir.pos[2]; lab.c = fam.nka.pos[0]; lab.tj = V(tj(1), H - 0.4, -0.4);
     } else {
-      flows.push({ k: "h2o", f: mkFlow("h2o", C.h2o, 0.6, 50, many(12, k => pthIn(fam.kir.pos[k % 4].clone().setX(fam.kir.pos[k % 4].x - 2.4), fam.aqB.pos[k % 4]))), v: S => 40 * num(S.aqp2, 0.42) * clamp(0.3 + (num(S.Mp, 1166) - 300) / 1100, 0.3, 1.2), sp: 0.09 });
-      flows.push({ k: "na", f: mkFlow("na", C.na, 0.55, 16, many(8, k => pthIn(fam.enac.pos[k % 4], fam.nka.pos[k % 4]))), v: S => 10 * clamp(num(S.enac, 1), 0, 2), sp: 0.06 });
-      flows.push({ k: "k", f: mkFlow("k", C.k, 0.5, 14, many(8, k => { const a = fam.nka.pos[k % 4], b = fam.kir.pos[k % 4]; return [isti(a.x), into(a, -1.2), into(a, 0), into(a, 1.3), cyt((a.x + b.x) / 2, 0.5), cyt(b.x, 0.85), into(b, -1.2), into(b, 0), into(b, 1.5), lum(b.x)]; })), v: S => 8 * clamp(num(S.enac, 1), 0, 2), sp: 0.06 });
-      flows.push({ k: "adh", f: mkFlow("adh", C.adh, 0.42, 10, many(4, k => { const b = fam.v2.pos[k]; return [V(b.x + (R() - 0.5) * 4, capY + capR * 0.6, capZ + 2.5), isti(b.x), V(b.x, -1.9, -0.65)]; }), true), v: S => 10 * clamp(num(S.p && S.p.adh, 2.5) / 10, 0, 1), sp: 0.05, hold: 1 });
-      flows.push({ k: "camp", f: mkFlow("camp", C.camp, 0.4, 24, many(8, k => { const b = fam.gs.pos[k % 4]; return [V(b.x, 2.2, -0.6), cyt(b.x, 0.35), cyt(b.x + (R() - 0.5) * 3, 0.55), cyt(b.x + (R() - 0.5) * 4, 0.72)]; })), v: S => 22 * num(S.aqp2, 0.42), sp: 0.08 });
+      flows.push({ k: "h2o", f: mkFlow("h2o", C.h2o, 0.78, 50, many(12, k => pthIn(fam.kir.pos[k % 4].clone().setX(fam.kir.pos[k % 4].x - 2.4), fam.aqB.pos[k % 4]))), v: S => 40 * num(S.aqp2, 0.42) * clamp(0.3 + (num(S.Mp, 1166) - 300) / 1100, 0.3, 1.2), sp: 0.09 });
+      flows.push({ k: "na", f: mkFlow("na", C.na, 0.85, 16, many(8, k => pthIn(fam.enac.pos[k % 4], fam.nka.pos[k % 4]))), v: S => 10 * clamp(num(S.enac, 1), 0, 2), sp: 0.06 });
+      flows.push({ k: "k", f: mkFlow("k", C.k, 0.78, 14, many(8, k => { const a = fam.nka.pos[k % 4], b = fam.kir.pos[k % 4]; return [isti(a.x), into(a, -1.2), into(a, 0), into(a, 1.3), cyt((a.x + b.x) / 2, 0.5), cyt(b.x, 0.85), into(b, -1.2), into(b, 0), into(b, 1.5), lum(b.x)]; })), v: S => 8 * clamp(num(S.enac, 1), 0, 2), sp: 0.06 });
+      flows.push({ k: "adh", f: mkFlow("adh", C.adh, 0.6, 10, many(4, k => { const b = fam.v2.pos[k]; return [V(b.x + (R() - 0.5) * 4, capY + capR * 0.6, capZ + 2.5), isti(b.x), V(b.x, -1.9, -0.65)]; }), true), v: S => 10 * clamp(num(S.p && S.p.adh, 2.5) / 10, 0, 1), sp: 0.05, hold: 1 });
+      flows.push({ k: "camp", f: mkFlow("camp", C.camp, 0.55, 24, many(8, k => { const b = fam.gs.pos[k % 4]; return [V(b.x, 2.2, -0.6), cyt(b.x, 0.35), cyt(b.x + (R() - 0.5) * 3, 0.55), cyt(b.x + (R() - 0.5) * 4, 0.72)]; })), v: S => 22 * num(S.aqp2, 0.42), sp: 0.08 });
       lab.a = fam.v2.pos[1]; lab.b = fam.enac.pos[2]; lab.c = fam.kir.pos[3];
     }
+    // ---- стрелки: посока и големина на преноса (дължина ∝ потока от модела); пред среза, до съответния белтък ----
+    const AW = 0.3, aIn = H + K.mv + 3.6, arrows = [], dn = V(0, -1, 0), up = V(0, 1, 0);
+    const mkAr = (hex, p, kind, v) => { const x = p.x + 1.15, o = kind === "in" ? { b: V(x, aIn, 0.45), d: dn, L: aIn - H - 0.5 } : kind === "out" ? { b: V(x, -0.7, 0.45), d: dn, L: 2.7 } : { b: V(x, H + 0.6, 0.45), d: up, L: K.mv + 2.8 }; arrows.push({ a: arrow(ctx, g, hex), b: o.b, d: o.d, L: o.L, v, l: 0 }); };
+    if (type === "pct") { mkAr(C.na, fam.sglt.pos[1], "in", S => num(S.naP, 65) / 65); mkAr(C.h2o, fam.aqA.pos[2], "in", S => clamp((num(S.fPct, 125) - num(S.fPctOut, 44)) / 81, 0, 1.3));
+      mkAr(C.na, fam.nka.pos[1], "out", S => num(S.naP, 65) / 65); mkAr(C.glc, fam.glut.pos[2], "out", S => num(S.fPct, 125) / 125); }
+    else if (type === "tal") { mkAr(C.na, fam.nkcc.pos[1], "in", S => num(S.nkcc2, 1)); mkAr(C.k, fam.kir.pos[2], "back", S => num(S.nkcc2, 1));
+      mkAr(C.na, fam.nka.pos[1], "out", S => num(S.nkcc2, 1)); mkAr(C.cl, fam.clc.pos[2], "out", S => num(S.nkcc2, 1)); }
+    else { mkAr(C.na, fam.enac.pos[1], "in", S => clamp(num(S.enac, 1), 0, 1.3)); mkAr(C.k, fam.kir.pos[2], "back", S => clamp(num(S.enac, 1), 0, 1.3));
+      mkAr(C.h2o, fam.aqB.pos[1], "out", S => clamp(num(S.aqp2, 0.42) * 1.6, 0, 1.3)); mkAr(C.na, fam.nka.pos[3], "out", S => clamp(num(S.enac, 1), 0, 1.3)); }
     // ---- везикули с AQP2 (само главна клетка): част от тях се вграждат апикално ∝ aqp2 ----
     let ves = null;
     if (type === "cd") {
@@ -717,6 +727,7 @@ vec3 capCol(vec3 P,inout float rf,inout vec3 em){vec3 c=uNc*(.85+.3*kn3(P*2.2));
           for (let k = 0; k < n; k++) { const pk = k % f.np; let u = (f.ph[k] + t * F.sp * (0.8 + 0.4 * f.ph[(k + 3) % f.N])) % 1; if (F.hold) u = Math.min(1, u * 1.4);
             plAt(f.pl, pk, u, P0); const sc = u < 0.06 ? u / 0.06 : u > 0.94 ? (1 - u) / 0.06 : 1; putMol(ctx, f.im, c++, P0, k, t, f.ax, Math.max(0.05, sc)); }
           f.im.count = c; f.im.instanceMatrix.needsUpdate = true; });
+        arrows.forEach(A => { const tg = A.L * clamp(A.v(S), 0, 1.3) / 1.3; A.l += (tg - A.l) * Math.min(1, dt * 3); setArrow(A.a, A.b, A.d, A.l, AW, ctx); });
         // блок: NKCC2 (ДВС) или ENaC (СК) при < 0,3
         if (type === "tal") { const b = clamp((0.35 - num(S.nkcc2, 1)) / 0.2, 0, 1); fam.nkcc.mat.color.copy(fam.nkcc.base).lerp(fam.nkcc.dark, 0.6 * b); setBlock(ctx, blk, fam.nkcc.pos, b, 2.6, 1.6); }
         else if (type === "cd") { const b = clamp((0.35 - num(S.enac, 1)) / 0.2, 0, 1); fam.enac.mat.color.copy(fam.enac.base).lerp(fam.enac.dark, 0.6 * b); setBlock(ctx, blk, fam.enac.pos, b, 2.4, 1.6); }
@@ -1000,7 +1011,9 @@ vec3 wallCap(vec3 P,float s,float w){
     { const ex = k === 0 ? (ctx.real ? 0.95 : 1.05) : k === 2 ? (ctx.real ? 0.8 : 0.88) : (ctx.real ? 0.76 : 0.84); if (ctx.G.ren.toneMappingExposure !== ex) ctx.G.ren.toneMappingExposure = ex; }
     if (cur) cur.upd(ctx, S, dt, ctx.tS, ctx.cur);
     if (ctx.credit) { const nar = ctx.G.cv.clientWidth < 520, cell = k === 1 || k === 3 || k === 4, key = k + "|" + nar + "|" + (window.PHYS_LANG || "");
-      if (ctx.crK !== key) { ctx.crK = key; ctx.credit.style.display = k === 0 || (cell && ctx.real) ? "" : "none"; ctx.credit.textContent = TT(cell ? TX.creditP : nar || !ctx.real ? TX.creditS : TX.credit); const cs = ctx.credit.style; cs.setProperty("max-width", nar ? "60%" : "40%", "important"); cs.setProperty("top", nar ? "auto" : "auto", "important"); cs.setProperty("bottom", nar ? "64px" : "58px", "important"); } }
+      if (ctx.crK !== key) { ctx.crK = key; ctx.crH = 0; ctx.crT = 1; ctx.credit.style.display = k === 0 || (cell && ctx.real) ? "" : "none"; ctx.credit.textContent = TT(cell ? TX.creditP : nar || !ctx.real ? TX.creditS : TX.credit); const cs = ctx.credit.style; cs.setProperty("max-width", nar ? "60%" : "40%", "important"); cs.setProperty("top", nar ? "auto" : "auto", "important"); cs.setProperty("bottom", nar ? "64px" : "58px", "important"); }
+      // телефон: HUD-ът долу става на 2–3 реда и минаваше под кредита → кредитът стои над него
+      if (nar && ctx.hud && ctx.hud.d && (ctx.crT = (ctx.crT || 0) + dt) > 0.4) { ctx.crT = 0; const hh = ctx.hud.d.offsetHeight; if (hh && hh !== ctx.crH) { ctx.crH = hh; ctx.credit.style.setProperty("bottom", (hh + 22) + "px", "important"); } } }
     hudUpd(ctx, S, i); chipUpd(ctx, S, i, dt);
     ctx.labOut.length = 0; ctx.nl = 0; ctx.maxL = ctx.G.cv.clientWidth < 520 ? 4 : 6;
     if (cur) cur.lab(ctx, S, i);
