@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>PhysioNova — 3D скица на трейлър v3</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#07080a;color:#e9ecf2;font-family:"Inter","Helvetica Neue",Arial,sans-serif;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0d0e11;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;pointer-events:none}
+#cap{left:7%;right:7%;bottom:22%;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:3.1em;text-shadow:0 .05em .6em rgba(0,0,0,.85);opacity:0}
+#tag{left:2.2%;top:3%;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;color:#c9cdd6;background:rgba(13,14,17,.55);padding:.35em .7em;border:1px solid rgba(200,16,46,.6);border-radius:.3em}
+#hud{left:2.2%;right:2.2%;bottom:3%}
+#info{font-size:.95em;margin-bottom:.5em;display:flex;gap:.8em;align-items:center;text-shadow:0 0 .4em #000}
+#info .n{font-weight:700;color:#fff;background:#C8102E;padding:.1em .45em;border-radius:.25em}
+#info .m{padding:.1em .5em;border-radius:.25em;border:1px solid currentColor;font-size:.85em;background:rgba(13,14,17,.6)}
+#info .t{color:#b9bec8;font-size:.85em}
+#bar{position:relative;height:.55em;display:flex;border-radius:.3em;overflow:visible;pointer-events:auto;cursor:pointer}
+#bar .sg{height:100%;border-right:2px solid #0d0e11;opacity:.45}
+#bar .sg.on{opacity:1}
+#ph{position:absolute;top:-.3em;width:2px;height:1.15em;background:#fff;box-shadow:0 0 .3em #000}
+#legend{display:flex;gap:1.2em;font-size:.72em;margin-top:.55em;color:#b9bec8;text-shadow:0 0 .4em #000}
+#legend i{display:inline-block;width:.8em;height:.8em;border-radius:.15em;margin-right:.35em;vertical-align:-.1em}
+#app{inset:0;opacity:0;background:#0d0e11}
+#app img{width:100%;height:100%;object-fit:cover;filter:brightness(.8)}
+#slider{position:absolute;left:31%;right:31%;bottom:44%;background:rgba(13,14,17,.88);border:1px solid #3a3d45;border-radius:.6em;padding:.8em 1.2em;font-size:1em}
+#track{position:relative;height:.35em;background:#3a3d45;border-radius:1em;margin-top:.7em}
+#fill{position:absolute;left:0;top:0;bottom:0;background:#C8102E;border-radius:1em}
+#knob{position:absolute;top:50%;width:1.1em;height:1.1em;margin:-.55em 0 0 -.55em;background:#fff;border-radius:50%;box-shadow:0 0 0 .25em rgba(200,16,46,.45)}
+#real{position:absolute;right:2.2%;top:3%;font-size:.78em;letter-spacing:.12em;background:#e9ecf2;color:#0d0e11;padding:.35em .7em;border-radius:.3em;font-weight:700}
+#end{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#end .logo{font-family:Georgia,serif;font-size:5em}
+#end .logo b{color:#C8102E;font-weight:400}
+#end .tl{font-size:1.5em;margin-top:.4em;color:#d3d7df}
+#end .url{font-size:1em;margin-top:1.4em;padding:.5em 1.2em;border:1px solid #C8102E;border-radius:2em}
+#fade{inset:0;background:#000;opacity:0}
+#flash{inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,120,140,.95),rgba(200,16,46,.7) 40%,rgba(20,0,4,.2) 80%);opacity:0}
+#play{position:absolute;right:2.2%;bottom:8.5%;cursor:pointer;background:rgba(13,14,17,.7);border:1px solid #555;color:#fff;border-radius:.3em;font-size:.8em;padding:.3em .8em}
+.rec #play{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="app" class="ov"><img id="appimg" alt="">
+    <div id="slider"><div style="display:flex;justify-content:space-between"><span>Heart rate</span><b id="hr">60 bpm</b></div>
+      <div id="track"><div id="fill"></div><div id="knob"></div></div></div>
+    <div id="real">РЕАЛЕН ЗАПИС · НЕ AI</div></div>
+  <div id="end" class="ov"><div class="logo">Physio<b>Nova</b></div><div class="tl">Physiology, in motion.</div><div class="url">Start free — [адрес]</div></div>
+  <div id="flash" class="ov"></div>
+  <div id="fade" class="ov"></div>
+  <div id="cap" class="ov"></div>
+  <div id="tag" class="ov">3D скица · превю на трейлър v3 · не е финален кадър</div>
+  <div id="hud" class="ov"><div id="info"></div><div id="bar"><div id="ph"></div></div><div id="legend"></div></div>
+  <button id="play">❚❚ пауза</button>
+</div>
+<script>/*__THREE__*/</script>
+<script>
+const IMG_APP='/*__IMG__*/';
+const REC=/rec=1/.test(location.search);
+if(REC)document.body.classList.add('rec');
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+const cam=new THREE.PerspectiveCamera(32,16/9,0.01,200);
+function fit(){let w=innerWidth,h=innerHeight;if(w/h>16/9)w=h*16/9;else h=w*9/16;
+  stage.style.width=w+'px';stage.style.height=h+'px';stage.style.fontSize=(w/64)+'px';
+  R.setPixelRatio(REC?1:Math.min(devicePixelRatio,2));R.setSize(w,h,false);}
+addEventListener('resize',fit);fit();
+
+/* ---------- helpers ---------- */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const frac=x=>x-Math.floor(x);
+function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+const COL={crim:0xC8102E,plum:0x5a1f3d,coral:0xc77f76,orange:0xf76707,blue:0x4a78d8,bg:0x0d0e11};
+function mkScene(c,d){const s=new THREE.Scene();s.background=new THREE.Color(c);s.fog=new THREE.FogExp2(c,d);return s}
+function lights(s,o={}){
+  s.add(new THREE.HemisphereLight(0x8a8fa0,0x140608,(o.amb??0.35)*.8));
+  const key=new THREE.DirectionalLight(0xf2f4f8,o.key??1.1);key.position.set(3,4,5);s.add(key);
+  const rim=new THREE.DirectionalLight(o.rim??0xff3355,o.rimI??2.2);rim.position.set(-4,2,-5);s.add(rim);
+  const rim2=new THREE.DirectionalLight(0x6f86ff,o.rim2??0.5);rim2.position.set(5,-1,-4);s.add(rim2);}
+const phys=(color,o={})=>new THREE.MeshPhysicalMaterial(Object.assign({color,roughness:.4,metalness:0,clearcoat:.5,clearcoatRoughness:.35},o));
+const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function pts(arr,color,size,op=.8,vc=null){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(arr,3));
+  if(vc)g.setAttribute('color',new THREE.BufferAttribute(vc,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({color:vc?0xffffff:color,vertexColors:!!vc,size,map:dotTex,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}))}
+function dust(n,spread,color,size=.05,seed=1,op=.35){const r=rng(seed),p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=(r()-.5)*spread;return pts(p,color,size,op)}
+function tube(points,r,mat,segs=64,rad=20){return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),segs,r,rad,false),mat)}
+function rbcGeo(){const P=[],N=28,f=r=>0.5*Math.sqrt(Math.max(0,1-r*r))*(0.207+2.003*r*r-1.123*r**4);
+  for(let i=0;i<=N;i++){const r=i/N*0.995;P.push(new THREE.Vector2(r,f(r)))}
+  for(let i=N;i>=0;i--){const r=i/N*0.995;P.push(new THREE.Vector2(r,-f(r)))}
+  const g=new THREE.LatheGeometry(P,48);g.computeVertexNormals();return g}
+const RBC=rbcGeo();
+const rbcMat=phys(0xb50f2a,{roughness:.32,clearcoat:.7,side:THREE.DoubleSide});
+function defTube(curve,segs,rad,rFn){
+  const fr=curve.computeFrenetFrames(segs,false),pos=new Float32Array((segs+1)*(rad+1)*3),idx=[];
+  for(let i=0;i<segs;i++)for(let j=0;j<rad;j++){const a=i*(rad+1)+j,b=(i+1)*(rad+1)+j,c=b+1,d=a+1;idx.push(a,b,d,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);
+  const P=[];for(let i=0;i<=segs;i++)P.push(curve.getPointAt(i/segs));
+  g.userData.update=t=>{for(let i=0;i<=segs;i++){const r=rFn(i/segs,t),N=fr.normals[i],B=fr.binormals[i];
+    for(let j=0;j<=rad;j++){const v=j/rad*Math.PI*2,cs=Math.cos(v),sn=Math.sin(v),k=(i*(rad+1)+j)*3;
+      pos[k]=P[i].x+r*(cs*N.x+sn*B.x);pos[k+1]=P[i].y+r*(cs*N.y+sn*B.y);pos[k+2]=P[i].z+r*(cs*N.z+sn*B.z)}}
+    g.attributes.position.needsUpdate=true;g.computeVertexNormals()};
+  g.userData.update(0);return g}
+function look(p,t,fov){cam.position.copy(p);cam.lookAt(t);if(fov&&cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}}
+function bez(a,b,c,t){return a.clone().multiplyScalar((1-t)*(1-t)).add(b.clone().multiplyScalar(2*(1-t)*t)).add(c.clone().multiplyScalar(t*t))}
+
+/* ---------- shots ---------- */
+const SRC={kling:{c:'#C8102E',l:'Kling 4.0'},gemini:{c:'#c0628d',l:'Gemini Omni 1.2'},veo:{c:'#4a78d8',l:'Veo 3.1'},post:{c:'#7a7e88',l:'Без AI · монтаж'}};
+const shots=[];
+const S=o=>{shots.push(o);return o};
+
+/* 1. Heart */
+const heartDeform=v=>{let{x,y,z}=v;const k=y<0?1+y*0.55:1+y*0.05;x*=k;z*=k*0.85;y*=y<0?1.35:0.95;
+  const a=y*0.35,xr=x*Math.cos(a)-z*Math.sin(a),zr=x*Math.sin(a)+z*Math.cos(a);
+  const n=0.03*Math.sin(x*7+y*5)*Math.sin(z*6+y*3);return V(xr,y,zr).multiplyScalar(1+n)};
+function makeHeart(){
+  const g=new THREE.Group(),hg=new THREE.SphereGeometry(1,128,96),p=hg.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const d=heartDeform(v);p.setXYZ(i,d.x,d.y,d.z)}hg.computeVertexNormals();
+  const mat=phys(0x9e0c25,{roughness:.33,clearcoat:.85,emissive:0x3a0008,emissiveIntensity:.1});
+  g.add(new THREE.Mesh(hg,mat));
+  g.add(tube([V(.15,.7,.05),V(.25,1.5,0),V(-.2,1.95,-.1),V(-.75,1.7,-.2),V(-.9,.9,-.35)],.24,phys(0xb0142f,{roughness:.45})));
+  g.add(tube([V(-.25,.75,.35),V(-.3,1.35,.45),V(-.65,1.6,.3),V(-1.1,1.55,.1)],.2,phys(0x6b2443,{roughness:.45})));
+  g.add(tube([V(.7,.3,-.2),V(.85,1.1,-.25),V(.9,1.9,-.3)],.17,phys(0x4a2a5a,{roughness:.5})));
+  const r=rng(7);
+  for(let k=0;k<8;k++){const th0=r()*6.28,P=[];for(let j=0;j<12;j++){const yy=.75-j*.16,th=th0+Math.sin(j*.5+k)*.25+j*.04,rr=Math.sqrt(Math.max(.02,1-yy*yy));
+      P.push(heartDeform(V(rr*Math.cos(th),yy,rr*Math.sin(th))).multiplyScalar(1.015))}
+    g.add(tube(P,.022,phys(k%2?0xd8203f:0x4a2a5a,{roughness:.3}),60,8))}
+  g.rotation.set(0,.4,-.35);g.userData.mat=mat;return g}
+{const s=mkScene(COL.bg,.03);lights(s,{rimI:2.8});const h=makeHeart();s.add(h);s.add(dust(500,14,0x7a2a4a,.06,3));
+ S({t0:0,t1:3,n:1,ti:'Сърце — едно съкращение',src:'kling',scene:s,upd(lt,u){
+   const b=Math.exp(-(((lt-.9)/.09)**2))+.6*Math.exp(-(((lt-1.18)/.08)**2))+Math.exp(-(((lt-2.0)/.09)**2))+.6*Math.exp(-(((lt-2.28)/.08)**2));
+   h.scale.setScalar(1-.06*b);h.userData.mat.emissiveIntensity=.1+.6*b;h.rotation.y=.4+lt*.08;
+   look(V(.2,.2,7.2).lerp(V(.45,.95,3.0),ease(u)),V(0,.2,0).lerp(V(.15,1.0,.1),ease(u)),30)}})}
+
+/* 2. Portal into the vessel */
+{const s=mkScene(0x140205,.13);s.add(new THREE.HemisphereLight(0x9a6070,0x100004,.25));
+ const curve=new THREE.CatmullRomCurve3([V(0,0,0),V(0,0,-4),V(1,.5,-8),V(.5,1.5,-12),V(-1,1,-16),V(-1.5,0,-20),V(0,-.5,-24)]);
+ const tg=new THREE.TubeGeometry(curve,500,.9,64,false),p=tg.attributes.position,nrm=tg.attributes.normal;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=.06*Math.sin(x*6+z*3)*Math.sin(y*7-z*2);
+   p.setXYZ(i,x+nrm.getX(i)*d,y+nrm.getY(i)*d,z+nrm.getZ(i)*d)}tg.computeVertexNormals();
+ s.add(new THREE.Mesh(tg,new THREE.MeshStandardMaterial({color:0x6e0b1c,roughness:.45,side:THREE.BackSide,emissive:0x1a0205})));
+ const L=new THREE.PointLight(0xf4eef0,1.3,7,1.8);s.add(L);
+ const r=rng(11),cells=[];
+ for(let i=0;i<80;i++){const m=new THREE.Mesh(RBC,rbcMat);m.scale.setScalar(.22);const a=r()*6.28,rad=.42+r()*.25;
+   m.userData={s0:.03+r()*.6,a,rad,rx:r()*6,ry:r()*6,sp:.02+r()*.015};s.add(m);cells.push(m)}
+ const tmp=new THREE.Vector3();
+ S({t0:3,t1:5,n:2,ti:'Портал: влизане в съда',src:'kling',scene:s,upd(lt,u){
+   for(const m of cells){const d=m.userData,q=clamp(d.s0+lt*d.sp,0,1),c=curve.getPointAt(q),tn=curve.getTangentAt(q);
+     tmp.set(Math.cos(d.a),Math.sin(d.a),0).multiplyScalar(d.rad);m.position.copy(c).add(tmp);m.rotation.set(d.rx+lt*.6,d.ry+lt*.4,0)}
+   const q=.005+.2*u,c=curve.getPointAt(q),ah=curve.getPointAt(q+.03);L.position.copy(c);look(c,ah,62)}})}
+
+/* 3. Capillary with RBCs */
+{const s=mkScene(0x120a10,.07);lights(s,{rimI:1.6,amb:.45});
+ const path=x=>V(x,.12*Math.sin(x*.5),0);const P=[];for(let x=-7;x<=7;x+=.5)P.push(path(x));
+ s.add(tube(P,.2,phys(0x8a3a5c,{transparent:true,opacity:.26,roughness:.2,depthWrite:false,side:THREE.DoubleSide}),200,40));
+ const r=rng(5);for(let i=0;i<9;i++){const e=new THREE.Mesh(new THREE.SphereGeometry(.09,20,14),phys(0x6b2443,{transparent:true,opacity:.6}));
+   const x=-6+i*1.5+r()*.6;e.position.copy(path(x)).add(V(0,.19*(i%2?1:-1),.05));e.scale.set(2.2,.35,1.2);s.add(e)}
+ for(let k=0;k<5;k++){const z=-2.5-k*.8,y0=(r()-.5)*2.5,Q=[];for(let x=-8;x<=8;x+=1)Q.push(V(x,y0+.6*Math.sin(x*.4+k),z));s.add(tube(Q,.18,phys(0x6b2443,{roughness:.6}),80,12))}
+ const cells=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(RBC,rbcMat);m.scale.setScalar(.17);m.userData={x0:-7+i*.75};s.add(m);cells.push(m)}
+ const N=260,o2=new Float32Array(N*3),seed=[];for(let i=0;i<N;i++)seed.push([r()*14-7,r()*6.28,r()]);
+ const O2=pts(o2,0x8fb0ff,.06,.9);s.add(O2);s.add(dust(400,16,0x6b2443,.05,9,.3));
+ S({t0:5,t1:8,n:3,ti:'Еритроцити в капиляр',src:'gemini',scene:s,upd(lt,u){
+   for(const m of cells){let x=m.userData.x0+lt*1.1;x=((x+7)%14+14)%14-7;m.position.copy(path(x));m.rotation.set(0,0,Math.PI/2+.25*Math.sin(x*2));}
+   for(let i=0;i<N;i++){const[x,a,ph]=seed[i],k=frac(ph+lt*.35),rr=.15+k*1.1,c=path(x);o2[i*3]=c.x+k*.2;o2[i*3+1]=c.y+Math.cos(a)*rr;o2[i*3+2]=Math.sin(a)*rr}
+   O2.geometry.attributes.position.needsUpdate=true;O2.material.opacity=.8;
+   look(V(lerp(-1.6,.9,u),.35,2.3),V(lerp(-.6,1.9,u),0,0),32)}})}
+
+/* 4. Alveoli */
+{const s=mkScene(0x100a0f,.05);lights(s,{rimI:2.2,amb:.45});const g=new THREE.Group();s.add(g);
+ g.add(tube([V(-4,.8,0),V(-2.2,.4,0),V(-.9,.1,0)],.24,phys(0xb76e7c,{roughness:.5}),40,20));
+ const al=[],n=18,r=rng(21);
+ for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,rr=Math.sqrt(1-y*y),th=i*2.39996,d=V(rr*Math.cos(th),y,rr*Math.sin(th));if(d.x<-.55)continue;
+   const m=new THREE.Mesh(new THREE.SphereGeometry(.42,48,32),phys(0xd78f9b,{transparent:true,opacity:.62,roughness:.25,clearcoat:1}));
+   m.position.copy(d.clone().multiplyScalar(.85));m.userData={d,ph:r()};g.add(m);al.push(m);
+   for(let k=0;k<2;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.44,.016,8,64),phys(k?COL.crim:0x6f4aa0,{roughness:.3}));t.lookAt(V(r()-.5,r()-.5,r()-.5));m.add(t)}}
+ const N=420,pp=new Float32Array(N*3),sd=[];for(let i=0;i<N;i++)sd.push([al[i%al.length],V(r()-.5,r()-.5,r()-.5).normalize(),r()]);
+ const P=pts(pp,0x9fbcff,.05,.95);g.add(P);s.add(dust(400,14,0x7a2a4a,.05,4,.3));
+ S({t0:8,t1:10,n:4,ti:'Алвеоли и газов обмен',src:'gemini',scene:s,upd(lt,u){
+   const br=1+.09*Math.sin(lt*Math.PI);for(const m of al)m.scale.setScalar(br*(1+.03*Math.sin(lt*3+m.userData.ph*6)));
+   for(let i=0;i<N;i++){const[m,d,ph]=sd[i],k=frac(ph+lt*.5),p=m.position.clone().add(d.clone().multiplyScalar(.05+.45*k*br));pp.set([p.x,p.y,p.z],i*3)}
+   P.geometry.attributes.position.needsUpdate=true;g.rotation.y=lt*.12;
+   const a=lerp(.35,.95,u);look(V(3.4*Math.sin(a),.9,3.4*Math.cos(a)),V(0,0,0),34)}})}
+
+/* 5. Neuron, saltatory conduction */
+{const s=mkScene(0x0e0a10,.06);lights(s,{rimI:1.8,amb:.4});const r=rng(33);
+ const soma=new THREE.Mesh(new THREE.IcosahedronGeometry(.45,5),phys(0x9a3f63,{roughness:.35}));soma.position.set(-2.6,0,0);s.add(soma);
+ const sp=soma.geometry.attributes.position;for(let i=0;i<sp.count;i++){const x=sp.getX(i),y=sp.getY(i),z=sp.getZ(i),k=1+.08*Math.sin(x*9)*Math.sin(y*7+z*5);sp.setXYZ(i,x*k,y*k,z*k)}soma.geometry.computeVertexNormals();
+ const dm=phys(0x8a3a5c,{roughness:.4});
+ for(let k=0;k<9;k++){const d=V(-.4-r(),r()*2-1,r()*2-1).normalize(),Q=[soma.position.clone().add(d.clone().multiplyScalar(.35))];
+   let p=Q[0].clone();for(let j=0;j<4;j++){p=p.clone().add(d.clone().multiplyScalar(.55)).add(V(r()-.5,r()-.5,r()-.5).multiplyScalar(.35));Q.push(p)}
+   s.add(tube(Q,.05,dm,40,8));const b=Q[2].clone(),Q2=[b];let pb=b;for(let j=0;j<3;j++){pb=pb.clone().add(V(-r()*.4,r()-.5,r()-.5).multiplyScalar(.6));Q2.push(pb)}s.add(tube(Q2,.025,dm,30,6))}
+ const ax=new THREE.CatmullRomCurve3([V(-2.2,0,0),V(-1,.12,0),V(.5,-.1,.1),V(2,.12,0),V(3.5,0,-.1),V(5,.1,0)]);
+ s.add(new THREE.Mesh(new THREE.TubeGeometry(ax,200,.06,12,false),phys(0x6e2a48)));
+ const nodes=[],my=phys(COL.coral,{roughness:.45,clearcoat:.3});
+ for(let q=.04;q<.97;q+=.085){const a=ax.getPointAt(q),b=ax.getPointAt(Math.min(1,q+.07)),len=a.distanceTo(b);
+   const c=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,len,24,1),my);c.position.copy(a).lerp(b,.5);c.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());s.add(c);
+   nodes.push(ax.getPointAt(Math.min(1,q+.0775)))}
+ const glow=[];for(const p of nodes){const m=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshBasicMaterial({color:0xe8580a,transparent:true,opacity:0,depthWrite:false}));m.position.copy(p);s.add(m);glow.push(m)}
+ const L=new THREE.PointLight(0xe8580a,2,2.2,2);s.add(L);
+ for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),phys(0x5a1f3d));m.position.set(-3+k*2.6,(k%2?1.6:-1.5),-3);s.add(m)}
+ s.add(dust(400,14,0x5a1f3d,.05,6,.3));
+ S({t0:10,t1:12,n:5,ti:'Неврон — салтаторно провеждане (Na⁺)',src:'gemini',scene:s,upd(lt,u){
+   const f=clamp(lt/1.9)*(nodes.length-1);for(let i=0;i<glow.length;i++){const d=f-i,o=d<0?Math.max(0,1+d*6):Math.exp(-d*.9);glow[i].material.opacity=.75*o;glow[i].scale.setScalar(1+1.3*o)}
+   const ci=Math.min(nodes.length-1,Math.floor(f));L.position.copy(nodes[ci]).add(V(0,.25,.3));soma.material.emissive=new THREE.Color(COL.orange);soma.material.emissiveIntensity=Math.max(0,.5-lt*.8);
+   const fx=nodes[ci].x;look(V(lerp(-2.4,fx-.4,.75),.75,2.7),V(lerp(-1.6,fx+.3,.75),0,0),34)}})}
+
+/* 6. Sarcomere */
+{const s=mkScene(0x0e0b10,.05);lights(s,{rimI:2,amb:.45});const r=rng(44);
+ const zMat=phys(0x6b2443,{transparent:true,opacity:.55,roughness:.3});const zA=new THREE.Mesh(new THREE.BoxGeometry(.05,1.35,1.35),zMat),zB=zA.clone();s.add(zA,zB);
+ s.add(new THREE.Mesh(new THREE.BoxGeometry(.02,1.1,1.1),phys(0x5a1f3d,{transparent:true,opacity:.35})));
+ const G=[-.4,0,.4],thin=[];for(const y of[-.6,-.2,.2,.6])for(const z of[-.6,-.2,.2,.6])thin.push([y,z]);
+ const BEADS=20,aMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.03,10,8),phys(0xd0213d,{roughness:.35}),thin.length*2*2*BEADS);s.add(aMesh);
+ for(const y of G)for(const z of G){const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.6,12),phys(0xc06a5a,{roughness:.4}));c.rotation.z=Math.PI/2;c.position.set(0,y,z);s.add(c)}
+ const heads=[];for(const y of G)for(const z of G)for(let x=-.75;x<=.76;x+=.1){if(Math.abs(x)<.15)continue;for(let k=0;k<6;k++)heads.push([x,y,z,k*Math.PI/3+(x*7)%1,r()])}
+ const hMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.035,10,8),phys(0xe08a72,{roughness:.35}),heads.length);s.add(hMesh);
+ const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Sc=V(1.4,.8,.8),P=new THREE.Vector3();
+ s.add(dust(300,12,0x7a2a4a,.05,8,.3));
+ S({t0:12,t1:15,n:6,ti:'Саркомер се съкращава',src:'gemini',scene:s,upd(lt,u){
+   const L=lerp(1.7,1.22,ease((lt-.3)/2.4));zA.position.x=-L;zB.position.x=L;let i=0;
+   for(const side of[-1,1])for(const[y,z]of thin)for(let st=0;st<2;st++)for(let b=0;b<BEADS;b++){const x=side*L-side*(b*.055+.03),a=b*.6+st*Math.PI;
+     M.makeTranslation(x,y+.022*Math.cos(a),z+.022*Math.sin(a));aMesh.setMatrixAt(i++,M)}
+   aMesh.instanceMatrix.needsUpdate=true;
+   heads.forEach(([x,y,z,a,ph],j)=>{const st=Math.sin(lt*14+ph*6.28),rad=.08+.015*st;P.set(x+.025*st*Math.sign(x),y+rad*Math.cos(a),z+rad*Math.sin(a));
+     Q.setFromAxisAngle(V(1,0,0),a);M.compose(P,Q,Sc);hMesh.setMatrixAt(j,M)});hMesh.instanceMatrix.needsUpdate=true;
+   const a=lerp(.55,.95,u);look(V(4.2*Math.sin(a),1.0,4.2*Math.cos(a)),V(0,0,0),32)}})}
+
+/* 7. Glomerulus */
+{const s=mkScene(0x0e0a10,.05);lights(s,{rimI:2.2,amb:.45});const r=rng(55);
+ s.add(new THREE.Mesh(new THREE.SphereGeometry(1.25,64,48),phys(0x8a3a5c,{transparent:true,opacity:.17,roughness:.2,side:THREE.DoubleSide,depthWrite:false})));
+ const T=[V(-.25,1.3,0)];for(let i=0;i<55;i++){const d=V(r()-.5,r()-.5,r()-.5).normalize().multiplyScalar(.25+r()*.55);T.push(d)}T.push(V(.25,1.3,0));
+ s.add(tube(T,.075,phys(0xb8142f,{roughness:.32,clearcoat:.7}),900,10));
+ s.add(tube([V(-.25,1.3,0),V(-.5,2.2,.1),V(-1.2,3,0)],.12,phys(0xb8142f)));s.add(tube([V(.25,1.3,0),V(.45,2.2,.1),V(1.1,3,0)],.1,phys(0x6b2443)));
+ s.add(tube([V(.5,-1.15,0),V(.9,-1.8,.2),V(1.8,-2.1,0),V(2.6,-1.6,-.3)],.22,phys(0xb06a7e,{transparent:true,opacity:.7})));
+ const N=380,pp=new Float32Array(N*3),sd=[];for(let i=0;i<N;i++)sd.push([V(r()-.5,r()-.5,r()-.5).normalize(),r()]);
+ const P=pts(pp,0x9fbcff,.05,.9);s.add(P);s.add(dust(300,12,0x7a2a4a,.05,12,.3));
+ S({t0:15,t1:16.5,n:7,ti:'Гломерул — филтрация',src:'kling',scene:s,upd(lt,u){
+   for(let i=0;i<N;i++){const[d,ph]=sd[i],k=frac(ph+lt*.6),p=d.clone().multiplyScalar(.5+.68*k);if(k>.85)p.lerp(V(.6,-1.2,0),(k-.85)/.15*.8);pp.set([p.x,p.y,p.z],i*3)}
+   P.geometry.attributes.position.needsUpdate=true;
+   look(V(.6,.6,4.6).lerp(V(.3,.3,3.2),ease(u)),V(0,0,0),34)}})}
+
+/* 8. Stomach */
+{const s=mkScene(0x0e0a10,.04);lights(s,{rimI:2.4,amb:.45});
+ const cv=new THREE.CatmullRomCurve3([V(-1.0,2.1,0),V(-.85,1.3,0),V(-.7,.4,0),V(-.3,-.4,0),V(.4,-.8,0),V(1.2,-.7,0),V(1.8,-.2,0),V(2.1,.4,0),V(2.2,.7,0)]);
+ let wc=.3;const rF=s_=>{let rr=.17+.62*Math.pow(Math.sin(Math.PI*clamp((s_-.08)/.86)),.8);for(const w of[wc,wc-.35])rr*=1-.24*Math.exp(-(((s_-w)/.05)**2));return rr*(1+.012*Math.sin(s_*140))};
+ const g=defTube(cv,220,56,rF);const m=new THREE.Mesh(g,phys(0xa82340,{roughness:.42,clearcoat:.6,side:THREE.DoubleSide}));s.add(m);
+ const r=rng(66);for(let k=0;k<6;k++){const Q=[];const s0=.2+k*.12;for(let j=0;j<5;j++){const p=cv.getPointAt(Math.min(1,s0+j*.02));Q.push(p.clone().add(V(0,0,.55-.05*j)).add(V(r()*.1,r()*.1,0)))}s.add(tube(Q,.02,phys(k%2?0xd8203f:0x4a2a5a),30,6))}
+ s.add(dust(300,12,0x7a2a4a,.05,13,.3));
+ S({t0:16.5,t1:18,n:8,ti:'Стомах — перисталтика',src:'kling',scene:s,upd(lt,u){
+   wc=lerp(.45,.95,u);g.userData.update(lt);m.rotation.y=-.2+lt*.08;
+   look(V(.6,.4,5.6).lerp(V(.7,.1,4.8),u),V(.55,.3,0),36)}})}
+
+/* 9. Pull-out to the student */
+let appTex=null;
+{const s=new THREE.Scene();s.background=new THREE.Color(0x0a0c13);s.fog=new THREE.Fog(0x0a0c13,6,14);
+ s.add(new THREE.HemisphereLight(0x5a6890,0x0a0a0c,.35));
+ const desk=new THREE.Mesh(new THREE.BoxGeometry(3.4,.06,1.8),new THREE.MeshStandardMaterial({color:0x24252b,roughness:.6}));desk.position.set(0,-.03,.2);s.add(desk);
+ const met=new THREE.MeshStandardMaterial({color:0x3a3c44,roughness:.35,metalness:.6});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(1.4,.04,.95),met);base.position.set(0,.02,.05);s.add(base);
+ const lid=new THREE.Group();lid.position.set(0,.04,-.42);lid.rotation.x=-.22;s.add(lid);
+ const lidB=new THREE.Mesh(new THREE.BoxGeometry(1.4,.92,.03),met);lidB.position.y=.46;lid.add(lidB);
+ const scrMat=new THREE.MeshBasicMaterial({color:0x000000,toneMapped:false});
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.82),scrMat);scr.position.set(0,.46,.0151);lid.add(scr);
+ const SL=new THREE.PointLight(0xdfe8ff,0,3.5,1.5);SL.position.set(0,.5,.1);s.add(SL);
+ const body=new THREE.MeshStandardMaterial({color:0x1d1e24,roughness:.85}),skin=new THREE.MeshStandardMaterial({color:0x6e5550,roughness:.7}),hair=new THREE.MeshStandardMaterial({color:0x121317,roughness:.6});
+ const st=new THREE.Group();st.position.set(0,0,1.25);s.add(st);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,.95,32),body);torso.scale.set(1.35,1,.75);torso.position.y=-.05;st.add(torso);
+ const sh=new THREE.Mesh(new THREE.SphereGeometry(.3,32,16),body);sh.scale.set(1.45,.5,.8);sh.position.y=.4;st.add(sh);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.12,16),skin);neck.position.y=.55;st.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.15,32,24),skin);head.scale.set(.9,1.1,1);head.position.y=.72;st.add(head);
+ const hr=new THREE.Mesh(new THREE.SphereGeometry(.165,32,24),hair);hr.scale.set(.95,1.05,1);hr.position.set(0,.75,.03);st.add(hr);
+ const limb=(a,b,r_,mat)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r_,r_,a.distanceTo(b),12),mat);m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());st.add(m)};
+ for(const sx of[-1,1]){limb(V(sx*.38,.38,0),V(sx*.42,.08,-.35),.07,body);limb(V(sx*.42,.08,-.35),V(sx*.2,.06,-.85),.06,body);
+   const hd=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),skin);hd.position.set(sx*.18,.06,-.9);st.add(hd)}
+ const lampM=new THREE.MeshStandardMaterial({color:0x2c2e35,roughness:.4,metalness:.5});
+ const lb=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.03,24),lampM);lb.position.set(-1.3,.015,-.4);s.add(lb);
+ const la=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.9,8),lampM);la.position.set(-1.3,.45,-.4);s.add(la);
+ const lh=new THREE.Mesh(new THREE.ConeGeometry(.14,.2,24,1,true),lampM);lh.position.set(-1.15,.9,-.3);lh.rotation.z=-.9;s.add(lh);
+ const spot=new THREE.SpotLight(0xf1f3fa,1.1,4,.7,.6,1.5);spot.position.set(-1.12,.85,-.28);spot.target.position.set(-.7,0,.2);s.add(spot,spot.target);
+ for(let k=0;k<3;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.55,.06,.4),new THREE.MeshStandardMaterial({color:[0x5a1f3d,0x8d1226,0x2c2e35][k],roughness:.7}));b.position.set(1.15,.03+k*.06,-.3);b.rotation.y=k*.12;s.add(b)}
+ const mug=new THREE.Mesh(new THREE.CylinderGeometry(.06,.055,.13,24),new THREE.MeshStandardMaterial({color:0xd9dbe0,roughness:.4}));mug.position.set(.95,.065,.35);s.add(mug);
+ const wc=document.createElement('canvas');wc.width=512;wc.height=256;const w=wc.getContext('2d');const gr=w.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#05080f');gr.addColorStop(1,'#0c1428');w.fillStyle=gr;w.fillRect(0,0,512,256);
+ const wr=rng(77);for(let i=0;i<70;i++){w.fillStyle=['rgba(160,185,255,.7)','rgba(255,255,255,.6)','rgba(220,60,80,.6)'][i%3];w.beginPath();w.arc(wr()*512,140+wr()*110,1+wr()*2.5,0,7);w.fill()}
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(7,3.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(wc),fog:false}));win.position.set(0,1.2,-2.8);s.add(win);
+ const N=1100,pp=new Float32Array(N*3),cc=new Float32Array(N*3),A=[],B=[],r=rng(88),pal=[[.78,.06,.18],[.97,.4,.03],[.45,.6,1],[.6,.25,.45]];
+ const tmpM=new THREE.Matrix4();
+ for(let i=0;i<N;i++){A.push(V(r()-.5,r()-.5,r()-.5).multiplyScalar(4).add(V(0,.5,.6)));B.push(V((r()-.5)*1.3,.46+(r()-.5)*.8,.02));const c=pal[i%4];cc.set(c,i*3)}
+ const P=pts(pp,0xffffff,.035,.95,cc);s.add(P);
+ S({t0:18,t1:22,n:9,ti:'Към студента на лаптопа',src:'veo',scene:s,upd(lt,u){
+   if(appTex&&!scrMat.map){scrMat.map=appTex;scrMat.needsUpdate=true}
+   lid.updateMatrixWorld();const k=ease(lt/1.4),on=ease((lt-1.1)/.7);
+   for(let i=0;i<N;i++){const b=B[i].clone().applyMatrix4(lid.matrixWorld),p=A[i].clone().lerp(b,k);p.x+=.2*Math.sin(lt*3+i)*(1-k);pp.set([p.x,p.y,p.z],i*3)}
+   P.geometry.attributes.position.needsUpdate=true;P.material.opacity=.95*(1-on);
+   scrMat.color.setScalar(.85*on);SL.intensity=1.6*on;
+   const c0=V(0,.52,.95),c1=V(-.95,.75,1.1),c2=V(-1.75,1.2,2.75);const m=ease((lt-1.2)/2.8);
+   look(lt<1.2?c0:bez(c0,c1,c2,m),V(0,.45,-.35).lerp(V(0,.35,-.1),m),lt<1.2?40:lerp(40,34,m))}})}
+
+/* 10. Real app recording (post) */
+S({t0:22,t1:26,n:10,ti:'Реален запис от приложението',src:'post',scene:null,upd(lt){
+  const p=ease((lt-.6)/2.4);$('knob').style.left=(p*100)+'%';$('fill').style.width=(p*100)+'%';$('hr').textContent=Math.round(60+60*p)+' bpm'}});
+
+/* 11. End card */
+{const s=mkScene(COL.bg,.03);lights(s,{rimI:1.6,key:.4,amb:.2});const h=makeHeart();h.position.set(3.4,-.4,-3);h.scale.setScalar(.9);s.add(h);s.add(dust(400,14,0x5a1f3d,.05,14,.25));
+ S({t0:26,t1:30,n:11,ti:'Лого и призив',src:'post',scene:s,upd(lt){h.rotation.y=.4+lt*.15;h.userData.mat.emissiveIntensity=.05;look(V(0,.3,8),V(0,.2,0),30)}})}
+
+/* ---------- captions, HUD ---------- */
+const caps=[{t0:.35,t1:2.75,tx:'Stop memorizing physiology.'},{t0:5.3,t1:7.7,tx:'Watch it.'},{t0:22.4,t1:25.8,tx:'Move the slider. Get the why.'}];
+const bar=$('bar');for(const s of shots){const d=document.createElement('div');d.className='sg';d.style.flex=String(s.t1-s.t0);d.style.background=SRC[s.src].c;bar.insertBefore(d,$('ph'));s.el=d}
+$('legend').innerHTML=Object.values(SRC).map(v=>`<span><i style="background:${v.c}"></i>${v.l}</span>`).join('');
+const fmt=t=>'0:'+String(Math.floor(t)).padStart(2,'0')+(t%1?','+String(Math.round(t%1*10)):'');
+let cur=null;
+function overlays(t,sh,lt){
+  if(cur!==sh){cur=sh;for(const s of shots)s.el.classList.toggle('on',s===sh);const v=SRC[sh.src];
+    $('info').innerHTML=`<span class="n">${String(sh.n).padStart(2,'0')}</span><span>${sh.ti}</span><span class="m" style="color:${v.c}">${v.l}</span><span class="t">${fmt(sh.t0)}–${fmt(sh.t1)}</span>`}
+  $('ph').style.left=(t/30*100)+'%';
+  const c=caps.find(c=>t>=c.t0&&t<c.t1);if(c){$('cap').innerHTML='<span style="background:rgba(13,14,17,.62);padding:.08em .45em;border-radius:.15em">'+c.tx+'</span>';$('cap').style.opacity=Math.min(ease((t-c.t0)/.25),ease((c.t1-t)/.25))}else $('cap').style.opacity=0;
+  $('app').style.opacity=sh.n===10?ease(lt/.2):0;
+  $('end').style.opacity=ease((t-26.15)/.7);
+  $('flash').style.opacity=Math.exp(-(((t-3)/.17)**2));
+  $('fade').style.opacity=Math.max(1-ease(t/.4),ease((t-29.4)/.6),.85*Math.exp(-(((t-18)/.12)**2)));
+}
+function renderAt(t){t=clamp(t,0,29.999);const sh=shots.find(s=>t>=s.t0&&t<s.t1);const lt=t-sh.t0,u=clamp(lt/(sh.t1-sh.t0));
+  sh.upd(lt,u);if(sh.scene)R.render(sh.scene,cam);else{R.setClearColor(0x0d0e11,1);R.clear()}overlays(t,sh,lt)}
+window.renderAt=renderAt;
+
+const img=$('appimg');
+if(IMG_APP.startsWith('data:')){img.src=IMG_APP;appTex=new THREE.TextureLoader().load(IMG_APP,()=>{window.__ready=true});}else window.__ready=true;
+
+let T=0,playing=!REC,last=performance.now();
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'❚❚ пауза':'▶ пусни';last=performance.now()};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();$('play').click()}});
+bar.addEventListener('click',e=>{const b=bar.getBoundingClientRect();T=clamp((e.clientX-b.left)/b.width)*30;if(!playing)renderAt(T)});
+function loop(now){if(playing){T+=(now-last)/1000;if(T>=30)T=0}last=now;renderAt(T);requestAnimationFrame(loop)}
+if(!REC)requestAnimationFrame(loop);else renderAt(0);
+</script>
+</body>
+</html>
