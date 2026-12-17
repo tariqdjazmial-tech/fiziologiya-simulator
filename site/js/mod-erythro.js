@@ -44,14 +44,19 @@ function draw(g,p,R,t,dt,s){if(!s)return;const F=erFlux(s,p),T=(x,y,txt,o)=>Z.T(
   Z.org(g,18,16,170,48,C.epo,T_(L("Бъбрек","Kidney")),"PaO₂ "+fmt(F.PaO2,0)+" · SaO₂ "+fmt(F.SaO2*100,0)+" %",cl((15-F.DO2)/8,0,1));
   T(103,82,"EPO "+fmt(s.EPO,s.EPO<100?1:0)+" mU/mL",{fs:11.5,w:700,c:C.epo});
   Z.arr(g,103,88,103,112,C.epo,1+1.6*Math.log10(1+s.EPO/4),"");
+  const bx=18,by=206,bw=360,bh=96;
   // костен мозък: верига
   const st=[[L("BFU-E / CFU-E","BFU-E / CFU-E"),s.E1],[L("проеритро- / базофилен","pro- / basophilic"),s.E2],[L("полихромат. / ортохромен","polychromatic / orthochromatic"),s.E3]],x0=18,y0=116;
-  st.forEach(([n,v],i)=>{const x=x0+i*92;Z.box(g,x,y0,84,34,C.hb,C.hb,8,1.2,0.08+0.5*cl(v/0.6,0,1));T(x+42,y0+21,n,{fs:10,w:700});if(i<2)Z.arr(g,x+85,y0+17,x+91,y0+17,C.gr,1.5,"")});
-  T(x0+138,y0+50,T_(L("ефективност","efficiency"))+" "+fmt(F.fB*100,0)+" %  ·  ×"+fmt(F.Pcom/P_.J0,1),{fs:10.5,c:mut});
-  if(F.fB<0.99)Z.arr(g,x0+230,y0+36,x0+250,y0+66,C.blk||"#c92a2a",1+3*(1-F.fB),T_(L("умират в мозъка","die in the marrow")),{dash:[4,3],dx:8});
-  Z.arr(g,x0+268,y0+17,x0+300,y0+17,C.ret,1+F.Rel*12,"");T(x0+318,y0+21,L("ретикулоцити","reticulocytes"),{fs:10.5,c:C.ret,w:700,a:"left"});
+  // кутии 90 × 36 през 96; надписът е на два реда (преди излизаше извън кутията и се застъпваше със съседната)
+  st.forEach(([n,v],i)=>{const x=x0+i*96,ln=String(T_(n)).split(" / ");Z.box(g,x,y0,90,36,C.hb,C.hb,8,1.2,0.08+0.5*cl(v/0.6,0,1));
+    if(ln.length>1){Z.T(g,x+45,y0+15,ln[0]+" /",{fs:10,w:700});Z.T(g,x+45,y0+28,ln[1],{fs:10,w:700})}else Z.T(g,x+45,y0+22,ln[0],{fs:10,w:700});if(i<2)Z.arr(g,x+91,y0+18,x+95,y0+18,C.gr,1.5,"")});
+  T(x0+92,y0+56,T_(L("ефективност","efficiency"))+" "+fmt(F.fB*100,0)+" %  ·  ×"+fmt(F.Pcom/P_.J0,1),{fs:10.5,c:mut});
+  if(F.fB<0.99)Z.arr(g,x0+214,y0-2,x0+244,y0-30,C.blk||"#c92a2a",1+3*(1-F.fB),"",{dash:[4,3]});
+  if(F.fB<0.99)T(x0+252,y0-28,L("умират в мозъка","die in the marrow"),{fs:10.5,c:C.blk||"#c92a2a",w:700,a:"left"});
+  // ретикулоцитите излизат надолу към кръвта (преди: надясно, под стрелката на желязото)
+  Z.arr(g,x0+237,y0+38,x0+237,by-3,C.ret,1+F.Rel*12,"");T(x0+246,y0+62,L("ретикулоцити","reticulocytes"),{fs:10.5,c:C.ret,w:700,a:"left"});
   // кръв: еритроцити (брой ∝ Hb, диаметър ∝ ∛MCV, бледост ∝ TSAT)
-  const bx=18,by=206,bw=360,bh=96;Z.box(g,bx,by,bw,bh,css("--line"),null,10,1,0);
+  Z.box(g,bx,by,bw,bh,css("--line"),null,10,1,0);
   const n=Math.round(cl(F.HbM*2.6,6,60)),r=5.2*Math.cbrt(s.MCV/90),pal=cl(0.33+0.9*(s.hypo||0),0.33,0.8);
   for(let i=0;i<n;i++){const x=bx+12+((i*37)%(bw-24)),y=by+12+((i*53+((i*7)%11)*3)%(bh-24));g.fillStyle=i<Math.round(n*F.retPct/100*3)?"#9a6f8a":"#b3262e";g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle="rgba(240,200,200,.85)";g.beginPath();g.arc(x,y,r*pal*0.9,0,7);g.fill()}
   T(bx+bw/2,by+bh+16,"Hb "+fmt(F.HbM,1)+" g/dL · MCV "+fmt(s.MCV,0)+" fL · "+T_(L("ретик.","retic."))+" "+fmt(F.retPct,1)+" %",{fs:11,w:700});
@@ -59,12 +64,12 @@ function draw(g,p,R,t,dt,s){if(!s)return;const F=erFlux(s,p),T=(x,y,txt,o)=>Z.T(
   const ix=420;Z.org(g,ix,16,150,44,C.fe,T_(L("Дуоденум","Duodenum")),T_(L("резорбция","absorbed"))+" "+fmt(F.Abs,1)+" mg/"+T_(L("ден","day")),cl(F.Abs/3,0,1));
   Z.org(g,ix,206,150,44,C.fer,T_(L("Макрофаг (слезка)","Macrophage (spleen)")),T_(L("рециклиране","recycling"))+" "+fmt(F.RelM,0)+" mg/"+T_(L("ден","day")),cl(F.RelM/30,0,1));
   Z.org(g,ix+190,206,150,44,C.fer,T_(L("Черен дроб: запаси","Liver: stores")),fmt(s.S,0)+" mg · "+T_(L("феритин","ferritin"))+" "+fmt(F.Fer,0),cl(s.S/1500,0,1));
-  Z.box(g,ix+40,112,200,40,C.tf,C.tf,10,1.4,0.1);Z.box(g,ix+40,112,200*cl(F.TSAT/100,0,1),40,C.tf,null,10,0,0.45);T(ix+140,137,T_(L("трансферин","transferrin"))+" · TSAT "+fmt(F.TSAT,0)+" %",{fs:11,w:700});
-  Z.arr(g,ix+75,62,ix+90,110,C.fe,1+F.Abs,"");Z.arr(g,ix+75,204,ix+90,154,C.fe,1+F.RelM/10,"");Z.arr(g,ix+240,132,ix-60,132,C.fe,1+F.Upt/12,T_(L("към мозъка","to marrow")),{dy:-8});
+  Z.box(g,ix+40,112,160,40,C.tf,C.tf,10,1.4,0.1);Z.box(g,ix+40,112,160*cl(F.TSAT/100,0,1),40,C.tf,null,10,0,0.45);T(ix+120,137,T_(L("трансферин","transferrin"))+" · TSAT "+fmt(F.TSAT,0)+" %",{fs:11,w:700});
+  Z.arr(g,ix+75,62,ix+90,110,C.fe,1+F.Abs,"");Z.arr(g,ix+75,204,ix+90,154,C.fe,1+F.RelM/10,"");Z.arr(g,ix+37,132,x0+2*96+94,132,C.fe,1+F.Upt/12,T_(L("към мозъка","to marrow")),{dy:-8});
   Z.org(g,ix+190,16,150,44,C.hep,T_(L("Хепцидин","Hepcidin")),"×"+fmt(s.Hep,2),cl(s.Hep/3,0,1));
   const lock=(x,y)=>{const a=cl(s.Hep/3,0,1);g.strokeStyle=C.hep;g.lineWidth=2;g.globalAlpha=0.3+0.7*a;g.strokeRect(x-6,y-2,12,10);g.beginPath();g.arc(x,y-2,4.5,Math.PI,0);g.stroke();g.globalAlpha=1};
-  Z.arr(g,ix+190,40,ix+152,40,C.hep,1+s.Hep,"",{dash:[4,3]});lock(ix+140,72);Z.arr(g,ix+265,62,ix+120,204,C.hep,0.8+s.Hep*0.6,"",{dash:[4,3]});lock(ix+150,262);
-  if(p.infl>0)T(ix+265,84,"IL-6 ⊕",{fs:11,c:C.il,w:700});if(F.ERFE>0.05)T(ix+265,98,T_(L("еритроферон ⊖","erythroferrone ⊖")),{fs:11,c:C.epo,w:700})}
+  Z.arr(g,ix+190,40,ix+152,40,C.hep,1+s.Hep,"",{dash:[4,3]});lock(ix+140,72);Z.arr(g,ix+300,62,ix+153,204,C.hep,0.8+s.Hep*0.6,"",{dash:[4,3]});lock(ix+150,262);
+  if(p.infl>0)T(ix+268,82,"IL-6 ⊕",{fs:11,c:C.il,w:700,a:"right"});if(F.ERFE>0.05)T(ix+254,97,T_(L("еритроферон ⊖","erythroferrone ⊖")),{fs:11,c:C.epo,w:700,a:"right"})}
 
 /* ---------- 3D ---------- */
 /* Една WebGL сцена, шест станции на едно място (видима е само активната): обзор с истински органи (BodyParts3D, 0,02 ед./mm),
@@ -523,7 +528,7 @@ stgEN(STG_ER);
 function view(main){let SS=null,lastPre="norm";const v3=er3D(()=>({s:SS,p:window.__erP||{fe:15,loss:0,life:120,infl:0,b12:100,kid:100,alt:0,pre:"norm"}}));
   const cfg={key:"erythro",h2:L("Еритропоеза, желязо и анемии","Erythropoiesis, iron and anaemias"),
    lead:L("Хипоксия → EPO → костен мозък → еритроцит, и железният кръговрат, управляван от хепцидина. 1 s = 1 ден. Опростено: усреднени стойности и 3-компартментна верига на съзряване.","Hypoxia → EPO → marrow → red cell, and the hepcidin-controlled iron cycle. 1 s = 1 day. Simplified: averaged values and a 3-compartment maturation chain."),
-   ch:320,speed:1,dtmax:0.02,recdt:0.25,hmax:1200,
+   cw:780,ch:320,speed:1,dtmax:0.02,recdt:0.25,hmax:1200,
    sl:[{k:"fe",label:L("Желязо в храната","Dietary iron"),min:0,max:30,step:1,value:15,unit:"mg/ден",hint:L("норма 12–18 mg/ден; резорбират се ≈ 10 % (1–2 mg), максимум ≈ 5 mg/ден","normal 12–18 mg/day; ≈ 10 % absorbed (1–2 mg), maximum ≈ 5 mg/day")},
        {k:"loss",label:L("Хронична кръвозагуба","Chronic blood loss"),min:0,max:20,step:1,value:0,unit:"mL/ден",hint:L("1 mL кръв ≈ 0,5 mg желязо; менструация ≈ 1 mL/ден средно","1 mL blood ≈ 0.5 mg iron; menses ≈ 1 mL/day on average")},
        {k:"life",label:L("Живот на еритроцита","RBC lifespan"),min:10,max:120,step:5,value:120,unit:"дни",hint:L("норма 120 дни; под 30 дни — тежка хемолиза","normal 120 days; below 30 days — severe haemolysis")},
@@ -566,7 +571,7 @@ function view(main){let SS=null,lastPre="norm";const v3=er3D(()=>({s:SS,p:window
    plots:[{f:(p,R,h)=>{const x=h.map(a=>a[0]),T=Math.max(120,Math.ceil((x[x.length-1]||0)/10)*10);return {xmin:T-120,xmax:T,ymin:0,ymax:24,xlabel:L("време, дни","time, days"),ylabel:L("Hb (g/dL), ретикулоцити % ×2","Hb (g/dL), reticulocytes % ×2"),series:[{x,y:h.map(a=>a[1]),color:C.hb,width:2.4},{x,y:h.map(a=>Math.min(24,a[2]*2)),color:C.ret,width:2},{x:[T-120,T],y:[13,13],color:"#868e96",width:1,dash:[4,4]}]}}},
           {f:(p,R,h)=>{const x=h.map(a=>a[0]),T=Math.max(120,Math.ceil((x[x.length-1]||0)/10)*10);return {xmin:T-120,xmax:T,ymin:0,ymax:70,xlabel:L("време, дни","time, days"),ylabel:L("EPO: 5·log₁₀ (1/10/100/1000 → 0/5/10/15); TSAT %; феритин/10; хепцидин ×10","EPO: 5·log₁₀ (1/10/100/1000 → 0/5/10/15); TSAT %; ferritin/10; hepcidin ×10"),series:[{x,y:h.map(a=>5*Math.log10(Math.max(1,a[3]))),color:C.epo,width:2.2},{x,y:h.map(a=>a[5]),color:"#e64980",width:2},{x,y:h.map(a=>Math.min(70,a[4]/10)),color:C.fer,width:2},{x,y:h.map(a=>Math.min(70,a[6]*10)),color:C.hep,width:2,dash:[5,3]}]}}}],
    draw};
-  window.__erCfg=cfg;mkSim(main,cfg);
+  window.__erCfg=cfg;mkSim(main,cfg);{const zc=main.querySelector("#zC");if(zc)zc.style.minWidth="700px"}   // схемата е 780 широка: на телефон се плъзга настрани, вместо да се смали до нечетливо
   const card=main.querySelector(".card");card.parentNode.insertBefore(v3.el,card);(window.__cleanups=window.__cleanups||[]).push(v3.start());if(STG_ER&&typeof zAddStg==="function")zAddStg(main,STG_ER)}
 
 zRegister("erythro",{name:L("Еритропоеза, желязо и анемии","Erythropoiesis, iron and anaemias"),view,book,tests,exp,gl});
