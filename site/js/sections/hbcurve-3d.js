@@ -32,7 +32,7 @@
   // ---------- цветове (spec.scene3d; без зелено и жълто) ----------
   const COL = {
     oxy: 0xe03131, deo: 0x7a1f4b, o2: 0x1c7ed6, co2: 0x7950f2, cl: 0x4dabf7, h: 0xe8590c, bpg: 0xe64980, co: 0x868e96, heme: 0xe8590c, fe: 0x9a3b10,
-    skin: 0xc0705a, lung: 0xd9828c, bron: 0xe0a3ac, heart: 0xb02a37, musc: 0x7d1d24, alv: 0xd98a94, endo: 0xc0705a, mem: 0xff8a65, ae1: 0x9c36b5,
+    skin: 0xc0705a, lung: 0xd9828c, bron: 0xe0a3ac, heart: 0xb02a37, musc: 0x7d1d24, alv: 0xd98a94, endo: 0xc0705a, mem: 0xb8433d, ae1: 0x9c36b5,
     fib: 0xa33b45, mito: 0x9c36b5, norm: 0x868e96, av: 0x9c36b5, p50: 0x1c7ed6, apt: 0xe8590c, board: 0x262a31, tend: 0xa8979f
   };
   const GRAD = "linear-gradient(90deg," + hx(COL.deo) + "," + hx(COL.oxy) + ")";
@@ -43,7 +43,8 @@
     intro: L("Зуум от кръга бял дроб – сърце – мускул до молекулата Hb и обратно. Истински структури: бели дробове и бронхи BodyParts3D (© DBCLS, CC BY-SA 2.1 JP); сърце neshallads (CC BY 4.0); еритроцит _Bonehead14 (CC BY 4.0); хемоглобин PDB 2HHB (T) и 1HHO (R) — RCSB PDB, обществено достояние. Молекулите в еритроцита и газовете са символни, не в мащаб.",
       "A zoom from the lung–heart–muscle circuit to the Hb molecule and back. Real structures: lungs and bronchi BodyParts3D (© DBCLS, CC BY-SA 2.1 JP); heart by neshallads (CC BY 4.0); red cell by _Bonehead14 (CC BY 4.0); haemoglobin PDB 2HHB (T) and 1HHO (R) — RCSB PDB, public domain. Molecules inside the red cell and the gases are symbolic, not to scale."),
     introS: L("Опростен изглед: същите нива със схематичен тетрамер (без PDB) и без отражения от среда.", "Simplified view: the same levels with a schematic tetramer (no PDB) and without environment reflections."),
-    load: L("Зареждане на модела…", "Loading the model…")
+    load: L("Зареждане на модела…", "Loading the model…"),
+    cred: L("3D кредити", "3D credits")
   };
   const SD = [
     ["Кислородът: от белия дроб до тъканите", "Oxygen: from lung to tissues", "Кръг", "Circuit", "1000 mL/min", "1000 mL/min",
@@ -657,7 +658,10 @@
     if (ctx.real && typeof MK !== "undefined" && MK.env) { try { G.scene.environment = MK.env(T, G.ren); } catch (e) { /* без среда */ } }
     G.ren.toneMappingExposure = ctx.real ? 1.0 : 1.1;
     const wrapEl = G.cv.parentElement, msg = document.createElement("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1"; msg.textContent = TT(TX.load); wrapEl.appendChild(msg); ctx.msg = msg;
-    if (ctx.real && window.ORG && ORG.credit) { try { ORG.credit(wrapEl, ["rbc", "lungs"]); const c = wrapEl.querySelector(".credit3d.org"); if (c) c.innerHTML += '; <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noopener">„Realistic Human Heart“</a> — neshallads, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'; } catch (e) { /* без кредит */ } }
+    if (ctx.real && window.ORG && ORG.credit) { try { ORG.credit(wrapEl, ["rbc", "lungs"]); const c = wrapEl.querySelector(".credit3d.org"); if (c) c.innerHTML += '; <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noopener">„Realistic Human Heart“</a> — neshallads, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
+      /* кредитите са дълги и закриват линийката → скрити зад бутон „3D кредити“ */
+      if (c) { c.style.display = "none"; const b = document.createElement("button"); b.className = "b"; b.type = "button"; b.style.cssText = "position:absolute;right:10px;bottom:10px;z-index:3;min-height:44px;font-size:12px;padding:6px 12px"; b.textContent = TT(TX.cred); b.setAttribute("aria-expanded", "false");
+        b.onclick = () => { const on = c.style.display === "none"; c.style.display = on ? "" : "none"; b.style.bottom = on ? (c.offsetHeight + 16) + "px" : "10px"; b.setAttribute("aria-expanded", on ? "true" : "false"); }; wrapEl.appendChild(b); ctx.credB = b; } } catch (e) { /* без кредит */ } }
     buildBody(ctx, T, G); buildAlv(ctx, T, G); buildRbc(ctx, T, G); buildHb(ctx, T, G); buildTis(ctx, T, G);
     ctx.labP = []; for (let k = 0; k < 6; k++) ctx.labP.push(["", new T.Vector3()]); ctx.labOut = [];
     ctx.V = Object.assign({}, N0, P0);
@@ -721,7 +725,7 @@
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 9,
       cam: { r: FOC[0][3], th: FOC[0][4], phi: FOC[0][5], target: [FOC[0][0], FOC[0][1], FOC[0][2]], min: 1.5, max: 60, fov: 38 },
-      foc: FOC.map((f, k) => (nw ? (k === 6 ? [4.6, 0.6, -0.3, 4.1, 0, 1.5] : k === 0 ? [0, 0.66, -0.45, 3.5, -0.22, 1.47] : [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]]) : f)),
+      foc: FOC.map((f, k) => (nw ? (k === 6 ? [4.6, 0.6, -0.3, 4.1, 0, 1.5] : k === 0 ? [0, 0.48, -0.45, 3.5, -0.22, 1.47] : [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]]) : f)),
       legend: legRows(0, false), stages: STG,
       build(G, T, ctx) { ctx.G = G; build(G, T, ctx, H); },
       update(ctx, i, u, dt) { if (!ctx.dead && !H.dead) update(ctx, i, u, dt); },
@@ -735,7 +739,7 @@
       const G = ctx.G; if (!G) return; const seen = new Set();
       G.scene.traverse(o => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (seen.has(m)) return; seen.add(m); ["map", "bumpMap", "normalMap", "roughnessMap", "aoMap"].forEach(k => { if (m[k] && !seen.has(m[k])) { seen.add(m[k]); m[k].dispose(); } }); m.dispose(); }); });
       if (G.scene.environment) { G.scene.environment.dispose(); G.scene.environment = null; if (G.ren) G.ren._env = null; }
-      if (ctx.msg) ctx.msg.remove();
+      if (ctx.msg) ctx.msg.remove(); if (ctx.credB) { ctx.credB.remove(); ctx.credB = null; }
     } catch (e) { /* вече изчистено */ }
   }
 
