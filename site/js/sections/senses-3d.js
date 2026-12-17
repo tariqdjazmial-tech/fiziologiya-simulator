@@ -478,17 +478,20 @@
     const g = lvl(ctx, G, "rod"), real = ctx.real, lo = ctx.low, S1 = window.S1K, R = RNG(77);
     ctx.oU = { uGlow: { value: 0 } };
     if (S1) { const pm = S1.membrane(T, { w: 118, d: DDp, sp: lo ? 1.3 : 1.05, holes: CNG.map(c => [c[0], c[1], 3.3]) }); g.add(pm); }
+    // родопсин: в двете мембрани на всеки диск, цитоплазмената страна към междудисковото пространство
+    const slots = []; DX.forEach((x, di) => [-1, 1].forEach(s => { const ny = lo ? 3 : 4, nz = lo ? 2 : 3; for (let a = 0; a < ny; a++) for (let b = 0; b < nz; b++) {
+      const y = YR - 8 - a * (YR - YB - 15) / (ny - 1) + (R() - 0.5) * 3, z = -DDp / 2 + 6 + b * (DDp - 12) / Math.max(1, nz - 1) + (R() - 0.5) * 3;
+      if (di === 0 && s > 0 && Math.abs(y + 36) < 7 && z > 2) continue; slots.push([x + s * LUM, y, z, s, di]); } }));
+    // отвори в двуслоя под всеки родопсин (и под R*): иначе белтъкът се вижда на парчета между липидните глави.
+    // Мембраната е завъртяна на ±90° около z: локалното x = s·(y − средата), локалното z = z.
+    const YM = (YR + YB) / 2, holesOf = (di, sd) => slots.filter(p => p[4] === di && p[3] === sd).map(p => [sd * (p[1] - YM), p[2], 2.3]).concat(di === 0 && sd > 0 ? [[-36 - YM, 8, 2.5]] : []);
     // дискове: две мембрани + ръб (полуцилиндър)
     const rimSh = new T.Shape(); rimSh.absarc(0, 0, LUM + 2.35, 0, Math.PI, false); rimSh.absarc(0, 0, LUM - 2.35, Math.PI, 0, true);
     const rimG = new T.ExtrudeGeometry(rimSh, { depth: DDp, bevelEnabled: false, curveSegments: 18 }); rimG.translate(0, 0, -DDp / 2);
     const rimM = S1 && S1.wet ? S1.wet(T, S1.C.head[1], { roughness: 0.6 }) : physMat(T, COL.mem, {}, real);
     ctx.discM = [];
-    DX.forEach(x => { const rim = new T.Mesh(rimG, rimM); rim.position.set(x, YR, 0); g.add(rim);
-      [-1, 1].forEach(s => { if (!S1) return; const mm = S1.membrane(T, { w: YR - YB, d: DDp, sp: lo ? 1.35 : 1.12 }); mm.rotation.z = s * Math.PI / 2; mm.position.set(x + s * LUM, (YR + YB) / 2, 0); g.add(mm); ctx.discM.push(mm); }); });
-    // родопсин: в двете мембрани на всеки диск, цитоплазмената страна към междудисковото пространство
-    const slots = []; DX.forEach((x, di) => [-1, 1].forEach(s => { const ny = lo ? 3 : 4, nz = lo ? 2 : 3; for (let a = 0; a < ny; a++) for (let b = 0; b < nz; b++) {
-      const y = YR - 8 - a * (YR - YB - 15) / (ny - 1) + (R() - 0.5) * 3, z = -DDp / 2 + 6 + b * (DDp - 12) / Math.max(1, nz - 1) + (R() - 0.5) * 3;
-      if (di === 0 && s > 0 && Math.abs(y + 36) < 7 && z > 2) continue; slots.push([x + s * LUM, y, z, s]); } }));
+    DX.forEach((x, di) => { const rim = new T.Mesh(rimG, rimM); rim.position.set(x, YR, 0); g.add(rim);
+      [-1, 1].forEach(s => { if (!S1) return; const mm = S1.membrane(T, { w: YR - YB, d: DDp, sp: lo ? 1.35 : 1.12, holes: holesOf(di, s) }); mm.rotation.z = s * Math.PI / 2; mm.position.set(x + s * LUM, (YR + YB) / 2, 0); g.add(mm); ctx.discM.push(mm); }); });
     const rhoM = molM(T, real, { emissive: lin(T, COL.rho), emissiveIntensity: 0.1 });
     const rho = new T.InstancedMesh(paintGeo(T, lumpy(T, 1, 0, 0, 0, 3, 2.1, 3.6, 2.0, 0.12), COL.rho), rhoM, slots.length);
     slots.forEach((p, i) => { _q[0].setFromAxisAngle(_v[0].set(0, 0, 1), p[3] > 0 ? Math.PI / 2 : -Math.PI / 2); _q[1].setFromAxisAngle(_v[0].set(0, 1, 0), i * 2.3); _q[0].multiply(_q[1]); _v.s.set(1, 1, 1); _m[0].compose(_v[1].set(p[0], p[1], p[2]), _q[0], _v.s); rho.setMatrixAt(i, _m[0]); });
