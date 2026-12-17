@@ -1,6 +1,6 @@
 /* ===== hemost: 3D — хемостаза и коагулационна каскада. САМО рендерира getState(); не смята физиология. =====
    Един 3D прозорец, плавен зуум „макро → микро → нано → микро → общ план“; всяко ниво е в свой мащаб:
-     тяло (1 ед. = 1 m × 3; MakeHuman CC0, m/patient.txt — седнала поза → стол): порезна рана на лявата предмишница; капки ∝ скоростта на
+     предмишница (1 ед. = 1 m × 3; подмрежа на MakeHuman CC0, m/patient.txt — без тяло и стол): порезна рана на лявата предмишница; капки ∝ скоростта на
        кървене (Δloss/Δt на модела), локва ∝ loss, струпей ∝ clotStr
      → артериола в надлъжен разрез с прорез в стената (1 ед. = 5 µm; ⌀ 30 µm в покой): ендотел, медия (2 реда гладкомускулни клетки),
        адвентиция, колагенови снопове на дермата; TF в среза; лумен ∝ (1 − 0,55·spasm), площта на медията е постоянна; еритроцит m/cell_rbc
@@ -302,33 +302,47 @@
     ctx.bDrop = pool(T, R, new T.SphereGeometry(1, 10, 8), ctx.bMat, 16, 4);
     ld(ctx, T, "m/patient.txt").then(geo => { if (geo) onBody(ctx, T, geo); }).catch(e => { if (!ctx.dead) console.warn("hemost-3d: body", e && e.message); });
   }
+  // само лявата предмишница с китката (подмрежа на m/patient.txt по разстояние до оста на ръката); aArm = избледняване над лакътя
+  function armOnly(T, g, path, D, s0, s1) {
+    const P = g.attributes.position.array, n = P.length / 3, I = g.index ? g.index.array : null, nt = (I ? I.length : n) / 3, vi = k => (I ? I[k] : k);
+    const cum = [0]; for (let k = 0; k + 1 < path.length; k++) cum.push(cum[k] + path[k].distanceTo(path[k + 1]));
+    const w = new Float32Array(n), inn = new Uint8Array(n), canon = new Int32Array(n), map = new Map(), sm = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+    let seed = -1, sd = 1e9;
+    for (let i = 0; i < n; i++) {
+      const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; let bd = 1e9, bs = 0, bx = 0;
+      for (let k = 0; k + 1 < path.length; k++) { const a = path[k], b = path[k + 1], ex = b.x - a.x, ey = b.y - a.y, ez = b.z - a.z, L2 = ex * ex + ey * ey + ez * ez, t = Math.max(0, Math.min(1, ((x - a.x) * ex + (y - a.y) * ey + (z - a.z) * ez) / L2)),
+        dx = x - a.x - t * ex, dy = y - a.y - t * ey, dz = z - a.z - t * ez, d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; bs = cum[k] + t * (cum[k + 1] - cum[k]); bx = a.x + t * ex; } }
+      bd = Math.sqrt(bd); inn[i] = bd < D && bs < s1 && !(bs > 0.45 && x < bx - 0.058) ? 1 : 0; w[i] = (1 - sm((bd - D * 0.8) / (D * 0.2))) * (1 - sm((bs - s0) / (s1 - s0)));
+      const key = Math.round(x * 2e4) + "," + Math.round(y * 2e4) + "," + Math.round(z * 2e4), c = map.get(key); if (c === undefined) { map.set(key, i); canon[i] = i; } else canon[i] = c;
+      const q = path[0], ds = (x - q.x) * (x - q.x) + (y - q.y) * (y - q.y) + (z - q.z) * (z - q.z); if (ds < sd) { sd = ds; seed = i; }
+    }
+    const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i; const find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+    for (let t = 0; t < nt; t++) { const a = vi(3 * t), b = vi(3 * t + 1), c = vi(3 * t + 2); if (inn[a] && inn[b] && inn[c]) { const ra = find(canon[a]); par[find(canon[b])] = ra; par[find(canon[c])] = ra; } }
+    const root = find(canon[seed]), remap = new Int32Array(n).fill(-1), pos = [], nor = [], col = [], aw = [], idx = [], N = g.attributes.normal.array, C = g.attributes.color ? g.attributes.color.array : null, cs = C ? g.attributes.color.itemSize : 3;
+    for (let t = 0; t < nt; t++) { const a = vi(3 * t), b = vi(3 * t + 1), c = vi(3 * t + 2); if (!(inn[a] && inn[b] && inn[c]) || find(canon[a]) !== root) continue;
+      [a, b, c].forEach(v => { if (remap[v] < 0) { remap[v] = pos.length / 3; pos.push(P[3 * v], P[3 * v + 1], P[3 * v + 2]); nor.push(N[3 * v], N[3 * v + 1], N[3 * v + 2]); if (C) col.push(C[cs * v], C[cs * v + 1], C[cs * v + 2]); aw.push(w[v]); } idx.push(remap[v]); }); }
+    const o = new T.BufferGeometry(); o.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); o.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); if (C) o.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+    o.setAttribute("aArm", new T.Float32BufferAttribute(aw, 1)); o.setIndex(idx); o.computeBoundingSphere(); return o;
+  }
   function onBody(ctx, T, g) {
     if (ctx.dead) return; const R = ctx.bR, real = ctx.real, V = (x, y, z) => new T.Vector3(x, y, z);
     g.computeVertexNormals(); const P = g.attributes.position.array, n = P.length / 3;
-    const sm = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, clearcoat: ctx.low ? 0 : 0.15, clearcoatRoughness: 0.5, envMapIntensity: 0.55 })
-      : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.25 });
-    const skin = new T.Mesh(g, sm); skin.renderOrder = 1; R.add(skin);
-    // стол (моделът е в седнала поза)
-    let yb = 9, yf = 9, zb = 9, zk = -9;
-    for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
-      if (y < yf) yf = y; if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y;
-      if (Math.abs(x) < 0.12 && y > 0.2 && y < 0.45 && z < zb) zb = z; if (Math.abs(x) < 0.25 && y > -0.05 && y < 0.25 && z > zk) zk = z; }
-    {
-      const z0 = zb - 0.02, z1 = Math.min(zk - 0.05, z0 + 0.48), wS = 0.48, tS = 0.045, yS = yb - 0.004;
-      const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
-      const ex = { depth: tS, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 };
-      const cm = physMat(T, 0x3d4248, { roughness: 0.78 }, real), lm = physMat(T, 0x9aa1a8, { roughness: 0.32, metalness: 0.85 }, real), ch = new T.Group();
-      const seat = new T.Mesh(new T.ExtrudeGeometry(rr(wS, z1 - z0, 0.05), ex), cm); seat.rotation.x = Math.PI / 2; seat.position.set(0, yS, (z0 + z1) / 2); ch.add(seat);
-      const bH = 0.42, back = new T.Mesh(new T.ExtrudeGeometry(rr(wS * 0.92, bH, 0.05), Object.assign({}, ex, { depth: 0.035 })), cm); back.position.set(0, yS + 0.06 + bH / 2, z0 - 0.07); back.rotation.x = -0.12; ch.add(back);
-      const lg = new T.CylinderGeometry(0.013, 0.011, 1, 12), hL = yS - tS - yf;
-      [[-1, z0 + 0.04], [1, z0 + 0.04], [-1, z1 - 0.04], [1, z1 - 0.04]].forEach(([sx, z]) => { const l = new T.Mesh(lg, lm); l.scale.y = hL; l.position.set(sx * (wS / 2 - 0.04), yf + hL / 2, z); ch.add(l); });
-      [-1, 1].forEach(sx => { const p = new T.Mesh(lg, lm); p.scale.y = 0.5; p.position.set(sx * (wS / 2 - 0.06), yS + 0.18, z0 - 0.055); ch.add(p); });
-      R.add(ch);
-    }
-    // под: мек графитен кръг (опора за стола и локвата)
+    // предмишницата: връх на лявата ръка (x > 0) → длан → китка → предмишница → лакът → мишница; над лакътя кожата избледнява
+    let tip = V(0.225, 0.12, 0.44), tz = -9; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (x > 0.17 && y > 0.05 && y < 0.3 && z > tz) { tz = z; tip.set(x, y, z); } }
+    const path = [tip, V(tip.x + 0.008, tip.y + 0.03, tip.z - 0.05), V(0.25, 0.12, 0.33), V(0.25, 0.2, 0.24), V(0.245, 0.25, 0.12), V(0.235, 0.29, 0.025), V(0.228, 0.42, 0.0), V(0.19, 0.55, -0.01)];
+    const ag = armOnly(T, g, path, 0.1, 0.5, 0.63);
+    const sm = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, clearcoat: ctx.low ? 0 : 0.15, clearcoatRoughness: 0.5, envMapIntensity: 0.55, transparent: true })
+      : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.25, transparent: true });
+    sm.color.setRGB(1, 0.9, 0.86);
+    obc(sm, "hemArm" + (real ? 1 : 0), sh => {
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aArm;varying float vArm;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvArm=aArm;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vArm;").replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.a*=vArm;"); });
+    const skin = new T.Mesh(ag, sm); skin.renderOrder = 1; R.add(skin);
+    // плот под ръката (без тяло и стол): мек графитен кръг, върху който пада кръвта
+    const yf = DRP[1] - 0.2;
     { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "#fff"); gr.addColorStop(0.5, "#aaa"); gr.addColorStop(1, "#000"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
-      const fl = new T.Mesh(new T.CircleGeometry(0.85, 48), new T.MeshStandardMaterial({ color: lin(T, 0x2f3338), roughness: 0.9, metalness: 0, transparent: true, alphaMap: new T.CanvasTexture(c), depthWrite: false }));
-      fl.rotation.x = -Math.PI / 2; fl.position.set(0.05, yf - 0.002, 0.15); fl.renderOrder = 0; R.add(fl); }
+      const fl = new T.Mesh(new T.CircleGeometry(0.42, 48), new T.MeshStandardMaterial({ color: lin(T, 0x2f3338), roughness: 0.9, metalness: 0, transparent: true, alphaMap: new T.CanvasTexture(c), depthWrite: false }));
+      fl.rotation.x = -Math.PI / 2; fl.position.set(0.27, yf - 0.002, 0.22); fl.renderOrder = 0; R.add(fl); }
     // рана: цепка с кръв + струпей ∝ clotStr; ориентация по повърхността на предмишницата
     const wp = V(WND[0], WND[1], WND[2]), wn = V(0.866, 0.5, 0).normalize(), ax = V(0, -0.3, 1).normalize();
     const t1 = ax.clone().addScaledVector(wn, -ax.dot(wn)).normalize().applyAxisAngle(wn, 0.55), t2 = t1.clone().cross(wn).normalize();
@@ -343,7 +357,7 @@
     const pg = new T.CircleGeometry(1, 48), pa = pg.attributes.position;
     for (let i = 1; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), a = Math.atan2(y, x), k = 1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7 + 2) + 0.04 * Math.sin(a * 13); pa.setXY(i, x * k, y * k); }
     const pm = new T.Mesh(pg, ctx.bMat); pm.rotation.x = -Math.PI / 2; pm.position.set(0.292, yf + 0.0015, 0.2); pm.renderOrder = 1; R.add(pm); ctx.bPool = pm;
-    ctx.bFloor = yf; ctx.bA = { wound: wp.clone().add(V(0.12, 0.035, 0.03)), pool: V(0.44, yf + 0.06, 0.24) };
+    ctx.bFloor = yf; ctx.bA = { wound: wp.clone().add(V(0.03, 0.045, -0.03)), pool: V(0.3, yf - 0.02, 0.33) };
     if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; }
   }
   function updBody(ctx, V, dt, t) {
@@ -713,7 +727,7 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0.5, -0.05, 0.35, 6.9, 0.85, 1.3], [0, 2.2, 0, 19.5, 0.28, 1.3], [2.5, 2.4, -0.8, 17, 0.22, 1.1], [-16.5, 3.4, -1.8, 20.5, 0.16, 1.1],
+  const FOC = [[0.78, -0.16, 0.14, 2.85, 1.0, 1.25], [0, 2.2, 0, 19.5, 0.28, 1.3], [2.5, 2.4, -0.8, 17, 0.22, 1.1], [-16.5, 3.4, -1.8, 20.5, 0.16, 1.1],
     [18.5, 4.2, -1.8, 22, -0.16, 1.1], [3, 1.0, 0, 15.5, 0.3, 1.36], [0, 2.4, 0, 18.5, -0.25, 1.22]];
   const PH = [1.0, 1.3, 1.25, 1.4, 1.4, 1.25, 1.3];
 
