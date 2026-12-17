@@ -14,8 +14,7 @@ const SET=[
   ui:'"Wix Madefor Text"',h:'"Wix Madefor Display"',r:'"Wix Madefor Text"',
   css:"family=Wix+Madefor+Display:wght@600;700;800&family=Wix+Madefor+Text:wght@400;500;600;700"},
  {k:"piaz",n:"Piazzolla + Commissioner",d:"Huerta Tipográfica / Kostas Bartsokas · редакционен",
-  ui:'"Commissioner"',h:'"Piazzolla"',r:'"Piazzolla"',
-  css:"family=Piazzolla:opsz,wght@8..30,400;8..30,600;8..30,700&family=Commissioner:wght@400;500;600;700"},
+  ui:'"Commissioner"',h:'"Piazzolla"',r:'"Piazzolla"'}, /* шрифтовете на сайта: локални файлове (fonts/, @font-face в index.html), без Google Fonts */
  {k:"geo",n:"Geologica + Source Sans 3",d:"Monokrom (кирилица по рождение) · технологичен",
   ui:'"Source Sans 3"',h:'"Geologica"',r:'"Source Sans 3"',
   css:"family=Geologica:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700"},
@@ -31,7 +30,7 @@ const st=document.createElement("style");st.id="ft-style";
 const lk=document.createElement("link");lk.rel="stylesheet";lk.id="ft-link";
 function apply(k){const s=SET.find(x=>x.k===k)||SET[0];cur=s.k;try{if(on())localStorage.setItem("physio_fonttest2",cur)}catch(e){}
   if(!s.ui){st.textContent="";lk.removeAttribute("href")}
-  else{lk.href="https://fonts.googleapis.com/css2?"+s.css+"&display=swap";
+  else{if(s.css)lk.href="https://fonts.googleapis.com/css2?"+s.css+"&display=swap";else lk.removeAttribute("href"); /* другите двойки са само за ?dev=1 и идват от Google */
     const B="html:root body:not(#ft0)";
     st.textContent=`${B},${B} :is(p,li,td,th,span,div,a,label,b,strong,em,i,small,button,input,select,textarea,summary,figcaption,.lead,.note,.small,.tag){font-family:${s.ui},system-ui,sans-serif!important}
 ${B}:not(#ft1) :is(h1,h2,h3,h4,.lp-h h2,.lp-h h1){font-family:${s.h},Georgia,serif!important;letter-spacing:-.01em!important}

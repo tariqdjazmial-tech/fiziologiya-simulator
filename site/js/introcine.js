@@ -8,7 +8,7 @@ const HXC=window.HXC={};
 const MOBILE=matchMedia("(max-width: 700px)").matches;
 
 /* шрифт за заглавията (тънък сериф) */
-{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Piazzolla:opsz,wght@8..30,300;8..30,400&family=Commissioner:wght@400;600;700&display=swap";document.head.appendChild(l)}
+/* Piazzolla и Commissioner са локални (@font-face в index.html, файлове във fonts/) */
 
 /* зърно: малка текстура шум, която се мести на стъпки; винетката е по-мека */
 HXC.overlay=function(ov){

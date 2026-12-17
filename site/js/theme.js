@@ -1,6 +1,6 @@
 /* ===== Клинична тема: светла, чиста, в стила на платформите за медицинско обучение =====
    Само визия и малки помощни елементи (търсачка, напредък, баджове, кутии). Логиката не се променя.
-   Иконите са от Lucide (ISC лиценз), шрифтът е Inter (SIL OFL 1.1). */
+   Иконите са от Lucide (ISC лиценз), шрифтовете са Piazzolla и Commissioner (SIL OFL 1.1, локални във fonts/). */
 (function(){
 const EN=window.PHYS_LANG==="en",L=(b,e)=>EN?e:b;
 /* --- икони (Lucide, 24×24, линия) --- */
@@ -34,12 +34,7 @@ window.PHYS_ICO=ico;
 
 /* --- стилове --- */
 const css=`
-@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-cyrillic-ext-wght-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
-@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-greek-wght-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
-:root{--font:"Inter",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+:root{--font:"Commissioner",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
  --sans:var(--font);--serif:var(--font);--cond:var(--font);
  --bg:#F4F7F9;--panel:#FFFFFF;--line:#E2E8F0;--chip:#F1F5F9;--ink:#0F172A;--muted:#64748B;--plate:#FFFFFF;
  --accent:#C8102E;--accent2:#C8102E;--pri:#C8102E;--pri-h:#A50D26;--pri-50:#FDF0F2;--pri-100:#F9D5DB;
