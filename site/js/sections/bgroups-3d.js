@@ -33,16 +33,16 @@
     rbc: 0xe03131, rbcPale: 0xff8a65, memb: 0xff8a65,
     agH: 0x74c0fc, agA: 0x1c7ed6, agB: 0x9c36b5, agD: 0xe8590c,
     igm: 0x7950f2, igg: 0xe64980, bridge: 0x7950f2, aggr: 0xc8102e,
-    mac: 0x868e96, fhb: 0xc8102e, macro: 0x9c36b5, bili: 0xe8590c, kidney: 0x4dabf7, urine: 0x7a1414,
-    hist: 0x1c7ed6, retic: 0x4dabf7, comp: 0x1c7ed6, inc: 0xc8102e, plasma: 0x6a2530, tile: 0x5f6f82, serum: 0xd7827a, okW: 0xced4da, don: 0xf0603f
+    mac: 0x868e96, fhb: 0xc8102e, macro: 0x9c36b5, bili: 0xe8590c, kidney: 0x9b4a52, urine: 0x7a1414,
+    chain: 0x9d8cc0, prot: 0xa99bb8, hist: 0x1c7ed6, retic: 0x4dabf7, comp: 0x1c7ed6, inc: 0xc8102e, plasma: 0x6a2530, tile: 0x5f6f82, serum: 0xd7827a, okW: 0xced4da, don: 0xf0603f
   };
   const hx = c => "#" + c.toString(16).padStart(6, "0");
 
   // ---------- текстове ----------
   const TX = {
     title: L("Кръвни групи: антигени, антитела и съвместимост", "Blood groups: antigens, antibodies and compatibility"),
-    intro: L("От четирите групи ABO през антигена и антитялото до плочката за определяне на група. Истински структури: еритроцит „Red Blood Cells“ (_Bonehead14, CC BY 4.0); IgG и МАК пора на комплемента (PDB 6H04) от RCSB. IgM пентамерът и антигените A/B/H/D са процедурни. Молекулите са уголемени спрямо клетката, за да се виждат.",
-      "From the four ABO groups through the antigen and antibody to the blood-typing tile. Real structures: red cell “Red Blood Cells” (_Bonehead14, CC BY 4.0); IgG and the complement MAC pore (PDB 6H04) from RCSB. The IgM pentamer and the A/B/H/D antigens are procedural. Molecules are enlarged relative to the cell so they can be seen."),
+    intro: L("От четирите групи ABO през антигена и антитялото до плочката за определяне на група. Истински структури от RCSB PDB: Rh комплекс RhAG–RhCE (7UZQ, сроден на RhD), ивица 3 с гликофорин A (7UZ3), IgM пентамер (2RCJ), IgG (1IGT), МАК пора на комплемента (6H04). Захарните вериги са схематични (пръстен = една захар). В етапите с клетки молекулите са уголемени, за да се виждат.",
+      "From the four ABO groups through the antigen and antibody to the blood-typing tile. Real structures from the RCSB PDB: the RhAG–RhCE Rh complex (7UZQ, a close relative of RhD), band 3 with glycophorin A (7UZ3), the IgM pentamer (2RCJ), IgG (1IGT) and the complement MAC pore (6H04). The sugar chains are schematic (one ring = one sugar). In the stages with cells, molecules are enlarged so they can be seen."),
     introS: L("Опростен изглед: същите нива със схематични структури, без отражения от среда.", "Simplified view: the same levels with schematic structures, without environment reflections."),
     load: L("Зареждане на модела…", "Loading the model…")
   };
@@ -51,9 +51,9 @@
     ["Четирите групи: антиген и антитяло", "The four groups: antigen and antibody", "Групи", "Groups", "A B AB 0", "A B AB 0",
       "Групата е <b>антигенът</b> върху еритроцита, а в плазмата има <b>антитела срещу липсващия антиген</b>: A → анти-B, B → анти-A, AB → без, 0 → и двете. Донорска клетка отива при реципиента: ако антителата му я разпознаят, се закачат за нея.",
       "The group is the <b>antigen</b> on the red cell, and plasma holds <b>antibodies against the missing antigen</b>: A → anti-B, B → anti-A, AB → none, 0 → both. A donor cell goes to the recipient: if their antibodies recognise it, they bind to it."],
-    ["Еритроцитът и неговите антигени", "The red cell and its antigens", "Антигени", "Antigens", "A B H D", "A B H D",
-      "Върху мембраната стърчат захарни вериги с обща основа <b>антиген H</b>; гликозилтрансферази добавят захар и правят <b>A</b> или <b>B</b>. Група 0 няма ензима (само H). <b>D</b> (Rh) е отделен белтък.",
-      "Sugar chains on the membrane share the base <b>antigen H</b>; glycosyltransferases add a sugar to make <b>A</b> or <b>B</b>. Group 0 lacks the enzyme (H only). <b>D</b> (Rh) is a separate protein."],
+    ["Антигените върху мембраната", "Antigens on the membrane", "Антигени", "Antigens", "A B H D", "A B H D",
+      "Захарни вериги стърчат от липиди и от белтъка ивица 3. С <b>фукоза</b> накрая веригата е <b>антиген H</b>. Трансфераза (в Голджи на предшественика) добавя още една захар: GalNAc → <b>A</b>, галактоза → <b>B</b>. Група 0 няма активен ензим. <b>D</b> е белтъкът RhD.",
+      "Sugar chains project from lipids and from the band 3 protein. Ending in <b>fucose</b>, the chain is <b>antigen H</b>. A transferase (in the precursor's Golgi) adds one more sugar: GalNAc → <b>A</b>, galactose → <b>B</b>. Group 0 lacks an active enzyme. <b>D</b> is the RhD protein."],
     ["Антитела: IgM пентамер и IgG", "Antibodies: IgM pentamer and IgG", "Антитела", "Antibodies", "IgM 10×", "IgM 10×",
       "<b>Естествените IgM</b> анти-A/анти-B се появяват в кърмаческа възраст без контакт с чужда кръв; IgM е пентамер с 10 рамена. <b>Анти-D</b> е <b>IgG</b> мономер и се появява едва след контакт с D⁺ кръв (сенсибилизация).",
       "<b>Natural IgM</b> anti-A/anti-B appear in infancy without exposure to foreign blood; IgM is a pentamer with 10 arms. <b>Anti-D</b> is an <b>IgG</b> monomer, appearing only after contact with D⁺ blood (sensitisation)."],
@@ -78,29 +78,30 @@
 
   // ---------- легенда по етап (3–7 реда; само цветовете в кадъра; "box" за белтък/антитяло) ----------
   const LR = {
-    gA: [hx(COL.agA), L("A и анти-A", "A and anti-A")], gB: [hx(COL.agB), L("B и анти-B", "B and anti-B")],
+    gH: [hx(COL.agH), L("антиген H", "antigen H")], gA: [hx(COL.agA), L("A и анти-A", "A and anti-A")], gB: [hx(COL.agB), L("B и анти-B", "B and anti-B")],
     wA: [hx(COL.agA), L("анти-A серум", "anti-A serum")], wB: [hx(COL.agB), L("анти-B серум", "anti-B serum")], wD: [hx(COL.agD), L("анти-D серум", "anti-D serum")],
     okW: [hx(COL.okW), L("съвместимо", "compatible")], tile: [hx(COL.tile), L("стъклена плочка", "glass tile"), "box"], serum: [hx(COL.serum), L("избистрена плазма", "cleared plasma")],
     rbcred: [hx(COL.rbc), L("еритроцити", "red cells")], spleen: [hx(COL.spleen), L("слезка", "spleen"), "box"],
     liver: [hx(COL.liver), L("черен дроб", "liver"), "box"], donor: [hx(COL.don), L("донорски еритроцит", "donor red cell")],
-    memb: [hx(COL.memb), L("мембрана", "membrane"), "box"], agH: [hx(COL.agH), L("антиген H", "antigen H")],
-    agA: [hx(COL.agA), L("антиген A", "antigen A")], agB: [hx(COL.agB), L("антиген B", "antigen B")], agD: [hx(COL.agD), L("фактор D", "D factor")],
+    memb: [hx(COL.memb), L("мембрана", "membrane"), "box"], agH: [hx(COL.agH), L("фукоза → H", "fucose → H")], chain: [hx(COL.chain), L("захарна верига", "sugar chain")], prot: [hx(COL.prot), L("RhAG, ивица 3", "RhAG, band 3"), "box"],
+    agA: [hx(COL.agA), L("GalNAc → A", "GalNAc → A")], agB: [hx(COL.agB), L("галактоза → B", "galactose → B")], agD: [hx(COL.agD), L("RhD (фактор D)", "RhD (D factor)"), "box"],
+    tA: [hx(COL.agA), L("антиген A", "antigen A")], tD: [hx(COL.agD), L("фактор D", "D factor")],
     igm: [hx(COL.igm), L("IgM пентамер", "IgM pentamer"), "box"], igg: [hx(COL.igg), L("IgG (анти-D)", "IgG (anti-D)"), "box"],
-    bridge: [hx(COL.bridge), L("IgM мост", "IgM bridge"), "box"], aggr: [hx(COL.aggr), L("агрегат", "aggregate")],
+    bridge: [hx(COL.bridge), L("IgM (анти-A, анти-B)", "IgM (anti-A, anti-B)"), "box"], aggr: [hx(COL.aggr), L("агрегат", "aggregate")],
     mac: [hx(COL.mac), L("МАК пора", "MAC pore"), "box"], fhb: [hx(COL.fhb), L("свободен Hb", "free Hb")],
     macro: [hx(COL.macro), L("макрофаг (слезка)", "macrophage (spleen)"), "box"], bili: [hx(COL.bili), L("билирубин", "bilirubin")],
-    kidney: [hx(COL.kidney), L("бъбрек/урина", "kidney/urine")],
+    kidney: [hx(COL.kidney), L("бъбрек", "kidney"), "box"], urine: [hx(COL.urine), L("Hb в урината", "Hb in urine")],
     normo: [hx(COL.rbc), L("нормоцит", "normocyte")], hypo: [hx(COL.rbcPale), L("хипохромен център", "hypochromic centre")],
     hist: [hx(COL.hist), L("хистограма", "histogram")], retic: [hx(COL.retic), L("ретикулоцит", "reticulocyte")],
     comp: [hx(COL.comp), L("съвместимо", "compatible")], inc: [hx(COL.inc), L("несъвместимо", "incompatible")]
   };
   Object.keys(LR).forEach(k => { const [c, l, sh] = LR[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[l]) EN[i + l] = i + EN[l]; });
   const LEGS = [
-    ["rbcred", "donor", "agH", "gA", "gB"],
-    ["memb", "agH", "agA", "agB", "agD"],
-    ["igm", "igg", "agA", "agB", "agD"],
-    ["rbcred", "bridge", "aggr"],
-    ["memb", "mac", "fhb", "macro", "bili", "kidney"],
+    ["rbcred", "donor", "gH", "gA", "gB"],
+    ["memb", "chain", "agH", "agA", "agB", "agD", "prot"],
+    ["igm", "igg", "tA", "tD"],
+    ["rbcred", "bridge"],
+    ["rbcred", "mac", "fhb", "macro", "bili", "kidney", "urine"],
     ["normo", "hypo", "hist", "retic"],
     ["rbcred", "serum", "wA", "wB", "wD", "okW", "inc"]
   ];
@@ -112,7 +113,9 @@
     macro: L("макрофаг", "macrophage"), bili: L("билирубин", "bilirubin"), kidney: L("бъбрек", "kidney"),
     micro: L("микроцит", "microcyte"), normo: L("нормоцит", "normocyte"), macro2: L("макроцит", "macrocyte"), retic: L("ретикулоцит", "reticulocyte"), hist: L("хистограма", "histogram"),
     comp: L("съвместимо", "compatible"), inc: L("несъвместимо", "incompatible"),
-    ig: L("IgM пентамер", "IgM pentamer"), igg: L("IgG", "IgG"),
+    noAgg: L("няма аглутинация", "no agglutination"), freeIg: L("свободен IgM", "free IgM"), noHem: L("няма хемолиза", "no haemolysis"), hburia: L("хемоглобинурия", "haemoglobinuria"),
+    agH: L("антиген H", "antigen H"), agA: L("антиген A", "antigen A"), agB: L("антиген B", "antigen B"), rhd: L("RhD · фактор D", "RhD · D factor"), rhce: L("RhCE · без D", "RhCE · no D"), b3: L("ивица 3 (band 3)", "band 3"),
+    ig: L("IgM пентамер", "IgM pentamer"), igg: L("IgG мономер", "IgG monomer"), iggD: L("IgG · анти-D", "IgG · anti-D"), agD: L("фактор D", "D factor"),
     gr: [L("A: анти-B", "A: anti-B"), L("B: анти-A", "B: anti-A"), L("AB: без антитела", "AB: no antibodies"), L("0: анти-A, анти-B", "0: anti-A, anti-B")],
     well: [L("анти-A", "anti-A"), L("анти-B", "anti-B"), L("анти-D", "anti-D"), L("кръстосана проба", "cross-match")]
   };
@@ -228,7 +231,13 @@
     if (!real) return new T.MeshStandardMaterial(Object.assign({ color: 0xffffff, roughness: 0.6, metalness: 0, vertexColors: true }, stdOnly(o)));
     return new T.MeshPhysicalMaterial(Object.assign({ color: 0xffffff, vertexColors: true, roughness: 0.5, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.4, envMapIntensity: 0.7 }, o));
   }
-  const ld = (ctx, T, url) => (typeof MK !== "undefined" && MK.loadMesh ? MK.loadMesh(T, url).then(g => (ctx.dead ? null : g.clone())) : Promise.reject(new Error("MK")));
+  // PDB повърхнините понякога са с обърната намотка (знаков обем < 0) → обръщаме индексите, иначе се вижда вътрешната стена
+  function outw(geo) { const ix = geo.index, p = geo.attributes.position; if (!ix) return geo; const a = ix.array; let v = 0;
+    for (let i = 0; i < a.length; i += 3) { const A = a[i], B = a[i + 1], D = a[i + 2];
+      v += p.getX(A) * (p.getY(B) * p.getZ(D) - p.getZ(B) * p.getY(D)) - p.getY(A) * (p.getX(B) * p.getZ(D) - p.getZ(B) * p.getX(D)) + p.getZ(A) * (p.getX(B) * p.getY(D) - p.getY(B) * p.getX(D)); }
+    if (v < 0) { for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } ix.needsUpdate = true; geo.computeVertexNormals(); }
+    return geo; }
+  const ld = (ctx, T, url) => (typeof MK !== "undefined" && MK.loadMesh ? MK.loadMesh(T, url).then(g => (ctx.dead ? null : outw(g.clone()))) : Promise.reject(new Error("MK")));
   function scaleBar(T, len, label, size) { try { if (window.S1K && S1K.scale) return S1K.scale(T, len, label, { size: size || 0.4, th: len * 0.012 }); } catch (e) { /* без линийка */ } return null; }
   function lvl(ctx, G, key) { const g = new ctx.T.Group(); g.name = "lv_" + key; g.visible = false; G.scene.add(g); ctx.LV[key] = { g, base: 1 }; return g; }
   function rrShape(T, w, h, r) { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
@@ -279,6 +288,7 @@
     // антитела в плазмата: анти-A в цвета на A, анти-B в цвета на B (IgM пентамери)
     const ig = igmGeo(T), abm = k => physMat(T, COL["ag" + k], { roughness: 0.5, clearcoat: real ? 0.35 : 0, emissive: lin(T, COL["ag" + k]), emissiveIntensity: 0.12 }, real);
     ctx.gAbP = { A: pool(T, g, ig, abm("A"), 6, 2.4), B: pool(T, g, ig, abm("B"), 6, 2.4) };
+    if (real) igmReal(ctx, T).then(geo => { if (!geo || ctx.dead) return; const gg = geo.clone(); gg.scale(2.6, 2.6, 2.6); ["A", "B"].forEach(k => { ctx.gAbP[k].m.geometry = gg; }); ig.dispose(); });
     ctx.gAb = []; GAB.forEach((list, c) => list.forEach(([k, dx, dy], n) => ctx.gAb.push({ c, k, home: V(cols[c].x + dx, cols[c].y + dy, 0.25), ph: c * 1.7 + n * 2.3, pos: V(cols[c].x + dx, cols[c].y + dy, 0.25) })));
     ctx.gA = { cols: cols.map(c => V(c.x, c.y + 1.5, 0)), res: V(0, 0, 0) }; ctx.gT = 0; ctx.gPh = 0;
   }
@@ -378,46 +388,77 @@
     }
     return out;
   }
+  // =====================================================================================
+  // НИВО 2: АНТИГЕНИ — участък от мембраната (1 единица = 1 nm, умалено ×PK): захарни вериги върху липиди и върху
+  // band 3 (PDB 7UZ3), Rh комплекс RhAG₂·RhD/RhCE (PDB 7UZQ). H = верига + фукоза; A = H + GalNAc; B = H + Gal.
+  // =====================================================================================
+  const PK = 0.29, CHS = 1.3;
+  // веригата: 4 пръстена основа (зигзаг), фукоза встрани (H), крайна захар отгоре (A: квадрат, B: диск)
+  const CHP = [[0, 0.55, 0], [0.4, 1.36, 0], [0, 2.17, 0], [0.4, 2.98, 0]], FUC = [1.3, 3.2, 0], TRM = [-0.06, 3.8, 0];
+  // [x, y, z, завъртане, наклон] — 6 гликолипида + 2 N-гликана върху band 3
+  const CHN = [[-3.4, 2.3, 3.2, 0.25, 0.08], [1.2, 2.3, 4.6, -0.2, -0.06], [17.0, 2.3, 1.5, 0.1, 0.1], [-17.0, 2.3, 2.0, -0.3, -0.08], [10.5, 2.3, -5.0, 0.4, 0.05], [-12.0, 2.3, -5.0, -0.15, -0.1], [3.4, 3.0, 8.9, 0.2, -0.12], [12.6, 3.0, 8.7, -0.25, 0.12]];
+  const CHSET = { A: [[0, 2, 5, 6, 7], []], B: [[], [0, 2, 5, 6, 7]], AB: [[0, 5, 6], [2, 4, 7]], O: [[], []] };
+  function coreChainGeo(T) {
+    const parts = [];
+    CHP.forEach((p, k) => { const h = new T.CylinderGeometry(0.44, 0.44, 0.24, 6); h.rotateX(Math.PI / 2); h.rotateZ(k % 2 ? 0.26 : -0.26); h.translate(p[0], p[1], p[2]); parts.push(h);
+      const q = k ? CHP[k - 1] : [0, -0.5, 0], dx = p[0] - q[0], dy = p[1] - q[1], l = Math.hypot(dx, dy), b = new T.CylinderGeometry(0.075, 0.075, l, 6); b.rotateZ(-Math.atan2(dx, dy)); b.translate((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, -0.02); parts.push(b); });
+    return merge(T, parts);
+  }
+  function fucGeo(T) { const tr = new T.CylinderGeometry(0.46, 0.46, 0.24, 3); tr.rotateX(Math.PI / 2); const b = new T.CylinderGeometry(0.07, 0.07, 0.6, 6); b.rotateZ(1.25); b.translate(-0.45, -0.12, -0.02); return merge(T, [tr, b]); }
+  function termGeo(T, kind) { const a = kind === "A" ? new T.BoxGeometry(0.72, 0.72, 0.26) : (() => { const c = new T.CylinderGeometry(0.42, 0.42, 0.26, 22); c.rotateX(Math.PI / 2); return c; })();
+    const b = new T.CylinderGeometry(0.07, 0.07, 0.6, 6); b.rotateZ(-0.5); b.translate(0.2, -0.44, -0.02); return merge(T, [a, b]); }
   function buildRbc(ctx, T, G) {
-    const g = lvl(ctx, G, "rbc"), real = ctx.real;
-    const geo = rbcGeo(T, ctx.low ? 28 : 44); geo.scale(CR, CR, CR); geo.computeVertexNormals();
-    ctx.rbcMat = cellMat(T, real, COL.rbc); ctx.rbcMat.userData.uPallor.value = 0.12;
-    const cell = new T.Mesh(geo, ctx.rbcMat); cell.renderOrder = 2; g.add(cell); ctx.rbcCell = cell;
-    // гликокаликс: тънък размазан слой върху мембраната (лек Френел)
-    const gcM = physMat(T, COL.memb, { roughness: 0.7, transparent: true, opacity: 0.16, depthWrite: false }, real);
-    const gc = new T.Mesh(geo.clone().scale(1.04, 1.12, 1.04), gcM); gc.renderOrder = 1.6; g.add(gc);
-    // антигени: H винаги; A/B/D по групата
-    const anchors = cellAnchors(T, geo, ctx.low ? 120 : 220, 77);
-    const kinds = { H: COL.agH, A: COL.agA, B: COL.agB, D: COL.agD };
-    ctx.ag = {}; const assign = { H: [], A: [], B: [], D: [] };
-    anchors.forEach((a, idx) => { const m = idx % 10; if (m < 5) assign.H.push(a); else if (m < 7) assign.A.push(a); else if (m < 9) assign.B.push(a); else assign.D.push(a); });
-    ["H", "A", "B", "D"].forEach(k => {
-      const geoK = k === "D" ? dProtGeo(T) : glycanGeo(T, k), mat = physMat(T, kinds[k], { roughness: 0.5, emissive: lin(T, kinds[k]), emissiveIntensity: 0.14, clearcoat: real && k === "D" ? 0.4 : 0 }, real);
-      const P = pool(T, g, geoK, mat, assign[k].length, 2.2), q = new T.Quaternion(), asc = k === "D" ? 1.7 : 1.5;
-      assign[k].forEach(a => { q.setFromUnitVectors(_v.Y, a.n); _v[2].copy(a.p).addScaledVector(a.n, 0.08); _v.s.set(asc, asc, asc); _m[0].compose(_v[2], q, _v.s); P.m.setMatrixAt(P.k++, _m[0]); });
-      P.m.count = P.k; P.m.instanceMatrix.needsUpdate = true; P.set = P.k; P.k = 0; ctx.ag[k] = P;
-    });
-    const sc = scaleBar(T, CR, "2 µm", 0.7); if (sc) { sc.position.set(0, -CR - 0.7, 0); g.add(sc); }
-    ctx.rA = { memb: new T.Vector3(CR * 0.7, 0.2, CR * 0.4), H: anchors.find(() => true).p.clone().multiplyScalar(1.3), A: null, B: null, D: null };
-    const pick = kset => { for (let m = 0; m < anchors.length; m++) { const idx = m % 10; if ((kset === "A" && idx >= 5 && idx < 7) || (kset === "B" && idx >= 7 && idx < 9) || (kset === "D" && idx >= 9)) return anchors[m].p.clone().multiplyScalar(1.35); } return anchors[0].p.clone(); };
-    ctx.rA.A = pick("A"); ctx.rA.B = pick("B"); ctx.rA.D = pick("D");
-    // по-реалистична геометрия от модела cell_rbc (ORG "rbc", CC BY)
-    if (real && window.ORG && ORG.load) ORG.load("rbc").then(o => {
-      if (ctx.dead || !o) return; let mesh = null; o.traverse(x => { if (x.isMesh && !mesh) mesh = x; }); if (!mesh) return;
-      const mg = mesh.geometry.clone(); mg.computeBoundingBox(); const sz = new T.Vector3(); mg.boundingBox.getSize(sz);
-      if (sz.x < sz.y * 0.7) mg.rotateZ(Math.PI / 2); else if (sz.z < sz.y * 0.7) mg.rotateX(Math.PI / 2);
-      mg.center(); mg.computeBoundingBox(); mg.boundingBox.getSize(sz); const s = 2 * CR / Math.max(sz.x, sz.z); mg.scale(s, s, s); mg.computeVertexNormals();
-      const nm = mesh.material && mesh.material.normalMap ? mesh.material.normalMap : null; if (nm && !real) nm.dispose();
-      const og = cell.geometry; cell.geometry = mg; if (nm && ctx.rbcMat.isMeshPhysicalMaterial) { ctx.rbcMat.normalMap = nm; ctx.rbcMat.normalScale.set(0.6, 0.6); ctx.rbcMat.needsUpdate = true; }
-      og.dispose(); o.traverse(x => { if (x.isMesh && x.material && x.material.normalMap !== nm) x.material.dispose(); });
-      if (ORG.credit) { try { ORG.credit(G.cv.parentElement, ["rbc"]); } catch (e) { } }
-    }).catch(e => { if (!ctx.dead) console.warn("bgroups-3d: rbc", e && e.message); });
+    const g = lvl(ctx, G, "rbc"), real = ctx.real, V = (x, y, z) => new T.Vector3(x, y, z), S1 = window.S1K;
+    const pg = new T.Group(); pg.scale.setScalar(PK); pg.position.set(0, -0.45, 0); g.add(pg); ctx.agPG = pg;
+    const RH = [-10, 8.6], B3 = [8, 8.4];
+    // двоен слой с отвори за белтъците
+    if (S1 && S1.membrane) { try { const mem = S1.membrane(T, { w: 37, d: 15, sp: ctx.low ? 1.12 : 0.94 }); pg.add(mem); ctx.agMem = mem; } catch (e) { console.warn("bgroups-3d: membrane", e && e.message); } }
+    if (!ctx.agMem) { const slab = new T.Mesh(new T.BoxGeometry(37, 4.4, 15), physMat(T, COL.memb, { roughness: 0.7 }, real)); pg.add(slab); }
+    // Rh комплекс: RhD/RhCE (оранжев при D⁺, неутрален при D⁻) + 2×RhAG; band 3 димер с гликофорин A
+    const protM = physMat(T, COL.prot, { roughness: 0.6, clearcoat: real ? 0.3 : 0 }, real), dM = physMat(T, COL.agD, { roughness: 0.55, clearcoat: real ? 0.3 : 0, emissive: lin(T, COL.agD), emissiveIntensity: 0.1 }, real);
+    const rh = new T.Group(); rh.position.set(RH[0], 0, RH[1]); rh.rotation.y = -Math.PI / 2 + 0.25; pg.add(rh);
+    const fbD = new T.Mesh(lumpy(T, 2.5, 1.8, -0.4, -0.5, 3, 0.9, 1.4, 1.1, 0.1), dM), fbN = new T.Mesh(fbD.geometry, protM), fbAg = new T.Mesh(merge(T, [lumpy(T, 2.5, -1.6, -0.5, 2.1, 5, 1, 1.3, 1, 0.1), lumpy(T, 2.5, -1.6, -0.5, -2.1, 8, 1, 1.3, 1, 0.1)]), protM);
+    [fbD, fbN, fbAg].forEach(m => { m.renderOrder = 2; m.userData.prot = true; rh.add(m); }); ctx.agD = [fbD]; ctx.agN = [fbN];
+    const b3 = new T.Group(); b3.position.set(B3[0], 0, B3[1]); pg.add(b3);
+    const fbB = new T.Mesh(lumpy(T, 3.8, 0, 0.1, 0, 11, 1.75, 1.0, 1.05, 0.1), protM); fbB.renderOrder = 2; fbB.userData.prot = true; b3.add(fbB);
+    if (real) {
+      const swap = (grp, url, old, mat, alignX) => ld(ctx, T, url).then(geo => { if (!geo || ctx.dead) return null;
+        if (alignX) { const P = geo.attributes.position; let sxx = 0, szz = 0, sxz = 0; for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); sxx += x * x; szz += z * z; sxz += x * z; } geo.rotateY(0.5 * Math.atan2(2 * sxz, sxx - szz)); }
+        geo.computeVertexNormals();
+        const me = new T.Mesh(geo, mat || molM(T, real, {})); me.renderOrder = 2; me.userData.prot = true; grp.add(me); old.forEach(o => { o.visible = false; }); if (MK.cullSoon) MK.cullSoon(); return me; }).catch(e => { if (!ctx.dead) console.warn("bgroups-3d:", url, e && e.message); return null; });
+      const mm = molM(T, real, { color: lin(T, 0xc6bdd4) });
+      swap(rh, "m/mol/bg_rh_ag.txt", [fbAg], mm);
+      swap(rh, "m/mol/bg_rh_d.txt", [fbD], molM(T, real, { emissive: lin(T, COL.agD), emissiveIntensity: 0.08 })).then(me => { if (!me) return; ctx.agD = [me];
+        const ng = me.geometry.clone(); paintGeo(T, ng, COL.prot); const nm = new T.Mesh(ng, mm); nm.renderOrder = 2; nm.userData.prot = true; rh.add(nm); fbN.visible = false; ctx.agN = [nm]; });
+      swap(b3, "m/mol/bg_b3_x.txt", [fbB], mm, true);   // дългата ос на димера → по среза
+    }
+    // захарни вериги
+    const cg = coreChainGeo(T), fg = fucGeo(T), ta = termGeo(T, "A"), tb = termGeo(T, "B");
+    const sm = hex => physMat(T, hex, { roughness: 0.62, clearcoat: 0, envMapIntensity: 0.35, emissive: lin(T, hex), emissiveIntensity: 0.06, flatShading: true }, real);
+    const mC = sm(COL.chain), mH = sm(COL.agH), mA = sm(COL.agA), mB = sm(COL.agB);
+    ctx.agCh = CHN.map((c, i) => { const ch = new T.Group(); ch.position.set(c[0], c[1], c[2]); ch.rotation.set(0, c[3], c[4]); ch.scale.setScalar(CHS); pg.add(ch);
+      const core = new T.Mesh(cg, mC), fu = new T.Mesh(fg, mH), a = new T.Mesh(ta, mA), b = new T.Mesh(tb, mB);
+      [core, fu, a, b].forEach(m => { m.renderOrder = 2.4; ch.add(m); });
+      return { ch, fu, a, b, kF: 0, kA: 0, kB: 0, rz: c[4], ry: c[3] }; });
+    const sc = scaleBar(T, 5, "5 nm", 2.0); if (sc) { sc.position.set(-3, -6.4, 9); pg.add(sc); }
+    const top = i => V(CHN[i][0] + 0.2, CHN[i][1] + 4.6 * CHS + 1.1, CHN[i][2]);
+    ctx.rA = { memb: V(18.5, -0.2, 7.5), H: top(1), A0: top(0), A2: top(7), D: V(RH[0], -5.8, RH[1] + 3.5), b3: V(B3[0], -5.8, B3[1] + 3.5) };
+    ctx.agT = 0;
   }
   function updRbc(ctx, S, dt, t) {
-    const p = S.p; const show = { H: 1, A: p.dA ? 1 : 0, B: p.dB ? 1 : 0, D: p.dD ? 1 : 0 };
-    ["H", "A", "B", "D"].forEach(k => { const P = ctx.ag[k]; if (P) P.m.count = show[k] ? P.set : 0; });
-    if (ctx.rbcMat) ctx.rbcMat.userData.uPallor.value = 0.12;
-    if (ctx.rbcCell) ctx.rbcCell.rotation.y = t * 0.12;
+    const p = S.p, key = p.dA && p.dB ? "AB" : p.dA ? "A" : p.dB ? "B" : "O", set = CHSET[key];
+    if (ctx.agT === 0) ctx.agCh.forEach(c => { c.kF = c.kA = c.kB = 0; });
+    const T0 = (ctx.agT += dt), ease = x => 1 - Math.pow(1 - x, 3);
+    ctx.agCh.forEach((c, i) => {
+      const tF = T0 > 0.5 + 0.14 * i ? 1 : 0, on = T0 > 2.3 + 0.16 * i, tA = on && set[0].indexOf(i) >= 0 ? 1 : 0, tB = on && set[1].indexOf(i) >= 0 ? 1 : 0, r = dt * 1.5;
+      c.kF += clamp(tF - c.kF, -r, r); c.kA += clamp(tA - c.kA, -r, r); c.kB += clamp(tB - c.kB, -r, r);
+      const eF = ease(c.kF), eA = ease(c.kA), eB = ease(c.kB), pu = 1 + 0.05 * Math.sin(t * 2.4 + i * 1.3);
+      c.fu.visible = eF > 0.01; c.fu.scale.setScalar(Math.max(0.001, eF)); c.fu.position.set(FUC[0] + (1 - eF) * 2.4, FUC[1] + (1 - eF) * 1.6, FUC[2] + (1 - eF) * 0.8);
+      c.a.visible = eA > 0.01; c.a.scale.setScalar(Math.max(0.001, eA * pu)); c.a.position.set(TRM[0] - (1 - eA) * 1.4, TRM[1] + (1 - eA) * 3.2, TRM[2] + (1 - eA) * 0.8);
+      c.b.visible = eB > 0.01; c.b.scale.setScalar(Math.max(0.001, eB * pu)); c.b.position.set(TRM[0] - (1 - eB) * 1.4, TRM[1] + (1 - eB) * 3.2, TRM[2] + (1 - eB) * 0.8);
+      c.ch.rotation.z = c.rz + 0.07 * Math.sin(t * 1.1 + i * 1.7); c.ch.rotation.x = 0.05 * Math.sin(t * 0.8 + i * 2.3);
+    });
+    const dOn = !!p.dD; ctx.agD.forEach(m => { m.visible = dOn; }); ctx.agN.forEach(m => { m.visible = !dOn; });
   }
 
   // =====================================================================================
@@ -431,39 +472,59 @@
       const link = new T.CylinderGeometry(0.1, 0.12, armLen * 0.5, 7); link.rotateZ(-s * 0.5); link.translate(s * armLen * 0.2, armLen * 0.28, 0); parts.push(link); });
     const g = merge(T, parts); g.computeVertexNormals(); return g;
   }
+  // IgM пентамер от PDB 2RCJ: нормиран до радиус 1 в равнината xy (z — дебелината); общ за етапи 1, 3 и 4
+  function igmReal(ctx, T) {
+    if (!ctx.igmP) ctx.igmP = ld(ctx, T, "m/mol/igm_x.txt").then(g => { if (!g || ctx.dead) return null; g.computeBoundingBox(); const c = new T.Vector3(); g.boundingBox.getCenter(c); g.translate(-c.x, -c.y, -c.z); g.rotateX(Math.PI / 2);
+      const P = g.attributes.position; let R = 0; for (let i = 0; i < P.count; i++) R = Math.max(R, Math.hypot(P.getX(i), P.getY(i))); g.scale(1 / R, 1 / R, 1 / R); g.computeVertexNormals(); g.userData.R = R; return g; }).catch(e => { if (!ctx.dead) console.warn("bgroups-3d: igm", e && e.message); return null; });
+    return ctx.igmP;
+  }
+  // върхове на рамената: локални максимуми на радиуса по ъгъл (10 при пентамера)
+  function igmTips(g) {
+    const P = g.attributes.position, NB = 72, Rm = new Float32Array(NB); for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), k = ((Math.round(Math.atan2(y, x) / (Math.PI * 2) * NB) % NB) + NB) % NB, r = Math.hypot(x, y); if (r > Rm[k]) Rm[k] = r; }
+    const out = []; for (let k = 0; k < NB; k++) { if (Rm[k] < 0.78) continue; let top = true; for (let d = -3; d <= 3; d++) if (d && Rm[(k + d + NB) % NB] > Rm[k]) top = false; if (top) out.push([k / NB * Math.PI * 2, Rm[k]]); }
+    return out.slice(0, 10);
+  }
+  const KNM = 0.118;   // единици на nm в етап 3 (IgM ⌀ ≈ 36 nm, IgG ≈ 15 nm — в общ мащаб)
   function buildAntibody(ctx, T, G) {
     const g = lvl(ctx, G, "antibody"), real = ctx.real, V = (x, y, z) => new T.Vector3(x, y, z);
-    // --- IgM пентамер: 5 единици радиално в плоскост, обща сърцевина (J-верига), 10 рамена навън ---
-    const pg = new T.Group(); pg.position.set(-1.6, 0, 0); g.add(pg); ctx.igmG = pg;
+    // --- IgM пентамер: 5 единици в една равнина около J-веригата, 10 рамена навън ---
+    const nw = narrow(), MX = nw ? 0 : -1.75, MY = nw ? 0.9 : -0.1, GX = nw ? 0.4 : 3.0, GY = nw ? -3.0 : -0.1;
+    const RM = 18 * KNM, pg = new T.Group(); pg.position.set(MX, MY, 0); pg.rotation.x = -0.42; g.add(pg); ctx.igmG = pg;
     const im = physMat(T, COL.igm, { roughness: 0.5, clearcoat: real ? 0.4 : 0, emissive: lin(T, COL.igm), emissiveIntensity: 0.1 }, real);
-    const mono = igMonomer(T, 1.5, 4); ctx.igmArms = [];
-    for (let j = 0; j < 5; j++) { const u = new T.Mesh(mono.clone(), im), a = j / 5 * Math.PI * 2;
-      u.rotation.z = a; u.position.set(Math.cos(a + Math.PI / 2) * 1.0, Math.sin(a + Math.PI / 2) * 1.0, 0); u.renderOrder = 2; pg.add(u);
-      ctx.igmArms.push({ u, a }); }
-    mono.dispose();
-    const hub = new T.Mesh(sph(T, 0.42, 0, 0, 0, 14), physMat(T, 0x5b2a86, { roughness: 0.5 }, real)); hub.renderOrder = 2.2; pg.add(hub);
-    // антигени, които рамената хващат (A, D) по върховете
-    const agm = { A: physMat(T, COL.agA, { emissive: lin(T, COL.agA), emissiveIntensity: 0.18 }, real), D: physMat(T, COL.agD, { emissive: lin(T, COL.agD), emissiveIntensity: 0.18 }, real) };
-    ctx.igmTips = [];
-    for (let j = 0; j < 5; j++) { const a = j / 5 * Math.PI * 2 + Math.PI / 2, rr = 2.5, col = j % 2 ? agm.D : agm.A;
-      const tip = new T.Mesh(glycanGeo(T, "A"), col); tip.scale.setScalar(0.8); tip.position.set(Math.cos(a) * rr - 1.6, Math.sin(a) * rr, 0);
-      const q = new T.Quaternion().setFromUnitVectors(_v.Y, V(-Math.cos(a), -Math.sin(a), 0)); tip.quaternion.copy(q); tip.renderOrder = 2.2; g.add(tip); ctx.igmTips.push(tip); }
-    // --- IgG мономер (PDB) отдясно, по-малък; анти-D #e64980 ---
-    const ig = new T.Group(); ig.position.set(2.9, 0.2, 0); g.add(ig); ctx.iggG = ig;
+    const fb = new T.Mesh(igmGeo(T), im); fb.scale.setScalar(RM / 2.6); fb.renderOrder = 2; pg.add(fb); ctx.igmFb = fb;
+    ctx.igmTipA = []; for (let j = 0; j < 10; j++) ctx.igmTipA.push([j / 10 * Math.PI * 2 + 0.2, 1]);
+    if (real) igmReal(ctx, T).then(geo => { if (!geo || ctx.dead) return; const gg = paintGeo(T, geo.clone(), COL.igm), me = new T.Mesh(gg, molM(T, real, { emissive: lin(T, COL.igm), emissiveIntensity: 0.08 })); me.scale.setScalar(RM); me.renderOrder = 2; pg.add(me); fb.visible = false;
+      const tp = igmTips(geo); if (tp.length >= 6) ctx.igmTipA = tp; });
+    // антиген A (край на захарната верига) по върховете на рамената
+    const agA = merge(T, [(() => { const h = new T.CylinderGeometry(0.44, 0.44, 0.24, 6); h.rotateX(Math.PI / 2); return h; })(), (() => { const b = new T.BoxGeometry(0.72, 0.72, 0.26); b.translate(0.05, 0.92, 0); return b; })()]);
+    agA.rotateZ(Math.PI); agA.translate(0, 0.92, 0);   // квадратът (GalNAc) сочи към рамото, началото е в него
+    ctx.abAgA = pool(T, pg, agA, physMat(T, COL.agA, { roughness: 0.6, clearcoat: 0, flatShading: true, emissive: lin(T, COL.agA), emissiveIntensity: 0.12 }, real), 10, 2.4);
+    // --- IgG мономер (PDB 1IGT), в същия мащаб; анти-D ---
+    const ig = new T.Group(); ig.position.set(GX, GY, 0); g.add(ig); ctx.iggG = ig;
     const iggMat = physMat(T, COL.igg, { roughness: 0.5, clearcoat: real ? 0.4 : 0, emissive: lin(T, COL.igg), emissiveIntensity: 0.1 }, real);
-    const fallback = new T.Mesh(igMonomer(T, 1.2, 9), iggMat); fallback.scale.setScalar(0.62); fallback.renderOrder = 2; ig.add(fallback); ctx.iggMesh = fallback;
-    if (real) ld(ctx, T, "m/mol/igg.txt").then(geo => { if (!geo || ctx.dead) return; geo.computeBoundingBox(); const c = new T.Vector3(); geo.boundingBox.getCenter(c); const sz = new T.Vector3(); geo.boundingBox.getSize(sz);
-      const k = 2.2 / Math.max(sz.x, sz.y, sz.z); geo.translate(-c.x, -c.y, -c.z); geo.scale(k, k, k); geo.computeVertexNormals(); paintGeo(T, geo, COL.igg);
-      const mm = molM(T, real, { emissive: lin(T, COL.igg), emissiveIntensity: 0.08 }); const me = new T.Mesh(geo, mm); me.renderOrder = 2; ig.add(me);
-      fallback.visible = false; ctx.iggMesh = me; }).catch(e => { if (!ctx.dead) console.warn("bgroups-3d: igg", e && e.message); });
-    const sc = scaleBar(T, 1, "10 nm", 0.5); if (sc) { sc.position.set(-1.6, -3.0, 0); g.add(sc); }
-    ctx.abA = { igm: V(-1.6, 3.1, 0), igg: V(2.9, 1.9, 0), A: V(0.8, 0.4, 0), D: V(-1.6, 2.6, 0.2) };
+    const fallback = new T.Mesh(igMonomer(T, 1.2, 9), iggMat); fallback.scale.setScalar(0.72); fallback.position.y = -0.2; fallback.renderOrder = 2; ig.add(fallback); ctx.iggMesh = fallback;
+    ctx.iggTips = [V(-0.75, 0.95, 0), V(0.75, 0.95, 0)];
+    if (real) ld(ctx, T, "m/mol/bg_igg_x.txt").then(geo => { if (!geo || ctx.dead) return; geo.rotateZ(-2.72); geo.scale(KNM, KNM, KNM); geo.computeVertexNormals();
+      const me = new T.Mesh(geo, molM(T, real, { emissive: lin(T, COL.igg), emissiveIntensity: 0.08 })); me.renderOrder = 2; ig.add(me); fallback.visible = false; ctx.iggMesh = me;
+      ctx.iggTips = [V(-6.56 * KNM, 5.82 * KNM, 0), V(8.25 * KNM, 2.61 * KNM, 0.1)]; }).catch(e => { if (!ctx.dead) console.warn("bgroups-3d: igg", e && e.message); });
+    ctx.abAgD = pool(T, ig, lumpy(T, 0.2, 0, 0, 0, 9, 1, 1.15, 1, 0.14, LOW() ? 12 : 18), physMat(T, COL.agD, { roughness: 0.55, emissive: lin(T, COL.agD), emissiveIntensity: 0.14 }, real), 2, 2.4);
+    const sc = scaleBar(T, 10 * KNM, "10 nm", 0.5); if (sc) { sc.position.set(nw ? -1.7 : 1.3, nw ? -3.3 : -2.75, 0); g.add(sc); }
+    ctx.abA = { igm: V(MX, MY + RM * 0.9 + 0.85, 0), igg: V(GX, GY + 1.6, 0), A: V(0, 0, 0), D: V(0, 0, 0) };
   }
   function updAntibody(ctx, S, dt, t) {
-    // рамената леко „дишат“ към антигените
-    if (ctx.igmArms) ctx.igmArms.forEach((o, j) => { o.u.rotation.z = o.a + 0.08 * Math.sin(t * 1.4 + j); });
-    if (ctx.igmG) ctx.igmG.rotation.z = 0.12 * Math.sin(t * 0.3);
-    if (ctx.iggG) { ctx.iggG.rotation.y = t * 0.4; const on = S.p.antiD > 0; if (ctx.iggMesh) ctx.iggMesh.visible = true; ctx.iggG.scale.setScalar(on ? 1 : 0.92); }
+    const pg = ctx.igmG, p = S.p; if (!pg) return;
+    pg.rotation.z = t * 0.06; pg.rotation.x = -0.42 + 0.06 * Math.sin(t * 0.4);
+    // антигенът се приближава и се закача за върха на рамото (10 места за свързване), на вълна по рамената
+    const RM = 18 * KNM, P = ctx.abAgA, tp = ctx.igmTipA, q = _q[3], e = _v.e; P.k = 0; let best = -1, bx = -9;
+    for (let j = 0; j < tp.length; j++) { const a = tp[j][0], w = 0.5 + 0.5 * Math.sin(t * 0.9 - j * 0.63), k = sstep(0.15, 0.75, w), r = RM * tp[j][1] + 0.08 + (1 - k) * 0.7;
+      _v[3].set(Math.cos(a) * r, Math.sin(a) * r, 0.02); e.set(0, 0, a - Math.PI / 2); q.setFromEuler(e); put(P, _v[3], 0.3, q);
+      const wx = Math.cos(a + pg.rotation.z); if (k > 0.9 && wx > bx) { bx = wx; best = j; } }
+    endP(P);
+    if (best >= 0) { const a = tp[best][0], r = RM * tp[best][1] + 0.55; ctx.abA.A.set(Math.cos(a) * r, Math.sin(a) * r, 0); pg.updateMatrixWorld(true); pg.localToWorld(ctx.abA.A); ctx.LV.antibody.g.worldToLocal(ctx.abA.A); ctx.abAok = true; } else ctx.abAok = false;
+    // IgG: фактор D на двете рамена само при сенсибилизиран реципиент (анти-D)
+    if (ctx.iggG) { ctx.iggG.rotation.y = 0.35 * Math.sin(t * 0.35); const on = p.antiD > 0, D = ctx.abAgD; D.k = 0;
+      if (on) ctx.iggTips.forEach((tip, j) => { const k = sstep(0.1, 0.7, 0.5 + 0.5 * Math.sin(t * 0.8 + j * 2.1)); _v[3].copy(tip).multiplyScalar(1.12 + (1 - k) * 0.55); put(D, _v[3], 1, null); });
+      endP(D); ctx.abDok = on; if (on) { ctx.abA.D.copy(ctx.iggTips[1]).multiplyScalar(1.5); ctx.iggG.updateMatrixWorld(true); ctx.iggG.localToWorld(ctx.abA.D); ctx.LV.antibody.g.worldToLocal(ctx.abA.D); } }
   }
 
   // =====================================================================================
@@ -471,39 +532,47 @@
   // =====================================================================================
   function buildLattice(ctx, T, G) {
     const g = lvl(ctx, G, "lattice"), real = ctx.real, R = RNG(131);
-    const N = ctx.low ? 14 : 22, home = [], spread = [];
-    // 2–3 подклъстера → изглежда като струпвания, не каша
-    const centers = [new T.Vector3(-1.4, 0.4, 0), new T.Vector3(1.5, -0.3, 0.3), new T.Vector3(0.1, 1.2, -0.6)];
-    for (let i = 0; i < N; i++) {
-      const c = centers[i % centers.length], hp = new T.Vector3(c.x + (R() * 2 - 1) * 1.1, c.y + (R() * 2 - 1) * 1.1, c.z + (R() * 2 - 1) * 1.0);
-      home.push(hp); spread.push(new T.Vector3((R() * 2 - 1) * 3.7, (R() * 2 - 1) * 3.0, (R() * 2 - 1) * 3.2));
-    }
+    const N = ctx.low ? 13 : 20, home = [], spread = [];
+    // два агрегата; клетките не се застъпват (минимално разстояние между центровете)
+    const centers = [new T.Vector3(-2.3, 0.4, 0), new T.Vector3(2.3, -0.3, 0.2)];
+    for (let i = 0; i < N; i++) { const c = centers[i % 2]; let hp = null;
+      for (let tr = 0; tr < 60 && !hp; tr++) { const cand = new T.Vector3(c.x + (R() * 2 - 1) * 1.9, c.y + (R() * 2 - 1) * 1.8, c.z + (R() * 2 - 1) * 1.5); if (home.every(h => h.distanceTo(cand) > 1.5)) hp = cand; }
+      home.push(hp || new T.Vector3(c.x + (R() * 2 - 1) * 1.6, c.y + (R() * 2 - 1) * 1.5, c.z + (R() * 2 - 1) * 1.4));
+      spread.push(new T.Vector3((i % 5 - 2) * 2.0 + (R() * 2 - 1) * 0.4, ((i / 5 | 0) - 1.5) * 1.75 + (R() * 2 - 1) * 0.35, (R() * 2 - 1) * 1.6)); }
     ctx.latN = N; ctx.latHome = home; ctx.latSpread = spread; ctx.latPos = home.map(p => p.clone());
     ctx.latRot = []; for (let i = 0; i < N; i++) ctx.latRot.push(new T.Euler(R() * 6, R() * 6, R() * 6));
-    const cell = rbcGeo(T, ctx.low ? 16 : 24); cell.scale(0.85, 0.85, 0.85); cell.computeVertexNormals();
+    const cell = rbcGeo(T, ctx.low ? 18 : 28); cell.scale(0.85, 0.85, 0.85); cell.computeVertexNormals();
     ctx.latPool = pool(T, g, cell, cellMat(T, real, COL.rbc), N, 2);
     ctx.latPool.m.material.userData.uPallor.value = 0.1;
-    // мостове (IgM)
-    ctx.brPool = pool(T, g, new T.CylinderGeometry(1, 1, 1, 7), physMat(T, COL.bridge, { roughness: 0.5, emissive: lin(T, COL.bridge), emissiveIntensity: 0.3 }, real), ctx.low ? 40 : 80, 2.5);
-    // двойки съседи за мостове (по разстояние в home)
+    // IgM: мостове между съседни клетки + свободни пентамери в плазмата (уголемени ≈50×, за да се виждат)
+    const nb = ctx.low ? 22 : 40, nf = ctx.low ? 7 : 10, ig = igmGeo(T); ig.scale(1 / 2.6, 1 / 2.6, 1 / 2.6);
+    ctx.brPool = pool(T, g, ig, physMat(T, COL.bridge, { roughness: 0.5, clearcoat: real ? 0.3 : 0, emissive: lin(T, COL.bridge), emissiveIntensity: 0.22 }, real), nb + nf, 2.5);
+    if (real) igmReal(ctx, T).then(geo => { if (!geo || ctx.dead) return; const og = ctx.brPool.m.geometry; ctx.brPool.m.geometry = geo.clone(); og.dispose(); });
     const pairs = []; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const d = home[i].distanceTo(home[j]); if (d < 2.1) pairs.push([i, j, d]); }
-    pairs.sort((a, b) => a[2] - b[2]); ctx.latPairs = pairs.slice(0, ctx.low ? 36 : 72);
-    const sc = scaleBar(T, 4, "20 µm", 0.9); if (sc) { sc.position.set(0, -4.2, 0); g.add(sc); }
-    ctx.lA = { rbc: new T.Vector3(1.5, -0.3, 0.3), bridge: new T.Vector3(0, 0.2, 0), aggr: new T.Vector3(-1.4, 0.4, 0) };
+    pairs.sort((a, b) => a[2] - b[2]); ctx.latPairs = pairs.slice(0, nb);
+    ctx.latFree = []; for (let k = 0; k < nf; k++) ctx.latFree.push([(R() * 2 - 1) * 4.6, (R() * 2 - 1) * 3.0, (R() * 2 - 1) * 1.2 + 1.0, R() * 6.28, R() * 6.28]);
+    const sc = scaleBar(T, 4.36, "20 µm", 0.9); if (sc) { sc.position.set(-1.2, -3.35, 0.6); g.add(sc); }
+    ctx.LV.lattice.base = 0.8;
+    ctx.lA = { rbc: new T.Vector3(2.3, 2.0, 0.3), bridge: new T.Vector3(0, 0, 0), aggr: new T.Vector3(-2.3, 2.8, 0), free: new T.Vector3(0, 0, 0), none: new T.Vector3(0, 3.5, 0) };
   }
   function updLattice(ctx, S, dt, t) {
     const a = clamp(S.agg, 0, 1), N = ctx.latN, q = _q[2], e = _v.e, P = ctx.latPool; P.k = 0;
-    // колкото по-голяма аглутинация, толкова по-плътна решетка (от разпръснато към струпано)
+    // колкото по-силна аглутинация, толкова по-плътни агрегати (от разпръснати клетки към слепени)
     const pull = sstep(0.05, 0.9, a);
     for (let i = 0; i < N; i++) {
       _v[3].lerpVectors(ctx.latSpread[i], ctx.latHome[i], pull);
-      _v[3].x += 0.1 * Math.sin(t * 0.6 + i); _v[3].y += 0.1 * Math.cos(t * 0.5 + i * 1.3);
-      ctx.latPos[i].copy(_v[3]); const r = ctx.latRot[i]; e.set(r.x + t * 0.08, r.y + t * 0.05, r.z); q.setFromEuler(e); put(P, _v[3], 1, q);
+      const w = 0.12 * (1 - 0.7 * pull); _v[3].x += w * Math.sin(t * 0.6 + i); _v[3].y += w * Math.cos(t * 0.5 + i * 1.3);
+      ctx.latPos[i].copy(_v[3]); const r = ctx.latRot[i]; e.set(r.x + t * 0.08 * (1 - pull), r.y + t * 0.05 * (1 - pull), r.z); q.setFromEuler(e); put(P, _v[3], 1, q);
     }
     endP(P);
-    // мостове: показват се с аглутинацията; дебелина ∝ igm
-    const B = ctx.brPool; B.k = 0; const nb = Math.round(ctx.latPairs.length * pull), rw = clamp(0.06 + S.igm / 256 * 0.08, 0.06, 0.16);
-    for (let k = 0; k < nb; k++) { const [i, j] = ctx.latPairs[k]; seg(B, ctx.latPos[i], ctx.latPos[j], rw); }
+    // мостове: IgM пентамер между две клетки (рамената му държат антигени и на двете); брой ∝ аглутинацията
+    const B = ctx.brPool; B.k = 0; const nb = Math.round(ctx.latPairs.length * pull), sz = 0.4 + clamp(S.igm / 256, 0, 1) * 0.1, X = _v[6].set(1, 0, 0);
+    for (let k = 0; k < nb; k++) { const [i, j] = ctx.latPairs[k], d = _v[8].subVectors(ctx.latPos[j], ctx.latPos[i]), l = d.length(); if (l < 1e-4) continue;
+      _q[8].setFromUnitVectors(X, d.multiplyScalar(1 / l)); e.set(k * 1.3, 0, 0); _q[7].setFromEuler(e); _q[8].multiply(_q[7]);
+      _v[7].addVectors(ctx.latPos[i], ctx.latPos[j]).multiplyScalar(0.5); put(B, _v[7], sz * sstep(0, 0.25, pull), _q[8]); if (k === 0) ctx.lA.bridge.copy(_v[7]); }
+    // свободни IgM в плазмата на реципиента (има ги, ако му липсва A или B); при аглутинация се изразходват
+    const p = S.p, hasAb = !p.rA || !p.rB, fs = hasAb ? 0.4 * (1 - sstep(0.1, 0.7, pull)) : 0; ctx.latFreeOn = fs > 0.1;
+    if (fs > 0.02) ctx.latFree.forEach((f, k) => { _v[7].set(f[0] + 0.3 * Math.sin(t * 0.4 + f[3]), f[1] + 0.3 * Math.cos(t * 0.33 + f[4]), f[2]); e.set(f[3] + t * 0.25, f[4] + t * 0.18, 0); q.setFromEuler(e); put(B, _v[7], fs, q); if (k === 0) ctx.lA.free.copy(_v[7]); });
     endP(B);
   }
 
@@ -533,25 +602,31 @@
       ctx.macMeshes.forEach(me => { const og = me.geometry; me.geometry = mg.clone(); og.dispose(); }); mg.dispose();
     }).catch(e => { if (!ctx.dead) console.warn("bgroups-3d: mac", e && e.message); });
     // свободен Hb (тъмночервени капки от порите)
-    ctx.hbPool = pool(T, g, sph(T, 0.2, 0, 0, 0, 9), physMat(T, COL.fhb, { roughness: 0.5, emissive: lin(T, 0x4a0808), emissiveIntensity: 0.25 }, real), ctx.low ? 60 : 130, 1.5);
-    ctx.hbSrc = new Float32Array((ctx.low ? 60 : 130) * 4); const Rn = RNG(303);
+    ctx.hbPool = pool(T, g, sph(T, 0.11, 0, 0, 0, 8), physMat(T, COL.fhb, { roughness: 0.5, emissive: lin(T, 0x4a0808), emissiveIntensity: 0.25 }, real), ctx.low ? 110 : 240, 1.5);
+    ctx.hbSrc = new Float32Array((ctx.low ? 110 : 240) * 4); const Rn = RNG(303);
     for (let i = 0; i < ctx.hbPool.max; i++) { const a = anchors[i % anchors.length]; ctx.hbSrc[4 * i] = a.p.x; ctx.hbSrc[4 * i + 1] = a.p.y; ctx.hbSrc[4 * i + 2] = a.p.z; ctx.hbSrc[4 * i + 3] = Rn(); }
     // макрофаг (извънсъдова хемолиза, слезка) отляво, който поглъща клетка
-    const mg2 = new T.Group(); mg2.position.set(-4.5, 0.2, -0.3); g.add(mg2); ctx.macroG = mg2;
+    const nw = narrow(), MX = nw ? -1.9 : -4.2, MY = nw ? -3.1 : 0.2, MS = nw ? 0.6 : 0.78, KX = nw ? 1.9 : 4.35, KY = nw ? -2.0 : 0.6;
+    const mg2 = new T.Group(); mg2.position.set(MX, MY, -0.3); mg2.scale.setScalar(MS); g.add(mg2); ctx.macroG = mg2;
     const macro = new T.Mesh(lumpy(T, 2.4, 0, 0, 0, 7, 1, 0.9, 1, 0.16, LOW() ? 18 : 26), tisM(T, COL.macro, real, { roughness: 0.6, clearcoat: real ? 0.4 : 0 }, { ms: 2.2, mot: 0.16 })); macro.renderOrder = 2; mg2.add(macro);
     const eaten = new T.Mesh(rbcGeo(T, 16), cellMat(T, real, COL.rbc)); eaten.geometry.scale(1.1, 1.1, 1.1); eaten.position.set(0.6, 0.3, 1.2); eaten.renderOrder = 2.2; mg2.add(eaten); ctx.hEaten = eaten;
     // билирубин (оранжеви частици от макрофага)
     ctx.biliPool = pool(T, g, sph(T, 0.22, 0, 0, 0, 8), physMat(T, COL.bili, { roughness: 0.5, emissive: lin(T, COL.bili), emissiveIntensity: 0.3 }, real), ctx.low ? 30 : 60, 1.5);
     ctx.biliSrc = new Float32Array(ctx.biliPool.max * 4); const Rb = RNG(404);
     for (let i = 0; i < ctx.biliPool.max; i++) { ctx.biliSrc[4 * i] = Rb() * 2 - 1; ctx.biliSrc[4 * i + 1] = Rb() * 2 - 1; ctx.biliSrc[4 * i + 2] = Rb() * 2 - 1; ctx.biliSrc[4 * i + 3] = Rb(); }
-    // бъбрек + урина (вдясно долу)
-    const kg = new T.Group(); kg.position.set(3.9, -1.3, -0.2); g.add(kg); ctx.kidG = kg;
-    ctx.kidMat = tisM(T, COL.kidney, real, { roughness: 0.55, clearcoat: real ? 0.45 : 0, emissive: lin(T, 0x0a2a4a), emissiveIntensity: 0, gl: true, U: (ctx.kidU = { uGl: { value: 0 }, uGc: { value: lin(T, 0x2a6aa0) } }) }, { ms: 2.4, mot: 0.14, gl: true });
-    const kidney = new T.Mesh(lumpy(T, 1.5, 0, 0, 0, 5, 0.72, 1.1, 0.55, 0.1, LOW() ? 16 : 24), ctx.kidMat); kidney.renderOrder = 2; kg.add(kidney);
-    ctx.urineMat = physMat(T, COL.urine, { roughness: 0.4, transparent: true, opacity: 0.85, depthWrite: false, emissive: lin(T, 0x1a0404), emissiveIntensity: 0.15 }, real);
-    const ur = new T.Mesh(new T.CylinderGeometry(0.22, 0.3, 1.4, 16), ctx.urineMat); ur.position.set(0.1, -1.5, 0); ur.renderOrder = 1.4; kg.add(ur); ctx.urine = ur;
-    const sc = scaleBar(T, 2.4, "2 µm", 0.6); if (sc) { sc.position.set(0, -2.6, 0); g.add(sc); }
-    ctx.hA = { mac: anchors[0].p.clone().multiplyScalar(1.4), fhb: V(1.6, 1.3, 0.6), macro: V(-4.5, 1.9, 0), bili: V(-4.5, 2.7, 0.6), kidney: V(3.9, 0.3, 0) };
+    // бъбрек (BodyParts3D bp_kidR) + епруветка с урина под него
+    const kg = new T.Group(); kg.position.set(KX, KY, -0.2); g.add(kg); ctx.kidG = kg;
+    ctx.kidMat = tisM(T, COL.kidney, real, { roughness: 0.5, clearcoat: real ? 0.45 : 0, gl: true, U: (ctx.kidU = { uGl: { value: 0 }, uGc: { value: lin(T, 0x7a0f12) } }) }, { ms: 2.4, mot: 0.16, gl: true });
+    const kidney = new T.Mesh(lumpy(T, 1.2, 0, 0, 0, 5, 0.62, 1.0, 0.5, 0.08, LOW() ? 16 : 24), ctx.kidMat); kidney.renderOrder = 2; kg.add(kidney);
+    ld(ctx, T, "m/bp_kidR.txt").then(kgeo => { if (!kgeo || ctx.dead) return; kgeo.computeBoundingBox(); const c = new T.Vector3(), sz = new T.Vector3(); kgeo.boundingBox.getCenter(c); kgeo.boundingBox.getSize(sz);
+      const k = 2.5 / Math.max(sz.x, sz.y, sz.z); kgeo.translate(-c.x, -c.y, -c.z); kgeo.scale(k, k, k); kgeo.computeVertexNormals(); const og = kidney.geometry; kidney.geometry = kgeo; og.dispose(); }).catch(e => { if (!ctx.dead) console.warn("bgroups-3d: kidney", e && e.message); });
+    const ure = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-0.25, -0.5, 0.1), new T.Vector3(-0.3, -1.1, 0.15), new T.Vector3(-0.1, -1.6, 0.1), new T.Vector3(0, -1.95, 0)]), 16, 0.055, 8), physMat(T, 0xc9a0a8, { roughness: 0.6 }, real)); ure.renderOrder = 2; kg.add(ure);
+    ctx.urineMat = physMat(T, COL.urine, { roughness: 0.35, transparent: true, opacity: 0.85, depthWrite: false }, real);
+    const ur = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 0.8, 18), ctx.urineMat); ur.position.set(0, -2.75, 0); ur.renderOrder = 1.4; kg.add(ur); ctx.urine = ur;
+    const glass = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 1.3, 20, 1, true), physMat(T, 0xdfe6ee, { roughness: 0.08, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide }, real)); glass.position.set(0, -2.55, 0); glass.renderOrder = 1.6; kg.add(glass);
+    const cap = new T.Mesh(new T.SphereGeometry(0.3, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), glass.material); cap.position.set(0, -3.2, 0); cap.scale.y = 0.6; cap.renderOrder = 1.6; kg.add(cap);
+    const sc = scaleBar(T, 2.4, "2 µm", 0.6); if (sc) { if (nw) sc.position.set(-1.3, 2.3, 0.5); else sc.position.set(-0.2, -2.75, 0.5); g.add(sc); }
+    ctx.hA = { mac: anchors[0].p.clone().multiplyScalar(1.4), fhb: V(1.7, 1.6, 0.6), macro: V(MX, MY - 2.7 * MS, 0), bili: V(MX + 0.6, MY + 2.3, 0.6), kidney: V(KX, KY + 1.65, 0), urine: V(KX - 0.95, KY - 2.8, 0.4), none: V(0, 1.7, 0) };
   }
   function macFallbackGeo(T) { const stem = new T.CylinderGeometry(0.22, 0.3, 0.6, 14, 1, true); stem.translate(0, 0.3, 0);
     const rim = new T.TorusGeometry(0.28, 0.08, 10, 18); rim.rotateX(Math.PI / 2); rim.translate(0, 0.58, 0);
@@ -571,12 +646,12 @@
     // извънсъдово: макрофагът поглъща клетка (при нисък ivShare) + билирубин
     const exOn = (1 - iv) * hemo; if (ctx.macroG) ctx.macroG.visible = exOn > 0.05;
     if (ctx.hEaten) { ctx.hEaten.scale.setScalar(Math.max(0.05, 1 - 0.7 * exOn)); ctx.hEaten.position.set(0.6 - 0.4 * exOn, 0.3 - 0.2 * exOn, 1.2 - 0.9 * exOn); }
-    const BP = ctx.biliPool; BP.k = 0; const nB = Math.round(BP.max * Math.min(1, bili)); const bs = ctx.biliSrc, bc = ctx.macroG ? ctx.macroG.position : _v[5].set(0, 0, 0);
-    for (let i = 0; i < nB; i++) { const a = (bs[4 * i + 3] + t * 0.15) % 1; v.set(bc.x + bs[4 * i] * 3 * (0.4 + a), bc.y + 1.2 + bs[4 * i + 1] * 2 + a * 3, bc.z + bs[4 * i + 2] * 2.5 * (0.4 + a)); put(BP, v, 0.85 * (1 - a * 0.7), null); }
+    const BP = ctx.biliPool; BP.k = 0; const nB = exOn > 0.05 ? Math.round(BP.max * Math.min(1, bili)) : 0; const bs = ctx.biliSrc, bc = ctx.macroG ? ctx.macroG.position : _v[5].set(0, 0, 0);
+    for (let i = 0; i < nB; i++) { const a = (bs[4 * i + 3] + t * 0.15) % 1; v.set(bc.x + bs[4 * i] * 1.6 * (0.4 + a), bc.y + 1.0 + bs[4 * i + 1] * 0.6 + a * 1.9, bc.z + bs[4 * i + 2] * 1.4 * (0.4 + a)); put(BP, v, 0.6 * (1 - a * 0.7), null); }
     endP(BP);
     // бъбрек свети ∝ aki; урина потъмнява ∝ fHb
     if (ctx.kidU) ctx.kidU.uGl.value = aki * (0.4 + 0.3 * Math.sin(t * 3));
-    if (ctx.urineMat) { const dark = fHb; _v.c.setRGB(0.5 - 0.42 * dark, 0.12 - 0.1 * dark, 0.12 - 0.08 * dark); ctx.urineMat.color.copy(_v.c).convertSRGBToLinear(); ctx.urineMat.opacity = 0.35 + 0.55 * dark; }
+    if (ctx.urineMat) { const dark = sstep(0, 0.6, fHb); _v.c.setRGB(0.66 - 0.34 * dark, 0.72 - 0.67 * dark, 0.8 - 0.75 * dark); ctx.urineMat.color.copy(_v.c).convertSRGBToLinear(); ctx.urineMat.opacity = 0.45 + 0.45 * dark; }
   }
 
   // =====================================================================================
@@ -587,7 +662,7 @@
     const g = lvl(ctx, G, "indices"), real = ctx.real, V = (x, y, z) => new T.Vector3(x, y, z);
     // референтни клетки: микроцит (бледа), нормоцит, макроцит, ретикулоцит — с диаметър по MCV
     const geo = rbcGeo(T, ctx.low ? 22 : 34);
-    const refs = [["micro", 0.62, COL.rbc, 0.8, -2.6], ["normo", 0.9, COL.rbc, 0.12, -0.6], ["macro", 1.25, COL.rbc, 0.1, 1.7], ["retic", 1.0, COL.retic, 0.1, 3.6]];
+    const refs = [["micro", 0.62, COL.rbc, 0.8, -3.15], ["normo", 0.9, COL.rbc, 0.12, -1.2], ["macro", 1.25, COL.rbc, 0.1, 1.1], ["retic", 1.0, COL.retic, 0.1, 3.55]];
     ctx.refCells = []; refs.forEach(([k, sc, col, pal, x]) => { const mat = cellMat(T, real, col); mat.userData.uPallor.value = pal;
       const me = new T.Mesh(geo.clone().scale(sc, sc, sc), mat); me.rotation.x = Math.PI / 2 - 0.5; me.rotation.z = 0.2; me.position.set(x, 1.9, 0); me.renderOrder = 2; g.add(me); ctx.refCells.push({ k, me, mat }); });
     // хистограма: стълбчета (височина по гаусиана MCV±RDW)
@@ -598,7 +673,7 @@
     const axis = new T.Mesh(new T.BoxGeometry(HX1 - HX0 + 0.3, 0.04, 0.1), axM); axis.position.set((HX0 + HX1) / 2, HY0 - 0.05, 0); g.add(axis);
     // граници на зоните микро(<80) | нормо | макро(>100) — тънки вертикални маркери
     [80, 100].forEach(v => { const mk = new T.Mesh(new T.BoxGeometry(0.03, 2.8, 0.08), axM); mk.position.set(volToX(v), HY0 + 1.4, 0); g.add(mk); });
-    ctx.iA = { micro: V(-2.6, 2.7, 0), normo: V(-0.6, 2.8, 0), macro: V(1.7, 3.0, 0), retic: V(3.6, 2.8, 0), hist: V(0, HY0 + 2.6, 0) };
+    ctx.iA = { micro: V(-3.15, 2.7, 0), normo: V(-1.2, 2.8, 0), macro: V(1.1, 3.0, 0), retic: V(3.55, 2.8, 0), hist: V(0, HY0 + 2.6, 0) };
   }
   const volToX = v => HX0 + (clamp(v, 55, 125) - 55) / 70 * (HX1 - HX0);
   function updIndices(ctx, S, dt, t) {
@@ -618,10 +693,10 @@
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
   const FOC = [
-    [0, 0.1, 0, 12.8, 0.0, 1.5], [0, 0.1, 0, 10.4, 0.34, 1.26], [0.4, 0.1, 0, 9.4, 0.2, 1.42],
+    [0, 0.1, 0, 12.8, 0.0, 1.5], [0, 0.2, 0, 12.8, 0.16, 1.43], [0.4, 0.1, 0, 9.4, 0.2, 1.42],
     [0, 0.2, 0, 9.6, 0.45, 1.3], [0.2, 0, 0, 10.6, 0.3, 1.34], [0, 0.6, 0, 8.4, 0.0, 1.5], [0, 0, 0.2, 13.4, 0.0, 0.78]
   ];
-  const PH = [1, 0.95, 0.95, 0.95, 0.92, 0.95, 1], FOCN = { 0: [0, -0.5, 0, 17.6, 0.0, 1.5], 6: [0, 0, 0.3, 17, 0.0, 0.62] };   // телефон: решетка 2×2
+  const PH = [1, 0.95, 0.95, 0.95, 0.92, 0.95, 1], FOCN = { 0: [0, -0.5, 0, 17.6, 0.0, 1.5], 1: [0, 0.2, 0, 16.8, 0.16, 1.43], 2: [0, -0.5, 0, 9.4, 0.2, 1.42], 4: [-0.35, -1.2, 0, 10.4, 0.3, 1.34], 6: [0, 0, 0.3, 17, 0.0, 0.62] };   // телефон: решетка 2×2
   const narrow = () => typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches;
 
   // ---------- изграждане ----------
@@ -646,6 +721,7 @@
     const lv = LVL[i], prev = ctx.si >= 0 ? LVL[ctx.si] : null;
     Object.keys(ctx.LV).forEach(k => { ctx.LV[k].g.visible = k === lv; });
     if (prev && prev !== lv) { const deeper = DEPTH[lv] > DEPTH[prev]; ctx.z0 = deeper ? 0.3 : 2.4; ctx.zt = 0; } else if (!prev) { ctx.zt = 1; }
+    if (lv === "rbc") { ctx.agT = 0; if (typeof MK !== "undefined" && MK.cullSoon) MK.cullSoon(); }
     ctx.zF = ctx.zF || new ctx.T.Vector3(); const f = FOC[i]; ctx.zF.set(f[0], f[1], f[2]);
     const el = ctx.G.cv.closest(".stage-card"), lg = el && el.querySelector(".legend");
     if (lg) lg.innerHTML = legRows(i).map(([c, l, sh]) => `<span><i class="${sh || "dot"}" style="background:${c}"></i>${TT(l)}</span>`).join("");
@@ -669,12 +745,16 @@
     ctx.labOut.length = 0; ctx.nl = 0; ctx.labMax = narrow() && i !== 0 && i !== 6 ? 4 : 5; if (ctx.zt < 0.92) return; lv.g.updateMatrixWorld(true);
     if (i === 0 && ctx.gA) { const gg = lv.g, r = ctx.gA; for (let c = 0; c < 4; c++) label(ctx, TT(LB.gr[c]), gg, r.cols[c]); if (ctx.gShow) label(ctx, TT(ctx.gComp ? LB.comp : LB.inc), gg, r.res); }
     else if (i === 6 && ctx.tL) { const gg = ctx.tileG, r = ctx.tL; for (let w = 0; w < 4; w++) label(ctx, TT(LB.well[w]), gg, r.w[w]); label(ctx, TT(S.comp ? LB.comp : LB.inc), gg, r.res); }
-    else if (i === 1 && ctx.rA) { const gg = lv.g, r = ctx.rA; label(ctx, TT(LB.memb), gg, r.memb); label(ctx, "H", gg, r.H); if (S.p.dA) label(ctx, "A", gg, r.A); if (S.p.dB) label(ctx, "B", gg, r.B); if (S.p.dD) label(ctx, "D", gg, r.D); }
-    else if (i === 2 && ctx.abA) { const gg = lv.g, r = ctx.abA; label(ctx, TT(LB.ig), gg, r.igm); label(ctx, TT(LB.igg), gg, r.igg); label(ctx, TT(LB.antiA), gg, r.A); label(ctx, TT(LB.antiD), gg, r.D); }
-    else if (i === 3 && ctx.lA) { const gg = lv.g, r = ctx.lA; label(ctx, TT(LB.rbcs), gg, r.rbc); if (S.agg > 0.12) { label(ctx, TT(LB.bridge), gg, r.bridge); label(ctx, TT(LB.aggr), gg, r.aggr); } }
+    else if (i === 1 && ctx.rA) { const gg = ctx.agPG, r = ctx.rA, p = S.p, on = ctx.agT > 3.6;
+      label(ctx, TT(LB.agH), gg, r.H); if (on && p.dA) label(ctx, TT(LB.agA), gg, r.A0); if (on && p.dB) label(ctx, TT(LB.agB), gg, p.dA ? r.A2 : r.A0);
+      label(ctx, TT(p.dD ? LB.rhd : LB.rhce), gg, r.D); label(ctx, TT(LB.b3), gg, r.b3); label(ctx, TT(LB.memb), gg, r.memb); }
+    else if (i === 2 && ctx.abA) { const gg = lv.g, r = ctx.abA; label(ctx, TT(LB.ig), gg, r.igm); label(ctx, TT(S.p.antiD > 0 ? LB.iggD : LB.igg), gg, r.igg); if (ctx.abAok) label(ctx, TT(LB.agA), gg, r.A); if (ctx.abDok) label(ctx, TT(LB.agD), gg, r.D); }
+    else if (i === 3 && ctx.lA) { const gg = lv.g, r = ctx.lA; if (S.agg > 0.12) { label(ctx, TT(LB.aggr), gg, r.aggr); label(ctx, TT(LB.bridge), gg, r.bridge); } else { label(ctx, TT(LB.noAgg), gg, r.none); if (ctx.latFreeOn) label(ctx, TT(LB.freeIg), gg, r.free); } label(ctx, TT(LB.rbcs), gg, r.rbc); }
     else if (i === 4 && ctx.hA) { const gg = lv.g, r = ctx.hA, ivR = S.ivShare * S.hemoPct, exR = (1 - S.ivShare) * S.hemoPct;
       if (ivR > 4) { label(ctx, TT(LB.mac), gg, r.mac); label(ctx, TT(LB.fhb), gg, r.fhb); }
-      if (exR > 4) label(ctx, TT(LB.macro), gg, r.macro); if (S.bili > 1.3) label(ctx, TT(LB.bili), gg, r.bili); label(ctx, TT(LB.kidney), gg, r.kidney); }
+      if (exR > 4) { label(ctx, TT(LB.macro), gg, r.macro); if (S.bili > 1.3) label(ctx, TT(LB.bili), gg, r.bili); }
+      if (ivR <= 4 && exR <= 4) label(ctx, TT(LB.noHem), gg, r.none);
+      label(ctx, TT(LB.kidney), gg, r.kidney); if (S.fHb > 150) label(ctx, TT(LB.hburia), gg, r.urine); }
     else if (i === 5 && ctx.iA) { const gg = lv.g, r = ctx.iA; label(ctx, TT(LB.micro), gg, r.micro); label(ctx, TT(LB.normo), gg, r.normo); label(ctx, TT(LB.macro2), gg, r.macro); label(ctx, TT(LB.retic), gg, r.retic); label(ctx, TT(LB.hist), gg, r.hist); }
   }
   function groupStr(a, b, d) { const g = a && b ? "AB" : a ? "A" : b ? "B" : "0"; return g + (d ? "⁺" : "⁻"); }
