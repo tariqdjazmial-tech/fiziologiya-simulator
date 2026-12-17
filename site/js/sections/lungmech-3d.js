@@ -874,26 +874,28 @@ if(gl_FrontFacing){float s=rS(),k=rMask(),e=.04;float db=(rg(s+e)-rg(s-e))/(2.*e
     if (o.clip) m.clippingPlanes = [ctx.clipP];
     const U = m.userData.U = { uNs: { value: o.ns || 0.05 }, uNa: { value: o.na != null ? o.na : 0.2 }, uSss: { value: (o.sss != null ? o.sss : 0.2) * 0.45 }, uPs: { value: o.ps || 0.05 }, uC2: { value: lin(T, o.c2 || hex) }, uK: { value: o.k != null ? o.k : 1 },
       uF: { value: o.fr || 0 }, uW: { value: 0 }, uCr: { value: 0 }, uCf: { value: o.cf || 3 }, uMs: { value: o.ms || 1 }, uTint: { value: lin(T, o.tint || hex) }, uTa: { value: 0 }, uA0: { value: o.a0 != null ? o.a0 : 0.25 } };
-    const PAT = o.pat || 0, FR = o.fr ? 1 : 0, WV = o.wave ? 1 : 0, CR = o.crumple ? 1 : 0;
+    if (o.cut) { U.uCn = { value: new T.Vector3(o.cut.n[0], o.cut.n[1], o.cut.n[2]) }; U.uCk = { value: o.cut.k }; U.uC3 = { value: lin(T, o.cut.hex) }; }
+    const PAT = o.pat || 0, FR = o.fr ? 1 : 0, WV = o.wave ? 1 : 0, CR = o.crumple ? 1 : 0, CUT = o.cut ? 1 : 0;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vMP;uniform float uW,uCr,uCf,uMs;" + (WV ? "attribute vec3 wdir;attribute float wth;" : "") + (CR ? NOISE : ""))
         .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + (WV ? "transformed+=wdir*uW*sin(wth);" : "") + (CR ? "transformed+=normal*uCr*(e3n(position*uCf)-.5)+normal*uCr*.35*(e3n(position*uCf*2.8)-.5);" : "") + "\n#ifdef USE_INSTANCING\nvMP=(instanceMatrix*vec4(position,1.)).xyz;\n#else\nvMP=position*uMs;\n#endif");
-      let f = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uNs,uNa,uSss,uPs,uK,uF,uTa,uA0;uniform vec3 uC2,uTint;varying vec3 vMP;\n" + NOISE + (PAT && PAT < 4 ? VOR : ""))
+      let f = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uNs,uNa,uSss,uPs,uK,uF,uTa,uA0;uniform vec3 uC2,uTint;varying vec3 vMP;\n" + (CUT ? "uniform vec3 uCn,uC3;uniform float uCk;\n" : "") + NOISE + (PAT && PAT < 4 ? VOR : ""))
         .replace("#include <color_fragment>", `#include <color_fragment>
 {float n=e3f(vMP*uNs),n2=e3f(vMP*uNs*.27+7.1);diffuseColor.rgb*=1.-uNa*.5+uNa*n;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.36,.42),smoothstep(.45,.85,n2)*.4);
 ${PAT === 1 ? "vec3 v=vor(vMP*uPs);float e=1.-smoothstep(0.,.09,v.x);diffuseColor.rgb*=1.-.3*e*uK;float nu=1.-smoothstep(.0,.2,v.z);diffuseColor.rgb=mix(diffuseColor.rgb,uC2,nu*.6*uK);" : ""}
 ${PAT === 2 ? "vec3 q=vMP*uPs+.3*e3n(vMP*uPs*.6);vec3 v=vor(q);float w=max(1.-smoothstep(.025,.075,v.x),smoothstep(.5,.62,v.z));float rb=step(.72,e3n(vMP*.35))*(1.-smoothstep(.0,.05,v.x));vec3 wc=diffuseColor.rgb*(.85+.3*n);wc=mix(wc,wc*vec3(.75,.32,.34),rb*.8);vec3 sp=uC2*(.55+.9*smoothstep(.0,.55,v.z))*(.85+.3*n);diffuseColor.rgb=mix(sp,wc,max(w,1.-uK));" : ""}
 ${PAT === 3 ? "vec3 v=vor(vMP*uPs);float c=1.-smoothstep(.03,.1,v.x);diffuseColor.rgb=mix(diffuseColor.rgb,uC2,c*.85*uK);" : ""}
 ${PAT === 4 ? "float s=sin(vMP.x*uPs*6.283+1.6*e3n(vMP*.05));diffuseColor.rgb*=.84+.16*smoothstep(-.4,.6,s);diffuseColor.rgb*=.92+.08*e3n(vec3(vMP.x*.02,vMP.y*.4,vMP.z*.4));" : ""}
-diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTa);}`);
+diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTa);
+${CUT ? "diffuseColor.rgb=mix(diffuseColor.rgb,uC3*(.9+.2*n),.62*(1.-smoothstep(.6,2.2,abs(dot(vMP,uCn)-uCk))));" : ""}}`);
       f = f.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*(.7+.6*e3f(vMP*uNs*1.7+3.3)),.04,1.);");
       if (bump > 0) f = f.replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 {vec3 p=vMP*uNs*3.;float c=e3n(p),dx=e3n(p+vec3(.4,0.,0.))-c,dy=e3n(p+vec3(0.,.4,0.))-c;normal=normalize(normal-vec3(dx,dy,0.)*${bump.toFixed(2)});}`);
       f = f.replace(OUTF, "{float fr=1.-abs(dot(normal,normalize(vViewPosition)));outgoingLight+=diffuseColor.rgb*uSss*(.3+.7*fr*fr);" + (FR ? "diffuseColor.a*=mix(1.,uA0+(1.-uA0)*pow(fr,1.6),uF);" : "") + "}\n" + OUTF);
       sh.fragmentShader = f;
     };
-    m.customProgramCacheKey = () => "lmM" + (REAL ? 1 : 0) + (low ? 1 : 0) + PAT + FR + WV + CR + (o.clip ? 1 : 0) + bump.toFixed(2);
+    m.customProgramCacheKey = () => "lmM" + (REAL ? 1 : 0) + (low ? 1 : 0) + PAT + FR + WV + CR + CUT + (o.clip ? 1 : 0) + bump.toFixed(2);
     return m;
   }
   function mBack(ctx, g, hex, r) {   // размит фон от тъкан (извън фокус)
@@ -1010,6 +1012,40 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTa);}`);
   }
 
   // ---------- 2 и 3 · Алвеоларна торбичка (срязана наполовина): бронхиола → алвеоларен канал → торбичка; еластин в устията ----------
+  // Пяна от алвеоли: общи прегради (септи) между съседните кухини, обща външна стена и отворени устия към лумена на канала.
+  // Полето е < 0 в тъканта; срезът (n·p ≤ K0) е вграден → стените имат видима дебелина. Изоповърхнина с таблиците на THREE.MarchingCubes.
+  function foamGeo(ctx, cells, lum, n, K0, t, h, box) {
+    const T = ctx.T, TR = T.triTable, ED = T.edgeTable; if (!TR || !ED) return null;
+    const x0 = box[0], y0 = box[2], z0 = box[4], nx = Math.ceil((box[1] - x0) / h) + 1, ny = Math.ceil((box[3] - y0) / h) + 1, nz = Math.ceil((box[5] - z0) / h) + 1, nxy = nx * ny, N = cells.length;
+    const F = new Float32Array(nxy * nz), xa = lum.xa, xb = lum.xb, rl = lum.r, ax = lum.ax, ra = lum.ra, xc = lum.cap;
+    for (let k = 0, o = 0; k < nz; k++) { const z = z0 + k * h; for (let j = 0; j < ny; j++) { const y = y0 + j * h, yz = y * y + z * z; for (let i = 0; i < nx; i++, o++) {
+      const x = x0 + i * h, cut = n[0] * x + n[1] * y + n[2] * z - K0;
+      if (cut > 2 * h || x < xc - 2 * h) { F[o] = 1; continue; }
+      let d1 = 1e9, d2 = 1e9;
+      for (let c = 0; c < N; c++) { const q = cells[c], dx = x - q[0]; if (dx > q[3] + 40 || -dx > q[3] + 40) continue; const dy = y - q[1], dz = z - q[2], d = Math.sqrt(dx * dx * q[4] + dy * dy * q[5] + dz * dz * q[6]) - q[3]; if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+      const cx = x < xa ? xa : x > xb ? xb : x, dL = Math.min(Math.sqrt((x - cx) * (x - cx) + yz) - rl, Math.sqrt((x - ax) * (x - ax) + yz) - ra), dm = d1 < dL ? d1 : dL;
+      const te = dL < 22 ? t * (1.9 - 0.9 * Math.max(0, dL) / 22) : t;   // свободният ръб на преградата (устието) е задебелен, както в хистологията
+      let v = Math.min(Math.max(dm - t, -dm), Math.max(d2 - d1 - te, d2, -dL));   // външна стена ∪ преграда между две алвеоли (извън лумена)
+      if (cut > v) v = cut; if (xc - x > v) v = xc - x; F[o] = v;
+    } } }
+    const pos = [], idx = [], ec = new Int32Array(3 * nxy * nz).fill(-1), EO = [0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 2, 1, 0, 0, 2, 1, 1, 0, 2, 0, 1, 0, 2], ev = new Int32Array(12);
+    const vert = (i, j, k, a) => { const o = i + j * nx + k * nxy, key = 3 * o + a; let id = ec[key]; if (id >= 0) return id; const o2 = o + (a === 0 ? 1 : a === 1 ? nx : nxy), fa = F[o], fb = F[o2], u = fa / (fa - fb);
+      id = pos.length / 3; pos.push(x0 + (i + (a === 0 ? u : 0)) * h, y0 + (j + (a === 1 ? u : 0)) * h, z0 + (k + (a === 2 ? u : 0)) * h); ec[key] = id; return id; };
+    for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      const o = i + j * nx + k * nxy; let ci = 0;
+      if (F[o] > 0) ci |= 1; if (F[o + 1] > 0) ci |= 2; if (F[o + nx] > 0) ci |= 8; if (F[o + nx + 1] > 0) ci |= 4; if (F[o + nxy] > 0) ci |= 16; if (F[o + nxy + 1] > 0) ci |= 32; if (F[o + nxy + nx] > 0) ci |= 128; if (F[o + nxy + nx + 1] > 0) ci |= 64;
+      const bits = ED[ci]; if (!bits) continue;
+      for (let e = 0; e < 12; e++) if (bits & (1 << e)) ev[e] = vert(i + EO[4 * e], j + EO[4 * e + 1], k + EO[4 * e + 2], EO[4 * e + 3]);
+      for (let q = ci << 4; TR[q] !== -1; q += 3) idx.push(ev[TR[q]], ev[TR[q + 1]], ev[TR[q + 2]]);
+    }
+    // изглаждане (Taubin λ/μ): маха стъпаловидните ръбове по свободните краища на преградите, без да изтънява стените
+    { const nv = pos.length / 3, P = new Float32Array(pos), Q = new Float32Array(nv * 3), cnt = new Uint16Array(nv);
+      for (let i = 0; i < idx.length; i++) cnt[idx[i]]++;
+      const pass = w => { Q.fill(0); for (let i = 0; i < idx.length; i += 3) { const a = 3 * idx[i], b = 3 * idx[i + 1], c = 3 * idx[i + 2]; for (let d = 0; d < 3; d++) { const pa = P[a + d], pb = P[b + d], pc = P[c + d]; Q[a + d] += pb + pc; Q[b + d] += pa + pc; Q[c + d] += pa + pb; } }
+        for (let v = 0; v < nv; v++) { const m = 2 * cnt[v]; if (!m) continue; for (let d = 0; d < 3; d++) { const o = 3 * v + d; P[o] += w * (Q[o] / m - P[o]); } } };
+      for (let it = 0; it < 9; it++) { pass(0.6); pass(-0.55); } pass(0.45);
+      const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(P, 3)); g.setIndex(nv > 65535 ? new T.Uint32BufferAttribute(idx, 1) : idx); g.computeVertexNormals(); return g; }
+  }
   function mSac(ctx, mode) {
     const T = ctx.T, g = new T.Group(), low = ctx.low, R = RNG(mode === 3 ? 33 : 22), c = new T.Group(); g.add(c); c.rotation.set(0.18, -0.42, 0.04);
     mBack(ctx, g, "#3a1d22", 3000);
@@ -1020,13 +1056,18 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTa);}`);
     br.rotation.z = Math.PI / 2; br.position.set(x0 - 170, 0, 0); c.add(br);
     const cl = new T.Group(); cl.position.x = x0; c.add(cl);   // раздуваща се част (център на мащаба — входът на канала)
     const cen = [];
-    [-300, -170, -40].forEach((x, ri) => { for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283 + ri * 0.6; cen.push([x - x0 + (R() - 0.5) * 20, Math.cos(a) * (rDuct + rA * 0.55), Math.sin(a) * (rDuct + rA * 0.55), rA * (0.85 + 0.25 * R())]); } });
+    [-272, -148, -24].forEach((x, ri) => { for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283 + ri * 0.6; cen.push([x - x0 + (R() - 0.5) * 20, Math.cos(a) * (rDuct + rA * 0.55), Math.sin(a) * (rDuct + rA * 0.55), rA * (0.9 + 0.22 * R())]); } });
     const sc0 = [130 - x0, 0, 0]; for (let k = 0; k < 9; k++) { const y = 1 - 2 * (k + 0.5) / 9, rr = Math.sqrt(1 - y * y), th = k * 2.39996; const d = [Math.max(-0.2, rr * Math.cos(th)), y, rr * Math.sin(th)], l = Math.hypot(d[0], d[1], d[2]); cen.push([sc0[0] + d[0] / l * 150, d[1] / l * 150, d[2] / l * 150, rA * (0.9 + 0.2 * R())]); }
     cen.push([sc0[0] - 20, 0, 0, 125]);   // атриум
     // стени: непрозрачни, с капилярна мрежа; предната половина е изрязана (виждат се кухините и преградите)
-    const aM = mMat(ctx, C.alv, { pat: 3, ps: 0.085, c2: C.capil, k: 0.7, ns: 0.03, na: 0.22, bump: 0.25, side: T.DoubleSide, cc: 0.3, clip: 1, crumple: 1, cf: 2.2 }); aM.userData.U.uCr.value = 0.08;
-    const sg = new T.SphereGeometry(1, low ? 28 : 40, low ? 20 : 28), am = new T.InstancedMesh(sg, aM, cen.length);
-    cen.forEach((q, k) => { ctx._m.compose(ctx._a.set(q[0], q[1], q[2]), ctx._q.setFromEuler(new T.Euler(R() * 6, R() * 6, 0)), ctx._s.set(q[3], q[3], q[3])); am.setMatrixAt(k, ctx._m); }); cl.add(am);
+    // срезът на микросцената (z ≤ 0 в рамката на g) в координатите на cl при st = 1: n·p ≤ K0
+    c.updateMatrix(); const ce = c.matrix.elements, cutN = [ce[2], ce[6], ce[10]], K0 = -ce[2] * x0, RL = 104, atr = cen[cen.length - 1];
+    const fg = foamGeo(ctx, cen.slice(0, -1).map(q => [q[0], q[1], q[2], q[3], 0.88 + 0.26 * R(), 0.88 + 0.26 * R(), 0.88 + 0.26 * R()]), { xa: -60, xb: atr[0], r: RL, ax: atr[0], ra: atr[3], cap: -6 }, cutN, K0, low ? 15 : 12, low ? 7.5 : 6, [-24, 800, -330, 330, -330, 220]);
+    let foam = !!fg;
+    if (fg) { const aM = mMat(ctx, C.alv, { pat: 3, ps: 0.085, c2: C.capil, k: 0.7, ns: 0.03, na: 0.22, bump: 0.25, cc: 0.3, crumple: 1, cf: 0.021, cut: { n: cutN, k: K0, hex: "#e9c3ca" } }); aM.userData.U.uCr.value = 1.4; cl.add(new T.Mesh(fg, aM)); }
+    else { const aM = mMat(ctx, C.alv, { pat: 3, ps: 0.085, c2: C.capil, k: 0.7, ns: 0.03, na: 0.22, bump: 0.25, side: T.DoubleSide, cc: 0.3, clip: 1, crumple: 1, cf: 2.2 }); aM.userData.U.uCr.value = 0.08;
+      const sg = new T.SphereGeometry(1, low ? 28 : 40, low ? 20 : 28), am = new T.InstancedMesh(sg, aM, cen.length);
+      cen.forEach((q, k) => { ctx._m.compose(ctx._a.set(q[0], q[1], q[2]), ctx._q.setFromEuler(new T.Euler(R() * 6, R() * 6, 0)), ctx._s.set(q[3], q[3], q[3])); am.setMatrixAt(k, ctx._m); }); cl.add(am); }
     // еластин: пръстени в устията на алвеолите (свободните ръбове на преградите); вълнистост ∝ (1 − разтягане)
     const eA = { pos: [], wd: [], wt: [], idx: [] }, nr = 6;
     const ring = (cx, cy, cz, nx, ny, nz, rr, tube, waves) => {
@@ -1037,8 +1078,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTa);}`);
       for (let i = 0; i < NS; i++) for (let j = 0; j < nr; j++) { const p = base + i * (nr + 1) + j, q = p + nr + 1; eA.idx.push(p, q, p + 1, q, q + 1, p + 1); }
     };
     const tw = mode === 3 ? 2.6 : 1.8;
-    cen.forEach(q => { if (q[3] > 120) return; if (q[0] > sc0[0] - 60) { const dx = sc0[0] - 20 - q[0], dy = -q[1], dz = -q[2], ll = Math.hypot(dx, dy, dz); ring(q[0] + dx / ll * q[3] * 0.72, q[1] + dy / ll * q[3] * 0.72, q[2] + dz / ll * q[3] * 0.72, dx, dy, dz, q[3] * 0.6, tw, 9); }
-      else { const l = Math.hypot(q[1], q[2]); if (l > 1) ring(q[0], q[1] - q[1] / l * q[3] * 0.72, q[2] - q[2] / l * q[3] * 0.72, 0, -q[1], -q[2], q[3] * 0.6, tw, 9); } });
+    cen.forEach(q => { if (q[3] > 120) return;
+      if (q[0] > sc0[0] - 60) { const dx = sc0[0] - 20 - q[0], dy = -q[1], dz = -q[2], ll = Math.hypot(dx, dy, dz), am = foam ? clamp((ll * ll + q[3] * q[3] - atr[3] * atr[3]) / (2 * ll), 0, q[3] * 0.9) : q[3] * 0.72, rr = foam ? Math.sqrt(q[3] * q[3] - am * am) : q[3] * 0.6; ring(q[0] + dx / ll * am, q[1] + dy / ll * am, q[2] + dz / ll * am, dx, dy, dz, rr, tw, 9); }
+      else { const l = Math.hypot(q[1], q[2]); if (l > 1) { const am = foam ? clamp(l - RL, 0, q[3] * 0.9) : q[3] * 0.72, rr = foam ? Math.sqrt(q[3] * q[3] - am * am) : q[3] * 0.6; ring(q[0], q[1] - q[1] / l * am, q[2] - q[2] / l * am, 0, -q[1], -q[2], rr, tw, 9); } } });
     const eg = new T.BufferGeometry(); eg.setAttribute("position", new T.Float32BufferAttribute(eA.pos, 3)); eg.setAttribute("wdir", new T.Float32BufferAttribute(eA.wd, 3)); eg.setAttribute("wth", new T.Float32BufferAttribute(eA.wt, 1)); eg.setIndex(eA.idx); eg.computeVertexNormals();
     const eM = mMat(ctx, C.elast, { ro: 0.45, sss: 0.2, na: 0.1, bump: 0, cc: 0.3, wave: 1, clip: 1 }); const el = new T.Mesh(eg, eM); cl.add(el);
     // въздух: от бронхиолата по оста към центровете на алвеолите (пътищата — от геометрията)
@@ -1046,9 +1088,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTa);}`);
     for (let k = 0; k < NF; k++) { const q = cen[Math.floor(R() * cen.length)]; F.a.set([-300 + (R() - 0.5) * 60, (R() - 0.5) * 80, -R() * 50], 3 * k); F.b.set([q[0], q[1] * 0.85, -Math.abs(q[2]) * 0.85 - 10], 3 * k); F.len[k] = Math.hypot(F.b[3 * k] - F.a[3 * k], F.b[3 * k + 1] - F.a[3 * k + 1], F.b[3 * k + 2] - F.a[3 * k + 2]); F.s[k] = R(); }
     const im = mInst(ctx, airGeo(T, 6), airMat(ctx), NF, cl);
     let st = 1, wv = SP(6);
-    return { g, vh: 640, clip: 0,
+    const self = { g, vh: 640, clip: 0,
       upd(ctx, S, dt, Vr, flow) {
         const FRC = num(S.FRC, 2.3), q = Math.cbrt(Math.max(0.2, FRC + Vr) / FRC); st = 1 + 4 * (q - 1); cl.scale.setScalar(st);
+        if (foam) { const nc = K0 * (st - 1); if (self.k) ctx.clipP.constant += (nc - self.clip) * self.k; self.clip = nc; }   // вграденият срез се мащабира с ацинуса → равнината за останалите части го следва
         const stretch = clamp((st - 1) / 0.1, 0, 1); eM.userData.U.uW.value = spr(wv, (mode === 3 ? 6 : 4.5) * (1 - stretch) + 0.6, 6, dt);
         segFlow(ctx, im, F, flow, dt, 260 * clamp(Math.abs(flow) / 0.4, 0.3, 2.5), 1);
       },
@@ -1060,6 +1103,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTa);}`);
         mLab(ctx, "V " + fx(num(ctx.S.V, 0), 2) + " L", cl, sc0[0] + 120, -230, 0);
       }
     };
+    return self;
   }
 
   // ---------- 4 · Сурфактант: срязана алвеола (пневмоцити I и II, ламеларни телца, филм), съседни малки алвеоли колабират ----------
