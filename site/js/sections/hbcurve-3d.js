@@ -1,13 +1,13 @@
 /* ===== hbcurve: 3D — хемоглобин и кислородна дисоциационна крива. САМО рендерира getState(); не смята физиология. =====
    Един 3D прозорец, плавен зуум „макро → микро → нано → макро“, всяко ниво в свой мащаб:
-     тяло (1,75 m; MakeHuman CC0, m/patient.txt, седнала поза → стол; бели дробове и бронхи BodyParts3D m/bp_lungs + m/bp_bronch,
+     кръг бял дроб – сърце – мускул (без фигура и стол; мускулът е подмрежа на бедрото от MakeHuman CC0, m/patient.txt; бели дробове и бронхи BodyParts3D m/bp_lungs + m/bp_bronch,
        © DBCLS CC BY-SA 2.1 JP; сърце — сърцето от ЕКГ makeRealHeart, neshallads CC BY 4.0; артерии/вени — процедурно, 1 ед. = 1 m × 3)
      → алвеола (1 ед. = 10 µm; ⌀ 0,2 mm, разрез; капилярна мрежа по стената; еритроцит m/cell_rbc, _Bonehead14 CC BY 4.0)
      → еритроцит (1 ед. = 1 µm; ⌀ 7,8 µm, профил на Evans–Fung, разрез с изрязан квадрант; Hb, BPG — символни, не в мащаб)
      → молекула Hb (1 ед. = 1 nm; PDB 2HHB (T, дезокси) и 1HHO (R, окси), гаусови повърхности m/mol/hb{T,R}_*; R е наслоен върху T по α1β1,
        затова T→R = завъртане на α2β2 ≈13° (Kabsch по центровете на веригите и хемите); хемове от m/mol/hb_heme.json)
      → тъканен капиляр (1 ед. = 1 µm; ⌀ 6 µm между мускулни влакна ⌀ 40 µm, митохондрии под сарколемата)
-     → еритроцит (Haldane: CO₂ → HCO₃⁻ + H⁺, обмен HCO₃⁻/Cl⁻ през AE1, карбамино) → тяло + 3D панел с кривата.
+     → еритроцит (Haldane: CO₂ → HCO₃⁻ + H⁺, обмен HCO₃⁻/Cl⁻ през AE1, карбамино) → кръгът + 3D панел с кривата.
    Мапване (spec.visual_map): SaO2/SvO2/nO2a/nO2v → цвят на еритроцитите и Hb (#7a1f4b → #e03131), брой O₂ по хемите;
      Ra/Rv → T↔R; PaO2, dO2 → O₂ в алвеолата и плазмата; avO2, VO2 → O₂ към влакната, светене на мускула; DO2, p.Qc → поток;
      pHv, avCO2, Hald → H⁺, CO₂, HCO₃⁻/Cl⁻, карбамино; P50, nH, cap → кривата (M.sat от модела, ако е наличен); p.COHb, p.BPG.
@@ -33,20 +33,20 @@
   const COL = {
     oxy: 0xe03131, deo: 0x7a1f4b, o2: 0x1c7ed6, co2: 0x7950f2, cl: 0x4dabf7, h: 0xe8590c, bpg: 0xe64980, co: 0x868e96, heme: 0xe8590c, fe: 0x9a3b10,
     skin: 0xc0705a, lung: 0xd9828c, bron: 0xe0a3ac, heart: 0xb02a37, musc: 0x7d1d24, alv: 0xd98a94, endo: 0xc0705a, mem: 0xff8a65, ae1: 0x9c36b5,
-    fib: 0xa33b45, mito: 0x9c36b5, norm: 0x868e96, av: 0x9c36b5, p50: 0x1c7ed6, apt: 0xe8590c, board: 0x262a31
+    fib: 0xa33b45, mito: 0x9c36b5, norm: 0x868e96, av: 0x9c36b5, p50: 0x1c7ed6, apt: 0xe8590c, board: 0x262a31, tend: 0xa8979f
   };
   const GRAD = "linear-gradient(90deg," + hx(COL.deo) + "," + hx(COL.oxy) + ")";
 
   // ---------- текстове ----------
   const TX = {
     title: L("Хемоглобин: от белия дроб до тъканите", "Haemoglobin: from lung to tissues"),
-    intro: L("Зуум от тялото до молекулата Hb и обратно. Истински структури: тяло MakeHuman (CC0); бели дробове и бронхи BodyParts3D (© DBCLS, CC BY-SA 2.1 JP); сърце neshallads (CC BY 4.0); еритроцит _Bonehead14 (CC BY 4.0); хемоглобин PDB 2HHB (T) и 1HHO (R) — RCSB PDB, обществено достояние. Молекулите в еритроцита и газовете са символни, не в мащаб.",
-      "A zoom from the body to the Hb molecule and back. Real structures: MakeHuman body (CC0); lungs and bronchi BodyParts3D (© DBCLS, CC BY-SA 2.1 JP); heart by neshallads (CC BY 4.0); red cell by _Bonehead14 (CC BY 4.0); haemoglobin PDB 2HHB (T) and 1HHO (R) — RCSB PDB, public domain. Molecules inside the red cell and the gases are symbolic, not to scale."),
+    intro: L("Зуум от кръга бял дроб – сърце – мускул до молекулата Hb и обратно. Истински структури: бели дробове и бронхи BodyParts3D (© DBCLS, CC BY-SA 2.1 JP); сърце neshallads (CC BY 4.0); еритроцит _Bonehead14 (CC BY 4.0); хемоглобин PDB 2HHB (T) и 1HHO (R) — RCSB PDB, обществено достояние. Молекулите в еритроцита и газовете са символни, не в мащаб.",
+      "A zoom from the lung–heart–muscle circuit to the Hb molecule and back. Real structures: lungs and bronchi BodyParts3D (© DBCLS, CC BY-SA 2.1 JP); heart by neshallads (CC BY 4.0); red cell by _Bonehead14 (CC BY 4.0); haemoglobin PDB 2HHB (T) and 1HHO (R) — RCSB PDB, public domain. Molecules inside the red cell and the gases are symbolic, not to scale."),
     introS: L("Опростен изглед: същите нива със схематичен тетрамер (без PDB) и без отражения от среда.", "Simplified view: the same levels with a schematic tetramer (no PDB) and without environment reflections."),
     load: L("Зареждане на модела…", "Loading the model…")
   };
   const SD = [
-    ["Кислородът: от белия дроб до тъканите", "Oxygen: from lung to tissues", "Тяло", "Body", "1000 mL/min", "1000 mL/min",
+    ["Кислородът: от белия дроб до тъканите", "Oxygen: from lung to tissues", "Кръг", "Circuit", "1000 mL/min", "1000 mL/min",
       "Сърцето изпраща <b>5 L/min</b> кръв с ≈<b>20 mL O₂/dL</b>: доставка <b>DO₂ ≈1000 mL/min</b>. В покой тъканите вземат само <b>250 mL/min</b> (≈25 %); останалото се връща с венозната кръв като резерв за усилие.",
       "The heart pumps <b>5 L/min</b> of blood carrying ≈<b>20 mL O₂/dL</b>: delivery <b>DO₂ ≈1000 mL/min</b>. At rest tissues take only <b>250 mL/min</b> (≈25%); the rest returns in venous blood as a reserve for exercise."],
     ["Алвеолата: натоварване с O₂", "The alveolus: loading O₂", "Алвеола", "Alveolus", "97 %", "97%",
@@ -89,9 +89,9 @@
     vpt: [hx(COL.deo), L("венозна точка", "venous point")], p50: [hx(COL.p50), "P50"], av: [hx(COL.av), "avO₂"]
   };
   Object.keys(LR).forEach(k => { const [c, l, sh] = LR[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[l]) EN[i + l] = i + EN[l]; });
-  const LEGS = [["skin", "lung", "heart", "art", "ven", "musc"], ["alv", "endo", "o2", "co2", "oxy", "deo"], ["mem", "oxy", "deo", "o2", "bpg", "endo"],
+  const LEGS = [["lung", "heart", "art", "ven", "musc"], ["alv", "endo", "o2", "co2", "oxy", "deo"], ["mem", "oxy", "deo", "o2", "bpg", "endo"],
     ["subR", "subT", "heme", "o2", "bpg", "co"], ["fib", "mito", "endo", "hbG", "o2", "co2", "h"], ["mem", "ae1", "hbG", "o2", "co2h", "cl", "h"],
-    ["skin", "cur", "norm", "apt", "vpt", "p50", "av"]];
+    ["cur", "norm", "apt", "vpt", "p50", "av"]];
   const legRows = (i, co) => LEGS[i].filter(k => k !== "co" || co).map(k => LR[k]);
   const LB = {
     lungs: L("бели дробове", "lungs"), heart: L("сърце", "heart"), art: L("артерии", "arteries"), vein: L("вени", "veins"), musc: L("мускул", "muscle"),
@@ -240,12 +240,20 @@
   const BS = 3;
   function buildBody(ctx, T, G) {
     const g = lvl(ctx, G, "body"), R = new T.Group(); R.scale.setScalar(BS); R.position.set(0, -0.19 * BS, -0.18 * BS); g.add(R); ctx.bR = R;
-    ld(ctx, T, "m/patient.txt").then(geo => { if (geo) onBody(ctx, T, geo); }).catch(e => { if (!ctx.dead) console.warn("hbcurve-3d: body", e && e.message); });
-    const lm = tisM(T, COL.lung, ctx.real, { roughness: 0.62, clearcoat: ctx.real ? 0.5 : 0, clearcoatRoughness: 0.3 }, { ms: 60, mot: 0.16 });
-    const bm = tisM(T, COL.bron, ctx.real, { roughness: 0.5, clearcoat: ctx.real ? 0.4 : 0 }, { ms: 90, mot: 0.08 });
-    [["m/bp_lungs.txt", lm, 0.5], ["m/bp_bronch.txt", bm, 0.6]].forEach(([u, m, ro]) => ld(ctx, T, u).then(geo => { if (!geo || ctx.dead) return; geo.computeVertexNormals(); const me = new T.Mesh(geo, m); me.renderOrder = ro; R.add(me); }).catch(e => { if (!ctx.dead) console.warn("hbcurve-3d:", u, e && e.message); }));
+    // бели дробове: в „Реалистичен“ — текстурираният модел ORG „lungs“ (vikrama1998, CC BY 4.0); иначе BodyParts3D + процедурен материал
+    const bpLungs = () => {
+      const lm = tisM(T, COL.lung, ctx.real, { roughness: 0.62, clearcoat: ctx.real ? 0.5 : 0, clearcoatRoughness: 0.3 }, { ms: 60, mot: 0.16 });
+      const bm = tisM(T, COL.bron, ctx.real, { roughness: 0.5, clearcoat: ctx.real ? 0.4 : 0 }, { ms: 90, mot: 0.08 });
+      [["m/bp_lungs.txt", lm, 0.5], ["m/bp_bronch.txt", bm, 0.6]].forEach(([u, m, ro]) => ld(ctx, T, u).then(geo => { if (!geo || ctx.dead) return; geo.computeVertexNormals(); const me = new T.Mesh(geo, m); me.renderOrder = ro; R.add(me); }).catch(e => { if (!ctx.dead) console.warn("hbcurve-3d:", u, e && e.message); }));
+    };
+    if (ctx.real && window.ORG && ORG.load) ORG.load("lungs", { env: 0.5, roughness: 0.66, clearcoat: 0.45, variation: 0.16, scale: 4 }).then(o => {
+      if (ctx.dead) { o.userData.dispose && o.userData.dispose(); return; }
+      o.traverse(m => { if (m.isMesh) { m.material.color.multiplyScalar(0.72); m.renderOrder = 0.4; } });
+      const w = new T.Group(); w.add(ORG.fit(o, 0.36)); w.position.set(0, 0.515, -0.012); R.add(w); ctx.orgLungs = o;
+    }).catch(e => { if (!ctx.dead) { console.warn("hbcurve-3d: lungs", e && e.message); bpLungs(); } });
+    else bpLungs();
     // сърце: в „Реалистичен“ — сърцето от ЕКГ (makeRealHeart); в „Опростен“ — неравна форма
-    const hg = new T.Group(); hg.position.set(0.018, 0.452, 0.03); hg.rotation.set(0.35, 0.5, -0.55); R.add(hg); ctx.heartG = hg;
+    const hg = new T.Group(); hg.position.set(0.012, 0.44, 0.062); hg.rotation.set(0.35, 0.5, -0.55); R.add(hg); ctx.heartG = hg;
     const simpleHeart = () => { const m = new T.Mesh(lumpy(T, 1, 0, 0, 0, 3, 0.05, 0.062, 0.045, 0.06), physMat(T, COL.heart, { roughness: 0.5 }, ctx.real)); m.renderOrder = 0.5; hg.add(m); };
     if (ctx.real && typeof makeRealHeart === "function") makeRealHeart(G).then(Hh => {
       if (ctx.dead || !Hh || !Hh.root) return; const root = Hh.root; root.parent && root.parent.remove(root); root.position.set(0, 0, 0); root.updateMatrixWorld(true);
@@ -254,97 +262,57 @@
       root.traverse(o => { if (o.isMesh) o.renderOrder = 0.5; });
     }).catch(e => { if (!(e && e.dead) && !ctx.dead) { console.warn("hbcurve-3d: heart", e && e.message); simpleHeart(); } });
     else simpleHeart();
+    buildCircuit(ctx, T);
     buildPanel(ctx, T, g);
   }
-  function skinMat(T, real, U) {
-    const m = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.56, clearcoat: LOW() ? 0 : 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true })
-      : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
-    return obc(m, "hbskin", sh => { Object.assign(sh.uniforms, U);
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uOp;")
-        .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.95,fr);}"); });
-  }
-  function onBody(ctx, T, g) {
-    if (ctx.dead) return; const R = ctx.bR, real = ctx.real, V = (x, y, z) => new T.Vector3(x, y, z);
-    g.computeVertexNormals(); const P = g.attributes.position.array, n = P.length / 3;
-    const avg = (flt, a, b) => { let sa = 0, sb = 0, c = 0; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (flt(x, y, z)) { sa += a(x, y, z); sb += b(x, y, z); c++; } } return c ? [sa / c, sb / c] : null; };
-    // --- кожа: полупрозрачна по Френел ---
-    const U = ctx.skinU = { uOp: { value: real ? 0.3 : 0.38 } };
-    const pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; R.add(pre);
-    const sm = skinMat(T, real, U); sm.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(g, sm); skin.renderOrder = 3; R.add(skin);
-    // --- стол (моделът е седнал) ---
+  // кръгът: сърце → артерия → капиляри в мускула → вена → сърце (без фигура и стол; схемата е в една равнина под белия дроб)
+  function buildCircuit(ctx, T) {
+    const R = ctx.bR, real = ctx.real, low = ctx.low, V = (x, y, z) => new T.Vector3(x, y, z), Z = 0.03, MY = 0.112, ML = 0.15, MR = 0.052;
+    const mr = u => MR * Math.pow(Math.sin(Math.PI * clamp(u, 0.02, 0.98)), 0.6);
+    // --- вретеновиден мускул със снопчета (надлъжни бразди) и сухожилия ---
     {
-      let yb = 9, yf = 9, zb = 9, zk = -9;
-      for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
-        if (y < yf) yf = y; if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y;
-        if (Math.abs(x) < 0.12 && y > 0.2 && y < 0.45 && z < zb) zb = z; if (Math.abs(x) < 0.25 && y > -0.05 && y < 0.25 && z > zk) zk = z; }
-      const z0 = zb - 0.02, z1 = Math.min(zk - 0.05, z0 + 0.48), wS = 0.48, tS = 0.045, yS = yb - 0.004;
-      const ex = { depth: tS, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 };
-      const cm = physMat(T, 0x3d4248, { roughness: 0.78 }, real), lmt = physMat(T, 0x9aa1a8, { roughness: 0.32, metalness: 0.85 }, real), ch = new T.Group();
-      const seat = new T.Mesh(new T.ExtrudeGeometry(rrShape(T, wS, z1 - z0, 0.05), ex), cm); seat.rotation.x = Math.PI / 2; seat.position.set(0, yS, (z0 + z1) / 2); ch.add(seat);
-      const bH = 0.42, back = new T.Mesh(new T.ExtrudeGeometry(rrShape(T, wS * 0.92, bH, 0.05), Object.assign({}, ex, { depth: 0.035 })), cm); back.position.set(0, yS + 0.06 + bH / 2, z0 - 0.07); back.rotation.x = -0.12; ch.add(back);
-      const lg = new T.CylinderGeometry(0.013, 0.011, 1, 12), hL = yS - tS - yf;
-      [[-1, z0 + 0.04], [1, z0 + 0.04], [-1, z1 - 0.04], [1, z1 - 0.04]].forEach(([sx, z]) => { const l = new T.Mesh(lg, lmt); l.scale.y = hL; l.position.set(sx * (wS / 2 - 0.04), yf + hL / 2, z); ch.add(l); });
-      [-1, 1].forEach(sx => { const p = new T.Mesh(lg, lmt); p.scale.y = 0.5; p.position.set(sx * (wS / 2 - 0.06), yS + 0.18, z0 - 0.055); ch.add(p); });
-      ch.traverse(o => { if (o.isMesh) o.renderOrder = 1; }); R.add(ch);
+      const sg = low ? 22 : 40, rs = low ? 16 : 28, P = [], I = [];
+      for (let i = 0; i <= sg; i++) { const u = i / sg, x = -ML + 2 * ML * u, r0 = mr(u);
+        for (let j = 0; j <= rs; j++) { const a = j / rs * 2 * Math.PI, r = r0 * (1 + 0.05 * Math.sin(a * 9 + 0.6 * Math.sin(u * 7)) + 0.03 * Math.sin(a * 4 + u * 5));
+          P.push(x, MY + r * Math.sin(a) * 0.86, Z + r * Math.cos(a)); } }
+      for (let i = 0; i < sg; i++) for (let j = 0; j < rs; j++) { const a = i * (rs + 1) + j, b = a + rs + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+      const mg = new T.BufferGeometry(); mg.setAttribute("position", new T.Float32BufferAttribute(P, 3)); mg.setIndex(I); mg.computeVertexNormals();
+      ctx.muscU = { uGl: { value: 0 }, uGc: { value: lin(T, 0x8a1a10) } };
+      const mm = tisM(T, COL.musc, real, { roughness: 0.5, clearcoat: real ? 0.55 : 0, clearcoatRoughness: 0.28, side: T.DoubleSide }, { ms: 300, mot: 0.12, gl: true, U: ctx.muscU });
+      const me = new T.Mesh(mg, mm); me.renderOrder = 0; R.add(me);
+      const tg = [-1, 1].map(sx => { const c = new T.CylinderGeometry(0.0035, 0.0125, 0.06, 12, 1); c.rotateZ(sx * Math.PI / 2); c.translate(sx * (ML + 0.022), MY, Z); return c; });
+      const te = new T.Mesh(merge(T, tg), physMat(T, COL.tend, { roughness: 0.42, clearcoat: real ? 0.4 : 0 }, real)); te.renderOrder = 0; R.add(te);
     }
-    // --- опорни оси от геометрията: бедра, подбедрици, ръце ---
-    const thigh = s => [0.1, 0.2, 0.3].map(z0 => { const r = avg((x, y, z) => s * x > 0.035 && s * x < 0.22 && y > -0.02 && y < 0.24 && Math.abs(z - z0) < 0.02, x => x, (x, y) => y) || [s * 0.11, 0.11]; return V(r[0], r[1] + 0.005, z0); });
-    const shin = s => [0.02, -0.16, -0.32, -0.46].map(y0 => { const r = avg((x, y, z) => s * x > 0.03 && s * x < 0.22 && z > 0.22 && Math.abs(y - y0) < 0.02, x => x, (x, y, z) => z) || [s * 0.11, 0.38]; return V(r[0], y0, r[1]); });
-    const upArm = s => [0.58, 0.5, 0.42, 0.35].map(y0 => { const r = avg((x, y, z) => s * x > 0.15 && Math.abs(y - y0) < 0.02 && z < 0.12, x => x, (x, y, z) => z) || [s * 0.2, 0.01]; return V(r[0], y0, r[1]); });
-    const foArm = s => [0.12, 0.22, 0.32].map(z0 => { const r = avg((x, y, z) => s * x > 0.17 && y > 0.08 && y < 0.34 && Math.abs(z - z0) < 0.02, x => x, (x, y) => y) || [s * 0.24, 0.2]; return V(r[0], r[1], z0); });
-    let tip = V(-0.225, 0.12, 0.44), tz = -9; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (x < -0.17 && y > 0.05 && y < 0.3 && z > tz) { tz = z; tip.set(x, y, z); } }
-    // --- съдове: артерии (оксигенирана кръв) и вени (дезоксигенирана); полупрозрачни, с поток от „еритроцити“ ---
-    const ARCH = [V(0.012, 0.47, 0.03), V(0.006, 0.52, 0.02), V(-0.004, 0.556, 0.0), V(-0.012, 0.54, -0.035), V(-0.014, 0.46, -0.05), V(-0.01, 0.3, -0.045), V(0, 0.17, -0.015)];
-    const aP = [], vP = [], aT = [], vT = [], off = (pts, dx, dz) => pts.map(p => V(p.x + dx, p.y, p.z + dz));
-    const add = (pts, r, s) => { const A = pts, Vn = off(pts, -0.014 * s, 0.012).reverse(); aT.push([A, r]); vT.push([Vn, r * 1.2]); aP.push(A); vP.push(Vn); };
-    [-1, 1].forEach(s => {
-      const th = thigh(s), sh = shin(s);
-      add(ARCH.concat([V(s * 0.06, 0.135, 0.04), th[0], th[1], th[2], V(sh[0].x, 0.07, (th[2].z + sh[0].z) / 2 + 0.02), sh[1], sh[2], sh[3]]), 0.0062, s);
-      const ua = upArm(s), fa = foArm(s), tp = s < 0 ? tip : V(-tip.x, tip.y, tip.z);
-      add([ARCH[0], ARCH[1], V(s * 0.05, 0.585, 0.0), V(s * 0.15, 0.6, 0.0), ua[0], ua[1], ua[2], ua[3], fa[0], fa[1], fa[2], V(tp.x * 0.98, tp.y + 0.01, tp.z - 0.035)], 0.0045, s);
-      add([ARCH[0], ARCH[1], V(s * 0.02, 0.6, 0.01), V(s * 0.026, 0.67, 0.005), V(s * 0.022, 0.75, -0.005)], 0.005, s);
-    });
-    const aorta = new T.TubeGeometry(new T.CatmullRomCurve3(ARCH), 40, 0.011, 10, false);
-    const tube = L0 => L0.map(([p, r]) => new T.TubeGeometry(new T.CatmullRomCurve3(p, false, "centripetal"), Math.max(24, p.length * 8), r, 8, false));
-    const pul = s => [V(0.004, 0.475, 0.04), V(0.0, 0.51, 0.03), V(s * 0.04, 0.515, 0.01), V(s * 0.075, 0.49, -0.005)];
-    const paP = [pul(-1), pul(1)], pvP = paP.map(p => off(p, 0.0, -0.016).reverse());
-    const am = physMat(T, COL.oxy, { roughness: 0.4, transparent: true, opacity: 0.5, depthWrite: false, emissive: lin(T, 0x5a0a0a), emissiveIntensity: 0.4 }, real);
-    const vm = physMat(T, COL.deo, { roughness: 0.4, transparent: true, opacity: 0.5, depthWrite: false, emissive: lin(T, 0x2a0818), emissiveIntensity: 0.4 }, real);
-    const aMesh = new T.Mesh(merge(T, [aorta].concat(tube(aT), paP.map(p => new T.TubeGeometry(new T.CatmullRomCurve3(off(p, 0, -0.016)), 20, 0.006, 8, false)))), am);
-    const vMesh = new T.Mesh(merge(T, tube(vT).concat(paP.map(p => new T.TubeGeometry(new T.CatmullRomCurve3(p), 20, 0.007, 8, false)))), vm);
+    // --- съдове: аортата излиза нагоре, извива зад сърцето и слиза към мускула; вената се връща отдолу в дясното предсърдие ---
+    const A = [V(0.012, 0.47, 0.05), V(0.0, 0.522, 0.03), V(-0.03, 0.525, -0.03), V(-0.05, 0.46, -0.07), V(-0.062, 0.385, -0.055), V(-0.105, 0.315, -0.005), V(-0.175, 0.26, Z), V(-0.21, 0.19, Z), V(-0.19, 0.135, Z), V(-0.137, MY, Z)];
+    const VN = [V(0.137, MY, Z), V(0.19, 0.135, Z), V(0.21, 0.19, Z), V(0.175, 0.26, Z), V(0.1, 0.32, 0.01), V(0.055, 0.375, 0.03), V(0.045, 0.415, 0.05)];
+    const caps = [-1.05, -0.35, 0.35, 1.05].map(ph => { const pts = []; for (let k = 0; k <= 12; k++) { const u = 0.045 + 0.91 * k / 12, r = mr(u) * 1.06 + 0.002; pts.push(V(-ML + 2 * ML * u, MY + r * Math.sin(ph) * 0.86, Z + r * Math.cos(ph))); } return pts; });
+    const aP = caps.map(c => A.concat(c.slice(1, 7))), vP = caps.map(c => c.slice(6, 12).concat(VN));
+    const tb = (pts, r, n) => new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, "centripetal"), n || Math.max(24, pts.length * 8), r, 8, false);
+    const pul = s => [V(0.004, 0.475, 0.06), V(0.0, 0.51, 0.045), V(s * 0.04, 0.515, 0.02), V(s * 0.075, 0.49, 0.0)];
+    const off = (pts, dx, dz) => pts.map(p => V(p.x + dx, p.y, p.z + dz)), paP = [pul(-1), pul(1)], pvP = paP.map(p => off(p, 0.0, -0.016).reverse());
+    const am = physMat(T, COL.oxy, { roughness: 0.4, transparent: true, opacity: 0.55, depthWrite: false, emissive: lin(T, 0x5a0a0a), emissiveIntensity: 0.4 }, real);
+    const vm = physMat(T, COL.deo, { roughness: 0.4, transparent: true, opacity: 0.55, depthWrite: false, emissive: lin(T, 0x2a0818), emissiveIntensity: 0.4 }, real);
+    const aMesh = new T.Mesh(merge(T, [tb(A, 0.0105, 72)].concat(caps.map(c => tb(c.slice(0, 7), 0.0034, 20)), paP.map(p => tb(off(p, 0, -0.016), 0.006, 20)))), am);
+    const vMesh = new T.Mesh(merge(T, [tb(VN, 0.0125, 56)].concat(caps.map(c => tb(c.slice(6), 0.0034, 20)), paP.map(p => tb(p, 0.007, 20)))), vm);
     aMesh.renderOrder = vMesh.renderOrder = 1.5; R.add(aMesh, vMesh);
-    const k = ctx.low ? 0.6 : 1, rg = rbcGeo(T, 10), mA = physMat(T, 0xffffff, { roughness: 0.5 }, real), mV = physMat(T, 0xffffff, { roughness: 0.5 }, real);
+    const k = low ? 0.6 : 1, rg = rbcGeo(T, 10), mA = physMat(T, 0xffffff, { roughness: 0.5 }, real), mV = physMat(T, 0xffffff, { roughness: 0.5 }, real);
     ctx.bp = { a: pool(T, R, rg, mA, Math.round(200 * k), 1), v: pool(T, R, rg.clone(), mV, Math.round(200 * k), 1) };
     ctx.bMat = { a: mA, v: mV };
     ctx.bS = {
-      a: stream(ctx.bp.a, aP.map(p => mkPath(T, p, 80)), Math.round(150 * k), { size: 0.0055, jit: 0.002, seed: 3, fade: 0.04 }),
-      v: stream(ctx.bp.v, vP.map(p => mkPath(T, p, 80)), Math.round(150 * k), { size: 0.0055, jit: 0.002, seed: 4, fade: 0.04 }),
+      a: stream(ctx.bp.a, aP.map(p => mkPath(T, p, 80)), Math.round(120 * k), { size: 0.0068, jit: 0.002, seed: 3, fade: 0.04 }),
+      v: stream(ctx.bp.v, vP.map(p => mkPath(T, p, 80)), Math.round(120 * k), { size: 0.0068, jit: 0.002, seed: 4, fade: 0.04 }),
       pa: stream(ctx.bp.v, paP.map(p => mkPath(T, p, 20)), Math.round(40 * k), { size: 0.0055, jit: 0.002, seed: 5, fade: 0.1 }),
       pv: stream(ctx.bp.a, pvP.map(p => mkPath(T, p, 20)), Math.round(40 * k), { size: 0.0055, jit: 0.002, seed: 6, fade: 0.1 })
     };
-    // --- четириглав бедрен мускул (подмрежа на дясното бедро): светене ∝ V̇O₂ ---
-    {
-      const th = thigh(-1), I = g.index.array, inR = i => { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; return x < -0.035 && x > -0.205 && y > -0.015 && y < 0.225 && z > 0.1 && z < 0.385; };
-      const ax = z => { const f = clamp((z - 0.1) / 0.1, 0, 1.999), i = Math.floor(f), w = f - i; return [th[i].x + (th[i + 1].x - th[i].x) * w, th[i].y + (th[i + 1].y - th[i].y) * w]; };
-      const map = new Int32Array(n).fill(-1), pos = [], idx = [];
-      for (let f = 0; f < I.length; f += 3) { const a = I[f], b = I[f + 1], c = I[f + 2]; if (!(inR(a) && inR(b) && inR(c))) continue;
-        [a, b, c].forEach(v => { if (map[v] < 0) { map[v] = pos.length / 3; const z = P[3 * v + 2], [cx, cy] = ax(z), s = 0.76 * Math.pow(Math.max(0.12, Math.sin(Math.PI * clamp((z - 0.1) / 0.285, 0, 1))), 0.45);
-          pos.push(cx + (P[3 * v] - cx) * s, cy + (P[3 * v + 1] - cy) * s, z); } idx.push(map[v]); }); }
-      if (idx.length) {
-        const mg = new T.BufferGeometry(); mg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); mg.setIndex(idx); mg.computeVertexNormals();
-        ctx.muscU = { uGl: { value: 0 }, uGc: { value: lin(T, 0x8a1a10) } };
-        const mm = tisM(T, COL.musc, real, { roughness: 0.5, clearcoat: real ? 0.6 : 0, clearcoatRoughness: 0.25 }, { ms: 300, mot: 0.12, gl: true, U: ctx.muscU });
-        const me = new T.Mesh(mg, mm); me.renderOrder = 0; R.add(me);
-      }
-      const ul = upArm(1); ctx.bA = { lungs: V(0.085, 0.57, 0.02), heart: V(0.03, 0.43, 0.07), art: V(-0.03, 0.665, 0.03), vein: ul[2].clone().add(V(0.01, 0, 0.02)), musc: V(th[1].x - 0.03, th[1].y + 0.05, th[1].z) };
-    }
+    ctx.bA = { lungs: V(0.11, 0.62, 0.04), heart: V(0.03, 0.43, 0.11), art: V(-0.215, 0.2, Z), vein: V(0.215, 0.2, Z), musc: V(0, MY - 0.062, Z + 0.03) };
     if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; }
   }
   function updBody(ctx, V, dt, t, i) {
     const pn = ctx.pan; pn.g.visible = i === 6; if (i === 6) updPanel(ctx, V);
     const B = ctx.bS; if (!B) return; const k = ctx.low ? 0.6 : 1, q = clamp(V.Qc / 5, 0.3, 2.5), dn = clamp(V.DO2 / 1000, 0.2, 2.2);
     satCol(ctx, V.SaO2, ctx.bMat.a.color); satCol(ctx, V.SvO2, ctx.bMat.v.color);
-    runS(B.a, 110 * k * dn, 0.05 * q, dt, t); runS(B.v, 110 * k * dn, 0.04 * q, dt, t); runS(B.pa, 30 * k * q / 1.4, 0.18 * q, dt, t); runS(B.pv, 30 * k * q / 1.4, 0.18 * q, dt, t);
+    runS(B.a, 90 * k * dn, 0.07 * q, dt, t); runS(B.v, 90 * k * dn, 0.06 * q, dt, t); runS(B.pa, 30 * k * q / 1.4, 0.18 * q, dt, t); runS(B.pv, 30 * k * q / 1.4, 0.18 * q, dt, t);
     endP(ctx.bp.a); endP(ctx.bp.v);
     if (ctx.muscU) ctx.muscU.uGl.value = clamp(V.VO2 / 250, 0.2, 3) * (0.16 + 0.1 * Math.sin(t * 2.4));
   }
@@ -360,7 +328,7 @@
         P[o] = xs[i] + rad * nx; P[o + 1] = ys[i] + rad * ny; P[o + 2] = z + rad * nz; N[o] = nx; N[o + 1] = ny; N[o + 2] = nz; } }
     g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true; g.computeBoundingSphere(); }
   function buildPanel(ctx, T, g) {
-    const real = ctx.real, P = new T.Group(); P.position.set(2.8, 0.25, 0.3); P.rotation.y = -0.12; g.add(P);
+    const real = ctx.real, P = new T.Group(); P.position.set(narrow() ? 4.6 : 2.35, 0.5, -0.3); P.rotation.y = narrow() ? 0 : -0.16;   /* телефон: панелът е сам в кадър */ g.add(P);
     const ex = { depth: 0.04, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 6 };
     const bd = new T.Mesh(new T.ExtrudeGeometry(rrShape(T, PW, PHh, 0.08), ex), physMat(T, COL.board, { roughness: 0.45, clearcoat: real ? 0.5 : 0, envMapIntensity: 0.4 }, real)); bd.position.z = -0.06; P.add(bd);
     // мрежа и надписи по осите (само числа и мерни единици)
@@ -678,8 +646,8 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0, 0.2, 0, 6.9, -0.45, 1.42], [0, -1.0, -3.0, 40, 0.15, 1.12], [0, -0.3, 0, 12, 0.0, 1.1], [0.1, 0.1, 0, 12.5, 0.28, 1.38],
-    [0, -1.5, -1.5, 38, 0.42, 1.02], [0, -0.3, 0, 12, 0.18, 1.12], [1.45, 0.2, 0.1, 8.6, 0.06, 1.47]];
+  const FOC = [[0, 0.4, -0.45, 3.85, -0.22, 1.47], [0, -1.0, -3.0, 40, 0.15, 1.12], [0, -0.3, 0, 12, 0.0, 1.1], [0.1, 0.1, 0, 12.5, 0.28, 1.38],
+    [0, -1.5, -1.5, 38, 0.42, 1.02], [0, -0.3, 0, 12, 0.18, 1.12], [1.2, 0.5, -0.3, 5.9, -0.08, 1.47]];
   const PH = [0.8, 1.0, 1.05, 1.1, 1.0, 1.05, 1.6];
 
   // ---------- изграждане ----------
@@ -689,7 +657,7 @@
     if (ctx.real && typeof MK !== "undefined" && MK.env) { try { G.scene.environment = MK.env(T, G.ren); } catch (e) { /* без среда */ } }
     G.ren.toneMappingExposure = ctx.real ? 1.0 : 1.1;
     const wrapEl = G.cv.parentElement, msg = document.createElement("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1"; msg.textContent = TT(TX.load); wrapEl.appendChild(msg); ctx.msg = msg;
-    if (ctx.real && window.ORG && ORG.credit) { try { ORG.credit(wrapEl, ["rbc"]); const c = wrapEl.querySelector(".credit3d.org"); if (c) c.innerHTML += '; <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noopener">„Realistic Human Heart“</a> — neshallads, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'; } catch (e) { /* без кредит */ } }
+    if (ctx.real && window.ORG && ORG.credit) { try { ORG.credit(wrapEl, ["rbc", "lungs"]); const c = wrapEl.querySelector(".credit3d.org"); if (c) c.innerHTML += '; <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noopener">„Realistic Human Heart“</a> — neshallads, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'; } catch (e) { /* без кредит */ } }
     buildBody(ctx, T, G); buildAlv(ctx, T, G); buildRbc(ctx, T, G); buildHb(ctx, T, G); buildTis(ctx, T, G);
     ctx.labP = []; for (let k = 0; k < 6; k++) ctx.labP.push(["", new T.Vector3()]); ctx.labOut = [];
     ctx.V = Object.assign({}, N0, P0);
@@ -753,7 +721,7 @@
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 9,
       cam: { r: FOC[0][3], th: FOC[0][4], phi: FOC[0][5], target: [FOC[0][0], FOC[0][1], FOC[0][2]], min: 1.5, max: 60, fov: 38 },
-      foc: FOC.map((f, k) => (nw ? (k === 6 ? [2.7, 0.22, 0.3, 6.4, -0.05, 1.5] : [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]]) : f)),
+      foc: FOC.map((f, k) => (nw ? (k === 6 ? [4.6, 0.6, -0.3, 4.1, 0, 1.5] : k === 0 ? [0, 0.66, -0.45, 3.5, -0.22, 1.47] : [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]]) : f)),
       legend: legRows(0, false), stages: STG,
       build(G, T, ctx) { ctx.G = G; build(G, T, ctx, H); },
       update(ctx, i, u, dt) { if (!ctx.dead && !H.dead) update(ctx, i, u, dt); },
