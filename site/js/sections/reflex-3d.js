@@ -223,7 +223,7 @@
     // коляно: ос през кондилите на бедрената кост (от срезовете на модела), бедрото сочи навън
     const K = ctx.K = V(-0.225, -0.03, 0.34), dT = ctx.dT = V(-0.363, 0, 0.932).normalize(), A = ctx.kA = V(0.932, 0, 0.363).normalize(), UP = V(0, 1, 0);
     const rel = (a, b) => K.clone().addScaledVector(dT, a).addScaledVector(UP, b);   // точка: a напред по бедрото, b нагоре
-    ctx.skinU = { uTh: { value: 0 }, uK: { value: K.clone() }, uA: { value: A.clone() }, uOp: { value: real ? 0.3 : 0.38 } };
+    ctx.skinU = { uTh: { value: 0 }, uK: { value: K.clone() }, uA: { value: A.clone() }, uOp: { value: real ? 0.46 : 0.5 } };
     const boneM = physMat(T, 0x968c86, { roughness: 0.62, clearcoat: real ? 0.15 : 0 }, real);
     // подбедрица (въртене около оста на коляното ∝ th): тибия, фибула
     const sh = new T.Group(); sh.position.copy(K); R.add(sh); ctx.shank = sh;
@@ -274,11 +274,11 @@
   function kneeShader(m, U, skin) {
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, U);
-      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float aW;uniform float uTh;uniform vec3 uK;uniform vec3 uA;\nvec3 rotK(vec3 v,float a){float c=cos(a),s=sin(a);return v*c+cross(uA,v)*s+uA*dot(uA,v)*(1.0-c);}")
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float aW;attribute float aF;varying float vF;uniform float uTh;uniform vec3 uK;uniform vec3 uA;\nvec3 rotK(vec3 v,float a){float c=cos(a),s=sin(a);return v*c+cross(uA,v)*s+uA*dot(uA,v)*(1.0-c);}")
         .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nobjectNormal=rotK(objectNormal,-uTh*aW);")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed=uK+rotK(transformed-uK,-uTh*aW);");
-      if (skin) s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uOp;")
-        .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.95,fr);}");
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=aF;transformed=uK+rotK(transformed-uK,-uTh*aW);");
+      if (skin) s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uOp;varying float vF;")
+        .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.95,fr)*vF;}");
     };
   }
   // тегло на подбедрицата: равнина през оста (бисектриса бедро/подбедрица) ± 3,5 cm + обхождане по ръбовете от стъпалото
@@ -295,35 +295,51 @@
     const w = new Float32Array(n); for (let i = 0; i < n; i++) w[i] = vis[i] ? w0[i] : 0;
     g.setAttribute("aW", new T.BufferAttribute(w, 1));
   }
+  // само изследваният крак: свързаната от стъпалото част на мрежата около оста на бедрото; към тазобедрената става кожата избледнява
+  function legOnly(ctx, T, g, thA) {
+    const P = g.attributes.position.array, n = P.length / 3, I = g.index.array, K = ctx.K, A = ctx.kA;
+    // бедро: до 12 cm от оста му (по срезове на модела) и пред тазобедрената става; подбедрица и стъпало: всичко под коляното
+    const al = new Float32Array(n), ok = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], l = (x - K.x) * A.x + (z - K.z) * A.z;
+      if (z < 0.27) { const c = thA(z), r = Math.hypot(x - c[0], y - c[1]); ok[i] = z > 0.02 && r < 0.15 ? 1 : 0; al[i] = sstep(0.03, 0.16, z) * (1 - sstep(0.125, 0.15, r)); }
+      else { ok[i] = Math.abs(l) < 0.16 && y < 0.3 ? 1 : 0; al[i] = 1; } }
+    const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+    const find = v => { while (par[v] !== v) { par[v] = par[par[v]]; v = par[v]; } return v; };
+    for (let f = 0; f < I.length; f += 3) { const a = I[f], b = I[f + 1], c = I[f + 2]; if (ok[a] && ok[b] && ok[c]) { const ra = find(a); par[find(b)] = ra; par[find(c)] = ra; } }
+    let seed = 0, ym = 9; for (let i = 0; i < n; i++) if (ok[i] && P[3 * i] < -0.05 && P[3 * i + 1] < ym) { ym = P[3 * i + 1]; seed = i; }
+    const root = find(seed), map = new Int32Array(n).fill(-1), idx = []; let m = 0;
+    for (let f = 0; f < I.length; f += 3) { const a = I[f], b = I[f + 1], c = I[f + 2]; if (!(ok[a] && ok[b] && ok[c]) || find(a) !== root) continue;
+      [a, b, c].forEach(v => { if (map[v] < 0) map[v] = m++; idx.push(map[v]); }); }
+    const out = new T.BufferGeometry();
+    ["position", "normal", "color", "aW"].forEach(k => { const at = g.attributes[k]; if (!at) return; const s = at.itemSize, src = at.array, dst = new Float32Array(m * s);
+      for (let i = 0; i < n; i++) { const j = map[i]; if (j >= 0) for (let c = 0; c < s; c++) dst[j * s + c] = src[i * s + c]; }
+      out.setAttribute(k, new T.BufferAttribute(dst, s)); });
+    const fd = new Float32Array(m); for (let i = 0; i < n; i++) if (map[i] >= 0) fd[map[i]] = al[i];
+    // моделът е с тъмно облекло под коляното → целият крак е в тона на кожата
+    const cl = out.attributes.color;
+    if (cl) { const c = cl.array; let r = 0, gg = 0, b = 0, k = 0;
+      const sk = i => c[3 * i] + c[3 * i + 1] + c[3 * i + 2] > 0.9 && c[3 * i] > 1.2 * c[3 * i + 2];
+      for (let i = 0; i < m; i++) if (sk(i)) { r += c[3 * i]; gg += c[3 * i + 1]; b += c[3 * i + 2]; k++; }
+      if (k) { r /= k; gg /= k; b /= k; for (let i = 0; i < m; i++) if (!sk(i)) { c[3 * i] = r; c[3 * i + 1] = gg; c[3 * i + 2] = b; } } }
+    out.setAttribute("aF", new T.BufferAttribute(fd, 1)); out.setIndex(idx);
+    return out;
+  }
   function onBody(ctx, T, g) {
     if (ctx.dead) return; const R = ctx.bR, real = ctx.real, V = (x, y, z) => new T.Vector3(x, y, z);
     g.computeVertexNormals(); kneeW(ctx, T, g); const P = g.attributes.position.array, n = P.length / 3;
     const U = ctx.skinU;
-    const pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); kneeShader(pre.material, U, false); pre.renderOrder = 2.5; pre.frustumCulled = false; R.add(pre);
-    const sm = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.56, clearcoat: ctx.low ? 0 : 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true })
-      : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
-    kneeShader(sm, U, true); sm.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(g, sm); skin.renderOrder = 3; skin.frustumCulled = false; R.add(skin);
-    // стол (моделът е в седнала поза)
-    let yb = 9, yf = 9, zb = 9, zk = -9;
-    for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
-      if (y < yf) yf = y; if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y;
-      if (Math.abs(x) < 0.12 && y > 0.2 && y < 0.45 && z < zb) zb = z; if (Math.abs(x) < 0.25 && y > -0.05 && y < 0.25 && z > zk) zk = z; }
-    {
-      const z0 = zb - 0.02, z1 = Math.min(zk - 0.05, z0 + 0.48), wS = 0.48, tS = 0.045, yS = yb - 0.004;
-      const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
-      const ex = { depth: tS, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 };
-      const cm = physMat(T, 0x3d4248, { roughness: 0.78 }, real), lm = physMat(T, 0x9aa1a8, { roughness: 0.32, metalness: 0.85 }, real), ch = new T.Group();
-      const seat = new T.Mesh(new T.ExtrudeGeometry(rr(wS, z1 - z0, 0.05), ex), cm); seat.rotation.x = Math.PI / 2; seat.position.set(0, yS, (z0 + z1) / 2); ch.add(seat);
-      const bH = 0.42, back = new T.Mesh(new T.ExtrudeGeometry(rr(wS * 0.92, bH, 0.05), Object.assign({}, ex, { depth: 0.035 })), cm); back.position.set(0, yS + 0.06 + bH / 2, z0 - 0.07); back.rotation.x = -0.12; ch.add(back);
-      const lg = new T.CylinderGeometry(0.013, 0.011, 1, 12), hL = yS - tS - yf;
-      [[-1, z0 + 0.04], [1, z0 + 0.04], [-1, z1 - 0.04], [1, z1 - 0.04]].forEach(([sx, z]) => { const l = new T.Mesh(lg, lm); l.scale.y = hL; l.position.set(sx * (wS / 2 - 0.04), yf + hL / 2, z); ch.add(l); });
-      [-1, 1].forEach(sx => { const p = new T.Mesh(lg, lm); p.scale.y = 0.5; p.position.set(sx * (wS / 2 - 0.06), yS + 0.18, z0 - 0.055); ch.add(p); });
-      ch.traverse(o => { if (o.isMesh) o.renderOrder = 1; }); R.add(ch);
-    }
     // ос на дясното бедро по срезове
     const tx = [], ty = [], ZS = [0.08, 0.16, 0.24, 0.32];
     ZS.forEach(z0 => { let sx = 0, sy = 0, c = 0; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (x < -0.03 && x > -0.22 && y > -0.02 && y < 0.24 && Math.abs(z - z0) < 0.02) { sx += x; sy += y; c++; } } tx.push(c ? sx / c : -0.11); ty.push(c ? sy / c : 0.11); });
     const thA = z => { const f = clamp((z - 0.08) / 0.24 * 3, 0, 2.999), i = Math.floor(f), w = f - i; return [tx[i] + (tx[i + 1] - tx[i]) * w, ty[i] + (ty[i + 1] - ty[i]) * w]; };
+    const lg0 = legOnly(ctx, T, g, thA);
+    const pre = new T.Mesh(lg0, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); kneeShader(pre.material, U, false); pre.renderOrder = 2.5; pre.frustumCulled = false; R.add(pre);
+    const sm = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.56, clearcoat: ctx.low ? 0 : 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true })
+      : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
+    kneeShader(sm, U, true); sm.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(lg0, sm); skin.renderOrder = 3; skin.frustumCulled = false; R.add(skin);
+    // височина на седалищната повърхност (за нивото на гръбначния мозък)
+    let yb = 9;
+    for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y; }
     // четириглав мускул: подмрежа на предната половина на бедрото, свита към оста (вретеновидно), с надлъжни влакна
     {
       const I = g.index.array, inR = i => { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; return x < -0.035 && x > -0.24 && y > 0.0 && y < 0.225 && z > 0.1 && z < 0.37; };
@@ -341,9 +357,9 @@
     }
     // гръбначен мозък по гърба (от задната повърхност на торса) и нерв: вретена в бедрото → бедрен нерв → лумбален сплит → корени L3–L4 → конус (≈L1)
     const back = y0 => { let zm = 9; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (Math.abs(x) < 0.03 && Math.abs(y - y0) < 0.012 && z < zm && z > -0.2) zm = z; } return zm < 9 ? zm : -0.08; };
-    const yCon = yb + 0.25, sp = [yCon, yCon + 0.1, yCon + 0.2, yCon + 0.3, yCon + 0.42].map(y => V(0, y, back(y) + 0.05));
+    const yCon = yb + 0.25, sp = [yCon, yCon + 0.08, yCon + 0.16, yCon + 0.26].map(y => V(0, y, back(y) + 0.05));
     const cordM = physMat(T, COL.cordB, { roughness: 0.5, emissive: lin(T, COL.cordB), emissiveIntensity: 0.15 }, real);
-    { const cg = tube(T, sp, 0.0075, 60, 10), cn = sph(T, 0.0075, sp[0].x, sp[0].y, sp[0].z, 10); const cm = new T.Mesh(merge(T, [cg, cn]), cordM); cm.renderOrder = 0; R.add(cm); }
+    { const cg = tube(T, sp, 0.0075, 60, 10), cn = sph(T, 0.0075, sp[0].x, sp[0].y, sp[0].z, 10), ce = sph(T, 0.0075, sp[3].x, sp[3].y, sp[3].z, 10); const cm = new T.Mesh(merge(T, [cg, cn, ce]), cordM); cm.renderOrder = 0; R.add(cm); }
     const zS = sp[0].z, [qx, qy] = thA(0.24);
     const nv = [V(qx + 0.01, qy + 0.035, 0.25), V(qx + 0.02, qy + 0.01, 0.16), V(-0.13, 0.03, 0.09), V(-0.1, 0.05, 0.03), V(-0.075, 0.1, zS + 0.09), V(-0.045, 0.16, zS + 0.035), V(-0.02, yCon - 0.04, zS + 0.005), V(-0.004, yCon, zS)];
     const nvA = nv.map(p => p.clone().add(V(0.006, -0.004, 0.003)));
@@ -816,8 +832,8 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[-0.4, -0.12, 0.3, 6.0, -1.0, 1.4], [-0.9, 0.3, 0.3, 6.6, 0.3, 1.2], [0, 0.3, 0.1, 3.5, 0.15, 1.25], [-4.6, -0.7, -0.3, 6.6, -0.5, 1.22], [-0.9, 1.35, 0.4, 3.7, -0.1, 0.58], [0, 3.1, -0.4, 21.5, 0.3, 1.38], [-0.45, -0.45, 0.4, 5.1, -1.38, 1.42]];
-  const PH = [1.25, 1.2, 1.15, 1.2, 1.2, 0.95, 1.25];
+  const FOC = [[-0.4, -0.5, 0.3, 6.2, -1.0, 1.4], [-0.9, 0.3, 0.3, 6.6, 0.3, 1.2], [0, 0.3, 0.1, 3.5, 0.15, 1.25], [-4.6, -0.7, -0.3, 6.6, -0.5, 1.22], [-0.9, 1.35, 0.4, 3.7, -0.1, 0.58], [0, 3.1, -0.4, 21.5, 0.3, 1.38], [-0.45, -0.7, 0.4, 5.6, -1.38, 1.42]];
+  const PH = [0.78, 1.2, 1.15, 1.2, 1.2, 0.95, 0.85];
   const narrow = () => typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches;
 
   // ---------- изграждане ----------
