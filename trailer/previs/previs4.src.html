@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>PhysioNova — 3D скица на трейлър v4</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#07080a;color:#e9ecf2;font-family:"Inter","Helvetica Neue",Arial,sans-serif;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0d0e11;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;pointer-events:none}
+#cap{left:7%;right:7%;bottom:22%;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:3.1em;text-shadow:0 .05em .6em rgba(0,0,0,.85);opacity:0}
+#tag{z-index:2;left:2.2%;top:3%;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;color:#c9cdd6;background:rgba(13,14,17,.55);padding:.35em .7em;border:1px solid rgba(200,16,46,.6);border-radius:.3em}
+#hud{left:2.2%;right:2.2%;bottom:3%}#hudbg{left:0;right:0;bottom:0;height:17%;background:linear-gradient(rgba(13,14,17,0),rgba(13,14,17,.9) 55%)}
+#info{font-size:.95em;margin-bottom:.5em;display:flex;gap:.8em;align-items:center;text-shadow:0 0 .4em #000}
+#info .n{font-weight:700;color:#fff;background:#C8102E;padding:.1em .45em;border-radius:.25em}
+#info .m{padding:.1em .5em;border-radius:.25em;border:1px solid currentColor;font-size:.85em;background:rgba(13,14,17,.6)}
+#info .t{color:#b9bec8;font-size:.85em}
+#bar{position:relative;height:.55em;display:flex;border-radius:.3em;overflow:visible;pointer-events:auto;cursor:pointer}
+#bar .sg{height:100%;border-right:2px solid #0d0e11;opacity:.45}
+#bar .sg.on{opacity:1}
+#ph{position:absolute;top:-.3em;width:2px;height:1.15em;background:#fff;box-shadow:0 0 .3em #000}
+#legend{display:flex;gap:1.2em;font-size:.72em;margin-top:.55em;color:#b9bec8;text-shadow:0 0 .4em #000}
+#legend i{display:inline-block;width:.8em;height:.8em;border-radius:.15em;margin-right:.35em;vertical-align:-.1em}
+#vwrap{inset:0;opacity:0;background:#0d0e11;overflow:hidden}#vwrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#phone{left:50%;top:50%;height:86%;aspect-ratio:390/844;transform:translate(-50%,-50%);border-radius:2.2em;border:.55em solid #1b1c21;box-shadow:0 0 0 .12em #3a3c44,0 1.5em 4em rgba(0,0,0,.6);overflow:hidden;opacity:0;background:#000}#phone video{width:100%;height:100%;object-fit:cover}
+#pbg{inset:0;opacity:0;background:radial-gradient(circle at 50% 40%,#2a1018,#0d0e11 70%)}
+#app{display:none}
+#app img{width:100%;height:100%;object-fit:cover;filter:brightness(.8)}
+#slider{position:absolute;left:31%;right:31%;bottom:44%;background:rgba(13,14,17,.88);border:1px solid #3a3d45;border-radius:.6em;padding:.8em 1.2em;font-size:1em}
+#track{position:relative;height:.35em;background:#3a3d45;border-radius:1em;margin-top:.7em}
+#fill{position:absolute;left:0;top:0;bottom:0;background:#C8102E;border-radius:1em}
+#knob{position:absolute;top:50%;width:1.1em;height:1.1em;margin:-.55em 0 0 -.55em;background:#fff;border-radius:50%;box-shadow:0 0 0 .25em rgba(200,16,46,.45)}
+#real{position:absolute;right:2.2%;top:3%;font-size:.78em;letter-spacing:.12em;background:#e9ecf2;color:#0d0e11;padding:.35em .7em;border-radius:.3em;font-weight:700}
+#end{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#end .logo{font-family:Georgia,serif;font-size:5em}
+#end .logo b{color:#C8102E;font-weight:400}
+#end .tl{font-size:1.5em;margin-top:.4em;color:#d3d7df}
+#end .st{font-size:1em;margin-top:1.1em;color:#b9bec8;letter-spacing:.04em}
+#end .url{font-size:1em;margin-top:1.4em;padding:.5em 1.2em;border:1px solid #C8102E;border-radius:2em}
+#fade{inset:0;background:#000;opacity:0}
+#flash{inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,120,140,.95),rgba(200,16,46,.7) 40%,rgba(20,0,4,.2) 80%);opacity:0}
+#play{position:absolute;right:2.2%;bottom:8.5%;cursor:pointer;background:rgba(13,14,17,.7);border:1px solid #555;color:#fff;border-radius:.3em;font-size:.8em;padding:.3em .8em}
+.rec #play{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="vwrap" class="ov"><video id="vid" muted playsinline preload="auto"></video></div><div id="pbg" class="ov"></div><div id="phone" class="ov"><video id="pvid" muted playsinline preload="auto"></video></div>
+  <div id="app" class="ov"><img id="appimg" alt="">
+    <div id="slider"><div style="display:flex;justify-content:space-between"><span>Heart rate</span><b id="hr">60 bpm</b></div>
+      <div id="track"><div id="fill"></div><div id="knob"></div></div></div>
+    <div id="real">РЕАЛЕН ЗАПИС · НЕ AI</div></div>
+  <div id="end" class="ov"><div class="logo">Physio<b>Nova</b></div><div class="tl">Physiology, in motion.</div><div class="st">46 topics · 223 experiments · 730 terms · BG / EN</div><div class="url">Start free — [адрес]</div></div>
+  <div id="flash" class="ov"></div>
+  <div id="fade" class="ov"></div>
+  <div id="cap" class="ov"></div>
+  <div id="tag" class="ov">3D скица · трейлър v4 · функции на приложението</div>
+  <div id="hudbg" class="ov"></div><div id="hud" class="ov"><div id="info"></div><div id="bar"><div id="ph"></div></div><div id="legend"></div></div>
+  <button id="play">❚❚ пауза</button>
+</div>
+<script>/*__THREE__*/</script>
+<script>
+const IMG_APP='/*__IMG__*/';
+const REC=/rec=1/.test(location.search);
+if(REC)document.body.classList.add('rec');
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+const cam=new THREE.PerspectiveCamera(32,16/9,0.01,200);
+function fit(){let w=innerWidth,h=innerHeight;if(w/h>16/9)w=h*16/9;else h=w*9/16;
+  stage.style.width=w+'px';stage.style.height=h+'px';stage.style.fontSize=(w/64)+'px';
+  R.setPixelRatio(REC?1:Math.min(devicePixelRatio,2));R.setSize(w,h,false);}
+addEventListener('resize',fit);fit();
+
+/* ---------- helpers ---------- */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const frac=x=>x-Math.floor(x);
+function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+const COL={crim:0xC8102E,plum:0x5a1f3d,coral:0xc77f76,orange:0xf76707,blue:0x4a78d8,bg:0x0d0e11};
+function mkScene(c,d){const s=new THREE.Scene();s.background=new THREE.Color(c);s.fog=new THREE.FogExp2(c,d);return s}
+function lights(s,o={}){
+  s.add(new THREE.HemisphereLight(0x8a8fa0,0x140608,(o.amb??0.35)*.8));
+  const key=new THREE.DirectionalLight(0xf2f4f8,o.key??1.1);key.position.set(3,4,5);s.add(key);
+  const rim=new THREE.DirectionalLight(o.rim??0xff3355,o.rimI??2.2);rim.position.set(-4,2,-5);s.add(rim);
+  const rim2=new THREE.DirectionalLight(0x6f86ff,o.rim2??0.5);rim2.position.set(5,-1,-4);s.add(rim2);}
+const phys=(color,o={})=>new THREE.MeshPhysicalMaterial(Object.assign({color,roughness:.4,metalness:0,clearcoat:.5,clearcoatRoughness:.35},o));
+const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function pts(arr,color,size,op=.8,vc=null){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(arr,3));
+  if(vc)g.setAttribute('color',new THREE.BufferAttribute(vc,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({color:vc?0xffffff:color,vertexColors:!!vc,size,map:dotTex,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}))}
+function dust(n,spread,color,size=.05,seed=1,op=.35){const r=rng(seed),p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=(r()-.5)*spread;return pts(p,color,size,op)}
+function tube(points,r,mat,segs=64,rad=20){return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),segs,r,rad,false),mat)}
+function rbcGeo(){const P=[],N=28,f=r=>0.5*Math.sqrt(Math.max(0,1-r*r))*(0.207+2.003*r*r-1.123*r**4);
+  for(let i=0;i<=N;i++){const r=i/N*0.995;P.push(new THREE.Vector2(r,f(r)))}
+  for(let i=N;i>=0;i--){const r=i/N*0.995;P.push(new THREE.Vector2(r,-f(r)))}
+  const g=new THREE.LatheGeometry(P,48);g.computeVertexNormals();return g}
+const RBC=rbcGeo();
+const rbcMat=phys(0xb50f2a,{roughness:.32,clearcoat:.7,side:THREE.DoubleSide});
+function defTube(curve,segs,rad,rFn){
+  const fr=curve.computeFrenetFrames(segs,false),pos=new Float32Array((segs+1)*(rad+1)*3),idx=[];
+  for(let i=0;i<segs;i++)for(let j=0;j<rad;j++){const a=i*(rad+1)+j,b=(i+1)*(rad+1)+j,c=b+1,d=a+1;idx.push(a,b,d,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);
+  const P=[];for(let i=0;i<=segs;i++)P.push(curve.getPointAt(i/segs));
+  g.userData.update=t=>{for(let i=0;i<=segs;i++){const r=rFn(i/segs,t),N=fr.normals[i],B=fr.binormals[i];
+    for(let j=0;j<=rad;j++){const v=j/rad*Math.PI*2,cs=Math.cos(v),sn=Math.sin(v),k=(i*(rad+1)+j)*3;
+      pos[k]=P[i].x+r*(cs*N.x+sn*B.x);pos[k+1]=P[i].y+r*(cs*N.y+sn*B.y);pos[k+2]=P[i].z+r*(cs*N.z+sn*B.z)}}
+    g.attributes.position.needsUpdate=true;g.computeVertexNormals()};
+  g.userData.update(0);return g}
+function look(p,t,fov){cam.position.copy(p);cam.lookAt(t);if(fov&&cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}}
+function bez(a,b,c,t){return a.clone().multiplyScalar((1-t)*(1-t)).add(b.clone().multiplyScalar(2*(1-t)*t)).add(c.clone().multiplyScalar(t*t))}
+
+/* ---------- shots ---------- */
+const SRC={kling:{c:'#C8102E',l:'AI · Kling 4.0'},veo:{c:'#4a78d8',l:'AI · Veo 3.1'},app:{c:'#e9ecf2',l:'Реален запис от приложението'},post:{c:'#7a7e88',l:'Монтаж'}};
+const SH={};
+const S=o=>o;
+
+/* 1. Heart */
+const heartDeform=v=>{let{x,y,z}=v;const k=y<0?1+y*0.55:1+y*0.05;x*=k;z*=k*0.85;y*=y<0?1.35:0.95;
+  const a=y*0.35,xr=x*Math.cos(a)-z*Math.sin(a),zr=x*Math.sin(a)+z*Math.cos(a);
+  const n=0.03*Math.sin(x*7+y*5)*Math.sin(z*6+y*3);return V(xr,y,zr).multiplyScalar(1+n)};
+function makeHeart(){
+  const g=new THREE.Group(),hg=new THREE.SphereGeometry(1,128,96),p=hg.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const d=heartDeform(v);p.setXYZ(i,d.x,d.y,d.z)}hg.computeVertexNormals();
+  const mat=phys(0x9e0c25,{roughness:.33,clearcoat:.85,emissive:0x3a0008,emissiveIntensity:.1});
+  g.add(new THREE.Mesh(hg,mat));
+  g.add(tube([V(.15,.7,.05),V(.25,1.5,0),V(-.2,1.95,-.1),V(-.75,1.7,-.2),V(-.9,.9,-.35)],.24,phys(0xb0142f,{roughness:.45})));
+  g.add(tube([V(-.25,.75,.35),V(-.3,1.35,.45),V(-.65,1.6,.3),V(-1.1,1.55,.1)],.2,phys(0x6b2443,{roughness:.45})));
+  g.add(tube([V(.7,.3,-.2),V(.85,1.1,-.25),V(.9,1.9,-.3)],.17,phys(0x4a2a5a,{roughness:.5})));
+  const r=rng(7);
+  for(let k=0;k<8;k++){const th0=r()*6.28,P=[];for(let j=0;j<12;j++){const yy=.75-j*.16,th=th0+Math.sin(j*.5+k)*.25+j*.04,rr=Math.sqrt(Math.max(.02,1-yy*yy));
+      P.push(heartDeform(V(rr*Math.cos(th),yy,rr*Math.sin(th))).multiplyScalar(1.015))}
+    g.add(tube(P,.022,phys(k%2?0xd8203f:0x4a2a5a,{roughness:.3}),60,8))}
+  g.rotation.set(0,.4,-.35);g.userData.mat=mat;return g}
+{const s=mkScene(COL.bg,.03);lights(s,{rimI:2.8});const h=makeHeart();s.add(h);s.add(dust(500,14,0x7a2a4a,.06,3));
+ SH.heart=S({dur:3,cap:'Stop memorizing physiology.',ti:'Сърце — едно съкращение',src:'kling',scene:s,upd(lt,u){
+   const b=Math.exp(-(((lt-.9)/.09)**2))+.6*Math.exp(-(((lt-1.18)/.08)**2))+Math.exp(-(((lt-2.0)/.09)**2))+.6*Math.exp(-(((lt-2.28)/.08)**2));
+   h.scale.setScalar(1-.06*b);h.userData.mat.emissiveIntensity=.1+.6*b;h.rotation.y=.4+lt*.08;
+   look(V(.2,.2,7.2).lerp(V(.45,.95,3.0),ease(u)),V(0,.2,0).lerp(V(.15,1.0,.1),ease(u)),30)}})}
+
+/* 2. Portal into the vessel */
+{const s=mkScene(0x140205,.13);s.add(new THREE.HemisphereLight(0x9a6070,0x100004,.25));
+ const curve=new THREE.CatmullRomCurve3([V(0,0,0),V(0,0,-4),V(1,.5,-8),V(.5,1.5,-12),V(-1,1,-16),V(-1.5,0,-20),V(0,-.5,-24)]);
+ const tg=new THREE.TubeGeometry(curve,500,.9,64,false),p=tg.attributes.position,nrm=tg.attributes.normal;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=.06*Math.sin(x*6+z*3)*Math.sin(y*7-z*2);
+   p.setXYZ(i,x+nrm.getX(i)*d,y+nrm.getY(i)*d,z+nrm.getZ(i)*d)}tg.computeVertexNormals();
+ s.add(new THREE.Mesh(tg,new THREE.MeshStandardMaterial({color:0x6e0b1c,roughness:.45,side:THREE.BackSide,emissive:0x1a0205})));
+ const L=new THREE.PointLight(0xf4eef0,1.3,7,1.8);s.add(L);
+ const r=rng(11),cells=[];
+ for(let i=0;i<80;i++){const m=new THREE.Mesh(RBC,rbcMat);m.scale.setScalar(.22);const a=r()*6.28,rad=.42+r()*.25;
+   m.userData={s0:.03+r()*.6,a,rad,rx:r()*6,ry:r()*6,sp:.02+r()*.015};s.add(m);cells.push(m)}
+ const tmp=new THREE.Vector3();
+ SH.portal=S({dur:2,ti:'Портал: влизане в съда',src:'kling',scene:s,upd(lt,u){
+   for(const m of cells){const d=m.userData,q=clamp(d.s0+lt*d.sp,0,1),c=curve.getPointAt(q),tn=curve.getTangentAt(q);
+     tmp.set(Math.cos(d.a),Math.sin(d.a),0).multiplyScalar(d.rad);m.position.copy(c).add(tmp);m.rotation.set(d.rx+lt*.6,d.ry+lt*.4,0)}
+   const q=.005+.2*u,c=curve.getPointAt(q),ah=curve.getPointAt(q+.03);L.position.copy(c);look(c,ah,62)}})}
+
+/* 9. Pull-out to the student */
+let appTex=null;
+{const s=new THREE.Scene();s.background=new THREE.Color(0x0a0c13);s.fog=new THREE.Fog(0x0a0c13,6,14);
+ s.add(new THREE.HemisphereLight(0x5a6890,0x0a0a0c,.35));
+ const desk=new THREE.Mesh(new THREE.BoxGeometry(3.4,.06,1.8),new THREE.MeshStandardMaterial({color:0x24252b,roughness:.6}));desk.position.set(0,-.03,.2);s.add(desk);
+ const met=new THREE.MeshStandardMaterial({color:0x3a3c44,roughness:.35,metalness:.6});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(1.4,.04,.95),met);base.position.set(0,.02,.05);s.add(base);
+ const lid=new THREE.Group();lid.position.set(0,.04,-.42);lid.rotation.x=-.22;s.add(lid);
+ const lidB=new THREE.Mesh(new THREE.BoxGeometry(1.4,.92,.03),met);lidB.position.y=.46;lid.add(lidB);
+ const scrMat=new THREE.MeshBasicMaterial({color:0x000000,toneMapped:false});
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.82),scrMat);scr.position.set(0,.46,.0151);lid.add(scr);
+ const SL=new THREE.PointLight(0xdfe8ff,0,3.5,1.5);SL.position.set(0,.5,.1);s.add(SL);
+ const body=new THREE.MeshStandardMaterial({color:0x1d1e24,roughness:.85}),skin=new THREE.MeshStandardMaterial({color:0x6e5550,roughness:.7}),hair=new THREE.MeshStandardMaterial({color:0x121317,roughness:.6});
+ const st=new THREE.Group();st.position.set(0,0,1.25);s.add(st);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,.95,32),body);torso.scale.set(1.35,1,.75);torso.position.y=-.05;st.add(torso);
+ const sh=new THREE.Mesh(new THREE.SphereGeometry(.3,32,16),body);sh.scale.set(1.45,.5,.8);sh.position.y=.4;st.add(sh);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.06,.07,.12,16),skin);neck.position.y=.55;st.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.15,32,24),skin);head.scale.set(.9,1.1,1);head.position.y=.72;st.add(head);
+ const hr=new THREE.Mesh(new THREE.SphereGeometry(.165,32,24),hair);hr.scale.set(.95,1.05,1);hr.position.set(0,.75,.03);st.add(hr);
+ const limb=(a,b,r_,mat)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r_,r_,a.distanceTo(b),12),mat);m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());st.add(m)};
+ for(const sx of[-1,1]){limb(V(sx*.38,.38,0),V(sx*.42,.08,-.35),.07,body);limb(V(sx*.42,.08,-.35),V(sx*.2,.06,-.85),.06,body);
+   const hd=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),skin);hd.position.set(sx*.18,.06,-.9);st.add(hd)}
+ const lampM=new THREE.MeshStandardMaterial({color:0x2c2e35,roughness:.4,metalness:.5});
+ const lb=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.03,24),lampM);lb.position.set(-1.3,.015,-.4);s.add(lb);
+ const la=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.9,8),lampM);la.position.set(-1.3,.45,-.4);s.add(la);
+ const lh=new THREE.Mesh(new THREE.ConeGeometry(.14,.2,24,1,true),lampM);lh.position.set(-1.15,.9,-.3);lh.rotation.z=-.9;s.add(lh);
+ const spot=new THREE.SpotLight(0xf1f3fa,1.1,4,.7,.6,1.5);spot.position.set(-1.12,.85,-.28);spot.target.position.set(-.7,0,.2);s.add(spot,spot.target);
+ for(let k=0;k<3;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.55,.06,.4),new THREE.MeshStandardMaterial({color:[0x5a1f3d,0x8d1226,0x2c2e35][k],roughness:.7}));b.position.set(1.15,.03+k*.06,-.3);b.rotation.y=k*.12;s.add(b)}
+ const mug=new THREE.Mesh(new THREE.CylinderGeometry(.06,.055,.13,24),new THREE.MeshStandardMaterial({color:0xd9dbe0,roughness:.4}));mug.position.set(.95,.065,.35);s.add(mug);
+ const wc=document.createElement('canvas');wc.width=512;wc.height=256;const w=wc.getContext('2d');const gr=w.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#05080f');gr.addColorStop(1,'#0c1428');w.fillStyle=gr;w.fillRect(0,0,512,256);
+ const wr=rng(77);for(let i=0;i<70;i++){w.fillStyle=['rgba(160,185,255,.7)','rgba(255,255,255,.6)','rgba(220,60,80,.6)'][i%3];w.beginPath();w.arc(wr()*512,140+wr()*110,1+wr()*2.5,0,7);w.fill()}
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(7,3.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(wc),fog:false}));win.position.set(0,1.2,-2.8);s.add(win);
+ const N=1100,pp=new Float32Array(N*3),cc=new Float32Array(N*3),A=[],B=[],r=rng(88),pal=[[.78,.06,.18],[.97,.4,.03],[.45,.6,1],[.6,.25,.45]];
+ const tmpM=new THREE.Matrix4();
+ for(let i=0;i<N;i++){A.push(V(r()-.5,r()-.5,r()-.5).multiplyScalar(4).add(V(0,.5,.6)));B.push(V((r()-.5)*1.3,.46+(r()-.5)*.8,.02));const c=pal[i%4];cc.set(c,i*3)}
+ const P=pts(pp,0xffffff,.035,.95,cc);s.add(P);
+ SH.student=S({dur:3.5,ti:'Към студента на лаптопа',src:'veo',scene:s,upd(lt,u){
+   if(appTex&&!scrMat.map){scrMat.map=appTex;scrMat.needsUpdate=true}
+   lid.updateMatrixWorld();const k=ease(lt/1.4),on=ease((lt-1.1)/.7);
+   for(let i=0;i<N;i++){const b=B[i].clone().applyMatrix4(lid.matrixWorld),p=A[i].clone().lerp(b,k);p.x+=.2*Math.sin(lt*3+i)*(1-k);pp.set([p.x,p.y,p.z],i*3)}
+   P.geometry.attributes.position.needsUpdate=true;P.material.opacity=.95*(1-on);
+   scrMat.color.setScalar(.85*on);SL.intensity=1.6*on;
+   const c0=V(0,.52,.95),c1=V(-.95,.75,1.1),c2=V(-1.75,1.2,2.75);const m=ease((lt-1.2)/2.8);
+   look(lt<1.2?c0:bez(c0,c1,c2,m),V(0,.45,-.35).lerp(V(0,.35,-.1),m),lt<1.2?40:lerp(40,34,m))}})}
+
+/* 11. End card */
+{const s=mkScene(COL.bg,.03);lights(s,{rimI:1.6,key:.4,amb:.2});const h=makeHeart();h.position.set(3.4,-.4,-3);h.scale.setScalar(.9);s.add(h);s.add(dust(400,14,0x5a1f3d,.05,14,.25));
+ SH.end=S({dur:4.5,ti:'Лого и призив',src:'post',scene:s,upd(lt){h.rotation.y=.4+lt*.15;h.userData.mat.emissiveIntensity=.05;look(V(0,.3,8),V(0,.2,0),30)}})}
+
+/* ---------- real app clips ---------- */
+const A=(o)=>Object.assign({src:'app',scene:null,upd(){}},o);
+SH.home=A({dur:2.5,ti:'Начален екран: прогрес и 12 раздела',clip:'home',ss:3.8,fx:.5,fy:.5,z0:1,z1:1.06,cap:'Track your progress.'});
+SH.cardio=A({dur:3,ti:'3D модел на сърцето',clip:'3d_cardio',ss:1,fx:.62,fy:.42,z0:1.3,z1:1.42,cap:'Real 3D models.'});
+SH.stages=A({dur:3,ti:'Етапи на механизма в 3D (ЕКГ)',clip:'ecg3d',ss:1.2,fx:.62,fy:.45,z0:1.25,z1:1.35,cap:'Step through every mechanism.'});
+SH.slider=A({dur:3.5,ti:'Плъзгачи → живи 12 отвеждания',clip:'ecgslider',ss:0,fx:.55,fy:.5,z0:1.12,z1:1.22,cap:'Move a slider. Watch it change.'});
+SH.preset=A({dur:2.5,ti:'Клинични пресети (Inferior STEMI)',clip:'ecgslider',ss:6.6,fx:.6,fy:.6,z0:1.2,z1:1.3,cap:'Run clinical presets.'});
+SH.bp=A({dur:3,ti:'Измерване на АН по Коротков',clip:'bp',ss:2.5,fx:.62,fy:.42,z0:1.3,z1:1.38,cap:'Measure blood pressure, step by step.'});
+SH.topics=A({dur:4.8,ti:'Монтаж: 3D сцени от 6 теми',seq:[['3d_gasx',6.5],['3d_gfr',1],['3d_reflex',3.5],['3d_ans',5.8],['3d_senses',3],['3d_hemost',4]],fx:.62,fy:.42,z0:1.35,z1:1.42,cap:'46 topics. 12 body systems.'});
+SH.theory=A({dur:2.2,ti:'Теория с фигури',clip:'theory',ss:1,fx:.6,fy:.5,z0:1.12,z1:1.18,cap:'Theory that explains why.'});
+SH.exp=A({dur:3,ti:'Експерименти с обратна връзка',clip:'experiment2',ss:.3,fx:.6,fy:.45,z0:1.15,z1:1.25,cap:'Experiments with instant feedback.'});
+SH.test=A({dur:2.5,ti:'Тест с обяснения',clip:'test',ss:4.6,fx:.6,fy:.45,z0:1.15,z1:1.22,cap:'Exam questions with explanations.'});
+SH.gl=A({dur:1.8,ti:'Речник',clip:'glossary',ss:.5,fx:.6,fy:.4,z0:1.15,z1:1.2,cap:'730-term glossary.'});
+SH.search=A({dur:2.2,ti:'Търсене на тема',clip:'search',ss:4.3,fx:.5,fy:.06,z0:1.6,z1:1.7,cap:'Find any topic in seconds.'});
+SH.lang=A({dur:2.4,seq:[['langen',.2],['langbg',.4]],ti:'Английски ⇄ български',fx:.35,fy:.3,z0:1.3,z1:1.35,cap:'English · Български'});
+SH.phone=A({dur:2.5,ti:'На телефон и iPad',clip:'phone',ss:.5,phone:1,cap:'iPad, iPhone and Android.'});
+const ORDER=['heart','portal','home','cardio','stages','slider','preset','bp','topics','theory','exp','test','gl','search','lang','phone','student','end'];
+const shots=[];let acc=0;ORDER.forEach((k,i)=>{const s=SH[k];s.key=k;s.n=i+1;s.t0=acc;acc+=s.dur;s.t1=acc;shots.push(s)});
+const TOTAL=acc;
+
+/* ---------- captions, HUD ---------- */
+const bar=$('bar');for(const s of shots){const d=document.createElement('div');d.className='sg';d.style.flex=String(s.t1-s.t0);d.style.background=SRC[s.src].c;bar.insertBefore(d,$('ph'));s.el=d}
+$('legend').innerHTML=Object.values(SRC).map(v=>`<span><i style="background:${v.c}"></i>${v.l}</span>`).join('');
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+(Math.round(t%1*10)?','+Math.round(t%1*10):'');
+let cur=null;
+function overlays(t,sh,lt){
+  if(cur!==sh){cur=sh;for(const s of shots)s.el.classList.toggle('on',s===sh);const v=SRC[sh.src];
+    $('info').innerHTML=`<span class="n">${String(sh.n).padStart(2,'0')}</span><span>${sh.ti}</span><span class="m" style="color:${v.c}">${v.l}</span><span class="t">${fmt(sh.t0)}–${fmt(sh.t1)}</span>`}
+  $('ph').style.left=(t/TOTAL*100)+'%';
+  const d=sh.dur;if(sh.cap){$('cap').innerHTML='<span style="background:rgba(13,14,17,.7);padding:.08em .45em;border-radius:.15em">'+sh.cap+'</span>';$('cap').style.opacity=Math.min(ease((lt-.15)/.2),ease((d-lt-.05)/.2))}else $('cap').style.opacity=0;
+  const app=sh.src==='app';$('vwrap').style.opacity=app&&!sh.phone?1:0;$('phone').style.opacity=sh.phone?1:0;$('pbg').style.opacity=sh.phone?1:0;
+  $('end').style.opacity=sh.key==='end'?ease((lt-.15)/.7):0;
+  $('flash').style.opacity=Math.exp(-(((t-SH.portal.t0)/.17)**2));
+  $('fade').style.opacity=Math.max(1-ease(t/.4),ease((t-TOTAL+.6)/.6),.85*Math.exp(-(((t-SH.student.t0)/.12)**2)));
+}
+const vid=$('vid'),pvid=$('pvid');
+const evt=(v,e)=>new Promise(r=>{const f=()=>{v.removeEventListener(e,f);r()};v.addEventListener(e,f);setTimeout(r,4000)});
+async function syncVideo(sh,lt,u){
+  let clip=sh.clip,ss=sh.ss,l2=lt;
+  if(sh.seq){const n=sh.seq.length,i=Math.min(n-1,Math.floor(u*n));[clip,ss]=sh.seq[i];l2=lt-i*sh.dur/n}
+  const v=sh.phone?pvid:vid,want=ss+l2;
+  if(!sh.phone){const z=lerp(sh.z0||1,sh.z1||1,ease(u));v.style.transformOrigin=(sh.fx*100)+'% '+(sh.fy*100)+'%';v.style.transform='scale('+z+')'}
+  if(v.dataset.c!==clip){v.dataset.c=clip;v.src='clips/'+clip+'.webm';await evt(v,'loadeddata');if(!REC){v.currentTime=want;v.play().catch(()=>{})}}
+  if(REC||!playing){if(Math.abs(v.currentTime-want)>.001){v.currentTime=want;await evt(v,'seeked')}
+    if(REC)await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};v.requestVideoFrameCallback?v.requestVideoFrameCallback(f):0;setTimeout(f,250)})}
+  else{if(v.paused)v.play().catch(()=>{});if(Math.abs(v.currentTime-want)>.3)v.currentTime=want}
+}
+async function renderAt(t){t=clamp(t,0,TOTAL-.001);const sh=shots.find(s=>t>=s.t0&&t<s.t1);const lt=t-sh.t0,u=clamp(lt/sh.dur);
+  sh.upd(lt,u);if(sh.scene)R.render(sh.scene,cam);else{R.setClearColor(0x0d0e11,1);R.clear()}
+  if(sh.src==='app')await syncVideo(sh,lt,u);else{vid.pause();pvid.pause()}
+  overlays(t,sh,lt)}
+window.renderAt=renderAt;window.TOTAL=TOTAL;
+
+if(IMG_APP.startsWith('data:')){appTex=new THREE.TextureLoader().load(IMG_APP,()=>{window.__ready=true})}else window.__ready=true;
+
+let T=0,playing=!REC,last=performance.now(),busy=false;
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'❚❚ пауза':'▶ пусни';last=performance.now();if(!playing){vid.pause();pvid.pause()}};
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();$('play').click()}});
+bar.addEventListener('click',e=>{const b=bar.getBoundingClientRect();T=clamp((e.clientX-b.left)/b.width)*TOTAL;vid.dataset.c='';pvid.dataset.c='';if(!playing)renderAt(T)});
+async function loop(now){if(playing){T+=(now-last)/1000;if(T>=TOTAL){T=0}}last=now;if(!busy){busy=true;await renderAt(T);busy=false}requestAnimationFrame(loop)}
+if(!REC)requestAnimationFrame(loop);else renderAt(0);
+</script>
+</body>
+</html>
