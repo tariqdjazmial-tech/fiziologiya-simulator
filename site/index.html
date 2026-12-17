@@ -1225,6 +1225,7 @@ function make3D(wrap,o){
   else{scene.add(new T.AmbientLight(0xffffff,0.55));const d1=new T.DirectionalLight(0xffffff,0.85);d1.position.set(4,9,8);scene.add(d1);const d2=new T.DirectionalLight(0x99aaff,0.3);d2.position.set(-6,-4,-6);scene.add(d2)}
   const tg=new T.Vector3(...(o.target||[0,0,0])),s={r:o.r,th:o.th||0.3,phi:o.phi||1.2};let fly=null,rk=1;
   const up=()=>{const sp=Math.sin(s.phi),r=s.r*rk;cam.position.set(tg.x+r*sp*Math.sin(s.th),tg.y+r*Math.cos(s.phi),tg.z+r*sp*Math.cos(s.th));cam.lookAt(tg)};
+  let ZN=null,zq=0;
   const pts=new Map();let pd=0;
   cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);fly=null;if(pts.size===2){const a=[...pts.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
   cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
@@ -1238,8 +1239,12 @@ function make3D(wrap,o){
     flyTo(x,y,z,r,th,phi){fly={x,y,z,r,th,phi}},
     render(list){if(fly){const f=0.08;tg.x+=(fly.x-tg.x)*f;tg.y+=(fly.y-tg.y)*f;tg.z+=(fly.z-tg.z)*f;s.r+=(fly.r-s.r)*f;let dth=0,dph=0;if(fly.th!=null){dth=Math.atan2(Math.sin(fly.th-s.th),Math.cos(fly.th-s.th));s.th+=dth*f;dph=fly.phi-s.phi;s.phi+=dph*f}up();if(Math.abs(fly.r-s.r)<0.01&&Math.abs(fly.x-tg.x)<0.01&&Math.abs(fly.y-tg.y)<0.01&&Math.abs(dth)<0.004&&Math.abs(dph)<0.004)fly=null}
       const w=cv.clientWidth,h=cv.clientHeight;if(ren._w!==w||ren._h!==h){/* голямо платно (цял екран): по-ниска резолюция, за да не се загуби WebGL на iPad */const pr0=Math.min(LOWGPU?1.5:2,window.devicePixelRatio||1),pr=Math.max(0.75,Math.min(pr0,Math.sqrt((LOWGPU?1.4e6:3.6e6)/Math.max(1,w*h))));if(Math.abs(ren.getPixelRatio()-pr)>0.01)ren.setPixelRatio(pr);ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();ren._w=w;ren._h=h;const a=w/Math.max(1,h);rk=a<1.3?Math.pow(1.3/a,0.8):1;up()}
-      if(list){let html="";const B=[],sm=w<520;list.forEach(([t,p],k)=>{const v=p.clone().project(cam);if(v.z>1)return;const chip=t.charCodeAt(0)===60&&t.indexOf("background:#")>0,tw=Math.min(w-8,t.replace(/<[^>]*>/g,"").length*(sm?5.6:6.3)+14),x=Math.max(tw/2+4,Math.min(w-tw/2-4,(v.x+1)/2*w)),y=(1-v.y)/2*h;if(y<-10||y>h+10)return;B.push({t,x,y,tw,chip,k})});
-        B.sort((a,b)=>(a.chip-b.chip)||(a.k-b.k));const P=[];B.forEach(o=>{for(let n=0;n<5;n++){const hit=P.find(q=>Math.abs(q.x-o.x)<(q.tw+o.tw)/2-2&&Math.abs(q.y-o.y)<17);if(!hit)break;o.y=hit.y+(o.y>=hit.y?18:-18)}o.y=Math.max(10,Math.min(h-10,o.y));P.push(o);
+      if(list){let html="";const B=[],sm=w<520;
+        /* зони на значките и бутоните върху сцената (заглавие на етапа, значка, цял екран, превключвател, монитор): надписите ги заобикалят */
+        if(!ZN||!(zq++%24)){const R=cv.getBoundingClientRect();ZN=[];for(const c of wrap.children){if(c===cv||c===lb)continue;const E=c.style.display==="flex"&&c.style.justifyContent==="space-between"?c.children:[c];for(const e of E){const r=e.getBoundingClientRect();if(r.width<8||r.height<8||r.width*r.height>w*h*0.3)continue;ZN.push([r.left-R.left-3,r.top-R.top-3,r.right-R.left+3,r.bottom-R.top+3])}}}
+        const zfix=o=>{if(o.chip)return;for(const z of ZN)if(o.x+o.tw/2>z[0]&&o.x-o.tw/2<z[2]&&o.y+9>z[1]&&o.y-9<z[3])o.y=(z[1]+z[3])/2<h/2?z[3]+10:z[1]-10};
+        list.forEach(([t,p],k)=>{const v=p.clone().project(cam);if(v.z>1)return;const chip=t.charCodeAt(0)===60&&t.indexOf("background:#")>0,tw=Math.min(w-8,t.replace(/<[^>]*>/g,"").length*(sm?5.6:6.3)+14),x=Math.max(tw/2+4,Math.min(w-tw/2-4,(v.x+1)/2*w)),y=(1-v.y)/2*h;if(y<-10||y>h+10)return;B.push({t,x,y,tw,chip,k})});
+        B.sort((a,b)=>(a.chip-b.chip)||(a.k-b.k));const P=[];B.forEach(o=>{zfix(o);for(let n=0;n<5;n++){const hit=P.find(q=>Math.abs(q.x-o.x)<(q.tw+o.tw)/2-2&&Math.abs(q.y-o.y)<17);if(!hit)break;o.y=hit.y+(o.y>=hit.y?18:-18)}o.y=Math.max(10,Math.min(h-10,o.y));zfix(o);P.push(o);
         html+=`<div style="position:absolute;left:${o.x.toFixed(1)}px;top:${o.y.toFixed(1)}px;transform:translate(-50%,-50%);font-size:${sm?10.5:11.5}px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--panel) 78%,transparent);padding:1px 6px;border-radius:6px;white-space:nowrap">${o.t}</div>`});lb.innerHTML=html}
       ren.render(scene,cam)},
     dispose(){this.dead=true;cv._gone=1;ren.dispose();try{ren.forceContextLoss()}catch(e){}}};
@@ -4383,7 +4388,7 @@ const STG_AP={id:"stgAP",foc:[[0,-0.6,0,30],[-6,1,0,20],[-6,0,0,18],[0,-1,0,26],
   ctx.bg={Na:[...pop(34,1),...pop(4,0)],K:[...pop(4,1),...pop(34,0)]};
   ctx.pNa=[V(-6.4,7,1),V(-6,3,0),V(-6,0,0),V(-6,-3,0),V(-5.4,-7,1.2)];ctx.pK=[V(6.2,-7,1),V(6,-3,0),V(6,0,0),V(6,3,0),V(5.6,7,1.2)];ctx.tr=[];ctx.last=-1;
   // вложка с АП
-  const cv=document.createElement("canvas");cv.style.cssText="position:absolute;right:10px;bottom:10px;width:190px;height:96px;z-index:2;pointer-events:none;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent)";$("#stgAP").appendChild(cv);ctx.ins=cv;ctx.vm.style.display=""},
+  const cv=document.createElement("canvas");cv.style.cssText="position:absolute;right:10px;"+(innerWidth<=700?"top:64px;width:150px;height:76px":"bottom:58px;width:190px;height:96px")+";z-index:2;pointer-events:none;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent)";$("#stgAP").appendChild(cv);ctx.ins=cv;ctx.vm.style.display=""},
  update(ctx,i,u,dt,t){const T=ctx.T,V=(x,y,z)=>new T.Vector3(x,y,z);if(i!==ctx.last){ctx.last=i;ctx.tr=[]}
   const e=easeIO(u);const L=(a,b)=>lerp(a,b,e);
   const P=[[0,0,0,0,0],[L(0,0.55),L(0,0.25),0,0,0],[L(0.55,1),L(0.25,1),0,0,0],[1,1,L(0,1),L(0,1),L(0,1)],[L(1,0.4),L(1,0.2),1,1,1],[L(0.4,0),L(0.2,0),1,L(1,0.85),L(1,0.7)],[0,0,L(1,0),L(0.85,0),L(0.7,0)]][i];
