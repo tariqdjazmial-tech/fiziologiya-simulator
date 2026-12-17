@@ -6327,9 +6327,10 @@ function orgKidneyFit(T,tgt,o={}){return ORG.load("kidney",o.mat).then(g=>{g.upd
   const k=ext(TP,ax(TP))/ext(P,ax(P))*(o.k||1),bc=new T.Box3().setFromPoints(P).getCenter(new T.Vector3()),tc=new T.Box3().setFromPoints(TP).getCenter(new T.Vector3());
   const hold=new T.Group(),mid=new T.Group();mid.rotation.z=rz;g.rotation.y=fy;mid.add(g);hold.add(mid);hold.scale.setScalar(k);hold.position.copy(tc).addScaledVector(bc,-k);
   hold.userData.dispose=g.userData.dispose;hold.userData.org=g.userData.org;return hold})}
-function lungCredit(W){if(!W)return;if(window.ORG){orgCredit(W,"lungs");return}
+/* по искане на потребителя (17.12.2026): навсякъде само старият модел от атласа HRA; текстурираният ORG „lungs“ не се ползва */
+function lungCredit(W){if(!W)return;
   if(!W.querySelector(".credit3d.lc")){const c=document.createElement("div");c.className="credit3d lc";c.style.bottom="26px";c.innerHTML='3D бели дробове: <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP HRA</a>, CC BY 4.0';W.appendChild(c)}}
-function lungRaw(){if(__lungRaw)return __lungRaw;__lungRaw=(window.ORG?loadScript(GLTF_URL).then(orgLungRaw):Promise.reject()).catch(()=>hraLungRaw());return __lungRaw}
+function lungRaw(){if(__lungRaw)return __lungRaw;__lungRaw=hraLungRaw();__lungRaw.catch(()=>{__lungRaw=null});return __lungRaw}
 function hraLungRaw(){return loadScript(GLTF_URL).then(loadLungGLB).then(gl=>{const T=THREE;gl.scene.updateMatrixWorld(true);const raw=[];
   gl.scene.traverse(o=>{if(!o.isMesh)return;const at=o.geometry.attributes.position,n=at.count,arr=at.isInterleavedBufferAttribute?at.data.array:at.array;
     const div=!at.normalized?1:arr instanceof Int16Array?32767:arr instanceof Int8Array?127:arr instanceof Uint16Array?65535:arr instanceof Uint8Array?255:1;

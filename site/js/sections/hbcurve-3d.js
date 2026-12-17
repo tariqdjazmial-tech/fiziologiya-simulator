@@ -248,17 +248,17 @@
   const BS = 3;
   function buildBody(ctx, T, G) {
     const g = lvl(ctx, G, "body"), R = new T.Group(); R.scale.setScalar(BS); R.position.set(0, -0.19 * BS, -0.18 * BS); g.add(R); ctx.bR = R;
-    // бели дробове: в „Реалистичен“ — текстурираният модел ORG „lungs“ (vikrama1998, CC BY 4.0); иначе BodyParts3D + процедурен материал
+    // бели дробове: по искане на потребителя (17.12.2026) само старият модел от атласа HRA (HuBMAP, CC BY 4.0) в собствените му координати;
+    // резерва: BodyParts3D + процедурен материал
     const bpLungs = () => {
       const lm = tisM(T, COL.lung, ctx.real, { roughness: 0.62, clearcoat: ctx.real ? 0.5 : 0, clearcoatRoughness: 0.3 }, { ms: 60, mot: 0.16 });
       const bm = tisM(T, COL.bron, ctx.real, { roughness: 0.5, clearcoat: ctx.real ? 0.4 : 0 }, { ms: 90, mot: 0.08 });
       [["m/bp_lungs.txt", lm, 0.5], ["m/bp_bronch.txt", bm, 0.6]].forEach(([u, m, ro]) => ld(ctx, T, u).then(geo => { if (!geo || ctx.dead) return; geo.computeVertexNormals(); const me = new T.Mesh(geo, m); me.renderOrder = ro; R.add(me); }).catch(e => { if (!ctx.dead) console.warn("hbcurve-3d:", u, e && e.message); }));
     };
-    if (ctx.real && window.ORG && ORG.load) ORG.load("lungs", { env: 0.5, roughness: 0.66, clearcoat: 0.45, variation: 0.16, scale: 4 }).then(o => {
-      if (ctx.dead) { o.userData.dispose && o.userData.dispose(); return; }
-      o.traverse(m => { if (m.isMesh) { m.material.color.multiplyScalar(0.72); m.renderOrder = 0.4; } });
-      const w = new T.Group(); w.add(ORG.fit(o, 0.36)); w.position.set(0, 0.515, -0.012); R.add(w); ctx.orgLungs = o;
-    }).catch(e => { if (!ctx.dead) { console.warn("hbcurve-3d: lungs", e && e.message); bpLungs(); } });
+    if (typeof RealLungs === "function") { try {
+      const RL = RealLungs(T, R, new T.Box3(new T.Vector3(-0.12497, 0.38561, -0.09224), new T.Vector3(0.13444, 0.61475, 0.09747)), { G: { ren: { domElement: { parentElement: null } } } });
+      (RL.onReady = RL.onReady || []).push(() => RL.group.traverse(m => { if (m.isMesh) { m.renderOrder = 0.4; const u = m.material.userData && m.material.userData.u; if (u && u.uSc) u.uSc.value *= 0.4; /* дребен в кадъра → по-едра шарка, без трептене */ if (!ctx.real) { m.material.clearcoat = 0; m.material.roughness = 0.9; } } }));
+    } catch (e) { console.warn("hbcurve-3d: lungs", e && e.message); bpLungs(); } }
     else bpLungs();
     // сърце: в „Реалистичен“ — сърцето от ЕКГ (makeRealHeart); в „Опростен“ — неравна форма
     const hg = new T.Group(); hg.position.set(0.012, 0.44, 0.062); hg.rotation.set(0.35, 0.5, -0.55); R.add(hg); ctx.heartG = hg;
@@ -667,7 +667,7 @@
     if (ctx.real && typeof MK !== "undefined" && MK.env) { try { G.scene.environment = MK.env(T, G.ren); } catch (e) { /* без среда */ } }
     G.ren.toneMappingExposure = ctx.real ? 1.0 : 1.1;
     const wrapEl = G.cv.parentElement, msg = document.createElement("div"); msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;z-index:1"; msg.textContent = TT(TX.load); wrapEl.appendChild(msg); ctx.msg = msg;
-    if (ctx.real && window.ORG && ORG.credit) { try { ORG.credit(wrapEl, ["rbc", "lungs"]); const c = wrapEl.querySelector(".credit3d.org"); if (c) c.innerHTML += '; <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noopener">„Realistic Human Heart“</a> — neshallads, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
+    if (ctx.real && window.ORG && ORG.credit) { try { ORG.credit(wrapEl, ["rbc"]); const c = wrapEl.querySelector(".credit3d.org"); if (c) c.innerHTML += '; <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP HRA</a>, CC BY 4.0; <a href="https://sketchfab.com/3d-models/realistic-human-heart-3f8072336ce94d18b3d0d055a1ece089" target="_blank" rel="noopener">„Realistic Human Heart“</a> — neshallads, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
       /* кредитите са дълги и закриват линийката → скрити зад бутон „3D кредити“ */
       if (c) { c.style.display = "none"; const b = document.createElement("button"); b.className = "b"; b.type = "button"; b.style.cssText = "position:absolute;right:10px;bottom:10px;z-index:3;min-height:44px;font-size:12px;padding:6px 12px"; b.textContent = TT(TX.cred); b.setAttribute("aria-expanded", "false");
         b.onclick = () => { const on = c.style.display === "none"; c.style.display = on ? "" : "none"; b.style.bottom = on ? (c.offsetHeight + 16) + "px" : "10px"; b.setAttribute("aria-expanded", on ? "true" : "false"); }; wrapEl.appendChild(b); ctx.credB = b; } } catch (e) { /* без кредит */ } }

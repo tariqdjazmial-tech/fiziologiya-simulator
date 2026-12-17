@@ -290,6 +290,23 @@
     ctx.G.scene.add(g);
     g.visible = false;
     const level = (ctx.LV[name] = { g, model, id, ready: false });
+    if (name === "lungs" && typeof RealLungs === "function") {
+      // по искане на потребителя (17.12.2026): само старият модел на белите дробове от атласа HRA (както в „Механика на дишането“)
+      level.id = null;
+      level.hra = true;
+      try {
+        const RL = RealLungs(T, model, new T.Box3(new T.Vector3(-2.3, -2.05, -1.7), new T.Vector3(2.3, 1.1, 1.7)), { G: { ren: { domElement: { parentElement: null } } } });
+        (RL.onReady = RL.onReady || []).push(() => {
+          if (!ctx.real) RL.group.traverse((m) => { if (m.isMesh) { m.material.clearcoat = 0; m.material.roughness = 0.9; } });
+          level.ready = true;
+        });
+        return level;
+      } catch (e) {
+        console.warn("energy lungs", e);
+        level.id = id;
+        level.hra = false;
+      }
+    }
     ORG.load(id, { env: 0.56, roughness: 0.69, clearcoat: 0.55, variation: 0.16, scale: name === "lungs" ? 4 : 17 })
       .then((o) => {
         if (ctx.dead) {
@@ -1185,6 +1202,14 @@
       .join("");
     const id = lv.id || (i === 5 ? "energy_ucp" : null);
     if (id) ORG.credit(wrap, [id]);
+    if (lv.hra && typeof lungCredit === "function") lungCredit(wrap);
+    const lc = wrap.querySelector(".credit3d.lc");
+    if (lc) {
+      lc.style.display = lv.hra ? "" : "none";
+      lc.style.setProperty("top", "auto", "important");
+      lc.style.setProperty("bottom", "3px", "important");
+      if (!ctx.small) { lc.style.setProperty("left", "8px", "important"); lc.style.setProperty("right", "auto", "important"); }
+    }
     const cr = wrap.querySelector(".credit3d.org");
     if (cr) {
       cr.style.display = id ? "" : "none";
