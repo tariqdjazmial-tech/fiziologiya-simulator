@@ -134,7 +134,7 @@ return M;})();
     { k: "Vtx", label: L("Прелят / засегнат обем", "Transfused / affected volume"), min: 0, max: 500, step: 10, value: 300, d: 0, unit: U("mL"), hint: L("сак ≈300 mL", "unit ≈300 mL") },
     { k: "titer", label: L("Титър на анти-донорните антитела", "Anti-donor antibody titre"), min: 0, max: 256, step: 8, value: 128, d: 0, unit: U("1:n"), hint: L("учебна скала", "teaching scale") },
     { k: "Hb", label: L("Хемоглобин", "Haemoglobin"), min: 2, max: 20, step: 0.5, value: 15, d: 1, unit: U("g/dL"), hint: L("норма М 15, Ж 14", "normal M 15, F 14") },
-    { k: "RBC", label: L("Еритроцити", "Red cell count"), min: 1.5, max: 7, step: 0.1, value: 5, d: 1, unit: U("×10¹²/L"), hint: L("норма 4,2–5,9", "normal 4.2–5.9") },
+    { k: "RBC", label: L("Брой еритроцити", "Red cell count"), min: 1.5, max: 7, step: 0.1, value: 5, d: 1, unit: U("×10¹²/L"), hint: L("норма 4,2–5,9", "normal 4.2–5.9") },
     { k: "Hct", label: L("Хематокрит", "Haematocrit"), min: 10, max: 60, step: 1, value: 45, d: 0, unit: U("%"), hint: L("норма 40–52", "normal 40–52") }
   ];
   const TX = {
