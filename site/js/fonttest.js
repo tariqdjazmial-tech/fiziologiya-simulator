@@ -32,7 +32,10 @@ function apply(k){const s=SET.find(x=>x.k===k)||SET[0];cur=s.k;try{if(on())local
   if(!s.ui){st.textContent="";lk.removeAttribute("href")}
   else{if(s.css)lk.href="https://fonts.googleapis.com/css2?"+s.css+"&display=swap";else lk.removeAttribute("href"); /* другите двойки са само за ?dev=1 и идват от Google */
     const B="html:root body:not(#ft0)";
-    st.textContent=`${B},${B} :is(p,li,td,th,span,div,a,label,b,strong,em,i,small,button,input,select,textarea,summary,figcaption,.lead,.note,.small,.tag){font-family:${s.ui},system-ui,sans-serif!important}
+    /* b, strong, em, i, small, sub, sup и термините (.term) наследяват шрифта на абзаца: преди получаваха шрифта на интерфейса
+       и в сериф абзац стояха като чужд текст. Термините се отличават само с подчертаването си. */
+    st.textContent=`${B},${B} :is(p,li,td,th,span,div,a,label,button,input,select,textarea,summary,figcaption,.lead,.note,.small,.tag){font-family:${s.ui},system-ui,sans-serif!important}
+${B} :is(b,strong,em,i,small,sub,sup,.term){font-family:inherit!important}
 ${B}:not(#ft1) :is(h1,h2,h3,h4,.lp-h h2,.lp-h h1){font-family:${s.h},Georgia,serif!important;letter-spacing:-.01em!important}
 ${B}:not(#ft1) :is(.book .btxt,.book .btxt p,.book .btxt li,.book .btxt b,.lead,.keyp li){font-family:${s.r},Georgia,serif!important}
 ${B}:not(#ft1) :is(.stat .v,.stats .v,.lp-stats b,td){font-variant-numeric:tabular-nums lining-nums}
