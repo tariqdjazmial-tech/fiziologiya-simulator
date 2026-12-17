@@ -1,6 +1,7 @@
 /* ===== eeg: 3D — ЕЕГ, сън, висши функции. САМО рендерира getState(); не смята физиология. =====
    Един 3D прозорец, плавен зуум „макро → микро → макро“; всяко ниво е в свой мащаб:
-     пациент в леглото (MakeHuman CC0, m/patient_supine.txt; главата е на възглавница, шията леко сгъната) с 21 електрода 10–20,
+     пациент в леглото: глава с текстура и затворени очи (org_eeg_head, Sketchfab CC BY — design/tools/eeg_head.py) върху тялото под одеялото
+     (MakeHuman CC0, m/patient_supine.txt, без главата му; над одеялото — болнична риза), главата е на възглавница; 21 електрода 10–20,
      ЕОГ и ЕМГ на брадичката, монитор с живите следи и хипнограма; мозък в черепа (org_brain, Sketchfab CC BY)
      → колона на кората (1 ед. = 0,1 mm; пирамидни клетки: сома и базални дендрити = cell_neuron (Sketchfab CC BY), апикалният дендрит е процедурен, удебелен)
      → мозък ≈16 cm (таламус, ретикуларно ядро, таламокортикални аксони; сагитален срез със ствола, синьото петно и холинергичните ядра)
@@ -29,9 +30,9 @@
   const TAU = Math.PI * 2;
 
   // ---------- цветове (3D_API.md; без зелено, жълто, златисто, кремаво, бяло) ----------
-  const COL = { brain: 0xb08a94, skin: 0xc58b74, elec: 0xadb5bd, pos: 0xe03131, neg: 0x1c7ed6, bed: 0x868e96, pyr: 0xe64980, gm: 0x9a7480, glu: 0x9c36b5,
+  const COL = { brain: 0xb08a94, skin: 0xc2a093, elec: 0xadb5bd, pos: 0xe03131, neg: 0x1c7ed6, bed: 0x868e96, pyr: 0xe64980, gm: 0x9a7480, glu: 0x9c36b5,
     na: 0xf76707, cur: 0x4dabf7, tcA: 0x1864ab, tcB: 0x4dabf7, rt: 0x9c36b5, ctx: 0xe64980, imp: 0x4dabf7, ca: 0x74c0fc, k: 0x7950f2, m1: 0x4c6ef5,
-    ach: 0x4c6ef5, nad: 0xc92a2a, eth: 0xced4da, chin: 0xb5523b, eye: 0x4dabf7, mark: 0xe03131, wire: 0xadb5bd, dark: 0x2b2f36 };
+    ach: 0x4c6ef5, nad: 0xc92a2a, eth: 0xced4da, chin: 0xb5523b, eye: 0x4dabf7, mark: 0xe03131, wire: 0xadb5bd, dark: 0x2b2f36, gown: 0x7d8aa0, lid: 0xb59a90 };
 
   // ---------- текстове ----------
   const TX = {
@@ -243,7 +244,7 @@
   // =====================================================================================
   // НИВО 1: ПАЦИЕНТ В ЛЕГЛОТО (1 ед. = 1/3 m; лице нагоре (+y), главата към −z, лявата страна = +x)
   // =====================================================================================
-  const BS = 3, FLEX = 0.5, PIV = [0.6, -0.03];
+  const BS = 3, FLEX = 0.2, PIV = [0.6, -0.03], YCUT = 0.588;
   // 10–20: [име, θ от темето (°), азимут от челото към лявото ухо (°)]
   const E1020 = [["Fp1", 72, 18], ["Fp2", 72, -18], ["F7", 72, 54], ["F8", 72, -54], ["F3", 50, 40], ["F4", 50, -40], ["Fz", 36, 0], ["T3", 72, 90], ["T4", 72, -90], ["C3", 36, 90], ["C4", 36, -90],
     ["Cz", 0, 0], ["T5", 72, 126], ["T6", 72, -126], ["P3", 50, 140], ["P4", 50, -140], ["Pz", 36, 180], ["O1", 72, 162], ["O2", 72, -162], ["A1", 100, 92], ["A2", 100, -92]];
@@ -270,42 +271,50 @@
     flo.rotation.x = -Math.PI / 2; flo.position.set(0, MT - 1.76, zc - 0.5); g.add(flo);
     ctx.yMat = MT;
     buildMonitor(ctx, T, g);
-    ld(ctx, T, "m/patient_supine.txt").then(gm => { if (ctx.dead || !gm) return; onBody(ctx, T, gm); }).catch(e => { if (!ctx.dead) console.warn("eeg-3d: body", e && e.message); });
+    const hd = window.ORG && ORG.warm ? ORG.warm("eeg_head").then(gl => { let m = null; gl.scene.traverse(o => { if (o.isMesh && !m) m = o; }); return m; }) : Promise.reject(new Error("ORG"));
+    Promise.all([ld(ctx, T, "m/patient_supine.txt"), hd]).then(([gm, hm]) => { if (ctx.dead || !gm || !hm) return; onBody(ctx, T, gm, hm); orgUse(ctx, "body", "eeg_head"); }).catch(e => { if (!ctx.dead) console.warn("eeg-3d: body", e && e.message); });
   }
-  function flexP(p, a) { const dy = p.y - PIV[0], dz = p.z - PIV[1], c = Math.cos(a), s = Math.sin(a); p.y = PIV[0] + dy * c - dz * s; p.z = PIV[1] + dy * s + dz * c; return p; }
-  function onBody(ctx, T, g) {
-    if (ctx.dead) return; const R = ctx.bR, real = ctx.real, P = g.attributes.position.array, n = P.length / 3, V = (x, y, z) => new T.Vector3(x, y, z);
-    let top = -9; for (let i = 0; i < n; i++) if (P[3 * i + 1] > top) top = P[3 * i + 1];
-    let zB = 9, zF = -9; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (Math.abs(x) < 0.03 && y > top - 0.12 && y < top - 0.06) { if (z < zB) zB = z; if (z > zF) zF = z; } }
-    const C = V(0, top - 0.115, (zB + zF) / 2 - 0.004);
-    // точки по скалпа (преди сгъването): лъч от центъра на главата, най-далечният връх в конус 5°
+  function onBody(ctx, T, g, hm) {
+    if (ctx.dead) return; const R = ctx.bR, real = ctx.real, BP = g.attributes.position.array, bn = BP.length / 3, V = (x, y, z) => new T.Vector3(x, y, z);
+    // глава: текстуриран модел (design/tools/eeg_head.py), вече в координатите на тялото; ориентирите са записани във файла
+    const hg = hm.geometry, P = hg.attributes.position.array, NR = hg.attributes.normal.array, n = P.length / 3, LM = hm.userData || {};
+    let top = LM.top; if (!(top > 0)) { top = -9; for (let i = 0; i < n; i++) if (P[3 * i + 1] > top) top = P[3 * i + 1]; }
+    const zB = LM.zB != null ? LM.zB : -0.053, zF = LM.zF != null ? LM.zF : 0.146, C = V(0, top - 0.115, (zB + zF) / 2 - 0.004);
+    // точки по скалпа: лъч от центъра на главата, най-далечният връх в конус 5°; нормалата е тази на върха
     const hv = []; for (let i = 0; i < n; i++) { const y = P[3 * i + 1], z = P[3 * i + 2], x = P[3 * i]; if (y > top - 0.27 && Math.abs(x) < 0.12 && z > zB - 0.03) hv.push(i); }
     const onScalp = (th, az, out) => { const t = th * Math.PI / 180, a = az * Math.PI / 180, d = V(Math.sin(t) * Math.sin(a), Math.cos(t), Math.sin(t) * Math.cos(a)); let best = -1, bd = -1;
       for (let lim of [0.996, 0.985, 0.95]) { for (const i of hv) { const dx = P[3 * i] - C.x, dy = P[3 * i + 1] - C.y, dz = P[3 * i + 2] - C.z, L0 = Math.hypot(dx, dy, dz) || 1, cs = (dx * d.x + dy * d.y + dz * d.z) / L0; if (cs > lim && L0 > bd) { bd = L0; best = i; } } if (best >= 0) break; }
-      const p = best >= 0 ? V(P[3 * best], P[3 * best + 1], P[3 * best + 2]) : C.clone().addScaledVector(d, 0.1); out.copy(p.clone().sub(C).normalize().add(d).normalize()); return p; };
+      const p = best >= 0 ? V(P[3 * best], P[3 * best + 1], P[3 * best + 2]) : C.clone().addScaledVector(d, 0.1); if (best >= 0) out.set(NR[3 * best], NR[3 * best + 1], NR[3 * best + 2]).add(d).normalize(); else out.copy(d); return p; };
+    // най-близкият връх от кожата до дадена точка (за електродите по лицето)
+    const snap = q => { let b = 0, bd = 9; for (let i = 0; i < n; i++) { const dx = P[3 * i] - q.x, dy = P[3 * i + 1] - q.y, dz = P[3 * i + 2] - q.z, dd = dx * dx + dy * dy + dz * dz; if (dd < bd) { bd = dd; b = i; } } const nn = V(NR[3 * b], NR[3 * b + 1], NR[3 * b + 2]).normalize(); return [V(P[3 * b], P[3 * b + 1], P[3 * b + 2]).addScaledVector(nn, 0.0025), nn]; };
     const EP = [], EN0 = [];
     E1020.forEach(e => { const nn = V(0, 1, 0), p = onScalp(e[1], e[2], nn); EP.push(p.addScaledVector(nn, 0.003)); EN0.push(nn); });
-    let yE = top - 0.123, eyeZ = -9; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (Math.abs(Math.abs(x) - 0.032) < 0.008 && Math.abs(y - yE) < 0.01 && z > eyeZ) eyeZ = z; }
-    if (eyeZ < -1) eyeZ = zF; const eyes = [V(0.032, yE, eyeZ - 0.004), V(-0.032, yE, eyeZ - 0.004)];
-    let chin = V(0, top - 0.225, zF - 0.02), cz = -9; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (Math.abs(x) < 0.012 && y > top - 0.25 && y < top - 0.2 && z > cz) { cz = z; chin.set(x, y, z); } }
-    // глава: сгъване на шията (главата на възглавница); вериги с тегло по височина и ширина
-    for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], w = sm((y - 0.55) / 0.13) * (1 - sm((Math.abs(x) - 0.095) / 0.06)); if (w <= 0) continue; const a = FLEX * w, c = Math.cos(a), s = Math.sin(a), dy = y - PIV[0], dz = z - PIV[1]; P[3 * i + 1] = PIV[0] + dy * c - dz * s; P[3 * i + 2] = PIV[1] + dy * s + dz * c; }
-    g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
+    const eyes = (LM.eyes || [[0.033, top - 0.124, zF - 0.019], [-0.033, top - 0.124, zF - 0.019]]).map(e => V(e[0], e[1], e[2])), yE = eyes[0].y, eyeZ = eyes[0].z;
+    const chin = LM.chin ? V(LM.chin[0], LM.chin[1], LM.chin[2]) : V(0, top - 0.2, zF - 0.008);
+    // тяло: главата и шията на манекена се махат (новата шия ги обхваща); над одеялото се вижда болнична риза
+    if (g.index) { const ia = g.index.array, kp = []; for (let k = 0; k < ia.length; k += 3) { const a = ia[k], b = ia[k + 1], c = ia[k + 2]; if (BP[3 * a + 1] > YCUT || BP[3 * b + 1] > YCUT || BP[3 * c + 1] > YCUT) continue; kp.push(a, b, c); } g.setIndex(kp); }
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    const gown = physMat(T, COL.gown, { roughness: 0.94, clearcoat: 0 }, real), bodyM = new T.Mesh(g, gown); R.add(bodyM);
     const HG = new T.Group(); HG.position.set(0, PIV[0], PIV[1]); HG.rotation.x = FLEX; const HI = new T.Group(); HI.position.set(0, -PIV[0], -PIV[1]); HG.add(HI); R.add(HG); ctx.bHI = HI;
-    // кожа: прозрачна по Френел (мозъкът се вижда), карта на потенциала по скалпа, светене на брадичката (ЕМГ)
-    const U = ctx.skinU = { uOp: { value: 0.3 }, uEP: { value: EP.map(p => flexP(p.clone(), FLEX)) }, uEV: { value: new Float32Array(NE) }, uER: { value: 0.0016 }, uEC: { value: 0.0 },
-      uCP: { value: V(0, 0, 0) }, uCI: { value: 0 }, uHCn: { value: flexP(C.clone(), FLEX) }, uHUp: { value: V(0, Math.cos(FLEX), Math.sin(FLEX)) }, uHFr: { value: V(0, -Math.sin(FLEX), Math.cos(FLEX)) }, uCC: { value: lin(T, COL.chin) }, uPC: { value: lin(T, COL.pos) }, uNC: { value: lin(T, COL.neg) } };
-    const pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; R.add(pre);
-    const smat = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.58, clearcoat: ctx.low ? 0 : 0.12, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true })
-      : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
+    // възглавницата се наглася под тила (най-ниската точка на главата след сгъването)
+    { let lo = 9, ly = 0; const c = Math.cos(FLEX), s = Math.sin(FLEX); for (let i = 0; i < n; i++) { const y = P[3 * i + 1]; if (y < top - 0.2) continue; const dy = y - PIV[0], dz = P[3 * i + 2] - PIV[1], z2 = PIV[1] + dy * s + dz * c; if (z2 < lo) { lo = z2; ly = PIV[0] + dy * c - dz * s; } }
+      if (ctx.pil) ctx.pil.position.set(0, R.position.y + BS * lo - 0.17 * 0.72, -BS * ly - 0.12); }
+    // кожа: текстура + прозрачност по Френел над темето (мозъкът се вижда), карта на потенциала по скалпа, светене на брадичката (ЕМГ)
+    const U = ctx.skinU = { uOp: { value: 0.3 }, uEP: { value: EP.map(p => p.clone()) }, uEV: { value: new Float32Array(NE) }, uER: { value: 0.0016 }, uEC: { value: 0.0 },
+      uCP: { value: V(0, 0, 0) }, uCI: { value: 0 }, uHCn: { value: C.clone() }, uHUp: { value: V(0, 1, 0) }, uHFr: { value: V(0, 0, 1) }, uCC: { value: lin(T, COL.chin) }, uPC: { value: lin(T, COL.pos) }, uNC: { value: lin(T, COL.neg) } };
+    const pre = new T.Mesh(hg, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; HI.add(pre);
+    const tx = hm.material || {}, nsc = new T.Vector2(0.75, 0.75);
+    const smat = real ? new T.MeshPhysicalMaterial({ map: tx.map || null, normalMap: tx.normalMap || null, normalScale: nsc, roughness: 0.6, clearcoat: ctx.low ? 0 : 0.08, clearcoatRoughness: 0.55, envMapIntensity: 0.45, transparent: true, depthWrite: true })
+      : new T.MeshStandardMaterial({ map: tx.map || null, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
+    if (!tx.map) smat.color.copy(lin(T, COL.skin));
     patch(smat, "skin", U, vs => vs.replace("#include <common>", "#include <common>\nvarying vec3 vSP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSP=position;"),
       fs => fs.replace("#include <common>", "#include <common>\nvarying vec3 vSP; uniform float uOp; uniform vec3 uEP[" + NE + "]; uniform float uEV[" + NE + "]; uniform float uER; uniform float uEC; uniform vec3 uCP; uniform float uCI; uniform vec3 uCC; uniform vec3 uPC; uniform vec3 uNC; uniform vec3 uHCn; uniform vec3 uHUp; uniform vec3 uHFr;")
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{float s=0.0,w=0.0; for(int i=0;i<" + NE + ";i++){vec3 d=vSP-uEP[i]; float g=exp(-dot(d,d)/uER); s+=uEV[i]*g; w+=g;} float v=s/max(w,0.35)*smoothstep(0.02,0.4,w)*uEC; totalEmissiveRadiance += (v>0.0?uPC:uNC)*abs(v);\n vec3 dc=vSP-uCP; totalEmissiveRadiance += uCC*uCI*exp(-dot(dc,dc)/0.0005);}")
         .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);vec3 hd=vSP-uHCn; float cr=smoothstep(-0.005,0.03,dot(hd,uHUp)-0.35*max(dot(hd,uHFr),0.0))*(1.0-smoothstep(0.15,0.17,length(hd))); gl_FragColor.a=mix(1.0,mix(uOp,0.97,fr*step(uOp,0.99)),cr);}"));
-    smat.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(g, smat); skin.renderOrder = 3; R.add(skin); ctx.skin = skin;
+    smat.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(hg, smat); skin.renderOrder = 3; HI.add(skin); ctx.skin = skin;
     // одеяло: височинна карта по тялото (от гърдите надолу), висящи краища
     { const NX = ctx.low ? 34 : 48, NZ = ctx.low ? 46 : 64, x0 = -0.7, x1 = 0.7, yA = 0.43, yB = -0.98, hm = new Float32Array(NX * NZ).fill(-1), half = 0.615;
-      for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (y > yA + 0.04 || y < yB) continue; const ix = Math.round((x - x0) / (x1 - x0) * (NX - 1)), iz = Math.round((yA - y) / (yA - yB) * (NZ - 1)); if (ix < 0 || ix >= NX || iz < 0 || iz >= NZ) continue; const k = iz * NX + ix; if (z > hm[k]) hm[k] = z; }
+      for (let i = 0; i < bn; i++) { const x = BP[3 * i], y = BP[3 * i + 1], z = BP[3 * i + 2]; if (y > yA + 0.04 || y < yB) continue; const ix = Math.round((x - x0) / (x1 - x0) * (NX - 1)), iz = Math.round((yA - y) / (yA - yB) * (NZ - 1)); if (ix < 0 || ix >= NX || iz < 0 || iz >= NZ) continue; const k = iz * NX + ix; if (z > hm[k]) hm[k] = z; }
       const h2 = new Float32Array(NX * NZ); for (let it = 0; it < 3; it++) { for (let iz = 0; iz < NZ; iz++) for (let ix = 0; ix < NX; ix++) { let s = 0, c = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const X = ix + a, Z = iz + b; if (X < 0 || X >= NX || Z < 0 || Z >= NZ) continue; s += Math.max(hm[Z * NX + X], -0.12); c++; } h2[iz * NX + ix] = Math.max(hm[iz * NX + ix], s / c); } hm.set(h2); }
       const geo = new T.PlaneGeometry(1, 1, NX - 1, NZ - 1), pp = geo.attributes.position;
       for (let iz = 0; iz < NZ; iz++) for (let ix = 0; ix < NX; ix++) { const k = iz * NX + ix, xm = x0 + (x1 - x0) * ix / (NX - 1), ym = yA - (yA - yB) * iz / (NZ - 1); let h = Math.max(hm[k] + 0.025, -0.13), xx = xm;
@@ -320,11 +329,11 @@
       const mk = brainMarks(T, W, HI), tg = new T.Group(); HI.add(tg); ctx.hTh = tg; ctx.hThM = physMat(T, COL.tcA, { roughness: 0.45, emissive: lin(T, COL.tcB), emissiveIntensity: 0.1 }, real);
       [1, -1].forEach(sx => { const m = new T.Mesh(lumpy(T, 1, 0, 0, 0, 5 + sx, 0.0075, 0.0085, 0.0145, 0.08, 18), ctx.hThM); m.position.set(mk.cx + sx * (mk.th.x - mk.cx), mk.th.y, mk.th.z); m.renderOrder = 1.1; tg.add(m); });
       ctx.hThP = V(mk.th.x, mk.th.y, mk.th.z); ctx.hEthP = pool(T, HI, new T.SphereGeometry(0.0016, 8, 6), physMat(T, COL.eth, { roughness: 0.5 }, real), 24, 4); }).catch(() => {});
-    // электроды (сребърни чашки) + ореол в цвета на потенциала; кабели към снопа зад темето
+    // електроди (сребърни чашки) + ореол в цвета на потенциала; кабели към снопа зад темето
     const eg = new T.CylinderGeometry(0.0062, 0.0068, 0.0032, ctx.low ? 14 : 20), em = physMat(T, COL.elec, { roughness: 0.28, metalness: 0.85 }, real);
     const NX2 = NE + 4, EI = new T.InstancedMesh(eg, em, NX2), q = new T.Quaternion(), up = V(0, 1, 0), M4 = new T.Matrix4(), one = V(1, 1, 1);
-    const extra = []; // ЕОГ (2) и ЕМГ (2)
-    extra.push([V(0.062, yE - 0.012, eyeZ - 0.022), V(0.8, 0, 0.6).normalize()], [V(-0.062, yE + 0.012, eyeZ - 0.022), V(-0.8, 0, 0.6).normalize()], [V(0.016, chin.y - 0.012, chin.z - 0.03), V(0, -0.8, 0.6).normalize()], [V(-0.016, chin.y - 0.012, chin.z - 0.03), V(0, -0.8, 0.6).normalize()]);
+    // ЕОГ (2, до външните ъгли на очите: едната над, другата под нивото им) и ЕМГ (2, под брадичката)
+    const extra = [snap(V(0.052, yE - 0.011, eyeZ - 0.02)), snap(V(-0.052, yE + 0.011, eyeZ - 0.02)), snap(V(0.015, chin.y - 0.02, chin.z - 0.024)), snap(V(-0.015, chin.y - 0.02, chin.z - 0.024))];
     const ALL = EP.map((p, i) => [p, EN0[i]]).concat(extra);
     ALL.forEach(([p, nn], i) => { q.setFromUnitVectors(up, nn); M4.compose(p, q, one); EI.setMatrixAt(i, M4); }); EI.renderOrder = 3.5; HI.add(EI);
     ctx.eHalo = pool(T, HI, new T.CircleGeometry(1, 24), glowMat(T, 0xffffff, 0.55), NE, 3.6); ctx.eHalo.m.material.color.set(0xffffff);
@@ -334,11 +343,10 @@
     // линия назион–инион (по средата на скалпа)
     { const ln = []; for (let k = 0; k <= 20; k++) { const th = -90 + 9 * k, nn = V(0, 1, 0), p = onScalp(Math.abs(th), th < 0 ? 0 : 180, nn); ln.push(p.addScaledVector(nn, 0.0015)); }
       const lm = new T.Mesh(tube(T, ln, 0.0009, 60, 4), new T.MeshBasicMaterial({ color: lin(T, COL.elec), transparent: true, opacity: 0.55, depthWrite: false })); lm.renderOrder = 3.45; HI.add(lm); ctx.nLine = lm; ctx.nMid = ln[7].clone(); }
-    // очи: затворени клепачи; „издутината“ на роговицата се мести със сакадите (ЕОГ)
-    ctx.eyeM = physMat(T, COL.skin, { roughness: 0.6, emissive: lin(T, COL.eye), emissiveIntensity: 0.25 }, real); const lidM = physMat(T, 0xb87d68, { roughness: 0.62 }, real);
-    ctx.lids = []; ctx.eyes = eyes.map(p => { const lid = new T.Mesh(lumpy(T, 1, 0, 0, 0, 2, 0.0135, 0.0085, 0.0042, 0.03, 18), lidM); lid.position.copy(p).add(V(0, 0, -0.001)); lid.renderOrder = 3.3; HI.add(lid); ctx.lids.push(lid);
-      const c = new T.Mesh(new T.SphereGeometry(0.0042, 16, 12), ctx.eyeM); c.renderOrder = 3.31; HI.add(c); return { p: p.clone().add(V(0, 0, 0.0005)), c }; });
-    U.uCP.value.copy(flexP(chin.clone().add(V(0, 0.004, -0.012)), FLEX));
+    // очи: клепачите са затворени в самия модел; „издутината“ на роговицата под клепача се мести със сакадите (ЕОГ)
+    ctx.eyeM = physMat(T, COL.lid, { roughness: 0.62, emissive: lin(T, COL.eye), emissiveIntensity: 0.25 }, real);
+    ctx.eyes = eyes.map(p => { const c = new T.Mesh(new T.SphereGeometry(0.0046, 16, 12), ctx.eyeM); c.renderOrder = 3.31; HI.add(c); return { p: p.clone().add(V(0, 0, -0.0029)), c }; });
+    U.uCP.value.copy(chin).add(V(0, -0.012, -0.016));
     // котви за етикети (в рамката HI)
     const ix = nm => E1020.findIndex(e => e[0] === nm);
     ctx.bA = { fp1: EP[ix("Fp1")].clone().addScaledVector(EN0[ix("Fp1")], 0.02), cz: EP[ix("Cz")].clone().addScaledVector(EN0[ix("Cz")], 0.02), o12: EP[ix("O1")].clone().lerp(EP[ix("O2")], 0.5).addScaledVector(EN0[ix("O1")], 0.02),

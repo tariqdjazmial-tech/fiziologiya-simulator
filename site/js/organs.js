@@ -21,6 +21,7 @@
     lungs: { f: "org_lungs", n: "Respiratory System", a: "vikrama1998", u: "https://sketchfab.com/3d-models/none-a7ac43a140644662a9b896b8a8a10f57" },
     liver: { f: "org_liver", n: "Liver", a: "errinroy", u: "https://sketchfab.com/3d-models/none-d0bce1a8e16a4b69b5b235e4248b2d19" },
     kidney: { f: "org_kidney", n: "Medicine: Organ - The human kidney", a: "thepersonS", u: "https://sketchfab.com/3d-models/none-54bd93f545064617bbef79013efd2192" },
+    eeg_head: { f: "org_eeg_head", n: "Male Head Textured", a: "Daniel (danielpetrov)", u: "https://sketchfab.com/3d-models/male-head-textured-57058a999dee423899cc712099e328de" },
     brain: { f: "org_brain", n: "Human brain, Cerebrum & Brainstem", a: "pranktoy", u: "https://sketchfab.com/3d-models/none-0aa0e33c5c854d1bab7bac9e1c7acaec" },
     heart_plax: { f: "org_heart_plax", n: "Cardiac Anatomy: Parasternal Long Axis", a: "eLearningUMCG", u: "https://sketchfab.com/3d-models/381456fe61d04fa49984f38acfca3fd6", lic: "CC BY-SA 4.0", lu: "https://creativecommons.org/licenses/by-sa/4.0/" },
     heart_a4c: { f: "org_heart_a4c", n: "Cardiac Anatomy: Other Half Apical 4 Chamber", a: "eLearningUMCG", u: "https://sketchfab.com/3d-models/b5cb86ff51504e95a7ed6b4f6cb78700" },
