@@ -23,7 +23,8 @@ const SET=[
   ui:'"Ysabeau Office"',h:'"Vollkorn"',r:'"Ysabeau Office"',
   css:"family=Vollkorn:wght@500;600;700&family=Ysabeau+Office:wght@400;500;600;700"}
 ];
-function on(){const c=window.PHYS_CFG||{};return !!c.testOpen||/[?&]fonts\b/.test(location.search)}
+/* бутонът „Аа“ е инструмент за разработка: показва се само с ?dev=1 (или ?fonts), не при testOpen — иначе стои върху текста */
+function on(){return /[?&](dev=1|fonts)\b/.test(location.search)}
 const DEF="piaz";let cur=DEF;try{cur=localStorage.getItem("physio_fonttest2")||DEF}catch(e){}
 const q=new URLSearchParams(location.search).get("font");if(q)cur=q;
 const st=document.createElement("style");st.id="ft-style";
