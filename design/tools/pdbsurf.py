@@ -55,6 +55,7 @@ for i in range(1500):
 _, nrm, c0 = best
 d = (X - ctr) @ nrm - c0
 if ((d > 15).sum() > (d < -15).sum()) != FLIP: nrm, c0 = -nrm, -c0   # масивната страна → цитоплазма (−y)
+if os.environ.get("CENTER") == "1": c0 = 0.0   # разтворим белтък (без мембрана): центърът на масата е в началото
 if os.environ.get("AXIS") == "c3":   # тримери с извити лопати (PIEZO): оста е нормалата на равнината през центроидите на веригите
     cs = [np.array([a[4] for a in allA if a[0] == c]).mean(0) for c in sorted({a[0] for a in allA})][:3]
     nrm = np.cross(cs[1] - cs[0], cs[2] - cs[0]); nrm /= np.linalg.norm(nrm); cx = np.mean(cs, 0)
