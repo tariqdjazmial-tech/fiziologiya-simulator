@@ -587,23 +587,23 @@
     "F",
     "V"
    ],
-   "d": "Хипоталамусът отделя <b>TRH</b>, а хипофизата изпраща <b>TSH</b> към жлезата. T₄ и T₃ потискат и двата центъра. Сравнете TSH при нисък fT₄. При Хашимото той се покачва, а при увредена хипофиза може да остане в норма.",
-   "visual": "Портална система и жлеза. TRH по стъблото, синя стрелка ∝ log(1+TSH), две потискащи дъги ∝ F с частици fT₄ и fT₃. Обем ∝ V. Стрелки извън нормата.",
+   "d": "Хипоталамусът отделя TRH, а хипофизата изпраща TSH към щитовидната жлеза. <b>Бялата точка</b> показва fT₄ по хоризонтала и TSH по логаритмичната вертикала. Синята крива е отговорът на хипофизата, червената — на жлезата при текущите условия. Сивото поле показва нормата. При нисък fT₄ сравнете TSH при Хашимото и при увредена хипофиза.",
+   "visual": "Разрез на хипоталамуса и хипофизата с потоци на TRH и TSH. Моментни криви TSHt(fT₄) и T4t(TSH) от derived при останалите състояния фиксирани. Следа на измерените двойки за последните 256 проби.",
    "labels": [
     "TRH",
+    "хипофиза",
     "TSH",
-    "fT₄ и fT₃",
-    "щитовидна жлеза"
+    "fT₄"
    ],
    "en": {
     "t": "TSH and fT₄ in the feedback loop",
     "short": "Axis",
-    "d": "The hypothalamus releases <b>TRH</b> and the pituitary sends <b>TSH</b> to the thyroid. T₄ and T₃ inhibit both centres. Compare TSH when fT₄ is low. TSH rises in Hashimoto thyroiditis but can stay within range in pituitary disease.",
+    "d": "The hypothalamus releases TRH and the pituitary sends TSH to the thyroid. The <b>white dot</b> plots fT₄ horizontally and TSH on a logarithmic vertical axis. Blue shows the pituitary response and red the thyroid response under current conditions. Grey marks the reference range. With low fT₄, compare TSH in Hashimoto thyroiditis and pituitary disease.",
     "labels": [
      "TRH",
+     "pituitary",
      "TSH",
-     "fT₄ and fT₃",
-     "thyroid"
+     "fT₄"
     ]
    }
   },
@@ -614,15 +614,15 @@
    "foc": "portal",
    "vars": [
     "TRH",
-    "F"
+    "TSH"
    ],
    "d": "Неврони в хипоталамуса (главно паравентрикуларното ядро) отделят <b>TRH</b> в капилярите на срединното възвишение. <b>Порталните вени</b> по стъблото го носят направо до предния дял, без да се разрежда в общата кръв. Ниският T₄ усилва потока.",
    "visual": "зуум към стъблото: TRH частици от окончанията в срединното възвишение → първичен плексус → портални вени → вторичен плексус в предния дял; брой и скорост ∝ TRH; задният дял неутрален",
    "labels": [
     "хипоталамус",
     "срединно възвишение",
-    "портални вени",
-    "преден дял"
+    "TRH",
+    "TSH"
    ],
    "en": {
     "t": "TRH travels in the portal vessels",
@@ -631,8 +631,8 @@
     "labels": [
      "hypothalamus",
      "median eminence",
-     "portal veins",
-     "anterior lobe"
+     "TRH",
+     "TSH"
     ]
    }
   },
@@ -648,12 +648,12 @@
     "F"
    ],
    "d": "TRH се свързва с рецептора си (G<sub>q</sub>) и <b>тиреотрофът</b> отделя <b>TSH</b>. T₄ влиза в клетката, дейодиназа тип 2 го превръща в T₃, а T₃ в ядрото потиска гена за TSH. Удвоен свободен T₄ сваля TSH около 100 пъти.",
-   "visual": "тиреотроф: TRH рецептори (gpcr_r.txt) на мембраната; TSH гранули екзоцитират към капиляра, брой ∝ log(1+TSH); T₄ влиза, дейодиназа → T₃ към ядрото; ядрото свети ∝ F",
+   "visual": "тиреотроф: TRH рецептори (7XW9) на мембраната; TSH гранули екзоцитират към капиляра, брой ∝ log(1+TSH); T₄ влиза, дейодиназа → T₃ към ядрото; ядрото свети ∝ F",
    "labels": [
     "тиреотроф",
-    "TSH гранули",
+    "TSH",
     "T₃ в ядрото",
-    "капиляр"
+    "fT₄"
    ],
    "en": {
     "t": "Thyrotroph: TSH and the T₃ brake",
@@ -661,9 +661,9 @@
     "d": "TRH binds its receptor (G<sub>q</sub>) and the <b>thyrotroph</b> releases <b>TSH</b>. T₄ enters the cell, type 2 deiodinase converts it to T₃, and nuclear T₃ represses the TSH gene. Doubling free T₄ lowers TSH about 100-fold.",
     "labels": [
      "thyrotroph",
-     "TSH granules",
-     "T₃ in nucleus",
-     "capillary"
+     "TSH",
+     "nuclear T₃",
+     "fT₄"
     ]
    }
   },
@@ -675,27 +675,27 @@
    "vars": [
     "V",
     "TSH",
-    "x",
-    "dest",
-    "levo"
+    "sec4",
+    "trab",
+    "dest"
    ],
    "d": "Два дяла и провлак пред трахеята. <b>TSH</b> ускорява синтеза и кара клетките да растат: дълго висок TSH дава <b>гуша</b>. Антителата при Базедова болест стимулират същия рецептор. При Хашимото лимфоцити разрушават фоликулите; без TSH жлезата атрофира.",
-   "visual": "пеперуда пред трахеята (bp_airway.txt), мащаб (V/15)^⅓ (гуша >25 mL); TSH по горните щитовидни артерии ∝ TSH; IgG (igg.txt) ∝ trab; лимфоцити и бледи фоликули ∝ dest; T₄/T₃ излизат ∝ sec4",
+   "visual": "пеперуда пред трахеята (nk_tra.txt), мащаб (V/15)^⅓ (гуша >25 mL); TSH по съдовете на жлезата ∝ log(1+TSH); IgG (igg.txt) ∝ trab; лимфоцити и бледи фоликули ∝ dest; T₄/T₃ излизат ∝ sec4",
    "labels": [
-    "десен дял",
-    "провлак",
-    "трахея",
-    "антитела"
+    "TSH",
+    "щитовидна жлеза",
+    "T₄",
+    "TRAb"
    ],
    "en": {
     "t": "The thyroid grows with TSH",
     "short": "Gland",
     "d": "Two lobes and an isthmus in front of the trachea. <b>TSH</b> speeds synthesis and makes cells grow: long-lasting high TSH gives a <b>goitre</b>. Graves antibodies stimulate the same receptor. In Hashimoto lymphocytes destroy follicles; without TSH the gland atrophies.",
     "labels": [
-     "right lobe",
-     "isthmus",
-     "trachea",
-     "antibodies"
+     "TSH",
+     "thyroid",
+     "T₄",
+     "TRAb"
     ]
    }
   },
@@ -705,6 +705,7 @@
    "badge": "5",
    "foc": "follicle",
    "vars": [
+    "V",
     "TSH",
     "trab",
     "sec4",
@@ -713,7 +714,7 @@
     "G"
    ],
    "d": "<b>NIS</b> внася 2 Na⁺ с 1 I⁻. Пендринът изнася I⁻ в колоида. <b>TPO</b> йодира тиреоглобулина. Клетката поглъща капка колоид, а лизозомата освобождава T₄ и T₃. TRAb стимулират рецептора дори при нисък TSH. Броят I⁻/s е за анимацията.",
-   "visual": "TSH и TRAb върху рецептора. I⁻ през NIS и пендрин до Tg при TPO според iodf и G. Ендоцитоза, лизозома и T₄ към капиляра според sec4.",
+   "visual": "Разрез на фоликуларния епител. TSH и TRAb върху TSHR (7T9I). I⁻ преминава през NIS (7UV0) и пендрин (7WL2) до Tg при TPO според iodf, V и G. Ендоцитоза, лизозома и T₄ към капиляра според sec4.",
    "labels": [
     "NIS",
     "пендрин",
@@ -745,11 +746,11 @@
     "E"
    ],
    "d": "T₄ и T₃ влизат с преносител (MCT8). <b>Дейодиназата</b> откъсва един йод: T₄ → T₃. T₃ се свързва с <b>ядрения рецептор</b>, който стои върху ДНК с RXR. Следват иРНК, нови <b>Na⁺/K⁺-ATP-ази</b> и митохондрии: кислородът и топлината растат.",
-   "visual": "T₄, T₃ през MCT8; дейодиназа (4TR3) → T₃; TR–RXR върху ДНК (2NLL) свети ∝ E; иРНК към рибозомите; брой NKA (cm_nka_x.txt) и митохондрии ∝ E (закъснение 2–3 дни)",
+   "visual": "T₄ и T₃ през MCT8. Дейодиназа → T₃. TRβ (3GWS) до ДНК. ИРНК и брой Na⁺/K⁺ помпи според E.",
    "labels": [
-    "MCT8",
+    "fT₃",
     "дейодиназа",
-    "ядрен рецептор",
+    "ядрен ефект",
     "Na⁺/K⁺-помпа",
     "митохондрий"
    ],
@@ -758,9 +759,9 @@
     "short": "Target",
     "d": "T₄ and T₃ enter via a transporter (MCT8). <b>Deiodinase</b> removes one iodine: T₄ → T₃. T₃ binds the <b>nuclear receptor</b>, which sits on DNA with RXR. Then come mRNA, new <b>Na⁺/K⁺-ATPases</b> and mitochondria: oxygen use and heat rise.",
     "labels": [
-     "MCT8",
+     "fT₃",
      "deiodinase",
-     "nuclear receptor",
+     "nuclear effect",
      "Na⁺/K⁺ pump",
      "mitochondrion"
     ]

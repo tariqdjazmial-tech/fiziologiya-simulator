@@ -1,10 +1,15 @@
 /* ===== hpaxis: 3D — ос хипоталамус – хипофиза – щитовидна жлеза. САМО рендерира getState(); не смята физиология. =====
-   PDB („Реалистичен“): GPCR (gpcr_r, модел на TRH рецептора), тиреоглобулин 6SCJ (tg_x), IgG (igg), Na⁺/K⁺-ATP-аза (cm_nka_x).
-   Процедурни (липсват в m/mol): TSHR 7T9I, NIS 7UV0, пендрин 7WL2, TPO, дейодиназа 4TR3, TR–RXR 2NLL, MCT8. Молекулите не са в мащаб.
+   GLB от ORG.meta (CC BY 4.0), нови карти за цвят и нормали.
+   PDB: TRHR 7XW9, TSHR 7T9I, NIS 7UV0, пендрин 7WL2, TRβ 3GWS, Tg 6SCJ.
+   TPO, MCT8 и дейодиназата са условни. Потокът на частиците е илюстративен.
    SEC3D.hpaxis.mount(wrap, getState) → stop */
 (function () {
   "use strict";
   const ID = "hpaxis";
+  if (typeof MK !== "undefined" && MK.SWT && MK.SW) {
+    if (!MK.SWT.includes(ID)) MK.SWT.push(ID);
+    MK.SW[ID] = ["w3hpaxis"];
+  }
   const EN = {}, L = (bg, en) => { EN[bg] = en; if (en) (window.__EN = window.__EN || {})[bg] = en; return bg; };
   const TT = s => (typeof window.T === "function" ? window.T(s) : s);
   const isEN = () => window.PHYS_LANG === "en";
@@ -29,11 +34,11 @@
   // ---------- текстове ----------
   const TX = {
     title: L("Оста хипоталамус – хипофиза – щитовидна жлеза", "Hypothalamic–pituitary–thyroid axis"),
-    intro: L("Проследете хормоните по стрелките. Напречната черта означава потискане, а ↑ и ↓ показват стойности извън нормата. Органите и молекулите са в различни мащаби. Трахея от BodyParts3D (© DBCLS, CC BY-SA 2.1 JP).",
-      "Follow the hormones along the arrows. A bar indicates inhibition. ↑ and ↓ mark values outside the reference range. Organs and molecules are shown at different scales. Trachea from BodyParts3D (© DBCLS, CC BY-SA 2.1 JP).")
+    intro: L("Променете стимулацията на хипофизата или изберете заболяване под модела. Проследете хормоните от порталните вени до клетките. ↑ и ↓ означават стойности извън нормата. Органите и молекулите са в различни мащаби.",
+      "Change pituitary stimulation or choose a condition below the model. Follow the hormones from the portal veins to the cells. ↑ and ↓ mark values outside the reference range. Organs and molecules are shown at different scales.")
   };
   const SD = [
-    ["TSH и fT₄ при обратна връзка", "TSH and fT₄ in the feedback loop", "Оста", "Axis", "1", "Хипоталамусът отделя <b>TRH</b>, а хипофизата изпраща <b>TSH</b> към жлезата. T₄ и T₃ потискат и двата центъра. Сравнете TSH при нисък fT₄. При Хашимото той се покачва, а при увредена хипофиза може да остане в норма.", "The hypothalamus releases <b>TRH</b> and the pituitary sends <b>TSH</b> to the thyroid. T₄ and T₃ inhibit both centres. Compare TSH when fT₄ is low. TSH rises in Hashimoto thyroiditis but can stay within range in pituitary disease."],
+    ["TSH и fT₄ при обратна връзка", "TSH and fT₄ in the feedback loop", "Оста", "Axis", "1", "Хипоталамусът отделя TRH, а хипофизата изпраща TSH към щитовидната жлеза. <b>Бялата точка</b> показва fT₄ по хоризонтала и TSH по логаритмичната вертикала. Синята крива е отговорът на хипофизата, червената — на жлезата при текущите условия. Сивото поле показва нормата. При нисък fT₄ сравнете TSH при Хашимото и при увредена хипофиза.", "The hypothalamus releases TRH and the pituitary sends TSH to the thyroid. The <b>white dot</b> plots fT₄ horizontally and TSH on a logarithmic vertical axis. Blue shows the pituitary response and red the thyroid response under current conditions. Grey marks the reference range. With low fT₄, compare TSH in Hashimoto thyroiditis and pituitary disease."],
     ["TRH по порталните съдове", "TRH travels in the portal vessels", "TRH", "TRH", "2",
       "Неврони в хипоталамуса (главно паравентрикуларното ядро) отделят <b>TRH</b> в капилярите на срединното възвишение. <b>Порталните вени</b> по стъблото го носят направо до предния дял, без да се разрежда в общата кръв. Ниският T₄ усилва потока.",
       "Hypothalamic neurons (mainly the paraventricular nucleus) release <b>TRH</b> into capillaries of the median eminence. <b>Portal veins</b> along the stalk carry it straight to the anterior lobe, undiluted by the general circulation. Low T₄ increases the flow."],
@@ -55,6 +60,9 @@
 
   // ---------- легенда по етап (3–7 реда; само цветовете в кадъра) ----------
   const LR = {
+    pitCurve:["#74c0fc",L("отговор на хипофизата","pituitary response")],
+    thyCurve:["#ff8787",L("отговор на жлезата","thyroid response")],
+    norm:["#adb5bd",L("норма","reference range"),"box"],
     trh: [hx(COL.trh), "TRH"], tsh: [hx(COL.tsh), "TSH"], t4: [hx(COL.t4), "T₄"], t3: [hx(COL.t3), "T₃"], t43: [hx(COL.t4), L("T₄ и T₃", "T₄ and T₃")],
     t4d: [hx(COL.t4), L("T₄ (T₃ — по-тъмен)", "T₄ (T₃ darker)")],
     thy: [hx(COL.thy), L("щитовидна жлеза", "thyroid"), "box"], thyT: [hx(COL.thy), L("щитовидна тъкан", "thyroid tissue"), "box"],
@@ -71,7 +79,7 @@
     mrna: [hx(COL.mrna), L("иРНК", "mRNA")], nka: [hx(COL.nka), L("Na⁺/K⁺-ATP-аза", "Na⁺/K⁺-ATPase"), "box"], mito: [hx(COL.mito), L("митохондрии", "mitochondria"), "box"]
   };
   Object.keys(LR).forEach(k => { const [c, l, sh] = LR[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[l]) EN[i + l] = i + EN[l]; });
-  const LEGS = [["trh", "tsh", "t4d", "thy", "neur", "port", "ant"], ["trh", "tsh", "port", "neur", "ant", "post"], ["trh", "trhR", "tsh", "t4", "t3", "dio", "port"],
+  const LEGS = [["trh", "pitCurve", "thyCurve", "norm", "port"], ["trh", "tsh", "port", "neur", "ant", "post"], ["trh", "trhR", "tsh", "t4", "t3", "dio", "port"],
     ["thyT", "trach", "tsh", "t43", "ab", "lym", "art"], ["tshR", "na", "iod", "tg", "tpo", "ves", "t4d"], ["t4d", "mct", "dio", "trx", "mrna", "nka", "mito"], ["t4", "thy", "heat", "heart", "pill"]];
   const legRows = i => LEGS[i].map(k => LR[k]);
   const LB = {
@@ -135,7 +143,6 @@
     return sph(T, 0.42, 0, 0, 0, 10);
   }
   function pmat(T, hex, o) { return new T.MeshStandardMaterial(Object.assign({ color: lin(T, hex), roughness: 0.5, metalness: 0, emissive: lin(T, hex), emissiveIntensity: 0.14, envMapIntensity: 0.6 }, o || {})); }
-  function glowMat(T, hex, op) { return new T.MeshBasicMaterial({ color: lin(T, hex), transparent: true, opacity: op || 0.5, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }); }
   function physMat(T, hex, o, real) {
     o = o || {};
     if (!real) { const r = Object.assign({ color: lin(T, hex), roughness: 0.7, metalness: 0 }, o); ["clearcoat", "clearcoatRoughness", "sheen", "transmission"].forEach(k => delete r[k]); return new T.MeshStandardMaterial(r); }
@@ -188,13 +195,13 @@
     return { P, paths, n, ph, j, sp, acc: 0, jit: o.jit || 0, size: o.size || 1, fade: o.fade == null ? 0.12 : o.fade, spin: o.spin == null ? 1 : o.spin };
   }
   function runS(S, cnt, speed, dt, t) {
-    if (!S) return; S.acc += dt * speed; const n = Math.min(S.n, Math.round(cnt)), v = _v[1], q = _q[1], e = _v.e, NP = S.paths.length;
+    if (!S) return; S.acc += dt * speed; const n = Math.min(S.n, Math.ceil(cnt)), v = _v[1], q = _q[1], e = _v.e, NP = S.paths.length;
     for (let i = 0; i < n; i++) {
       const u = (S.ph[i] + S.acc * S.sp[i]) % 1, pa = S.paths[i % NP]; pathAt(pa, u, v);
       if (S.jit) { const w = Math.sin(u * Math.PI); v.x += S.jit * S.j[3 * i] * w; v.y += S.jit * S.j[3 * i + 1] * w; v.z += S.jit * S.j[3 * i + 2] * w; }
       const f = S.fade > 0 ? Math.min(1, u / S.fade, (1 - u) / S.fade) : 1;
       e.set(S.j[3 * i] * 3 + t * S.spin * S.j[3 * i + 1], S.j[3 * i + 1] * 3 + t * S.spin * 0.7, S.j[3 * i + 2] * 3); q.setFromEuler(e);
-      put(S.P, v, S.size * f, q);
+      put(S.P, v, S.size * f * Math.min(1,cnt-i), q);
     }
   }
   // тръба с променлив радиус (без нова геометрия в кадъра)
@@ -213,66 +220,59 @@
   // =====================================================================================
   // ШИЯ: два дяла + провлак пред трахеята, ларинкс, трахея (1 единица = 1 cm; оста на трахеята при x = 0, z = −1,2)
   // =====================================================================================
-  const YI = 0.640, ZT = -1.2;
-  function glandGeo(T) {
-    const lo = LOW(), parts = [];
-    [-1, 1].forEach(s => {
-      const g = new T.SphereGeometry(1, lo ? 36 : 60, lo ? 26 : 42), p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + 0.045 * Math.sin(x * 5.1 + y * 3.3 + s) * Math.cos(z * 4.7 - y * 2.9) + 0.025 * Math.sin(y * 9.3 + x * 6.1) + 0.016 * Math.sin(x * 11.3 + y * 8.7 + s * 2) * Math.cos(z * 10.1 - y * 9.4) + 0.01 * Math.sin(y * 17.1 - z * 13.3);
-        const w = 1 - 0.42 * Math.max(0, y) * Math.max(0, y) - 0.1 * Math.max(0, -y);
-        let X = x * 1.02 * w * n, Y = y * 2.45 * n + 0.2, Z = z * 0.95 * w * n;
-        X = s * 1.8 + X + s * 0.12 * (Y - 0.2); Z = -0.62 + Z - 0.12 * (Y - 0.2);
-        const dx = X, dz = Z - ZT, d = Math.hypot(dx, dz), Rm = 1.42; if (d < Rm) { const f = Rm / Math.max(d, 1e-3); X = dx * f; Z = ZT + dz * f; }
-        p.setXYZ(i, X, Y, Z);
-      }
-      g.computeVertexNormals(); parts.push(g);
-    });
-    const ist = new T.SphereGeometry(1, lo ? 30 : 48, lo ? 12 : 18), q = ist.attributes.position;
-    for (let i = 0; i < q.count; i++) { const x = q.getX(i) * 1.8, y = q.getY(i) * 0.62 * (1 + 0.35 * Math.pow(Math.abs(q.getX(i)), 3)), z = q.getZ(i) * 0.22, a = x / 1.38, r = 1.36 + z; q.setXYZ(i, r * Math.sin(a), y - 0.55, ZT + r * Math.cos(a)); }
-    ist.computeVertexNormals(); parts.push(ist);
-    return merge(T, parts);
-  }
-  function larynx(T) {
-    const cr = new T.LatheGeometry([[1.06, 1.35], [1.3, 1.35], [1.36, 1.72], [1.32, 2.08], [1.08, 2.1]].map(a => new T.Vector2(a[0], a[1])), 28);
-    cr.translate(0, 0, ZT); cr.computeVertexNormals();
-    const th = new T.LatheGeometry([[1.5, 2.2], [1.58, 2.9], [1.68, 3.7], [1.76, 4.5]].map(a => new T.Vector2(a[0], a[1])), 30, -1.7, 3.4), p = th.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x0 = p.getX(i), z0 = p.getZ(i), rr = Math.hypot(x0, z0) / 1.62, a = Math.atan2(x0, z0), tt = Math.abs(a) / 1.7; let y = p.getY(i);
-      const x = Math.sign(a) * tt * 2.05 * rr, z = (1.75 - tt * 2.35 + 0.14 * Math.sin(tt * Math.PI)) * rr; y -= 0.6 * Math.exp(-x * x / 0.1) * sstep(3.5, 4.5, y); p.setXYZ(i, x, y, z + ZT); }
-    th.computeVertexNormals(); const thi = th.clone(); thi.translate(0, 0, -ZT); thi.scale(0.93, 1, 0.93); thi.translate(0, 0, ZT); thi.computeVertexNormals(); return [cr, th, thi];
-  }
-  function airwayCm(T, g) {
-    const P = g.attributes.position; let zs = 0, c = 0;
-    for (let i = 0; i < P.count; i++) if (P.getY(i) > 0.62) { zs += P.getZ(i); c++; }
-    const zt = c ? zs / c : 0; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) * 100, (P.getY(i) - YI) * 100, (P.getZ(i) - zt) * 100 + ZT);
-    g.computeVertexNormals(); return g;
-  }
-  function glandMat(T, real) {
-    if (real && window.ORG && ORG.material) { try { return ORG.material({ color: lin(T, 0x8c2f3f) }, { roughness: 0.72, clearcoat: 0.45, variation: 0.24, scale: 2.6, tint: [0.92, 0.72, 0.72], dark: 0.4, env: 0.5 }); } catch (e) { /* обикновен */ } }
-    return physMat(T, 0x8a2a3c, { roughness: 0.7, clearcoat: 0.4, clearcoatRoughness: 0.3 }, real);
-  }
-  function buildNeck(ctx, T, par) {
-    const g = new T.Group(); par.add(g); const gl = new T.Group(); g.add(gl);
-    const m = glandMat(T, ctx.real), me = new T.Mesh(glandGeo(T), m); gl.add(me);
-    const cm = physMat(T, 0x8f959d, { roughness: 0.58, clearcoat: 0.18 }, ctx.real); larynx(T).forEach(gg => g.add(new T.Mesh(gg, cm)));
-    const out = { g, gl, me, m, base: m.color.clone(), pale: lin(T, COL.pale) };
-    ld(ctx, T, "m/bp_airway.txt").then(a => { if (a && !ctx.dead) g.add(new T.Mesh(airwayCm(T, a), cm)); })
-      .catch(() => { if (ctx.dead) return; const c = new T.CylinderGeometry(1.05, 1.05, 10, 24, 1, true); c.translate(0, -3.6, ZT); g.add(new T.Mesh(c, cm)); });
-    return out;
-  }
-  function updNeck(N, S) {
-    N.gl.scale.setScalar(Math.cbrt(Math.max(0, S.V) / 15));
-    N.m.color.copy(N.base).lerp(N.pale, clamp(S.dest / 100, 0, 1) * 0.75);
+  // Оригиналните мрежи са с нови карти на цвета и релефа. Без шумовия шейдър
+  // на ORG върху вече текстурираните разрези при слаб графичен процесор.
+  function organ(ctx, id, ready) {
+    ORG.load("hpaxis_" + id, { tint: [1, 1, 1], variation: 0.05, env: 0.58 }).then(root => {
+      if (ctx.dead) { root.userData.dispose(); return; }
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        const m = o.material;
+        m.normalScale.setScalar(id === "thy" ? .55 : .42);
+        if (ctx.low || !ctx.real) {
+          m.clearcoat = 0;
+          m.onBeforeCompile = ctx.T.Material.prototype.onBeforeCompile;
+        }
+        if (!ctx.real) m.normalScale.setScalar(0);
+      });
+      ready(root);
+    }).catch(e => { if (!ctx.dead) show3DError(ctx.G.cv.parentElement, e); });
   }
 
-  // =====================================================================================
-  // Общ план. Порталните съдове и жлезата се използват и в близките планове.
-  function pathway(T, group, pts, col, stop) {
+  // Съдовете следват предната повърхност на разреза. Същите извивки
+  // служат и за траектория на хормона, с отместване до видимата стена.
+  function vascularBed(T, mesh, parent, color) {
+    const ray = new T.Raycaster(), lines = [], hits = [];
+    ray.ray.direction.set(0, 0, -1);
+    mesh.updateMatrixWorld();
+    function branch(points, radius, paths) {
+      const curve = new T.CatmullRomCurve3(points.map(p => new T.Vector3(p[0], p[1], p[2] || 0)));
+      const pts = curve.getPoints(points.length * 2);
+      for (const p of pts) {
+        ray.ray.origin.set(p.x, p.y, 20);
+        hits.length = 0;
+        ray.intersectObject(mesh, false, hits);
+        if (hits.length) p.z = hits[0].point.z + radius * .42;
+      }
+      const path = new T.CatmullRomCurve3(pts);
+      lines.push(new T.TubeGeometry(path, pts.length, radius, 5));
+      if (paths) {
+        for (const p of pts) p.z += radius * 1.15;
+        paths.push(mkPath(T, pts));
+      }
+    }
+    function finish() {
+      parent.add(new T.Mesh(merge(T, lines), physMat(T, color, {roughness:.57}, true)));
+    }
+    return { branch, finish };
+  }
+
+  function pathway(T, group, pts, col) {
     const tube = dynTube(T, pts, 40, 8);
     const wall = new T.Mesh(tube.geo, new T.MeshBasicMaterial({
       color: lin(T, col), transparent: true, opacity: 0.34, depthWrite: false
     }));
-    const tip = new T.Mesh(stop ? new T.BoxGeometry(0.42, 0.075, 0.11) : new T.ConeGeometry(0.16, 0.32, 16),
+    const tip = new T.Mesh(new T.ConeGeometry(0.16, 0.32, 16),
       new T.MeshBasicMaterial({ color: lin(T, col), toneMapped: false }));
     const last = pts.length - 1;
     tip.position.copy(V3(T, pts[last]));
@@ -296,43 +296,86 @@
     runS(s, amount, speed, dt, t);
     endP(s.P);
   }
+  // Двете моментни криви се семплират през модела. Единствената променена
+  // координата е съответно fT4 или TSH. Останалите състояния са от getState.
   function buildAxis(ctx, T, G) {
-    const g = lvl(ctx, G, "axis", 1), a = ctx.axis = {};
-    a.gland = ctx.tN.gl.clone(false);
-    a.gland.add(ctx.tN.me.clone());
-    g.add(a.gland);
-    a.gland.position.set(1.64, -1.04, 0);
-    a.gland.rotation.y = -0.23;
-    a.stim = pathway(T, g, [[-1.16,-0.33,0.1],[-1.03,-1.16,0.15],[-0.6,-1.61,0.22],[0.09,-1.61,0.23],[0.52,-1.41,0.21]], COL.tsh);
-    a.fb = pathway(T, g, [[2.45,-0.45,0.08],[2.65,0.88,0.15],[1.72,1.97,0.21],[0.38,2.12,0.21],[-0.92,2.12,0.2]], COL.t4, true);
-    a.pit = pathway(T, g, [[2.45,-0.45,0.08],[2.65,0.88,0.15],[1.5,0.98,0.36],[0.26,0.53,0.45],[-1.08,0.22,0.49]], COL.t4, true);
-    const back = [a.fb.path, a.pit.path];
-    a.tsh = hormone(ctx, g, "tsh", [a.stim.path], 28, 0.135, 2);
-    a.t4 = hormone(ctx, g, "t4", back, 60, 0.14, 5);
-    a.t3 = hormone(ctx, g, "t3", back, 32, 0.14, 1);
-    a.trhPos = new T.Vector3(-2.56, 1.2, 0.3);
-    a.tshPos = new T.Vector3(-1.08, -2.22, 0.28);
-    a.fbPos = new T.Vector3(1.22, 1.48, 0.28);
-    a.vPos = new T.Vector3(1.72, -2.56, 0.2);
+    lvl(ctx, G, "axis", 1);
+    const cv = document.createElement("canvas");
+    cv.style.cssText = "position:absolute;pointer-events:none;right:3%;top:15%;width:49%;height:70%";
+    if (ctx.small) cv.style.cssText += ";top:51%;height:41%;width:94%";
+    G.cv.parentElement.appendChild(cv);
+    ctx.axis = { cv, sample: {}, trail: new Float32Array(512), count: 0, start: 0, stamp: -1, next: 0 };
+  }
+  function track(ctx, S) {
+    const a = ctx.axis;
+    if (S.t < a.stamp) { a.count = a.start = 0; a.stamp = -1; a.time = -1; }
+    if (S.t - a.stamp < .25) return;
+    const j = (a.start + a.count) % 256;
+    a.trail[j * 2] = S.fT4; a.trail[j * 2 + 1] = S.TSH; a.stamp = S.t;
+    if (a.count === 256) a.start = (a.start + 1) % 256;
+    else a.count++;
   }
   function updAxis(ctx, S, dt, t) {
-    const a = ctx.axis, b = lg3(S.TSH);
     updPortal(ctx, S, dt, t);
-    updNeck(ctx.tN, S);
-    a.gland.scale.setScalar(ctx.tN.gl.scale.x * 0.43);
-    a.stim.set(clamp(0.1 * b, 0, 0.28));
-    a.fb.set(clamp(0.1 * S.F, 0, 0.32));
-    a.pit.set(clamp(0.085 * S.F, 0, 0.27));
-    flow(a.tsh, 7 * b, 0.28, dt, t);
-    flow(a.t4, 15 * S.fT4 / 16, 0.18, dt, t);
-    flow(a.t3, 8 * S.fT3 / 5, 0.18, dt, t);
+    const a = ctx.axis, cv = a.cv, M = window.__M[ID];
+    if (t < a.next) return;
+    a.next = t + .12;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (a.time === S.t && a.pit === S.p.pit && a.iod === S.iodf && a.ab === S.trab && a.abs === S.abs4 &&
+        a.f4 === S.fT4 && a.tsh === S.TSH && cv.width === w*2 && cv.height === h*2) return;
+    a.time = S.t; a.pit = S.p.pit; a.iod = S.iodf; a.ab = S.trab; a.abs = S.abs4; a.f4 = S.fT4; a.tsh = S.TSH;
+    if (cv.width !== w*2 || cv.height !== h*2) { cv.width = w*2; cv.height = h*2; }
+    const c = cv.getContext("2d"), left = 34, top = 31, right = w-12, bottom = h-25;
+    const x = v => left + (right-left)*v/50;
+    const y = v => bottom - (bottom-top)*(Math.log10(Math.max(v,.0001))+2)/4;
+    const line = (x1,y1,x2,y2) => { c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); };
+    c.setTransform(2,0,0,2,0,0);
+    c.clearRect(0,0,w,h);
+    c.textAlign = "left"; c.lineWidth = 1;
+    c.font = '600 ' + (ctx.small ? 12 : 15) + 'px Commissioner,sans-serif';
+    c.fillStyle = "#74c0fc";
+    c.fillText("TSH  " + (S.TSH < .01 ? "<" + fx(.01,2) : fx(S.TSH,2)) + " mU/L", 3, 16);
+    c.textAlign = "right"; c.fillStyle = "#ff8787";
+    c.fillText("fT₄  " + fx(S.fT4,1) + " pmol/L", w-3,16);
+    c.fillStyle = "rgba(206,212,218,.18)";
+    c.fillRect(x(10),y(4.5),x(23)-x(10),y(.4)-y(4.5));
+    c.font = "11px Commissioner,sans-serif"; c.fillStyle = "#ced4da"; c.strokeStyle = "#ffffff26";
+    for (let i=-2;i<=2;i++) {
+      const n = Math.pow(10,i);
+      c.fillText(fx(n, Math.max(0,-i)),left-6,y(n)+4); line(left,y(n),right,y(n));
+    }
+    c.textAlign = "center";
+    for (let i=0;i<=50;i+=10) { c.fillText(i,x(i),bottom+17); line(x(i),bottom,x(i),top); }
+    c.save(); c.beginPath(); c.rect(left,top,right-left,bottom-top); c.clip();
+    const q = Object.assign(a.sample,S);
+    c.lineWidth = 2.35; c.beginPath(); c.strokeStyle = "#74c0fc";
+    for (let i=0;i<=80;i++) {
+      q.fT4 = 50*i/80;
+      c.lineTo(x(q.fT4), y(M.derived(q,S.p).TSHt));
+    }
+    c.stroke(); c.beginPath(); c.strokeStyle="#ff8787"; q.fT4 = S.fT4;
+    for (let i=0;i<=80;i++) {
+      q.TSH = Math.pow(10,i/20-2);
+      c.lineTo(x(M.derived(q,S.p).T4t), y(q.TSH));
+    }
+    c.stroke(); c.beginPath(); c.strokeStyle="#f1f3f5"; c.lineWidth=1.6;
+    for (let i=0;i<a.count;i++) {
+      const j = 2*((i+a.start)%256);
+      c.lineTo(clamp(x(a.trail[j]),left,right), clamp(y(a.trail[j+1]),top,bottom));
+    }
+    const px = clamp(x(S.fT4),left,right), py = clamp(y(S.TSH),top,bottom);
+    c.lineTo(px,py); c.stroke(); c.restore();
+    c.strokeStyle = "#ffffff92"; c.setLineDash([3,4]);
+    line(left,py,px,py); line(px,py,px,bottom); c.setLineDash([]);
+    c.beginPath(); c.arc(px,py,5.5,0,Math.PI*2);
+    c.fillStyle="#fff"; c.fill(); c.strokeStyle="#212529"; c.stroke();
   }
 
-  // Секреция и заместване: два отделни източника на T₄.
   function buildEffect(ctx, T, G) {
     const g = lvl(ctx, G, "effect", 1), a = ctx.effect = { phase: 0 };
-    a.gland = ctx.axis.gland.clone();
-    a.gland.position.set(-1.97, 0.46, 0);
+    a.gland = new T.Group();
+    a.gland.position.set(-2.02, 0.27, 0);
     a.gland.rotation.y = 0.24;
     a.pill = new T.Mesh(new T.CylinderGeometry(0.32, 0.32, 0.16, 32), physMat(T, COL.pill, {}, ctx.real));
     a.pill.rotation.set(0.68, 0, -0.4);
@@ -351,14 +394,13 @@
       m.position.set(1.5 + (i - 3) * 0.32, 0.87, 0.95);
       g.add(m); a.waves.push(m);
     }
-    a.heart = new T.Group(); a.heart.position.set(1.63, -0.35, 0); g.add(a.heart);
+    a.heart = new T.Group(); a.heart.position.set(1.63, -0.27, 0); g.add(a.heart);
     makeRealHeart(G).then(h => {
       if (ctx.dead) return;
       a.heart.add(h.root);
-      if (!ctx.real && G.scene.environment) { G.scene.environment.dispose(); G.scene.environment = null; }
     }).catch(e => { if (!ctx.dead && !G.dead) console.warn("hpaxis-3d: heart", e); });
     a.credit = G.cv.parentElement.querySelector(".credit3d");
-    a.hrPos = new T.Vector3(1.65, -2.13, 0.8);
+    a.hrPos = new T.Vector3(1.56, -2.3, 0.35);
     a.heatPos = new T.Vector3(1.56, 2.34, 0.55);
     a.secPos = new T.Vector3(-1.78, 2.12, 0.3);
     a.absPos = new T.Vector3(-1.78, -2.27, 0.2);
@@ -366,7 +408,7 @@
   function updEffect(ctx, S, dt, t) {
     const a = ctx.effect, sec = S.sec4 / 85, abs = S.abs4 / 85;
     updNeck(ctx.tN, S);
-    a.gland.scale.setScalar(ctx.tN.gl.scale.x * 0.39);
+    a.gland.scale.setScalar(ctx.tN.gl.scale.x * 0.54);
     a.pill.visible = S.levo > 0;
     a.sec.set(Math.min(0.24, 0.1 * sec));
     a.abs.set(Math.min(0.24, 0.1 * abs));
@@ -374,7 +416,7 @@
     flow(a.dose, 7 * abs, 0.26, dt, t);
     a.phase = (a.phase + dt * S.HR / 60) % 1;
     const beat = Math.exp(-Math.pow((a.phase - 0.2) * 9, 2));
-    a.heart.scale.set(0.53 - 0.045 * beat, 0.53 - 0.025 * beat, 0.53 - 0.04 * beat);
+    a.heart.scale.set(0.62 - 0.055 * beat, 0.62 - 0.036 * beat, 0.62 - 0.05 * beat);
     for (let j = 0; j < a.waves.length; j++) {
       const wave = a.waves[j];
       wave.visible = Math.abs(j - 3) <= Math.floor(S.BMR / 50);
@@ -386,67 +428,71 @@
   // НИВО ПОРТАЛНА СИСТЕМА (1 единица = 1 mm): хипоталамус, срединно възвишение, стъбло, преден и заден дял
   // =====================================================================================
   function buildPortal(ctx, T, G) {
-    const S = lvl(ctx, G, "portal", 0.22), real = ctx.real, k = ctx.low ? 0.6 : 1;
-    const add = (g, m, ro) => { const me = new T.Mesh(g, m); me.renderOrder = ro || 0; S.add(me); return me; };
-    add(lumpy(T, 1, 0, 7.4, -0.4, 3, 6.4, 3.3, 4.6, 0.06, 30), shellMat(T, COL.brain, 0.2, {}, real), 4);
-    add(lumpy(T, 1, 0, 3.4, 0.5, 4, 2.1, 1.3, 1.7, 0.06), shellMat(T, COL.brain, 0.3, {}, real), 4);
-    add(tube(T, [[0, 3.0, 0.3], [0, 0.6, 0.1], [0, -1.9, -0.4], [0, -3.6, -1.4]], 1.0, 30, 16), shellMat(T, COL.post, 0.32, {}, real), 4);
-    add(lumpy(T, 1, 0, -6.0, -2.3, 7, 3.1, 2.7, 2.1, 0.05, 28), physMat(T, COL.post, { roughness: 0.55, transparent: true, opacity: 0.88 }, real), 2);
-    add(lumpy(T, 1, 0, -6.6, 1.5, 8, 5.4, 3.3, 3.0, 0.05, 32), shellMat(T, COL.ant, 0.5, { roughness: 0.5 }, real), 3);
-    // TRH неврони (PVN) и аксони към срединното възвишение
-    const nm = physMat(T, 0xb07f86, { roughness: 0.45, emissive: lin(T, COL.trh), emissiveIntensity: 0.3 }, real), axG = [], soma = [];
-    const SOM = [[-1.6, 8.6, 0.4], [1.7, 8.4, 0.2], [-3.0, 7.9, -0.6], [3.1, 8.0, -0.5], [0.2, 9.2, -0.9]], XT = [-0.9, 0.9, -1.5, 1.5, 0.1];
-    SOM.forEach((s, j) => { soma.push(lumpy(T, 0.42, s[0], s[1], s[2], j + 2, 1, 1.2, 1, 0.12, 12)); axG.push(tube(T, [s, [s[0] * 0.6, 6.0, 0.5], [XT[j], 3.9, 1.0]], 0.07, 20, 5)); });
-    ctx.pN = add(merge(T, soma.concat(axG)), nm, 1);
-    // съдове: горна хипофизна артерия → първичен плексус (бримки) → портални вени по стъблото → вторичен плексус → вена
-    const vg = [], R = RNG(21), pv = [], plex = [];
-    vg.push(tube(T, [[-8.0, 1.4, 0.4], [-6.2, 2.4, 1.2], [-4.2, 3.2, 1.6], [-2.2, 2.7, 1.4]], 0.18, 24, 8), tube(T, [[8.0, 1.8, 0.2], [6.0, 2.9, 1.0], [4.2, 3.3, 1.5], [2.2, 2.7, 1.4]], 0.18, 24, 8));
-    XT.forEach((x, j) => vg.push(tube(T, [[x - 0.3, 2.6, 1.5], [x - 0.2, 3.7, 1.25], [x + 0.25, 4.0, 1.1], [x + 0.4, 2.6, 1.55]], 0.12, 16, 6)));
-    [-0.7, 0.05, 0.75].forEach((x, j) => {
-      const P0 = [[x * 1.4, 2.5, 1.55], [x, 0.4, 1.25], [x * 0.9, -2.0, 0.9], [x * 2.2, -4.3, 2.2]]; vg.push(tube(T, P0, 0.24, 30, 8)); pv.push(P0);
-      for (let c = 0; c < 3; c++) { const p = [P0[3]]; let q = P0[3].slice(); for (let s = 0; s < 4; s++) { q = [clamp(q[0] + (R() - 0.5) * 3.2 + (c - 1) * 0.8, -4.4, 4.4), clamp(q[1] - 0.6 - R() * 0.9, -9.2, -4.2), clamp(q[2] + (R() - 0.5) * 1.6, -0.2, 3.6)]; p.push(q); }
-        vg.push(tube(T, p, 0.1, 24, 5)); plex.push(p); }
+    const g = lvl(ctx, G, "portal", .22);
+    const V = (x,y,z) => new T.Vector3(x,y,z);
+    ctx.pA = {hyp:V(-5.4,7,3), me:V(-5,1.6,2), pv:V(5,-1,2), ant:V(5.7,-7.5,2)};
+    organ(ctx,"pit", root => {
+      const mesh = root.getObjectByName("axis"), p = mesh.geometry.attributes.position;
+      mesh.geometry = mesh.geometry.clone();
+      const cols = new Float32Array(p.count*3), base = lin(T,0xdc9e98), red = lin(T,0xb54e60), c = new T.Color();
+      for (let i=0;i<p.count;i++) {
+        const y = p.getY(i), z = p.getZ(i);
+        c.copy(base).lerp(red, sstep(3,5,-y)*(.28+.72*sstep(-2,1,z)));
+        c.toArray(cols,3*i);
+      }
+      mesh.geometry.setAttribute("color",new T.BufferAttribute(cols,3));
+      mesh.material.vertexColors = true;
+      mesh.material.side = T.FrontSide;
+      mesh.material.emissive.copy(lin(T,COL.trh));
+      const bed = vascularBed(T,mesh,g,0x8f203b), trhPaths = [], tshPaths = [];
+      for (let j=-1;j<=1;j++) {
+        const x = j*.48;
+        const trunk = [[2*x,2.75],[2.45*x,2.21],[x,1.36],[x+.09,.75],[x,-.28],[x-.07,-1.63],[x,-2.8],[x*1.9,-3.8],[x*2.5,-4.6]];
+        bed.branch(trunk,.13,trhPaths);
+        for (let k=-1;k<=1;k++) {
+          const u = x*2.5+k*.38, v = j*2.51+k*.87;
+          bed.branch([[x,1.36],[u,1.55],[u+.34,2],[u+.27,2.6+.3*Math.cos(8*u)],[u,2.83+.32*Math.cos(8*u)],[u-.1,2.4],[2*x,2.12]],.061);
+          const fork = [[x*2.5,-4.6],[u,-4.98],[v*.87,-5.72],[v,-6.35],[v-.24,-6.89],[v+.14,-7.5],[v,-8.2],[v*.89,-8.8]];
+          bed.branch(fork,.087, trhPaths);
+          for (let i=2;i<6;i++) {
+            const [a,b] = fork[i];
+            bed.branch([[a,b],[a+.3,b-.26],[a+.62,b-.18],[a+.74,b-.5]],.04);
+          }
+          const path = [];
+          bed.branch([[v,-8.2],[v*.89,-8.8],[v*.6+1,-9.2],[2.6,-9.38],[3.55,-9.22],[4.6,-9.52,1.7],[7,-10,1]],.094,path);
+          tshPaths.push(path[0]);
+        }
+      }
+      bed.finish();
+      ctx.portalMesh = mesh;
+      ctx.psT = hormone(ctx,g,"trh",trhPaths,48,.36,4);
+      ctx.psS = hormone(ctx,g,"tsh",tshPaths,35,.44,3);
+      g.add(root);
     });
-    const vout = [[3.6, -7.6, 1.8], [5.4, -8.4, 1.2], [6.8, -9.8, 0.4]]; vg.push(tube(T, [[1.5, -7.2, 1.8]].concat(vout), 0.22, 24, 8));
-    add(merge(T, vg), physMat(T, COL.port, { roughness: 0.42, clearcoat: 0.5, emissive: lin(T, COL.port), emissiveIntensity: 0.12 }, real), 1);
-    // TRH: сома → аксон → бримка → портална вена → плексус
-    const paths = [];
-    plex.forEach((pl, c) => { const j = (c / 3) | 0, s = [0, 1, 4][j], x = XT[s], P0 = pv[j];
-      paths.push(mkPath(T, [SOM[s], [SOM[s][0] * 0.6, 6.0, 0.5], [x, 3.9, 1.0], [x + 0.25, 3.95, 1.1], [x + 0.4, 2.8, 1.5]].concat(P0.slice(0, 3), pl), 120)); });
-    ctx.ppT = pool(T, S, molGeo(T, "trh"), pmat(T, COL.trh, { emissiveIntensity: 0.3 }), 90, 5);
-    ctx.ppS = pool(T, S, molGeo(T, "tsh"), pmat(T, COL.tsh, { emissiveIntensity: 0.25 }), 40, 5);
-    ctx.psT = stream(ctx.ppT, paths, Math.round(90 * k), { size: 0.3, jit: 0.05, seed: 7, fade: 0.04 });
-    ctx.psS = stream(ctx.ppS, [mkPath(T, [[-1.2, -6.6, 2.0], [0.4, -7.0, 2.0], [1.5, -7.2, 1.8]].concat(vout), 40), mkPath(T, [[1.4, -5.5, 2.6], [1.6, -6.8, 2.0]].concat(vout), 40)], Math.round(36 * k), { size: 0.32, jit: 0.1, seed: 8 });
-    const sc = ctx.portalScale = scaleBar(T, 5, "5 mm", 0.7); if (sc) { sc.position.set(-8.5, -11.2, 1); S.add(sc); }
-    ctx.pA = { hyp: new T.Vector3(-4.2, 10.4, 0.5), me: new T.Vector3(-2.6, 3.1, 1.6), pv: new T.Vector3(3.2, -0.6, 1.6), ant: new T.Vector3(3.6, -4.4, 3.2) };
   }
   function updPortal(ctx, S, dt, t) {
-    const a = clamp(S.TRH / 100, 0, 4), b = clamp(lg3(S.TSH), 0, 4.5);
-    ctx.pN.material.emissiveIntensity = 0.1 + 0.3 * a * (0.85 + 0.15 * Math.sin(t * 2.5));
-    runS(ctx.psT, 26 * a, 0.13 * Math.sqrt(a + 0.05), dt, t); runS(ctx.psS, 12 * b, 0.12, dt, t);
-    endP(ctx.ppT); endP(ctx.ppS);
+    if (!ctx.portalMesh) return;
+    const a = S.TRH/100, b = lg3(S.TSH);
+    ctx.portalMesh.material.emissiveIntensity = .014*a*(1+.4*Math.sin(t*3));
+    flow(ctx.psT, 26*a, .21*Math.sqrt(a), dt,t);
+    flow(ctx.psS, 8*b, .24+.09*b, dt,t);
   }
 
   // =====================================================================================
   // НИВО ТИРЕОТРОФ (1 единица = 1 µm): клетка ≈12 µm, ядро, TRH рецептори, TSH гранули, капиляр на вторичния плексус
   // =====================================================================================
-  const CC = [0, 0.6, 0], CR = 6, NUC = [-1.4, 1.4, -0.4], DIO = [[1.7, -0.9, 1.4], [2.7, 0.9, 0.9], [-3.4, -2.2, 1.3]];
+  const CC = [0, 0.6, 0], CR = 6, NUC = [-1.6, .3, 1.3], DIO = [[1.7, -0.9, 1.4], [2.7, 0.9, 0.9], [-3.4, -2.2, 1.3]];
   function buildPit(ctx, T, G) {
     const S = lvl(ctx, G, "pit", 0.3), real = ctx.real, k = ctx.low ? 0.6 : 1;
-    const cell = new T.Mesh(lumpy(T, CR, CC[0], CC[1], CC[2], 9, 1.08, 0.95, 0.9, 0.035, 40), shellMat(T, COL.cell, 0.16, {}, real)); cell.renderOrder = 4; S.add(cell);
-    const nb = new T.Mesh(lumpy(T, 5.2, -11.2, -1.5, -5, 4, 1, 0.9, 0.9, 0.04, 28), shellMat(T, COL.cell, 0.12, {}, real)); nb.renderOrder = 4; S.add(nb);
-    ctx.nucM = physMat(T, COL.nuc, { roughness: 0.5, transparent: true, opacity: 0.9, emissive: lin(T, COL.t3), emissiveIntensity: 0.2 }, real);
-    S.add(new T.Mesh(lumpy(T, 2.5, NUC[0], NUC[1], NUC[2], 4, 1, 0.92, 0.95, 0.05, 30), ctx.nucM));
-    ctx.nucG = new T.Mesh(new T.SphereGeometry(3.3, 24, 16), glowMat(T, COL.t3, 0.1)); ctx.nucG.position.set(NUC[0], NUC[1], NUC[2]); ctx.nucG.renderOrder = 6; S.add(ctx.nucG);
     // ER с дейодиназа тип 2
-    const er = merge(T, [tube(T, [[-4.5, -2.6, 1.0], [-3.4, -2.2, 1.3], [-1.5, -2.8, 1.2], [0.6, -1.6, 1.4], [1.7, -0.9, 1.4], [2.7, 0.9, 0.9], [2.4, 2.8, 0.4]], 0.16, 60, 6)]);
-    const erM = new T.Mesh(er, physMat(T, COL.cell, { roughness: 0.5, transparent: true, opacity: 0.7 }, real)); erM.renderOrder = 1; S.add(erM);
     protInst(ctx, T, S, DIO.map(p => slot(T, p, [0, 1, 0])), COL.dio, 0.75, null, { seed: 5, sx: 1, sy: 0.9, sz: 1, em: 0.15 });
     // TRH рецептори по долната (към капиляра) мембрана
-    const rs = [], R = RNG(31); let tries = 0;
-    while (rs.length < 9 && tries++ < 400) { const th = R() * Math.PI * 2, y = -0.95 + R() * 0.8, r = Math.sqrt(1 - y * y), d = new T.Vector3(r * Math.cos(th), y, r * Math.sin(th)); if (d.z < -0.2 || Math.abs(d.x) > 0.8) continue;
-      rs.push(slot(T, [CC[0] + d.x * CR * 1.08, CC[1] + d.y * CR * 0.95, CC[2] + d.z * CR * 0.9], [d.x, d.y, d.z])); }
-    ctx.rSl = rs; protInst(ctx, T, S, rs, COL.trhR, 0.9, "m/mol/gpcr_r.txt", { mem: true, seed: 8, em: 0.1 });
+    const rs = [];
+    for (let i=0;i<7;i++) {
+      const a = (i-3)*.24;
+      rs.push(slot(T,[6.3*Math.sin(a),.6-5.65*Math.cos(a),.32],[Math.sin(a),-Math.cos(a),0]));
+    }
+    ctx.rSl = rs; protInst(ctx, T, S, rs, COL.trhR, 1.18, "m/mol/hpaxis_trhr.txt", { mem: false, seed: 8, em: 0.1 });
     // капиляр (вторичен плексус): фенестриран ендотел, еритроцити
     S.add(Object.assign(new T.Mesh(tube(T, [[-12, -9.6, 0], [0, -9.4, 0], [12, -9.6, 0]], 2.9, 40, 28), shellMat(T, COL.port, 0.1, { envMapIntensity: 0.4 }, real)), { renderOrder: 5 }));
     ctx.tp = { rbc: pool(T, S, molGeo(T, "rbc"), physMat(T, 0x6e1216, { roughness: 0.62, clearcoat: 0.2, envMapIntensity: 0.4 }, real), 24, 1),
@@ -456,19 +502,19 @@
     ctx.tsR = stream(ctx.tp.rbc, rb, 12, { size: 2.1, fade: 0.05, spin: 0.15, seed: 2 });
     ctx.tsT = stream(ctx.tp.trh, rs.map((s, j) => mkPath(T, [[-6 + j * 1.4, -9.5, 0.5], [s.p.x + s.n.x * 2.2, s.p.y + s.n.y * 2.2, s.p.z + s.n.z * 2.2], [s.p.x + s.n.x * 0.5, s.p.y + s.n.y * 0.5, s.p.z + s.n.z * 0.5]], 24)), Math.round(40 * k), { size: 0.32, jit: 0.15, seed: 4, fade: 0.08 });
     const ex = j => mkPath(T, [[0.4 + j * 0.5, -1.6 + j * 0.3, 0.6], [1.2 + j * 0.7, -4.0, 0.9], [1.6 + j * 0.8, -5.4, 0.9], [2.4 + j, -7.2, 0.8], [4 + j, -8.8, 0.6], [12, -9.4, 0.4]], 40);
-    ctx.tsG = stream(ctx.tp.gr, [ex(0), ex(1), ex(2)], Math.round(50 * k), { size: 0.22, jit: 0.25, seed: 6, fade: 0.05, spin: 0 });
+    ctx.tsG = stream(ctx.tp.gr, [ex(0), ex(1), ex(2)], Math.round(50 * k), { size: 0.27, jit: 0.25, seed: 6, fade: 0.05, spin: 0 });
     ctx.tsF = stream(ctx.tp.t4, [mkPath(T, [[-7, -9.0, 1.0], [-4.2, -6.2, 1.4], [-3.4, -2.2, 1.3]], 24), mkPath(T, [[-3, -8.8, 1.0], [0.5, -5.6, 1.6], [1.7, -0.9, 1.4]], 24), mkPath(T, [[-1, -8.8, 0.8], [2.6, -5.0, 1.2], [2.7, 0.9, 0.9]], 24)], Math.round(26 * k), { size: 0.36, jit: 0.15, seed: 7 });
     ctx.tsN = stream(ctx.tp.t3, DIO.map(d => mkPath(T, [d, [(d[0] + NUC[0]) / 2, (d[1] + NUC[1]) / 2 + 0.6, 1.6], [NUC[0], NUC[1], NUC[2] + 0.6]], 24)), Math.round(24 * k), { size: 0.34, jit: 0.1, seed: 8 });
     // запас гранули под мембраната (брой ∝ log TSH)
     const gs = [], R2 = RNG(41); for (let j = 0; j < 40; j++) { const th = -Math.PI / 2 + (R2() - 0.5) * 2.2, r = CR * (0.72 + 0.2 * R2()); gs.push(new T.Vector3(CC[0] + r * Math.cos(th) * 1.05 + 1.0, CC[1] + r * Math.sin(th) * 0.9, (R2() - 0.3) * 3.2)); }
     ctx.grS = gs;
-    const sc = scaleBar(T, 5, "5 µm", 0.7); if (sc) { sc.position.set(-11, -13.4, 2); S.add(sc); }
-    ctx.tA = { cell: new T.Vector3(-4.8, 5.6, 1.5), gr: new T.Vector3(4.6, -3.2, 1.8), nuc: new T.Vector3(-1.4, 4.4, 0.5), cap: new T.Vector3(-6.9, -8, 1.5) };
+    const sc = scaleBar(T, 5, "5 µm", 0.7); if (sc) { sc.position.set(-7, -13.4, 2); S.add(sc); }
+    ctx.tA = { cell: new T.Vector3(-4.8, 5.6, 1.5), gr: new T.Vector3(4.6, -3.2, 1.8), nuc: new T.Vector3(-2.8, 1.7, 1.2), cap: new T.Vector3(-6.9, -8, 1.5) };
   }
   function updPit(ctx, S, dt, t) {
     const a = clamp(S.TRH / 100, 0, 4), b = clamp(lg3(S.TSH), 0, 4.5), P = ctx.tp, F = clamp(S.F, 0, 5);
-    ctx.nucM.emissiveIntensity = 0.08 + 0.22 * F; ctx.nucG.material.opacity = 0.03 + 0.05 * F;
-    runS(ctx.tsR, 9, 0.05, dt, t); runS(ctx.tsT, 9 * a, 0.12, dt, t); runS(ctx.tsG, 12 * b, 0.045 + 0.08 * b, dt, t);
+    if (ctx.nucM) ctx.nucM.emissiveIntensity = 0.025 + 0.16 * F;
+    runS(ctx.tsR, 9, 0.084, dt, t); runS(ctx.tsT, 9 * a, 0.12, dt, t); runS(ctx.tsG, 12 * b, 0.045 + 0.08 * b, dt, t);
     runS(ctx.tsF, 8 * clamp(S.fT4 / 16, 0, 4), 0.1, dt, t); runS(ctx.tsN, 7 * clamp(S.fT3 / 5, 0, 4) * (0.5 + 0.5 * Math.min(1, S.fT4 / 16)), 0.1, dt, t);
     const ng = Math.round(clamp(10 * b, 0, 40)); for (let j = 0; j < ng; j++) put(P.gr, ctx.grS[j], 0.2, null);
     for (const key in P) endP(P[key]);
@@ -478,36 +524,114 @@
   // НИВО ЩИТОВИДНА ЖЛЕЗА (1 единица = 1 cm): дялове, провлак, ларинкс, трахея, сънни артерии, вътрешни югуларни вени
   // =====================================================================================
   function buildThy(ctx, T, G) {
-    const S = lvl(ctx, G, "thy", 0.42), real = ctx.real, k = ctx.low ? 0.6 : 1, N = ctx.tN = buildNeck(ctx, T, S);
-    const SA = s => [[s * 2.75, 3.5, -1.5], [s * 2.35, 3.75, -0.6], [s * 1.95, 3.0, -0.3], [s * 1.75, 2.3, -0.65]], IA = s => [[s * 2.7, -4.6, -1.9], [s * 2.6, -2.5, -1.7], [s * 1.9, -1.7, -1.3]];
-    const MV = s => [[s * 2.55, 0.2, -0.8], [s * 3.1, 0.1, -1.0], [s * 3.65, -0.2, -1.25]], IV = s => [[s * 0.5, -1.15, 0.1], [s * 0.6, -3.0, 0.15], [s * 0.7, -6, 0.1]];
-    const vg = [];
-    [-1, 1].forEach(s => { vg.push(tube(T, [[s * 2.55, -6.5, -1.9], [s * 2.75, -2, -1.65], [s * 2.75, 1.5, -1.55], [s * 2.95, 4.6, -1.8]], 0.33, 40, 14), tube(T, [[s * 3.5, -6.5, -1.5], [s * 3.7, -2, -1.3], [s * 3.65, 1.5, -1.25], [s * 3.45, 4.6, -1.5]], 0.46, 40, 14),
-      tube(T, SA(s), 0.12, 20, 8), tube(T, IA(s), 0.12, 20, 8), tube(T, MV(s), 0.14, 12, 8), tube(T, IV(s), 0.12, 20, 8)); });
-    const vm = new T.Mesh(merge(T, vg), physMat(T, 0x5e1820, { transparent: true, opacity: 0.55, depthWrite: false, roughness: 0.52, clearcoat: 0.3, clearcoatRoughness: 0.35, envMapIntensity: 0.5 }, real)); S.add(vm);
-    const up = s => [[s * 2.75, -6.5, -1.7], [s * 2.75, 0, -1.6]].concat(SA(s), [[s * 1.9, 1.2, -1.1]]);
-    ctx.yp = { tsh: pool(T, S, molGeo(T, "tsh"), pmat(T, COL.tsh, { emissiveIntensity: 0.25 }), 60, 1), t4: pool(T, S, molGeo(T, "t4"), pmat(T, COL.t4, { emissiveIntensity: 0.2 }), 60, 1), t3: pool(T, S, molGeo(T, "t3"), pmat(T, COL.t4, { emissiveIntensity: 0.2 }), 10, 1) };
-    ctx.ysT = stream(ctx.yp.tsh, [mkPath(T, up(-1), 60), mkPath(T, up(1), 60), mkPath(T, [[-2.7, -6.5, -1.9]].concat(IA(-1), [[-1.9, -0.8, -1.1]]), 40), mkPath(T, [[2.7, -6.5, -1.9]].concat(IA(1), [[1.9, -0.8, -1.1]]), 40)], Math.round(56 * k), { size: 0.17, jit: 0.05, seed: 3 });
-    const dn = s => mkPath(T, [[s * 1.9, 0.3, -1.0]].concat(MV(s), [[s * 3.65, -3, -1.3], [s * 3.65, -6.5, -1.3]]), 50);
-    const out = [dn(-1), dn(1), mkPath(T, [[-0.2, -0.6, -0.2]].concat(IV(-1)), 30), mkPath(T, [[0.2, -0.6, -0.2]].concat(IV(1)), 30)];
-    ctx.ysO = stream(ctx.yp.t4, out, Math.round(56 * k), { size: 0.17, jit: 0.04, seed: 4 }); ctx.ysO3 = stream(ctx.yp.t3, out, 10, { size: 0.16, jit: 0.04, seed: 5 });
-    // точки по предната повърхност на жлезата (IgG, лимфоцити) — в групата на жлезата, растат с нея
-    const gp = N.me.geometry.attributes.position, gn = N.me.geometry.attributes.normal, R = RNG(51), ab = [], ly = [];
-    for (let tries = 0; tries < 4000 && (ab.length < 28 || ly.length < 44); tries++) { const i = Math.floor(R() * gp.count); if (gn.getZ(i) < 0.15) continue; const p = [gp.getX(i), gp.getY(i), gp.getZ(i)], nn = [gn.getX(i), gn.getY(i), gn.getZ(i)];
-      if (ab.length < 28 && R() < 0.5) ab.push(slot(T, [p[0] + nn[0] * 0.05, p[1] + nn[1] * 0.05, p[2] + nn[2] * 0.05], nn)); else if (ly.length < 44) ly.push(slot(T, [p[0] - nn[0] * 0.02, p[1] - nn[1] * 0.02, p[2] - nn[2] * 0.02], nn)); }
-    ctx.yAb = protInst(ctx, T, N.gl, ab, COL.ab, 0.3, "m/mol/igg.txt", { seed: 9, sx: 1.2, sy: 0.9, sz: 0.5, em: 0.15 });
-    const lm = new T.InstancedMesh(lumpy(T, 0.12, 0, 0, 0, 11, 1, 1, 1, 0.12, 12), physMat(T, COL.lym, { roughness: 0.5 }, real), ly.length); lm.frustumCulled = false;
-    ly.forEach((s, j) => { _v.s.setScalar(0.8 + 0.5 * ((j * 37) % 10) / 10); _m[0].compose(s.p, _q[5].identity(), _v.s); lm.setMatrixAt(j, _m[0]); }); lm.instanceMatrix.needsUpdate = true; N.gl.add(lm); ctx.yLy = lm;
-    ctx.yAbN = ab.length; ctx.yLyN = ly.length;
-    const sc = scaleBar(T, 2, "2 cm", 0.45); if (sc) { sc.position.set(-4.6, -6.6, 1); S.add(sc); }
-    ctx.yA = { rl: new T.Vector3(-3.5, 2.6, 0.2), ist: new T.Vector3(0, -2.55, 0.7), tr: new T.Vector3(2.8, -4.6, -0.3), ab: new T.Vector3(2.9, 1.2, 0.5) };
+    const g = lvl(ctx,G,"thy",.56), gl = new T.Group();
+    g.add(gl);
+    const N = ctx.tN = {gl, pale:lin(T,0xe8afbd), base:lin(T,0xab3846)};
+    const surrounding = {lar:0xbca9aa, tra:0xa9979d, art:0x922437, vein:0x673849, eso:0x85424b};
+    for (const id in surrounding) {
+      ld(ctx,T,"m/nk_"+id+".txt").then(geo => {
+        if (!geo) return;
+        const m = ORG.material({color:lin(T,surrounding[id])},{scale:6,variation:.24,env:.45,clearcoat:.32});
+        g.add(new T.Mesh(geo,m));
+      });
+    }
+    ctx.yA = {rl:new T.Vector3(-2.55,.64,1.2), ist:new T.Vector3(0,-2.87,1.5),
+      tr:new T.Vector3(2.86,-1.7,1.5), ab:new T.Vector3(2.75,1.38,1.5)};
+    organ(ctx,"thy",root => {
+      const me = root.getObjectByName("thyroid"), input = [], output = [];
+      N.m = me.material; N.m.color.copy(N.base);
+      const bed = vascularBed(T,me,gl,0x782533);
+      for (const s of [-1,1]) {
+        bed.branch([[s*1.25,.76],[s*1.24,.42],[s*1.39,.16],[s*1.45,-.24],[s*1.28,-.72],[s*1.39,-1.2]],.045,input);
+        bed.branch([[s*1.39,-1.2],[s*1.58,-1.52],[s*1.46,-1.85],[s*1.33,-2.12],[s*1.55,-2.72,.9],[s*1.9,-3.9,.16]],.052,output);
+        for (let j=0;j<4;j++) {
+          const y = -.25-j*.44;
+          bed.branch([[s*1.38,y],[s*1.24,y-.12],[s*1.06,y-.16],[s*.91,y-.37]],.024);
+          bed.branch([[s*1.38,y],[s*1.5,y-.08],[s*1.63,y-.32],[s*1.76,y-.38]],.022);
+        }
+      }
+      bed.finish();
+      ctx.ysT = hormone(ctx,gl,"tsh",input,32,.145,3);
+      ctx.ysO = hormone(ctx,gl,"t4",output,42,.156,5);
+      ctx.ysO3 = hormone(ctx,gl,"t3",output,10,.14,7);
+      const gp = me.geometry.attributes.position, gn = me.geometry.attributes.normal, R = RNG(51), ab = [], ly = [];
+      for (let tries = 0; tries < 4000 && (ab.length < 28 || ly.length < 44); tries++) { const i = Math.floor(R() * gp.count); if (gn.getZ(i) < 0.15) continue; const p = [gp.getX(i), gp.getY(i), gp.getZ(i)], nn = [gn.getX(i), gn.getY(i), gn.getZ(i)];
+        if (ab.length < 28 && R() < 0.5) ab.push(slot(T, [p[0] + nn[0] * 0.05, p[1] + nn[1] * 0.05, p[2] + nn[2] * 0.05], nn)); else if (ly.length < 44) ly.push(slot(T, [p[0] - nn[0] * 0.02, p[1] - nn[1] * 0.02, p[2] - nn[2] * 0.02], nn)); }
+      ctx.yAb = protInst(ctx, T, gl, ab, COL.ab, 0.3, "m/mol/igg.txt", { seed: 9, sx: 1.2, sy: 0.9, sz: 0.5, em: 0.15 });
+      const lm = new T.InstancedMesh(lumpy(T, 0.12, 0, 0, 0, 11, 1, 1, 1, 0.12, 12), physMat(T, COL.lym, { roughness: 0.5 }, ctx.real), ly.length); lm.frustumCulled = false;
+      ly.forEach((s, j) => { _v.s.setScalar(0.8 + 0.5 * ((j * 37) % 10) / 10); _m[0].compose(s.p, _q[5].identity(), _v.s); lm.setMatrixAt(j, _m[0]); }); lm.instanceMatrix.needsUpdate = true; gl.add(lm); ctx.yLy = lm;
+      ctx.yAbN = ab.length; ctx.yLyN = ly.length;
+      gl.add(root);
+      ctx.effect.gland.add(me.clone());
+    });
   }
-  function updThy(ctx, S, dt, t) {
-    updNeck(ctx.tN, S);
-    const b = clamp(lg3(S.TSH), 0, 4.5), sec = clamp(S.sec4 / 85, 0, 4);
-    runS(ctx.ysT, 12 * b, 0.045 + 0.08 * b, dt, t); runS(ctx.ysO, 14 * sec, 0.06, dt, t); runS(ctx.ysO3, Math.max(sec > 0.05 ? 1 : 0, 14 * sec / 13), 0.06, dt, t);
-    ctx.yAb.count = Math.round(ctx.yAbN * clamp(S.trab / 100, 0, 1)); ctx.yLy.count = Math.round(ctx.yLyN * clamp(S.dest / 100, 0, 1));
-    endP(ctx.yp.tsh); endP(ctx.yp.t4); endP(ctx.yp.t3);
+  function updNeck(N,S) {
+    N.gl.scale.setScalar(Math.cbrt(Math.max(0,S.V)/15));
+    if (N.m) N.m.color.copy(N.base).lerp(N.pale,.8*S.dest/100);
+  }
+  function updThy(ctx,S,dt,t) {
+    updNeck(ctx.tN,S);
+    if (!ctx.ysT) return;
+    const b = lg3(S.TSH), sec = S.sec4/85;
+    flow(ctx.ysT, 8*b, .13+.1*b, dt,t);
+    flow(ctx.ysO, 9*sec, .14+.14*sec, dt,t);
+    flow(ctx.ysO3, Math.ceil(sec), .14+.14*sec, dt,t);
+    ctx.yAb.count = Math.round(ctx.yAbN*S.trab/100);
+    ctx.yLy.count = Math.round(ctx.yLyN*S.dest/100);
+  }
+
+  // Един и същ клетъчен разрез в три мащаба. Нормализирана ос +Z към среза.
+  function buildCells(ctx, T) {
+    const palette = {cyto:0xba8185, nucleus:0x90517d, er:0xaa5162, dots:0xdd8a8f, mito:0xbd4747, golgi:0xa25674};
+    organ(ctx,"cell",root => {
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        o.material.color.copy(lin(T,palette[o.name]));
+        if (o.name === "cyto") o.material.normalScale.setScalar(.26);
+      });
+      const pit = root, tgt = root.clone();
+      pit.scale.set(7,6.5,5.4); pit.position.y=.6;
+      tgt.scale.set(11.4,8.5,6);
+      tgt.getObjectByName("nucleus").position.set(.24,-.12,-.045);
+      ctx.nucM = pit.getObjectByName("nucleus").material;
+      ctx.nucM.emissive.copy(lin(T,COL.t3));
+      ctx.LV.pit.S.add(pit);
+      ctx.LV.tgt.S.add(tgt);
+
+      // Използваме мембраната, ядрото и ретикулума от GLB за всяка
+      // клетка от дъгата. Апикалната повърхност гледа към колоида.
+      const fol = ctx.LV.fol.S;
+      for (const name of ["cyto","nucleus","er","mito"]) {
+        const o = root.getObjectByName(name);
+        const geo = o.geometry.clone(), p = geo.attributes.position;
+        for (let i=0;i<p.count;i++) {
+          const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+          const d = Math.hypot(x,y)/Math.max(.001,Math.pow(x**6+y**6,1/6));
+          p.setXYZ(i,x*d*.77,y*d*.75,z*.95);
+        }
+        geo.computeVertexNormals();
+        const cells = new T.InstancedMesh(geo,o.material,11);
+        for (let i=0;i<11;i++) {
+          const angle = (i-5)*.16, r = RI+.65+.042*Math.sin(i*5);
+          const jitter = .075*Math.sin(3*i);
+          _m[0].makeRotationZ(angle + (i%2 ? Math.PI : 0) + jitter)
+            .scale(_v.s.set(1,1+jitter,1)).setPosition(Math.sin(angle)*r,-Math.cos(angle)*r,.12);
+          cells.setMatrixAt(i,_m[0]);
+        }
+        cells.frustumCulled = false;
+        fol.add(cells);
+      }
+      // Влажен срез на колоида с вълнообразен менискус по епитела.
+      const col = root.getObjectByName("cyto").material.clone();
+      col.color.copy(lin(T,0xd6939d)); col.roughness=.42;
+      const mesh = new T.PlaneGeometry(1,1,80,18), p = mesh.attributes.position;
+      for (let i=0;i<p.count;i++) {
+        const a = p.getX(i)*1.96, r = RI-6*(p.getY(i)+.5);
+        p.setXYZ(i,r*Math.sin(a),-r*Math.cos(a),-.24+.08*Math.sin(22*a+r)+.21*Math.exp(r-RI));
+      }
+      mesh.computeVertexNormals();
+      fol.add(new T.Mesh(mesh,col));
+    });
   }
 
   // =====================================================================================
@@ -516,26 +640,9 @@
   const RI = 8, HC = 1.3, ZW = 0.5;
   const sy = (x, r) => -Math.sqrt(Math.max(0, r * r - x * x));
   function buildFol(ctx, T, G) {
-    const S = lvl(ctx, G, "fol", 0.3), real = ctx.real, Nc = ctx.low ? 560 : 780, back = [], ring = [];
-    for (let i = 0; i < Nc; i++) { const y = 1 - 2 * (i + 0.5) / Nc, r = Math.sqrt(1 - y * y), th = i * 2.39996, d = new T.Vector3(r * Math.cos(th), y, r * Math.sin(th)), z = d.z * (RI + HC / 2); if (z < -0.62) back.push(d);  }
-    for (let i = 0; i < 44; i++) {
-      const a = 2 * Math.PI * i / 44;
-      ring.push(new T.Vector3(Math.sin(a), -Math.cos(a), 0));
-    }
-    const cg = new T.CylinderGeometry(0.82, 0.94, HC, 6, 1); // +y = апикално (към колоида)
-    const mkCells = (arr, mat, ro) => { const m = new T.InstancedMesh(cg, mat, arr.length); arr.forEach((d, j) => { _q[0].setFromUnitVectors(_v[0].set(0, 1, 0), _v[1].copy(d).negate()); _q[1].setFromAxisAngle(_v[0], arr === ring ? 0 : j * 1.3); _q[0].multiply(_q[1]); _v[2].copy(d).multiplyScalar(RI + HC / 2); _v.s.setScalar(1); _m[0].compose(_v[2], _q[0], _v.s); m.setMatrixAt(j, _m[0]); }); m.instanceMatrix.needsUpdate = true; m.renderOrder = ro; m.frustumCulled = false; S.add(m); return m; };
-    mkCells(back, physMat(T, COL.cell, { roughness: 0.6, clearcoat: 0.2 }, real), 0);
-    mkCells(ring, shellMat(T, COL.cell, 0.19, {}, real), 4);
-    const nm = new T.InstancedMesh(new T.SphereGeometry(0.3, 12, 9), physMat(T, COL.nuc, { roughness: 0.5 }, real), ring.length);
-    ring.forEach((d, j) => { _q[0].setFromUnitVectors(_v[0].set(0, 1, 0), d); _v[2].copy(d).multiplyScalar(RI + 0.82); _v[2].z = -0.3; _v.s.set(1, 0.7, 1); _m[0].compose(_v[2], _q[0], _v.s); nm.setMatrixAt(j, _m[0]); }); nm.instanceMatrix.needsUpdate = true; S.add(nm);
-    // колоид: задна полусфера + срез
-    const cmat = physMat(T, 0xc27994, { transparent: true, opacity: 0.76, depthWrite: false, roughness: 0.35, emissive: lin(T, COL.tg), emissiveIntensity: 0.07 }, real);
-    S.add(Object.assign(new T.Mesh(new T.SphereGeometry(RI - 0.03, 48, 32, Math.PI, Math.PI), cmat), { renderOrder: 2 }));
-    S.add(Object.assign(new T.Mesh(new T.CircleGeometry(RI - 0.03, 64), cmat), { renderOrder: 3 }));
+    const S = lvl(ctx, G, "fol", 0.3), real = ctx.real;
     // Капиляр по базалната повърхност, вход вляво и изход вдясно.
     const rc = RI + HC + 0.44, cap = [[[-5.4,-8.2,0],[-2.7,-9.36,0],[0,-rc,0],[2.7,-9.36,0],[5.4,-8.2,0]]];
-    // дъги = големи кръгове през задния полюс: p(b) = rc·(cos b·u + sin b·w), u в равнината на среза, w = −z
-    for (let j = 0; j < 4; j++) { const ph = 0.45 + j * 0.78, ux = Math.cos(ph), uy = Math.sin(ph), pts = []; for (let s = 0; s <= 12; s++) { const b = 0.08 + s / 12 * (Math.PI - 0.16); pts.push([rc * Math.cos(b) * ux, rc * Math.cos(b) * uy, -rc * Math.sin(b)]); } cap.push(pts); }
     S.add(Object.assign(new T.Mesh(merge(T, cap.map(c => tube(T, c, 0.42, 40, 14))), shellMat(T, COL.port, 0.19, {}, real)), { renderOrder: 3 }));
     ctx.fp = { rbc: pool(T, S, molGeo(T, "rbc"), physMat(T, COL.rbc, { roughness: 0.55 }, real), 40, 1),
       tsh: pool(T, S, molGeo(T, "tsh"), pmat(T, COL.tsh, { emissiveIntensity: 0.25 }), 20, 6), na: pool(T, S, new T.SphereGeometry(1, 10, 8), pmat(T, COL.na, { emissiveIntensity: 0.25 }), 50, 6),
@@ -547,11 +654,11 @@
     const RB = RI + HC, xTS = -1.65, xN = -0.65, xP = -0.95, xT = -0.08;
     const LY = [1.34, -8.61, ZW], ya = sy(xP, RI), yb = sy(xN, RB);
     const rec = [bS(xTS, RB), bS(xTS - 0.45, RB), bS(xTS - 0.9, RB)];
-    protInst(ctx, T, S, rec, COL.tsh, 0.32, null, { seed: 4, ro: 5, em: 0.15 });
+    protInst(ctx, T, S, rec, COL.tsh, 0.52, "m/mol/hpaxis_tshr.txt", { seed: 4, ro: 5, em: 0.15 });
     const sites = rec.map(r => ({ p: r.p.clone().addScaledVector(r.n, 0.26), n: r.n }));
     ctx.fAb = protInst(ctx, T, S, sites, COL.ab, 0.42, "m/mol/igg.txt", { seed: 9, ro: 5, em: 0.17 });
-    protInst(ctx, T, S, [bS(xN, RB)], COL.na, 0.38, null, { seed: 6, ro: 5, em: 0.15 });
-    protInst(ctx, T, S, [aS(xP, RI)], COL.iod, 0.38, null, { seed: 7, ro: 5, em: 0.2 });
+    protInst(ctx, T, S, [bS(xN, RB)], COL.na, 0.47, "m/mol/hpaxis_nis.txt", { seed: 6, ro: 5, em: 0.15 });
+    protInst(ctx, T, S, [aS(xP, RI)], COL.iod, 0.58, "m/mol/hpaxis_pen.txt", { seed: 7, ro: 5, em: 0.2 });
     protInst(ctx, T, S, [aS(xT, RI)], COL.tpo, 0.43, null, { seed: 8, ro: 5, em: 0.15 });
     const lys = new T.Mesh(lumpy(T, 0.24, ...LY, 3, 1, 0.9, 1, 0.08, 18),
       physMat(T, COL.lyso, { roughness: 0.45, emissive: lin(T, COL.lyso), emissiveIntensity: 0.15 }, real));
@@ -561,11 +668,11 @@
       const x = xT + (j - 4) * 0.56, y = j === 4 ? -7.56 : sy(x, RI) + 0.72 + R() * 0.75;
       tg.push(slot(T, [x, y, ZW], [R() - 0.5, 1, R() - 0.5]));
     }
-    protInst(ctx, T, S, tg, COL.tg, 0.46, "m/mol/tg_x.txt", { seed: 10, sx: 1.3, sy: 0.8, ro: 5 });
+    protInst(ctx, T, S, tg, COL.tg, 0.69, "m/mol/tg_x.txt", { seed: 10, sx: 1.3, sy: 0.8, ro: 5 });
     ctx.fsT = stream(ctx.fp.tsh, sites.map(r => mkPath(T, [r.p.clone().add(new T.Vector3(-0.68,-0.26,0.1)), r.p])),
       16, { size: 0.145, jit: 0.06, seed: 3 });
-    ctx.fIon = mkPath(T, [[xN-0.28,yb-0.64,0.5],[xN,yb,0.68],[xN-0.06,yb+0.58,0.58],
-      [xP,ya,0.71],[xP+0.18,ya+0.28,0.65],[xT,-7.8,0.7],[xT,-7.54,0.7]], 48);
+    ctx.fIon = mkPath(T, [[xN-0.28,yb-0.64,0.5],[xN,yb,0.86],[xN-0.06,yb+0.58,0.58],
+      [xP,ya,0.89],[xP+0.18,ya+0.28,0.65],[xT,-7.8,0.7],[xT,-7.54,0.7]], 48);
     ctx.fPhase = 0;
     ctx.fsD = stream(ctx.fp.dr, [mkPath(T, [[xT,-7.56,0.65],[0.57,-7.6,0.61],[0.89,-7.94,0.65],LY], 30)],
       9, { size: 0.155, jit: 0.04, seed: 6, fade: 0.22, spin: 0 });
@@ -579,15 +686,15 @@
   function updFol(ctx, S, dt, t) {
     // Визуален темп, не измерен поток. Две Na⁺ следват всеки I⁻ само през NIS.
     const P = ctx.fp, sec = clamp(S.sec4 / 85, 0, 4);
-    const n = Math.ceil(6 * S.iodf), speed = 0.32 * S.G;
+    const n = S.iodf > 0 ? 6 : 0, speed = 0.32 * S.G * S.iodf * Math.min(1, S.V/15);
     ctx.ionsPerSecond = n * speed;
     ctx.fPhase = (ctx.fPhase + dt * speed) % 1;
     for (let j = 0; j < n; j++) {
       const u = (ctx.fPhase + j / n) % 1, v = pathAt(ctx.fIon, u, _v[2]);
       const fade = Math.min(1, 12 * u, 12 * (1 - u));
-      put(P.io, v, 0.069 * fade);
+      put(P.io, v, 0.085 * fade);
       if (u < 0.4) {
-        const size = 0.044 * Math.min(fade, (0.4 - u) * 18);
+        const size = 0.057 * Math.min(fade, (0.4 - u) * 18);
         v.x -= 0.104; put(P.na, v, size); v.x += 0.208; put(P.na, v, size);
       }
     }
@@ -607,68 +714,51 @@
   const memP = (T, a) => slot(T, [AX * Math.cos(a), AY * Math.sin(a), 0.3], [Math.cos(a) / AX, Math.sin(a) / AY, 0]);
   function buildTgt(ctx, T, G) {
     const S = lvl(ctx, G, "tgt", 0.28), real = ctx.real, k = ctx.low ? 0.6 : 1;
-    const cg = new T.SphereGeometry(1, 48, 32, Math.PI, Math.PI); cg.scale(AX, AY, 5.5);
-    S.add(Object.assign(new T.Mesh(cg, shellMat(T, COL.cell, 0.2, {}, real)), { renderOrder: 4 }));
-    const mem = []; for (let s = 0; s <= 40; s++) { const a = 0.12 * Math.PI + s / 40 * 0.76 * Math.PI; mem.push([AX * Math.cos(a), AY * Math.sin(a), 0.3]); }
-    S.add(Object.assign(new T.Mesh(tube(T, mem, 0.22, 80, 8), physMat(T, COL.cell, { roughness: 0.45, transparent: true, opacity: 0.75 }, real)), { renderOrder: 2 }));
-    // ядро: задна половина + срез; ДНК (двойна спирала) с TR–RXR
-    const ng = new T.SphereGeometry(3.3, 36, 24, Math.PI, Math.PI); ng.translate(NC[0], NC[1], NC[2]);
-    S.add(Object.assign(new T.Mesh(ng, shellMat(T, COL.nuc, 0.35, {}, real)), { renderOrder: 3 }));
-    const nd = new T.CircleGeometry(3.3, 48); nd.translate(NC[0], NC[1], NC[2] - 0.02);
-    S.add(Object.assign(new T.Mesh(nd, physMat(T, COL.nuc, { transparent: true, opacity: 0.3, depthWrite: false, roughness: 0.6 }, real)), { renderOrder: 3 }));
-    const hel = ph => { const p = []; for (let s = 0; s <= 60; s++) { const x = -2.6 + s / 60 * 5.2, a = x * 5.7 + ph; p.push([x, NC[1] - 0.35 + 0.28 * Math.cos(a), 0.45 + 0.28 * Math.sin(a)]); } return tube(T, p, 0.06, 120, 6); };
+    const hel = ph => { const p = []; for (let s = 0; s <= 60; s++) { const x = -2.6 + s / 60 * 5.2, a = x * 4.8 + ph; p.push([x, NC[1] - 0.35 + 0.28 * Math.cos(a), 1.86 + 0.28 * Math.sin(a)]); } return tube(T, p, 0.09, 120, 6); };
     S.add(new T.Mesh(merge(T, [hel(0), hel(2.2)]), physMat(T, COL.dna, { roughness: 0.45 }, real)));
-    ctx.trxM = physMat(T, COL.trx, { roughness: 0.45, emissive: lin(T, COL.trx), emissiveIntensity: 0.3 }, real);
-    const TRp = [0.15, NC[1] + 0.25, 0.55]; S.add(new T.Mesh(merge(T, [lumpy(T, 0.42, -0.3, TRp[1], 0.55, 3, 1, 0.9, 0.9, 0.12, 16), lumpy(T, 0.42, 0.5, TRp[1] + 0.05, 0.55, 5, 1, 0.9, 0.9, 0.12, 16)]), ctx.trxM));
-    ctx.trxG = new T.Mesh(new T.SphereGeometry(1.2, 20, 14), glowMat(T, COL.trx, 0.1)); ctx.trxG.position.set(TRp[0], TRp[1], 0.6); ctx.trxG.renderOrder = 6; S.add(ctx.trxG);
+    const TRp = [0.15, NC[1] + 0.25, 2.05];
+    ctx.trxM = protInst(ctx,T,S,[slot(T,TRp,[0,1,0])],COL.trx,2.2,"m/mol/hpaxis_tr.txt").material;
     // ER с дейодиназа
-    const ER = [[-8, 2.6, 0.2], [-5.6, 3.6, 0.3], [-3.6, 3.1, 0.3], [-1.6, 3.7, 0.2], [0.8, 3.3, 0.1]], DI = [[-5.6, 3.6, 0.3], [-1.6, 3.7, 0.2]];
-    S.add(Object.assign(new T.Mesh(tube(T, ER, 0.2, 50, 8), physMat(T, COL.cell, { roughness: 0.5, transparent: true, opacity: 0.8 }, real)), { renderOrder: 1 }));
+    const DI = [[-5.6, 3.6, 0.3], [-1.6, 3.7, 0.2]];
     protInst(ctx, T, S, DI.map(p => slot(T, p, [0, 1, 0])), COL.dio, 0.85, null, { seed: 5, sx: 1, sy: 0.9, sz: 1, em: 0.15 });
     // MCT8 и Na⁺/K⁺-ATP-аза в мембраната
     const mc = MA.map(f => memP(T, f * Math.PI)); protInst(ctx, T, S, mc, COL.mct, 1.0, null, { mem: true, seed: 6, sx: 0.8, sy: 1.1, em: 0.08 });
     const ns = []; for (let s = 0; s < 12; s++) { const f = [0.3, 0.68, 0.36, 0.53, 0.25, 0.74, 0.41, 0.66, 0.2, 0.79, 0.33, 0.71][s]; ns.push(memP(T, f * Math.PI)); }
     ctx.nkM = protInst(ctx, T, S, ns, COL.nka, 1.3, "m/mol/cm_nka_x.txt", { mem: true, seed: 7, dy: -0.25, em: 0.1 }); ctx.nkN = ns.length;
-    // митохондрии (брой ∝ E)
-    const lg = []; for (let s = 0; s <= 12; s++) { const a = s / 12 * Math.PI; lg.push(new T.Vector2(0.48 * Math.sin(a) * (1 + 0.04 * Math.sin(s * 2.1)), -1.1 * Math.cos(a) - (a > 0 && a < Math.PI ? 0 : 0))); }
-    const mg = new T.LatheGeometry(lg, 16); mg.scale(1, 1.4, 1); mg.computeVertexNormals();
-    ctx.mitM = physMat(T, 0x9a4356, { roughness: 0.62, clearcoat: 0.25, emissive: lin(T, COL.mito), emissiveIntensity: 0.04 }, real);
-    ctx.mitM.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOP=position;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb*=0.62+0.38*smoothstep(-0.3,0.7,sin(vOP.y*7.5+vOP.x*2.5));"); };
-    const mi = new T.InstancedMesh(mg, ctx.mitM, 14), R = RNG(71), mp = [];
-    for (let tries = 0; mp.length < 14 && tries < 800; tries++) { const x = (R() * 2 - 1) * 8.4, y = -6.2 + R() * 10, z = -2.6 + R() * 2.4; if ((x * x) / (AX * AX * 0.72) + (y * y) / (AY * AY * 0.7) > 1) continue; if (Math.hypot(x - NC[0], y - NC[1]) < 4.4) continue; if (y > 2 && y < 4.6 && x < 1.5) continue; if (mp.some(p => Math.hypot(p.x - x, p.y - y) < 2.1)) continue; mp.push(new T.Vector3(x, y, z)); }
-    mp.forEach((p, j) => { _v.e.set(R() * 3, R() * 3, R() * 3); _q[0].setFromEuler(_v.e); _v.s.setScalar(0.9 + 0.3 * R()); _m[0].compose(p, _q[0], _v.s); mi.setMatrixAt(j, _m[0]); }); mi.count = mp.length; mi.instanceMatrix.needsUpdate = true; mi.frustumCulled = false; S.add(mi); ctx.miM = mi; ctx.miN = mp.length; ctx.mp0 = mp[0] || new T.Vector3(5, -4, 0);
     // частици: T₄/T₃ отвън → MCT8; T₄ → дейодиназа; T₃ → ядро → TR; иРНК → ER (рибозоми)
     const mA = mc[0].p, mB = mc[1].p;
     ctx.gp = { t4: pool(T, S, molGeo(T, "t4"), pmat(T, COL.t4, { emissiveIntensity: 0.22 }), 30, 5), t3: pool(T, S, molGeo(T, "t3"), pmat(T, COL.t3, { emissiveIntensity: 0.28 }), 40, 5),
       rna: pool(T, S, merge(T, [sph(T, 0.3, -0.5, 0, 0, 6), sph(T, 0.3, -0.17, 0.12, 0, 6), sph(T, 0.3, 0.17, -0.08, 0, 6), sph(T, 0.3, 0.5, 0.1, 0, 6)]), pmat(T, COL.mrna, { emissiveIntensity: 0.25 }), 30, 5) };
-    ctx.gs4 = stream(ctx.gp.t4, [mkPath(T, [[mA.x - 1.5, 11.5, 0.6], [mA.x, mA.y + 1.2, 0.4], [mA.x, mA.y - 1.0, 0.4], DI[1]], 30), mkPath(T, [[mB.x + 0.8, 11.5, 0.6], [mB.x, mB.y + 1.2, 0.4], [mB.x, mB.y - 1.0, 0.4], DI[0]], 30)], Math.round(30 * k), { size: 0.3, jit: 0.12, seed: 3 });
-    ctx.gs3 = stream(ctx.gp.t3, [mkPath(T, [[mA.x + 1, 11.5, 0.6], [mA.x, mA.y + 1.2, 0.4], [mA.x, mA.y - 1.0, 0.5], [0.6, 2.0, 0.6], [TRp[0], TRp[1] + 0.6, 0.7]], 40), mkPath(T, [DI[1], [-0.5, 1.6, 0.6], [TRp[0], TRp[1] + 0.6, 0.7]], 30), mkPath(T, [DI[0], [-3.2, 1.5, 0.6], [-0.6, 0.6, 0.6], [TRp[0], TRp[1] + 0.6, 0.7]], 30)], Math.round(36 * k), { size: 0.3, jit: 0.1, seed: 4 });
-    ctx.gsR = stream(ctx.gp.rna, [mkPath(T, [[0.4, NC[1] + 0.4, 0.6], [0.6, 1.5, 0.6], [1.6, 2.9, 0.5], [0.8, 3.4, 0.4]], 24), mkPath(T, [[-0.3, NC[1] + 0.4, 0.6], [-1.0, 1.6, 0.6], [-3.6, 2.8, 0.5]], 24), mkPath(T, [[0.6, NC[1] + 0.4, 0.6], [2.4, 1.4, 0.6], [5.5, 4.2, 0.5], [6.2, 5.4, 0.5]], 24)], 30, { size: 0.28, jit: 0.08, seed: 5 });
-    const sc = scaleBar(T, 5, "5 µm", 0.7); if (sc) { sc.position.set(-10.5, -8.6, 1); S.add(sc); }
-    ctx.gA = { mct: new T.Vector3(mA.x - 0.4, mA.y + 1.7, 0.5), dio: new T.Vector3(DI[0][0], DI[0][1] - 1.1, 0.5), nr: new T.Vector3(TRp[0], NC[1] - 1.9, 0.8), nka: ns[0].p.clone().add(new T.Vector3(1.4, 0.9, 0)), mit: ctx.mp0.clone() };
+    ctx.gs4 = stream(ctx.gp.t4, [mkPath(T, [[mA.x - 1.5, 11.5, 0.6], [mA.x, mA.y + 1.2, 0.4], [mA.x, mA.y - 1.0, 0.4], DI[1]], 30), mkPath(T, [[mB.x + 0.8, 11.5, 0.6], [mB.x, mB.y + 1.2, 0.4], [mB.x, mB.y - 1.0, 0.4], DI[0]], 30)], Math.round(30 * k), { size: 0.42, jit: 0.12, seed: 3 });
+    ctx.gs3 = stream(ctx.gp.t3, [mkPath(T, [[mA.x + 1, 11.5, 0.6], [mA.x, mA.y + 1.2, 0.4], [mA.x, mA.y - 1.0, 0.5], [0.6, 2.0, 0.6], [TRp[0], TRp[1] + 0.6, 2.38]], 40), mkPath(T, [DI[1], [-0.5, 1.6, 1.6], [TRp[0], TRp[1] + 0.6, 2.38]], 30), mkPath(T, [DI[0], [-3.2, 1.5, 0.6], [-0.6, 0.6, 0.6], [TRp[0], TRp[1] + 0.6, 2.38]], 30)], Math.round(36 * k), { size: 0.44, jit: 0.1, seed: 4 });
+    ctx.gsR = stream(ctx.gp.rna, [mkPath(T, [[0.4, NC[1] + 0.4, 1.96], [0.6, 1.5, 1.6], [1.6, 2.9, 0.5], [0.8, 3.4, 0.4]], 24), mkPath(T, [[-0.3, NC[1] + 0.4, 1.96], [-1.0, 1.6, 0.6], [-3.6, 2.8, 0.5]], 24), mkPath(T, [[0.6, NC[1] + 0.4, 0.6], [2.4, 1.4, 0.6], [5.5, 4.2, 0.5], [6.2, 5.4, 0.5]], 24)], 30, { size: 0.42, jit: 0.08, seed: 5 });
+    const sc = scaleBar(T, 5, "5 µm", 0.7); if (sc) { sc.position.set(-7, -8.6, 1); S.add(sc); }
+    ctx.gA = { mct: new T.Vector3(mA.x - 0.4, mA.y + 1.7, 0.5), dio: new T.Vector3(DI[0][0], DI[0][1] - 1.1, 0.5), nr: new T.Vector3(TRp[0], NC[1] - 1.9, 0.8), nka: ns[0].p.clone().add(new T.Vector3(1.4, 0.9, 0)), mit: new T.Vector3(5.8,-4.9,0) };
   }
   function updTgt(ctx, S, dt, t) {
     const E = clamp(S.E, 0, 5), P = ctx.gp;
-    ctx.trxM.emissiveIntensity = 0.1 + 0.25 * E; ctx.trxG.material.opacity = 0.03 + 0.05 * E * (0.85 + 0.15 * Math.sin(t * 2.4));
-    ctx.mitM.emissiveIntensity = 0.02 + 0.05 * E;
-    ctx.nkM.count = Math.min(ctx.nkN, Math.max(1, Math.round(1 + 3.6 * E))); ctx.miM.count = Math.min(ctx.miN, Math.max(1, Math.round(1 + 5 * E)));
-    runS(ctx.gs4, 10 * clamp(S.fT4 / 16, 0, 4), 0.09, dt, t); runS(ctx.gs3, 9 * clamp(S.fT3 / 5, 0, 4) + 4 * clamp(S.fT4 / 16, 0, 3), 0.09, dt, t); runS(ctx.gsR, 7 * E, 0.08, dt, t);
+    ctx.trxM.emissiveIntensity = 0.04 + 0.2 * E;
+    ctx.nkM.count = Math.min(ctx.nkN, Math.max(0, Math.round(4.6 * E)));
+    runS(ctx.gs4, 10 * clamp(S.fT4 / 16, 0, 4), 0.19, dt, t); runS(ctx.gs3, 9 * clamp(S.fT3 / 5, 0, 4) + 4 * clamp(S.fT4 / 16, 0, 3), 0.19, dt, t); runS(ctx.gsR, 7 * E, 0.18, dt, t);
     for (const key in P) endP(P[key]);
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0, 0, 0, 9.1, 0.06, 1.49], [0, -0.1, 0, 8.1, 0.5, 1.42], [0.2, -1.1, 0, 10.6, 0.35, 1.4], [0, -0.32, 0, 7.9, 0.42, 1.42],
-    [0, -2.5, 0.15, 2.6, 0.04, 1.47], [0, 0.45, 0, 7.8, 0.22, 1.46], [0, 0, 0, 9.1, 0.07, 1.49]];
-  const PH = [1, 0.81, 0.87, 0.86, 1, 1, 1];
+  const FOC = [[0, 0, 0, 9.1, 0.02, 1.54], [0, -0.1, 0, 8.65, 0.67, 1.52], [0.2, -1.1, 0, 9.7, 0.28, 1.42], [0, -0.32, 0, 8.05, 0.17, 1.45],
+    [0, -2.5, 0.15, 2.44, 0.08, 1.42], [0, 0.45, 0, 8.4, 0.22, 1.46], [0, 0, 0, 9.1, 0.07, 1.49]];
+  const PH = [1, .8, .83, .84, .93, 1.04, 1.05];
   const narrow = () => typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches;
 
   // ---------- изграждане ----------
   function build(G, T, ctx, H) {
     H.ctx = ctx; ctx.H = H; ctx.T = T; ctx.dead = false; ctx.real = isReal(); ctx.low = LOW(); ctx.small = narrow(); tmp(T); ctx.LV = {}; ctx.si = -1; ctx.zt = 1; ctx.t = 0;
-    if (ctx.real && typeof MK !== "undefined" && MK.env) { try { G.scene.environment = MK.env(T, G.ren); } catch (e) { /* без среда */ } }
-    G.ren.toneMappingExposure = ctx.real ? 1.0 : 1.1;
-    buildPortal(ctx, T, G); buildPit(ctx, T, G); buildThy(ctx, T, G); buildFol(ctx, T, G); buildTgt(ctx, T, G); buildAxis(ctx, T, G); buildEffect(ctx, T, G);
+    for (const o of G.scene.children.slice()) {
+      if (o.isDirectionalLight) G.scene.remove(o);
+      else if (o.isLight) o.intensity *= .68;
+    }
+    ORG.env(G);
+    G.ren.toneMappingExposure = ctx.real ? .81 : .88;
+    buildPortal(ctx, T, G); buildPit(ctx, T, G); buildThy(ctx, T, G); buildFol(ctx, T, G); buildTgt(ctx, T, G); buildAxis(ctx, T, G); buildEffect(ctx, T, G); buildCells(ctx,T);
     ctx.numbers = {};
     ctx.ug = TT(L("µg/ден", "µg/day"));
     ctx.labP = []; for (let k = 0; k < 6; k++) ctx.labP.push(["", new T.Vector3()]); ctx.labOut = [];
@@ -683,7 +773,7 @@
       const k = fields[i];
       V[k] = isFinite(s[k]) ? +s[k] : N0[k];
     }
-    V.trab = s.p.trab; V.dest = s.p.dest; V.levo = s.p.levo;
+    V.p = s.p; V.t = s.t || 0; V.trab = s.p.trab; V.dest = s.p.dest; V.levo = s.p.levo;
     return V;
   }
   function setLevel(ctx, i) {
@@ -696,11 +786,23 @@
     const portal = ctx.LV.portal.S, axis = lv === "axis";
     if (axis || lv === "portal") {
       (axis ? ctx.LV.axis.S : ctx.LV.portal.g).add(portal);
-      portal.scale.setScalar(axis ? 0.145 : 0.22);
-      portal.position.set(axis ? -2.14 : 0, axis ? 1.08 : 0, 0);
-      if (ctx.portalScale) ctx.portalScale.visible = !axis;
+      portal.scale.setScalar(axis ? (ctx.small ? .178 : .205) : .21);
+      portal.position.set(axis && !ctx.small ? -2.58 : 0, axis && ctx.small ? 2.18 : 0, 0);
     }
-    if (ctx.effect.credit) ctx.effect.credit.style.display = lv === "effect" ? "" : "none";
+    ctx.axis.cv.style.display = axis ? "" : "none";
+    const wrap = ctx.G.cv.parentElement;
+    ORG.credit(wrap,[axis || i===1 ? "hpaxis_pit" : i===3 || i===6 ? "hpaxis_thy" : "hpaxis_cell"]);
+    const credit = wrap.querySelector(".credit3d.org");
+    const place = (el, px) => {
+      el.style.cssText = "top:auto!important;left:6px!important;right:auto!important;bottom:" + px +
+        "px!important;max-width:96%!important;pointer-events:auto!important;font-size:9px!important";
+    };
+    place(credit, i===6 ? 24 : 5);
+    if (ctx.effect.credit) {
+      place(ctx.effect.credit,5);
+      if (isEN() && ctx.effect.credit.firstChild.nodeType === 3) ctx.effect.credit.firstChild.textContent = "3D heart · ";
+      ctx.effect.credit.style.display = i===6 ? "" : "none";
+    }
   }
   // Обновяваме текста само когато се промени последната видима цифра.
   function reading(ctx, key, value, digits, unit, name, low, high) {
@@ -722,6 +824,7 @@
   function label(ctx, txt, grp, local) { if (ctx.nl >= ctx.nmax || !local) return; const L0 = ctx.labP[ctx.nl++]; L0[0] = txt; L0[1].copy(local); grp.localToWorld(L0[1]); ctx.labOut.push(L0); }
   function update(ctx, i, u, dt) {
     if (!ctx.LV) return; const S = readState(ctx), t = (ctx.t += dt);
+    track(ctx, S);
     if (i !== ctx.si) { setLevel(ctx, i); ctx.si = i; }
     const lv = ctx.LV[LVL[i]];
     if (ctx.zt < 1) { ctx.zt = Math.min(1, ctx.zt + dt / 1.25); const e = 1 - Math.pow(1 - ctx.zt, 3), kz = ctx.z0 + (1 - ctx.z0) * e; lv.g.scale.setScalar(lv.base * kz); lv.g.position.copy(ctx.zF).multiplyScalar(1 - kz); }
@@ -738,14 +841,8 @@
     ctx.labOut.length = 0; ctx.nl = 0; ctx.nmax = ctx.small ? 4 : 5; if (ctx.zt < 0.92) return; lv.g.updateMatrixWorld(true);
     const g = lv.S;
     if (i === 0) {
-      const a = ctx.axis, first = ft4(ctx, S), second = ft3(ctx, S);
-      if (a.first !== first || a.second !== second) {
-        a.first = first; a.second = second; a.backText = first + "<br>" + second;
-      }
-      label(ctx, trh(ctx, S), g, a.trhPos);
-      label(ctx, tsh(ctx, S), g, a.tshPos);
-      label(ctx, a.backText, g, a.fbPos);
-      label(ctx, volume(ctx, S), g, a.vPos);
+      label(ctx, trh(ctx,S),ctx.LV.portal.S,ctx.pA.me);
+      label(ctx, TT(LB.pit),ctx.LV.portal.S,ctx.pA.ant);
     } else if (i === 6) {
       const a = ctx.effect;
       label(ctx, reading(ctx, "BMR", S.BMR, 0, "%", TT(LB.bmr)), g, a.heatPos);
@@ -807,6 +904,7 @@
     try {
       const G = ctx.G; if (!G) return; const seen = new Set();
       G.scene.traverse(o => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (seen.has(m)) return; seen.add(m); ["map", "bumpMap", "normalMap", "roughnessMap", "aoMap", "metalnessMap"].forEach(k => { if (m[k] && !seen.has(m[k])) { seen.add(m[k]); m[k].dispose(); } }); m.dispose(); }); });
+      if (ctx.axis) ctx.axis.cv.remove();
       if (G.scene.environment) { G.scene.environment.dispose(); G.scene.environment = null; if (G.ren) G.ren._env = null; }
       if (window.__hpaxisDbg && window.__hpaxisDbg.ctx === ctx) delete window.__hpaxisDbg;
     } catch (e) { /* вече изчистено */ }
