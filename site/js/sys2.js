@@ -429,7 +429,7 @@ const STG_SMC={id:"stgSMC",title:"На клетъчно ниво: от бавн�
 function zFoc(ctx,mk,i,foc,cam){const key=mk+":"+i;if(ctx.camK===key)return;ctx.camK=key;const c=cam||[0,0,0,40,0.25,1.4],f=(foc||[])[i];if(f)ctx.G.flyTo(f[0],f[1],0,f[2]*1.15,c[4]+f[0]*0.012,f[3]!=null?f[3]:c[5]);else ctx.G.flyTo(...c)}
 function zCellStg(o){const mOf=ctx=>o.mechs.find(x=>x.key===(ctx.st.mech||o.mechs[0].key));const c={id:o.id,title:o.title,intro:o.intro,h:500,dur:6,cam:{r:40,th:0.25,phi:1.4,target:[0,0,0],min:8,max:90},legend:o.legend,stages:o.mechs[0].stages,
   build(G,T,ctx){ctx.S={};o.mechs.forEach(m=>{const C=ctx.S[m.key]={};ZK.build(G,T,C,m.spec);if(m.init)m.init(G,T,C)});ctx.vm.style.display="";ctx.mech=null},
-  update(ctx,i,u,dt,t){const m=mOf(ctx);if(ctx.mech!==m.key){ctx.mech=m.key;for(const k in ctx.S)ctx.S[k].g.visible=k===m.key}zFoc(ctx,m.key,i,m.foc,m.cam);const C=ctx.S[m.key];ZK.begin(C);const vm=m.upd(C,i,u,t,(a,b)=>zsg(u,a,b),(k,p,n,ph,j)=>ZK.run(C,k,p,n,ph,j));ctx.vm.innerHTML=vm!=null?vm:(m.vm||[])[i]||"";ZK.end(C)},
+  update(ctx,i,u,dt,t){const m=mOf(ctx);if(ctx.mech!==m.key){ctx.mech=m.key;for(const k in ctx.S)ctx.S[k].g.visible=k===m.key}zFoc(ctx,m.key,i,m.foc,m.cam);const C=ctx.S[m.key];ZK.begin(C);const vm=m.upd(C,i,u,t,(a,b)=>zsg(u,a,b),(k,p,n,ph,j)=>ZK.run(C,k,p,n,ph,j));{const h=vm!=null?vm:(m.vm||[])[i]||"";ctx.vm.innerHTML=h;ctx.vm.style.display=h?"":"none"}ZK.end(C)},
   labels(ctx,i){const T=ctx.T,V=(x,y,z=3)=>new T.Vector3(x,y,z);const m=mOf(ctx);return m.lab(i,V).concat((ctx.S[m.key]||{}).tags||[])},stats(ctx,i){return (mOf(ctx).stats||[])[i]||[]}};
   if(o.mechs.length>1)c.mechs=o.mechs.map(m=>({key:m.key,label:m.label,center:m.center,stages:m.stages}));return c}
 const Z_NAVL={stgArc:"Рефлексни дъги (3D)",stgRef:"Вретено и задържащ синапс",stgAnsP:"Пътища на двата дяла (3D)",stgAns:"Клетъчно ниво",stgIM:"Йонотропни и метаботропни рецептори",stgFib:"Скорост на нервните влакна",stgMyo:"Йонни канали по фази",stgGF:"Гломерулен филтър",stgGC:"Клетъчно ниво",stgSMC:"Клетъчно ниво"};
@@ -1307,8 +1307,8 @@ const STG_MYOCH=zCellStg({id:"stgMyo",title:"Основните йонни ка�
    /* на всеки етап — само надписите на структурите, за които говори текстът (≤ 6) */
    lab:(i,V)=>{const o="извън клетката",c="цитоплазма",sr="саркоплазмен ретикулум",mf="миофиламенти",nav="Na⁺ канал (Nav1.5)",ito="I<sub>to</sub> (Kv4)",cal="Ca²⁺ канал L (Cav1.2)",kr="I<sub>Kr</sub> (hERG)",ks="I<sub>Ks</sub> (KCNQ1)",k1="I<sub>K1</sub> (Kir2)",ncx="Na⁺/Ca²⁺ обменник",nka="Na⁺/K⁺-помпа",ryr="рианодинов рецептор (RyR2)";
     return [[[o,V(5,11.5)],[c,V(5,0.5)],[k1,V(11,14)],[nka,V(21.5,13)]],
-     [[o,V(-33,11.5)],[c,V(-33,0.5)],[nav,V(-27,14.3)]],
-     [[o,V(-23.3,11.5)],[c,V(-23.3,0.5)],[ito,V(-19.5,14.3)]],
+     [[o,V(-33,11.5)],[c,V(-33,0.5)],[nav,V(-27,13)]],
+     [[o,V(-23.3,11.5)],[c,V(-23.3,0.5)],[ito,V(-19.5,13)]],
      [[cal,V(-12,13)],[kr,V(-3.5,13)],[ks,V(4.5,13)],[ryr,V(-21,-6)],[sr,V(-1,-14)],[mf,V(18,-12.5)]],
      [[c,V(0.5,-1.5)],[kr,V(-4,13)],[ks,V(4,13)],[k1,V(11.5,13)]],
      [[c,V(1.5,1)],["SERCA",V(6,-3.4)],[ncx,V(18.5,0.6)],[nka,V(27,-2.8)],[sr,V(2,-14.5)],[mf,V(19,-12.5)]],
