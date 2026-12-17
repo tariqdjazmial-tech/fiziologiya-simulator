@@ -24,6 +24,7 @@
     const wrap = typeof sel === "string" ? document.querySelector(sel) : sel;
     if (!wrap) return () => {};
     const lowgpu = !!window.LOWGPU;
+    let CTX = null; const KEEP = new Set(wrap.children);
     const ctrl = window.mk3DView(sel, () => {
       const G = window.make3D(wrap, { r: 29, th: 0.62, phi: 0.82, target: [0.9, -0.6, 1.9], fov: 33, hq: true });
       const T = G.T, S = G.scene;
@@ -114,6 +115,7 @@
         if (real && ORG.credit) ORG.credit(wrap, ["spinalfrog"]);
       }).catch(e => { console.warn("spinalfrog-3d", e && e.message); });
       window.__sfctx = ctx;
+      CTX = ctx;
       return ctx;
     }, (ctx, dt) => {
       const { G, T } = ctx; if (!ctx.ready) { G.render([]); return; }
@@ -186,7 +188,14 @@
       if (E > 0.3) L.push([EN("екстензорен гърч"), W(new T.Vector3(-4.6, -7.6, 0.6))]);
       G.render(L);
     }, { lowhq: true });
-    return ctrl && ctrl.stop ? () => ctrl.stop() : () => {};
+    /* 12.2026: mk3DView връща самата функция за спиране (не обект със .stop), а make3D-обектът тук е ctx.G (не ctx.g) —
+       затова досега сцената не се спираше и WebGL контекстът не се освобождаваше при излизане от темата. */
+    return () => {
+      try { if (typeof ctrl === "function") ctrl(); else if (ctrl && ctrl.stop) ctrl.stop(); } catch (e) { }
+      const G = CTX && CTX.G; CTX = null;
+      if (G && G.dispose) { try { G.dispose(); } catch (e) { } }
+      try { [...wrap.children].forEach(n => { if (!KEEP.has(n)) n.remove(); }); } catch (e) { }
+    };
   }
 
   window.SFROG3D = { mount, HEX };

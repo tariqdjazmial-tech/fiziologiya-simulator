@@ -1,9 +1,9 @@
 /* ===== frogprep-ui: картата „Опит с жабешки препарат“ =====
-   Добавя макро-опита към всяка тема от раздел I (ghk, ap, neuron3d, channels, transport, nka,
-   synapse, elecsyn; chemsyn има гръбначната жаба от spinalfrog-ui) и към skeletal,
-   без да пипа старите изгледи. Най-горе в симулацията стои превключвателят
-   „Макро · жаба / Микро · …“ (window.S1VIEW): показва или препарата, или молекулния изглед. Моделът е в frogprep.js, 3D-то — в frogprep-3d.js.
-   Опитът е класическият практикум: препарат от Rana, стимулатор, кимограф. */
+   12.2026: опитът е ОТДЕЛНА тема (frog.js вика window.FROGCARD.build(body)): един препарат, всички 16 разтвора
+   в падащо меню, готови опити, втори препарат (Матеучи) по избор. Преди картата се повтаряше като изглед „Макро · жаба“
+   във всяка тема от раздел I и в skeletal; това вече е изключено. Връща се с window.FROG_IN_TOPICS=1 преди този файл
+   (тогава важат настройките по теми в TOPIC). Превключвателят „Макро / Микро“ (window.S1VIEW) остава за chemsyn (spinalfrog-ui).
+   Моделът е в frogprep.js, 3D-то — в frogprep-3d.js. Опитът е класическият практикум: препарат от Rana, стимулатор, кимограф. */
 (function () {
   "use strict";
   if (typeof VIEWS === "undefined") return;
@@ -70,6 +70,25 @@
       lead: EN("Гледай честотата: под 10 Hz мускулът се отпуска напълно между стимулите, над 15 Hz съкращенията се сумират в назъбен тетанус, а над 50 Hz кривата се изглажда. Силата расте, защото Ca²⁺ не успява да се върне в ретикулума.",
         "Watch the frequency: below 10 Hz the muscle relaxes fully between stimuli, above 15 Hz the twitches summate into incomplete tetanus, and above 50 Hz the trace becomes smooth. Force rises because Ca²⁺ cannot return to the reticulum in time.") }
   };
+  /* самостоятелната тема: всички разтвори, ≤5 видими плъзгача, останалите са под „Още настройки“ */
+  TOPIC.frog = { solo: 1, sl: ["V", "f", "T", "Ko", "osm"], more: ["Na", "tl", "spd"],
+    lead: EN("Дразни нерва или мускула, сменяй разтвора и гледай къде по веригата спира сигналът. Червената крива е силата на мускула, оранжевите чертички са стимулите.",
+      "Stimulate the nerve or the muscle, change the solution and see where along the chain the signal stops. The red trace is muscle force; the orange ticks are the stimuli.") };
+  const GROUPS = [
+    [EN("Контрола", "Control"), ["ringer"]],
+    [EN("Нерв и синапс", "Nerve and synapse"), ["lido", "ttx", "curare", "curneo", "neo", "lowca"]],
+    [EN("Мускул", "Muscle"), ["dant"]],
+    [EN("Йони и тоничност", "Ions and tonicity"), ["hik8", "hik15", "hik40", "lona", "hypo", "hyper"]],
+    [EN("Na⁺/K⁺-помпа", "Na⁺/K⁺ pump"), ["ouab", "k0"]]
+  ];
+  const BASE = { V: 1.2, f: 1, T: 20, site: 0, two: 0, tl: 0 };
+  const PRESETS = [
+    [EN("Контрола", "Control"), { sol: "ringer" }],
+    [EN("Гладък тетанус", "Smooth tetanus"), { sol: "ringer", f: 60 }],
+    [EN("Блок с кураре", "Curare block"), { sol: "curare" }],
+    [EN("Калиева контрактура", "Potassium contracture"), { sol: "hik40" }],
+    [EN("Вторично съкращение", "Secondary contraction"), { sol: "ringer", two: 1 }]
+  ];
   const BLOCK = {
     1: [EN("Стимулът е подпрагов", "The stimulus is subthreshold"), EN("Нервът не се възбужда: нито едно влакно не достига прага.", "The nerve is not excited: no fibre reaches threshold.")],
     2: [EN("Проводимостта е спряна", "Conduction is stopped"), EN("Лидокаинът блокира Na⁺ каналите в участъка под електрода — импулсът тръгва, но не стига до мускула. Директното дразнене на мускула още дава съкращение.", "Lidocaine blocks the Na⁺ channels under the electrode — the impulse starts but never reaches the muscle. Direct muscle stimulation still contracts.")],
@@ -87,9 +106,11 @@
 
   function card(body, id) {
     const M = window.__M && window.__M.frogprep; if (!M) return;
-    const cfg = TOPIC[id] || TOPIC.ap, list = DRUGS.filter(x => cfg.drugs.indexOf(x[0]) >= 0).sort((a, b) => cfg.drugs.indexOf(a[0]) - cfg.drugs.indexOf(b[0]));
-    const c = el("div", "card"); c.style.marginTop = "14px"; body.appendChild(c);
-    c.appendChild(el("h3", null, EN("Опит с жабешки препарат", "Frog nerve–muscle preparation")));
+    const cfg = TOPIC[id] || TOPIC.ap, solo = !!cfg.solo;
+    const list = solo ? DRUGS.slice() : DRUGS.filter(x => cfg.drugs.indexOf(x[0]) >= 0).sort((a, b) => cfg.drugs.indexOf(a[0]) - cfg.drugs.indexOf(b[0]));
+    const c = el("div", "card"); if (!solo) c.style.marginTop = "14px"; body.appendChild(c);
+    if (!solo) c.appendChild(el("h3", null, EN("Опит с жабешки препарат", "Frog nerve–muscle preparation")));
+    let stop3d = null, gone = false, preClr = () => { }, setTwo = () => { }, applySet = () => { };
     const p = el("p", "small", EN(
       "Класическият препарат: бедрената кост е захваната в щипка, освободеният <i>n. ischiadicus</i> лежи върху два платинени електрода, а ахилесовото сухожилие е вързано с конец за записващ лост над кимографа. Дразниш нерва и проследяваш цялата верига — стимул → нервен импулс → синапс → мускулен потенциал на действие → Ca²⁺ → съкращение. Всяко вещество прекъсва веригата на различно място.",
       "The classic preparation: the femur is held in a clamp, the dissected <i>sciatic nerve</i> rests on two platinum electrodes, and the Achilles tendon is tied by a thread to a writing lever over the kymograph. Stimulate the nerve and follow the whole chain — stimulus → nerve impulse → synapse → muscle action potential → Ca²⁺ → contraction. Each substance interrupts the chain at a different point."));
@@ -109,49 +130,81 @@
     /* нов бърз опит със същия препарат: бавните променливи (Na⁺ в клетката, минути) се пазят */
     const refresh = () => { const k = { Nai: S.Nai, tMin: S.tMin }; S = M.init(P); S.Nai = k.Nai; S.tMin = k.tMin; upd(); };
     const fresh = () => { S = M.init(P); HIST.length = 0; upd(); };
+    if (solo) {
+      const sP = row(EN("Готови опити", "Ready-made experiments")); const tgP = el("div", "toggle"); sP.appendChild(tgP);
+      PRESETS.forEach(([lab, o], i) => { const b = el("button", "b" + (i ? "" : " primary"), lab); b.style.minHeight = "44px";
+        b.onclick = () => { applySet(Object.assign({}, BASE, o)); tgP.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === i)); }; tgP.appendChild(b); });
+      preClr = () => tgP.querySelectorAll("button.primary").forEach(x => x.classList.remove("primary"));
+    }
     const sSite = row(EN("Къде дразним", "Where we stimulate")); const tgS = el("div", "toggle"); sSite.appendChild(tgS);
     SITES.forEach(([k, lab, hint], i) => { const b = el("button", "b" + (i ? "" : " primary"), lab); b.title = hint;
-      b.onclick = () => { P.site = i; refresh(); tgS.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === i)); }; tgS.appendChild(b); });
-    const sDrug = row(EN("Разтвор или вещество", "Solution or drug")); const tgD = el("div", "toggle"); sDrug.appendChild(tgD);
+      b.onclick = () => { preClr(); P.site = i; refresh(); tgS.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === i)); }; tgS.appendChild(b); });
+    const sDrug = row(EN("Разтвор или вещество", "Solution or drug")); let tgD = null, selD = null, hintD = null, chk2 = null;
     const setSol = k => {
       const i = list.findIndex(x => x[0] === k); if (i < 0) return;
       solKey = k; const o = Object.assign({ Ko: p0.Ko, Na: p0.Na, osm: p0.osm }, SET[k] || {});
       P.drug = M.DRUG[k] != null ? M.DRUG[k] : 0; P.Ko = o.Ko; P.Na = o.Na; P.osm = o.osm;
       ["Ko", "Na", "osm"].forEach(n => { if (SL[n]) SL[n].set(P[n]); });
-      tgD.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === i)); refresh();
+      if (tgD) tgD.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === i));
+      if (selD) { selD.value = k; hintD.textContent = list[i][2]; }
+      refresh();
     };
-    list.forEach(([k, lab, hint], i) => { const b = el("button", "b" + (i ? "" : " primary"), lab); b.title = hint; b.onclick = () => setSol(k); tgD.appendChild(b); });
+    if (solo) {
+      /* 16 разтвора са много за бутони: падащо меню по групи, под него — какво прави избраният разтвор */
+      selD = document.createElement("select"); selD.setAttribute("aria-label", EN("Разтвор или вещество", "Solution or drug")); selD.style.maxWidth = "100%";
+      GROUPS.forEach(([g, keys]) => { const og = document.createElement("optgroup"); og.label = g;
+        keys.forEach(k => { const d = DRUGS.find(x => x[0] === k), o = document.createElement("option"); o.value = k; o.textContent = d[1]; og.appendChild(o); }); selD.appendChild(og); });
+      selD.onchange = () => { preClr(); setSol(selD.value); };
+      sDrug.appendChild(selD);
+      hintD = el("div", null, list[0][2]); hintD.style.cssText = "color:var(--muted);font-size:14px;margin-top:6px"; sDrug.appendChild(hintD);
+      const r2 = row(), lb = el("label", null, `<input type="checkbox"> <span>${EN("Втори препарат върху първия мускул (опит на Матеучи)", "Second preparation on the first muscle (Matteucci's experiment)")}</span>`);
+      lb.style.fontSize = "15px"; r2.appendChild(lb); chk2 = lb.querySelector("input"); chk2.onchange = () => { preClr(); setTwo(chk2.checked); };
+    } else {
+      tgD = el("div", "toggle"); sDrug.appendChild(tgD);
+      list.forEach(([k, lab, hint], i) => { const b = el("button", "b" + (i ? "" : " primary"), lab); b.title = hint; b.onclick = () => setSol(k); tgD.appendChild(b); });
+    }
 
-    const ctr = row();
+    let ctr = row();
     const mk = {
       V: () => window.slider(ctr, { label: EN("Сила на стимула", "Stimulus strength"), min: 0, max: 4, step: 0.05, value: P.V, d: 2, unit: "V",
-        hint: EN("Праг ≈ 0,25 V · максимален ≈ 1,0 V · мускулът сам — над 1,5 V", "Threshold ≈ 0.25 V · maximal ≈ 1.0 V · the muscle itself — above 1.5 V") }, () => { P.V = SL.V.get(); upd(); }),
+        hint: EN("Праг ≈ 0,25 V · максимален ≈ 1,0 V · мускулът сам — над 1,5 V", "Threshold ≈ 0.25 V · maximal ≈ 1.0 V · the muscle itself — above 1.5 V") }, () => { preClr(); P.V = SL.V.get(); upd(); }),
       f: () => window.slider(ctr, { label: EN("Честота на дразнене", "Stimulation frequency"), min: 0.5, max: 80, step: 0.5, value: P.f, d: 1, unit: "Hz",
-        hint: EN("Единични до 10 Hz · назъбен тетанус 15–40 Hz · гладък над 50 Hz", "Single twitches up to 10 Hz · incomplete tetanus 15–40 Hz · smooth above 50 Hz") }, () => { P.f = SL.f.get(); upd(); }),
+        hint: EN("Единични до 10 Hz · назъбен тетанус 12–55 Hz · гладък от 60 Hz", "Single twitches up to 10 Hz · incomplete tetanus 12–55 Hz · smooth from 60 Hz") }, () => { preClr(); P.f = SL.f.get(); upd(); }),
       T: () => window.slider(ctr, { label: EN("Температура на разтвора", "Bath temperature"), min: 2, max: 32, step: 1, value: P.T, d: 0, unit: "°C",
-        hint: EN("Жабата е студенокръвна: 20 °C е нормата за препарата", "The frog is cold-blooded: 20 °C is the standard for the preparation") }, () => { P.T = SL.T.get(); upd(); }),
+        hint: EN("Жабата е студенокръвна: 20 °C е нормата за препарата", "The frog is cold-blooded: 20 °C is the standard for the preparation") }, () => { preClr(); P.T = SL.T.get(); upd(); }),
       Ko: () => window.slider(ctr, { label: EN("K⁺ в разтвора", "K⁺ in the bath"), min: 0, max: 40, step: 0.5, value: P.Ko, d: 1, unit: "mmol/L",
-        hint: EN("Рингер за жаба: 2,5 mmol/L · блок над ≈14 · контрактура над ≈25", "Frog Ringer: 2.5 mmol/L · block above ≈14 · contracture above ≈25") }, () => { P.Ko = SL.Ko.get(); upd(); }),
+        hint: EN("Рингер за жаба: 2,5 mmol/L · блок над ≈14 · контрактура над ≈25", "Frog Ringer: 2.5 mmol/L · block above ≈14 · contracture above ≈25") }, () => { preClr(); P.Ko = SL.Ko.get(); upd(); }),
       Na: () => window.slider(ctr, { label: EN("Na⁺ в разтвора", "Na⁺ in the bath"), min: 0, max: 120, step: 5, value: P.Na, d: 0, unit: "%",
-        hint: EN("100 % = 115 mmol/L · останалото се заменя със захароза", "100 % = 115 mmol/L · the rest is replaced by sucrose") }, () => { P.Na = SL.Na.get(); upd(); }),
+        hint: EN("100 % = 115 mmol/L · останалото се заменя със захароза", "100 % = 115 mmol/L · the rest is replaced by sucrose") }, () => { preClr(); P.Na = SL.Na.get(); upd(); }),
       osm: () => window.slider(ctr, { label: EN("Тоничност на разтвора", "Bath tonicity"), min: 50, max: 300, step: 5, value: P.osm, d: 0, unit: "%",
-        hint: EN("100 % = Рингер за жаба (≈230 mOsm/L) · над ≈220 % — потенциал без съкращение", "100 % = frog Ringer (≈230 mOsm/L) · above ≈220 % — action potential without contraction") }, () => { P.osm = SL.osm.get(); upd(); }),
+        hint: EN("100 % = Рингер за жаба (≈230 mOsm/L) · над ≈220 % — потенциал без съкращение", "100 % = frog Ringer (≈230 mOsm/L) · above ≈220 % — action potential without contraction") }, () => { preClr(); P.osm = SL.osm.get(); upd(); }),
       tl: () => window.slider(ctr, { label: EN("Ускорение на опита", "Experiment speed-up"), min: 0, max: 10, step: 0.5, value: tl, d: 1, unit: "min/s",
         hint: EN("Минути от опита за една секунда на екрана · 0 = без ускорение", "Minutes of the experiment per second on screen · 0 = no speed-up") }, () => { tl = SL.tl.get(); }),
       spd: () => window.slider(ctr, { label: EN("Ход на времето", "Time scale"), min: 0.02, max: 1, step: 0.01, value: speed, d: 2, unit: "×",
         hint: EN("Истинското съкращение трае 0,1 s · при 0,02× виждаш и пътя на импулса по нерва", "A real twitch lasts 0.1 s · at 0.02× you also see the impulse travel along the nerve") }, () => { speed = SL.spd.get(); })
     };
     SLK.forEach(k => { if (mk[k]) SL[k] = mk[k](); });
+    const MORE = cfg.more || [];
+    if (MORE.length) {
+      /* рядко нужните плъзгачи са сгънати, за да останат ≤5 видими */
+      const dt = el("details", "adv"); dt.style.marginTop = "12px";
+      const sm = el("summary", null, EN("Още настройки", "More settings")); sm.style.cssText = "padding:11px 0;font-weight:600;cursor:pointer"; dt.appendChild(sm);
+      const keep = ctr; ctr = el("div"); dt.appendChild(ctr); c.appendChild(dt);
+      MORE.forEach(k => { if (mk[k]) SL[k] = mk[k](); });
+      if (MORE.indexOf("tl") >= 0) { const rb = el("div"); rb.style.marginTop = "10px"; const b = el("button", "b", EN("Нов препарат", "Fresh preparation")); b.style.minHeight = "44px";
+        b.title = EN("Връща градиентите и часовника в начално положение", "Restores the gradients and resets the clock"); b.onclick = fresh; rb.appendChild(b); dt.appendChild(rb); }
+      ctr = keep;
+    }
     window.__frogSpeed = () => speed;
-    const slow = SLK.indexOf("tl") >= 0;
-    if (slow) { const rb = row(); const b = el("button", "b", EN("Нов препарат", "Fresh preparation")); b.style.minHeight = "44px";
+    const slow = SLK.indexOf("tl") >= 0 || MORE.indexOf("tl") >= 0;
+    if (slow && !MORE.length) { const rb = row(); const b = el("button", "b", EN("Нов препарат", "Fresh preparation")); b.style.minHeight = "44px";
       b.title = EN("Връща градиентите и часовника в начално положение", "Restores the gradients and resets the clock"); b.onclick = fresh; rb.appendChild(b); }
 
     const stats = el("div", "stats"); stats.style.marginTop = "10px"; c.appendChild(stats);
     const cvT = el("canvas"); cvT.style.cssText = "width:100%;height:150px;margin-top:10px;border-radius:10px;display:block;background:#1a1c21";
     c.appendChild(cvT);
     let cvH = null;
-    if (slow) { cvH = el("canvas"); cvH.style.cssText = "width:100%;height:150px;margin-top:8px;border-radius:10px;display:block;background:#1a1c21"; c.appendChild(cvH); }
+    if (slow) { cvH = el("canvas"); cvH.style.cssText = "width:100%;height:150px;margin-top:8px;border-radius:10px;display:block;background:#1a1c21"; if (solo) cvH.style.display = "none"; c.appendChild(cvH); }
     const note = el("div", "note"); note.style.marginTop = "10px"; c.appendChild(note);
 
     /* --- запис за 2D кривата (моделно време) и за бавната крива (минути) --- */
@@ -180,10 +233,20 @@
       F2: d => [EN("Втори мускул", "Second muscle"), fx(d.pk2_pct, 0) + " % P₀", d.pk2_pct < 1 ? red : null]
     };
 
+    /* самостоятелната тема: шест основни показателя, а останалите се появяват, когато опитът ги засяга */
+    const keys = d => {
+      if (!solo) return STK;
+      const k = ["lat", "cv", "epp", "Vm", "pk", "mode"];
+      if (P.two) k.splice(1, 1, "lat2"), k.splice(5, 0, "F2");
+      if (Math.abs(P.osm - p0.osm) > 0.5) k.splice(3, 0, "vol");
+      if (S.tMin >= 1 || tl > 0 || P.drug === M.DRUG.ouab || P.Ko < 0.5) k.push("tmin", "Nai", "pump");
+      return k;
+    };
     function upd() {
       const d = M.derived(S, P);
       const b = S.block | 0, info = BLOCK[b];
-      stats.innerHTML = STK.map(k => STAT[k](d))
+      if (solo && cvH) { const on = S.tMin >= 1 || tl > 0 || P.drug === M.DRUG.ouab || P.Ko < 0.5; const dsp = on ? "block" : "none"; if (cvH.style.display !== dsp) cvH.style.display = dsp; }
+      stats.innerHTML = keys(d).map(k => STAT[k](d))
         .map(x => `<div class="stat"><div class="k">${x[0]}</div><div class="v" style="font-size:16px">${x[2] ? `<span style="color:${x[2]}">${x[1]}</span>` : x[1]}</div></div>`).join("");
       let n;
       if (d.mode === 4) n = EN(
@@ -195,16 +258,17 @@
         `A <b>${fx(P.V, 2)} V</b> stimulus at <b>${fx(P.f, 1)} Hz</b> and <b>${fx(P.T, 0)} °C</b>: the impulse reaches the muscle in <b>${fx(d.lat_ms, 1)} ms</b> and gives <b>${MODE[d.mode]}</b> peaking at <b>${fx(d.pk_pct, 0)} %</b> of maximal tetanic force.`);
       if (P.drug === 2 && P.site === 2 && !P.two) n += " " + EN("Това е опитът на Клод Бернар: курарето спира предаването в синапса, но самият мускул остава възбудим.", "This is Claude Bernard's experiment: curare stops transmission at the synapse, but the muscle itself stays excitable.");
       /* допълнение според темата */
-      if (id === "ghk" && d.mode !== 4) n += " " + EN(
+      const slowOn = S.tMin >= 1 || P.drug === M.DRUG.ouab || P.Ko < 0.5;
+      if ((id === "ghk" || (solo && Math.abs(P.Ko - p0.Ko) > 0.01 && !slowOn)) && d.mode !== 4) n += " " + EN(
         `K⁺ в разтвора <b>${fx(P.Ko, 1)} mmol/L</b> → равновесен потенциал за K⁺ <b>${fx(d.EK, 0)} mV</b>, потенциал на покой <b>${fx(d.Vm, 0)} mV</b>, прагът е <b>${fx(d.thrF * 100, 0)} %</b> от нормалния.`,
         `Bath K⁺ <b>${fx(P.Ko, 1)} mmol/L</b> → K⁺ equilibrium potential <b>${fx(d.EK, 0)} mV</b>, resting potential <b>${fx(d.Vm, 0)} mV</b>, threshold is <b>${fx(d.thrF * 100, 0)} %</b> of normal.`);
-      if (id === "neuron3d" && !info) n += " " + EN(
+      if ((id === "neuron3d" || (solo && P.site < 2 && !P.two && solKey === "ringer" && d.mode === 1 && Math.abs(P.Ko - p0.Ko) < 0.01 && Math.abs(P.osm - p0.osm) < 0.5 && !slowOn)) && !info) n += " " + EN(
         `От далечния електрод съкращението закъснява с <b>${fx(d.dLat_ms, 2)} ms</b> спрямо близкия: 30 mm / ${fx(d.dLat_ms, 2)} ms = <b>${fx(30 / d.dLat_ms, 1)} m/s</b>.`,
         `From the far electrode the twitch starts <b>${fx(d.dLat_ms, 2)} ms</b> later than from the near one: 30 mm / ${fx(d.dLat_ms, 2)} ms = <b>${fx(30 / d.dLat_ms, 1)} m/s</b>.`);
-      if (id === "transport") n += " " + EN(
+      if (id === "transport" || (solo && Math.abs(P.osm - p0.osm) > 0.5)) n += " " + EN(
         `Тоничност <b>${fx(P.osm, 0)} %</b> → обемът на влакната е <b>${fx(d.vol_pct, 0)} %</b> от нормалния. Na⁺ в клетката: <b>${fx(d.Nai_c, 0)} mmol/L</b> след <b>${fx(S.tMin, 0)} min</b>.`,
         `Tonicity <b>${fx(P.osm, 0)} %</b> → fibre volume is <b>${fx(d.vol_pct, 0)} %</b> of normal. Intracellular Na⁺: <b>${fx(d.Nai_c, 0)} mmol/L</b> after <b>${fx(S.tMin, 0)} min</b>.`);
-      if (id === "nka") n += " " + EN(
+      if (id === "nka" || (solo && slowOn)) n += " " + EN(
         `След <b>${fx(S.tMin, 0)} min</b>: Na⁺ в клетката <b>${fx(d.Nai_c, 0)} mmol/L</b>, K⁺ <b>${fx(d.Ki_c, 0)} mmol/L</b>, помпата работи с <b>${fx(d.pump_pct, 0)} %</b> от скоростта си в покой.`,
         `After <b>${fx(S.tMin, 0)} min</b>: intracellular Na⁺ <b>${fx(d.Nai_c, 0)} mmol/L</b>, K⁺ <b>${fx(d.Ki_c, 0)} mmol/L</b>, the pump runs at <b>${fx(d.pump_pct, 0)} %</b> of its resting rate.`);
       if (P.two) {
@@ -245,7 +309,7 @@
     }
     /* --- бавна крива: връх на съкращението и Na⁺ в клетката по минути --- */
     function hist() {
-      if (!cvH) return;
+      if (!cvH || cvH.style.display === "none") return;
       const dpr = Math.min(2, window.devicePixelRatio || 1), W = cvH.clientWidth || 600, H = 150;
       if (cvH.width !== W * dpr) { cvH.width = W * dpr; cvH.height = H * dpr; }
       const x = cvH.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -286,15 +350,22 @@
     (window.__cleanups = window.__cleanups || []).push(() => cancelAnimationFrame(raf));
 
     window.__frogState = D;   // за проверка от браузърните тестове
-    window.__frogSet = o => { if (o.sol) setSol(o.sol); Object.keys(o).forEach(k => { if (k === "sol") return; if (k === "tl") tl = o[k]; else if (k === "speed") speed = o[k]; else P[k] = o[k];
+    const mount3d = () => { if (stop3d || gone || !window.FROG3D) return; stop3d = window.FROG3D.mount("#" + w3.id, D); };
+    /* вторият препарат е друга сцена (FROG3D чете p.two при строежа), затова 3D-то се строи наново */
+    setTwo = v => { v = v ? 1 : 0; if (chk2) chk2.checked = !!v; if ((P.two | 0) === v) return; P.two = v; REC.length = 0; refresh();
+      if (stop3d) { try { stop3d(); } catch (e) { } stop3d = null; mount3d(); } };
+    applySet = o => { if (o.two != null) setTwo(o.two); if (o.sol) setSol(o.sol); Object.keys(o).forEach(k => { if (k === "sol" || k === "two") return; if (k === "tl") tl = o[k]; else if (k === "speed") speed = o[k]; else P[k] = o[k];
       const n = k === "speed" ? "spd" : k; if (SL[n]) SL[n].set(o[k]); }); if (o.site != null) tgS.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === o.site)); refresh(); };
-    /* 3D сцената (WebGL контекст + модел 1,1 MB) се строи чак при първото показване на изгледа „Макро“ */
-    let stop3d = null, gone = false;
-    c.__s1show = () => { if (stop3d || gone || !window.FROG3D) return; stop3d = window.FROG3D.mount("#" + w3.id, D); };
+    window.__frogSet = o => { preClr(); applySet(o); };
     (window.__cleanups = window.__cleanups || []).push(() => { gone = true; if (stop3d) { try { stop3d(); } catch (e) { } stop3d = null; } });
     p.style.margin = "12px 0 0"; c.appendChild(p);
+    if (solo) { mount3d(); return c; }
+    /* 3D сцената (WebGL контекст + модел 1,1 MB) се строи чак при първото показване на изгледа „Макро“ */
+    c.__s1show = mount3d;
     S1.attach(body, id, c, cfg.micro);
+    return c;
   }
+  window.FROGCARD = { build: body => card(body, "frog") };
 
   /* ===== превключвател „Макро · жаба / Микро · …“ най-горе в симулацията =====
      Изборът важи до края на посещението (window.__s1view), без запис на устройството.
@@ -334,5 +405,6 @@
     const w = function (body) { const r = orig.call(this, body); try { card(body, id); } catch (e) { console.error("frogprep", e); } return r; };
     w.__frog = 1; VIEWS[id] = w;
   }
-  ["ghk", "ap", "neuron3d", "channels", "transport", "nka", "synapse", "elecsyn", "skeletal"].forEach(wrap);
+  /* 12.2026: опитът е отделна тема („frog“) и вече не се повтаря във всяка тема; старото поведение се връща с window.FROG_IN_TOPICS=1 */
+  if (window.FROG_IN_TOPICS) ["ghk", "ap", "neuron3d", "channels", "transport", "nka", "synapse", "elecsyn", "skeletal"].forEach(wrap);
 })();

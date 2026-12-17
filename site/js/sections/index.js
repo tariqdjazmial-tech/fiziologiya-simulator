@@ -14,8 +14,8 @@ window.PHYS_SECTIONS = [
   "neuron3d", "transport", "nka", "synapse", "chemsyn", "elecsyn", // хибрид (раздел I): transport е преди macro-pump, за да обвие той новия изглед
   "macro-pump", // макро режим „В организма“: nka → сърце (дигоксин), transport → бъбрек (диуретици)
   "ap", "channels",
-  // макро-опит „жабешки препарат“: модел → 3D → карта (обвива ap, channels, synapse и skeletal, затова е СЛЕД тях)
-  "frogprep", "frogprep-3d", "frogprep-ui", "spinalfrog", "spinalfrog-3d", "spinalfrog-ui",
+  // опит „жабешки препарат“: модел → 3D → карта → отделната тема „frog“ (12.2026; преди картата обвиваше ap, channels, synapse, skeletal…)
+  "frogprep", "frogprep-3d", "frogprep-ui", "frog", "spinalfrog", "spinalfrog-3d", "spinalfrog-ui",
   "cardio-3d", "cardio",
   "ecg-3d", "ecg", "ecg-read",
   "coronary-3d", "coronary",

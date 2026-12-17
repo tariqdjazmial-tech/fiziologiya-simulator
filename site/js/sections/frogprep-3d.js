@@ -83,6 +83,7 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
     if (!window.mk3DView || !window.make3D) return () => {};
     const wrap = typeof sel === "string" ? document.querySelector(sel) : sel;
     if (!wrap) return () => {};
+    let CTX = null; const KEEP = new Set(wrap.children);
     const ctrl = window.mk3DView(sel, () => {
       const s0 = getState() || {}, two = !!(s0.p && s0.p.two);
       const G = window.make3D(wrap, two ? { r: 19.5, th: 0.6, phi: 1.1, target: [3.9, -1.0, 0.2], fov: 33, hq: true }
@@ -254,6 +255,7 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
       }).catch(() => { if (!G.dead) simple(); });
 
       window.__frogctx = ctx;
+      CTX = ctx;
       return ctx;
     }, (ctx, dt) => {
       const { G, T, g } = ctx, s = getState() || {};
@@ -343,7 +345,14 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
         s.sol ? [s.sol, ctx.dropTop.clone().add(V3(0.2, 0.35, 0))] : null
       ].filter(Boolean));
     }, { lowhq: true });
-    return ctrl && ctrl.stop ? () => ctrl.stop() : () => {};
+    /* 12.2026: mk3DView връща самата функция за спиране (не обект със .stop), а make3D-обектът тук е ctx.G (не ctx.g) —
+       затова досега сцената не се спираше и WebGL контекстът не се освобождаваше при излизане от темата. */
+    return () => {
+      try { if (typeof ctrl === "function") ctrl(); else if (ctrl && ctrl.stop) ctrl.stop(); } catch (e) { }
+      const G = CTX && CTX.G; CTX = null;
+      if (G && G.dispose) { try { G.dispose(); } catch (e) { } }
+      try { [...wrap.children].forEach(n => { if (!KEEP.has(n)) n.remove(); }); } catch (e) { }
+    };
   }
 
   window.FROG3D = { mount, HEX };
