@@ -194,8 +194,8 @@ const tc=()=>{document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m
 const fb=document.createElement("div");fb.id="lm-bg-fallback";
 const cv=document.createElement("canvas");cv.id="lm-bg";cv.setAttribute("aria-hidden","true");
 function mountBg(){if(!document.body)return setTimeout(mountBg,30);document.body.prepend(cv);document.body.prepend(fb);startGL()}
-/* calm: 0 на началната страница (body.lp), 1 във всяка тема и страница с текст. Преди го задаваше GSAP;
-   когато CDN-ът не се зареди, оставаше 0 и графитната и червената дъга стояха зад заглавията. */
+/* calm: 0 на началната страница (body.lp), 1 във всяка тема и страница с текст (там тапетът е замъглен и избелен).
+   Преди го задаваше GSAP; когато CDN-ът не се зареди, оставаше 0 и графитната и червената дъга стояха зад заглавията. */
 const calmT=()=>document.body&&document.body.classList.contains("lp")?0:1;
 const U={mx:.5,my:.35,scroll:0,calm:/^#?(home)?$/.test(location.hash)?0:1};
 function startGL(){
@@ -231,8 +231,12 @@ void main(){
   col=mix(col,c3,s3);
   col+=vec3(1.,.84,.86)*exp(-pow(d3/.009,2.))*.55;
   col+=(hash(gl_FragCoord.xy)-.5)*.012;
-  /* в темите: равномерен светъл фон, без тъмни и наситени форми зад текста (тъмен текст върху графитната дъга беше нечетим) */
+  /* в темите тапетът остава, но замъглен и избелен (17.12.2026, по желание на потребителя): същите две дъги, с ръб,
+     размит на ≈0,6 от височината, в светло стоманено и светло розово. Най-тъмната точка е избрана така, че сивият текст
+     (#5E5E63) върху нея да има контраст ≥4,5:1; графитът и наситеното червено остават само на началната страница. */
   vec3 flt=mix(vec3(.905,.91,.92),vec3(.962,.965,.969),uv.y);
+  flt=mix(flt,vec3(.842,.852,.878),(1.-smoothstep(-.34,.30,d2))*.95);
+  flt=mix(flt,vec3(.964,.824,.842),(1.-smoothstep(-.34,.30,d3))*.95);
   col=mix(col,flt,uCalm);
   gl_FragColor=vec4(col,1.);
 }`;
@@ -254,7 +258,7 @@ void main(){
      прерисуваше 30 пъти в секунда и в урока, а замъгляването на картите и лентите се смяташе наново на всеки кадър. */
   const PHONE=(()=>{try{return matchMedia("(max-width:700px)").matches||/iPhone|iPad|Android/i.test(navigator.userAgent)||matchMedia("(hover:none) and (pointer:coarse)").matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))}catch(e){return false}})();
   let touching=false,sig="",tFrozen=0,scF=0,mxF=U.mx,myF=U.my;if(PHONE){addEventListener("touchstart",()=>touching=true,{passive:true});addEventListener("touchend",()=>setTimeout(()=>touching=false,250),{passive:true});addEventListener("touchcancel",()=>touching=false,{passive:true})}
-  /* в урока (calm) фонът е 85 % равномерен: скролът и пръстът не го прерисуват, за да стои неподвижен и евтин */
+  /* в урока (calm) тапетът е замъглен: на устройства с допир скролът и пръстът не го прерисуват, за да стои неподвижен и евтин */
   function draw(now){if(window.__navCover){requestAnimationFrame(draw);return}{const ct=calmT();if(U.calm!==ct){U.calm=RM?ct:U.calm+(ct-U.calm)*.1;if(Math.abs(ct-U.calm)<.004)U.calm=ct}}if(PHONE&&vis){const calm=U.calm>0.5;if(!calm&&!touching)tFrozen=(now-t0)/1000;if(!calm){scF=U.scroll;mxF=U.mx;myF=U.my}
       const k=[cv.width,cv.height,U.calm.toFixed(3),scF.toFixed(3),mxF.toFixed(3),myF.toFixed(3),calm?0:tFrozen.toFixed(2)].join();
       if(k===sig||now-last<(calm?66:40)){requestAnimationFrame(draw);return}sig=k;last=now;gl.uniform2f(uRes,cv.width,cv.height);gl.uniform1f(uTime,RM?0:tFrozen);gl.uniform1f(uScroll,scF);gl.uniform2f(uMouse,mxF,myF);gl.uniform1f(uCalm,U.calm);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw);return}
