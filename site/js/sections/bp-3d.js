@@ -1,6 +1,6 @@
 /* ===== bp: 3D — измерване на артериалното налягане (метод на Коротков). САМО рендерира getState(); не смята физиология. =====
    Един 3D прозорец, плавен зуум „тяло → мишница (надлъжен разрез) → a. brachialis → тяло“ (както energy-3d/baro-3d).
-     тяло (1,75 m; MakeHuman CC0, m/patient.txt, седнала поза, със стол) с маншет (сфигмоманометър) на мишницата, анероиден
+     лявата ръка (подмрежа на MakeHuman CC0, m/patient.txt; без тяло и стол, подпряна на плот) с маншет (сфигмоманометър) на мишницата, анероиден
      манометър на стойка, слушалка в лакътната ямка → надлъжен разрез на мишницата (кожа, мазнина, мускул, раменна кост,
      a. brachialis, маншет отгоре) → сегмент на a. brachialis под маншета (стена със слоеве: ендотел, медия, адвентиция;
      лумен се отваря/затваря; еритроцити като двойновдлъбнати дискове; турбулентен джет; виолетови звукови вълни).
@@ -45,8 +45,8 @@
   // [bgT, enT, bgShort, enShort, bgBadge, enBadge, bgD, enD]
   const SD = [
     ["Мишница, маншет и a. brachialis", "Upper arm, cuff and brachial artery", "Подготовка", "Setup", "1", "1",
-      "Пациентът седи, ръката е подпряна на нивото на сърцето. Маншетът е на мишницата над <b>a. brachialis</b>, а слушалката — в лакътната ямка. Анероидният манометър показва налягането в маншета.",
-      "The patient sits with the arm supported at heart level. The cuff is on the upper arm over the <b>brachial artery</b>, the stethoscope in the cubital fossa. The aneroid manometer shows cuff pressure."],
+      "Пациентът седи, ръката е подпряна на плот на нивото на сърцето. Маншетът е на мишницата над <b>a. brachialis</b>, а слушалката — в лакътната ямка. Анероидният манометър показва налягането в маншета.",
+      "The patient sits with the arm resting on a table at heart level. The cuff is on the upper arm over the <b>brachial artery</b>, the stethoscope in the cubital fossa. The aneroid manometer shows cuff pressure."],
     ["Помпане: артерията се затваря", "Inflation: the artery closes", "Помпане", "Inflate", "помпа", "pump",
       "Крушата помпа маншета над систолното. Трансмуралното налягане става отрицателно и <b>a. brachialis</b> се затваря през целия цикъл — няма кръвоток и няма тон.",
       "The bulb pumps the cuff above systolic. Transmural pressure turns negative and the <b>brachial artery</b> closes through the whole cycle — no flow, no sound."],
@@ -214,6 +214,27 @@
   // НИВО 1: ТЯЛО (1 единица = 1 m × 3; седнала поза, лице към +z; лявата ръка на пациента е при x > 0)
   // =====================================================================================
   const BS = 3;
+  function armOnly(T, g, path, D, s0, s1) {
+    const P = g.attributes.position.array, n = P.length / 3, I = g.index ? g.index.array : null, nt = (I ? I.length : n) / 3, vi = k => (I ? I[k] : k);
+    const cum = [0]; for (let k = 0; k + 1 < path.length; k++) cum.push(cum[k] + path[k].distanceTo(path[k + 1]));
+    const w = new Float32Array(n), inn = new Uint8Array(n), canon = new Int32Array(n), map = new Map(), sm = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+    let seed = -1, sd = 1e9;
+    for (let i = 0; i < n; i++) {
+      const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; let bd = 1e9, bs = 0, bx = 0;
+      for (let k = 0; k + 1 < path.length; k++) { const a = path[k], b = path[k + 1], ex = b.x - a.x, ey = b.y - a.y, ez = b.z - a.z, L2 = ex * ex + ey * ey + ez * ez, t = Math.max(0, Math.min(1, ((x - a.x) * ex + (y - a.y) * ey + (z - a.z) * ez) / L2)),
+        dx = x - a.x - t * ex, dy = y - a.y - t * ey, dz = z - a.z - t * ez, d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; bs = cum[k] + t * (cum[k + 1] - cum[k]); bx = a.x + t * ex; } }
+      bd = Math.sqrt(bd); inn[i] = bd < D && bs < s1 && !(bs > 0.45 && x < bx - 0.058) ? 1 : 0; w[i] = (1 - sm((bd - D * 0.8) / (D * 0.2))) * (1 - sm((bs - s0) / (s1 - s0))); if (bs > 0.45) w[i] *= 1 - sm((bx - x - 0.026) / 0.032);   /* мек ръб към гръдната стена */
+      const key = Math.round(x * 2e4) + "," + Math.round(y * 2e4) + "," + Math.round(z * 2e4), c = map.get(key); if (c === undefined) { map.set(key, i); canon[i] = i; } else canon[i] = c;
+      const q = path[0], ds = (x - q.x) * (x - q.x) + (y - q.y) * (y - q.y) + (z - q.z) * (z - q.z); if (ds < sd) { sd = ds; seed = i; }
+    }
+    const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i; const find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+    for (let t = 0; t < nt; t++) { const a = vi(3 * t), b = vi(3 * t + 1), c = vi(3 * t + 2); if (inn[a] && inn[b] && inn[c]) { const ra = find(canon[a]); par[find(canon[b])] = ra; par[find(canon[c])] = ra; } }
+    const root = find(canon[seed]), remap = new Int32Array(n).fill(-1), pos = [], nor = [], col = [], aw = [], idx = [], N = g.attributes.normal.array, C = g.attributes.color ? g.attributes.color.array : null, cs = C ? g.attributes.color.itemSize : 3;
+    for (let t = 0; t < nt; t++) { const a = vi(3 * t), b = vi(3 * t + 1), c = vi(3 * t + 2); if (!(inn[a] && inn[b] && inn[c]) || find(canon[a]) !== root) continue;
+      [a, b, c].forEach(v => { if (remap[v] < 0) { remap[v] = pos.length / 3; pos.push(P[3 * v], P[3 * v + 1], P[3 * v + 2]); nor.push(N[3 * v], N[3 * v + 1], N[3 * v + 2]); if (C) col.push(C[cs * v], C[cs * v + 1], C[cs * v + 2]); aw.push(w[v]); } idx.push(remap[v]); }); }
+    const o = new T.BufferGeometry(); o.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); o.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); if (C) o.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+    o.setAttribute("aArm", new T.Float32BufferAttribute(aw, 1)); o.setIndex(idx); o.computeBoundingSphere(); return o;
+  }
   function buildBody(ctx, T, G) {
     const g = new T.Group(); g.name = "lvBody"; G.scene.add(g); ctx.LV.body = { g, base: 1 };
     const R = new T.Group(); R.scale.setScalar(BS); R.position.set(0, -0.19 * BS, -0.18 * BS); g.add(R); ctx.bR = R;
@@ -222,26 +243,24 @@
   function onBody(ctx, T, g) {
     if (ctx.dead) return; const R = ctx.bR, real = ctx.real, V = (x, y, z) => new T.Vector3(x, y, z);
     g.computeVertexNormals(); const P = g.attributes.position.array, n = P.length / 3;
-    // кожа: полупрозрачна, топъл тон
-    const sm = real ? new T.MeshPhysicalMaterial({ color: lin(T, 0xe8b59e), roughness: 0.62, clearcoat: ctx.low ? 0 : 0.12, clearcoatRoughness: 0.5, envMapIntensity: 0.4, transparent: true, opacity: 0.96, depthWrite: true })
-      : new T.MeshStandardMaterial({ color: lin(T, 0xe8b59e), roughness: 0.82, envMapIntensity: 0.2, transparent: true, opacity: 0.97, depthWrite: true });
-    const skin = new T.Mesh(g, sm); skin.renderOrder = 3; R.add(skin); ctx.skin = skin;
-    // стол (моделът е седнал) — по energy-3d
-    { let yb = 9, yf = 9, zb = 9, zk = -9;
-      for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
-        if (y < yf) yf = y;
-        if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y;
-        if (Math.abs(x) < 0.12 && y > 0.2 && y < 0.45 && z < zb) zb = z;
-        if (Math.abs(x) < 0.25 && y > -0.05 && y < 0.25 && z > zk) zk = z; }
-      ctx.floorY = yf;
-      const z0 = zb - 0.02, z1 = Math.min(zk - 0.05, z0 + 0.48), wS = 0.48, tS = 0.045, yS = yb - 0.004;
-      const ex = { depth: tS, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 };
-      const cm = physMat(T, 0x3d4248, { roughness: 0.78 }, real), lm = physMat(T, 0x9aa1a8, { roughness: 0.32, metalness: 0.85 }, real), ch = new T.Group();
-      const seat = new T.Mesh(new T.ExtrudeGeometry(rrShape(T, wS, z1 - z0, 0.05), ex), cm); seat.rotation.x = Math.PI / 2; seat.position.set(0, yS, (z0 + z1) / 2); ch.add(seat);
-      const bH = 0.42, back = new T.Mesh(new T.ExtrudeGeometry(rrShape(T, wS * 0.92, bH, 0.05), Object.assign({}, ex, { depth: 0.035 })), cm); back.position.set(0, yS + 0.06 + bH / 2, z0 - 0.07); back.rotation.x = -0.12; ch.add(back);
-      const lg = new T.CylinderGeometry(0.013, 0.011, 1, 12), hL = yS - tS - yf;
-      [[-1, z0 + 0.04], [1, z0 + 0.04], [-1, z1 - 0.04], [1, z1 - 0.04]].forEach(([sx, z]) => { const l = new T.Mesh(lg, lm); l.scale.y = hL; l.position.set(sx * (wS / 2 - 0.04), yf + hL / 2, z); ch.add(l); });
-      ch.traverse(o => { if (o.isMesh) o.renderOrder = 1; }); R.add(ch); }
+    // само лявата ръка (без тяло и стол): подмрежа по оста пръсти → китка → лакът → рамо; при рамото кожата избледнява
+    let tip = V(0.225, 0.12, 0.44), tz = -9; for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (x > 0.17 && y > 0.05 && y < 0.3 && z > tz) { tz = z; tip.set(x, y, z); } }
+    const path = [tip, V(tip.x + 0.008, tip.y + 0.03, tip.z - 0.05), V(0.25, 0.12, 0.33), V(0.25, 0.2, 0.24), V(0.245, 0.25, 0.12), V(0.235, 0.29, 0.025), V(0.228, 0.42, 0.0), V(0.19, 0.55, -0.01), V(0.08, 0.635, -0.035)];
+    const ag = armOnly(T, g, path, 0.1, 0.72, 0.86);
+    const sm = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.58, clearcoat: ctx.low ? 0 : 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true })
+      : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, envMapIntensity: 0.22, transparent: true, depthWrite: true });
+    sm.color.setRGB(1, 0.9, 0.86);
+    sm.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aArm;varying float vArm;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvArm=aArm;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vArm;").replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.a*=vArm;"); };
+    sm.customProgramCacheKey = () => "bpArm" + (real ? 1 : 0);
+    const skin = new T.Mesh(ag, sm); skin.renderOrder = 3; R.add(skin); ctx.skin = skin;
+    // плот, на който е подпряна ръката (мек графитен кръг); върху него стои и стойката на манометъра
+    { let yb = 9; const pa = ag.attributes.position.array; for (let i = 0; i < pa.length; i += 3) if (pa[i + 2] > 0.1 && pa[i + 1] < yb) yb = pa[i + 1];
+      ctx.floorY = yb - 0.004;
+      const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "#fff"); gr.addColorStop(0.55, "#aaa"); gr.addColorStop(1, "#000"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+      const fl = new T.Mesh(new T.CircleGeometry(0.5, 48), new T.MeshStandardMaterial({ color: lin(T, 0x2f3338), roughness: 0.9, metalness: 0, transparent: true, alphaMap: new T.CanvasTexture(c), depthWrite: false }));
+      fl.rotation.x = -Math.PI / 2; fl.position.set(0.32, ctx.floorY - 0.002, 0.2); fl.renderOrder = 0; R.add(fl); }
     // мишница на пациента (лява, x > 0): ос рамо → лакът (координати от calcium-3d, същ. модел и рамка)
     const S0 = V(0.262, 0.6, 0.0), E = V(0.267, 0.30, 0.07), ax = E.clone().sub(S0), aL = ax.length(); ax.normalize();
     // радиус на мишницата от повърхността на модела
@@ -437,8 +456,8 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0.62, 0.82, -0.45, 4.2, 0.58, 1.46], [0, 0.3, 0.2, 10.6, 0.68, 1.33], [0.2, 0.25, 0.25, 9.8, 0.82, 1.28],
-    [0.2, 0.25, 0.25, 9.6, 0.82, 1.28], [0.2, 0.25, 0.25, 9.8, 0.82, 1.28], [0, 0.1, 0.2, 10.8, 0.9, 1.3], [0.78, 0.92, -0.6, 3.8, 0.66, 1.44]];
+  const FOC = [[0.92, 0.5, -0.05, 3.5, 0.62, 1.4], [0, 0.3, 0.2, 10.6, 0.68, 1.33], [0.2, 0.25, 0.25, 9.8, 0.82, 1.28],
+    [0.2, 0.25, 0.25, 9.6, 0.82, 1.28], [0.2, 0.25, 0.25, 9.8, 0.82, 1.28], [0, 0.1, 0.2, 10.8, 0.9, 1.3], [0.95, 0.52, -0.1, 3.4, 0.66, 1.4]];
   const PH = [1.06, 1.34, 1.34, 1.34, 1.34, 1.34, 1.14];
   const narrow = () => typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches;
 
