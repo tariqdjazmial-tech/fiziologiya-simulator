@@ -301,26 +301,44 @@
     if (ctx.hParent !== tgt) { tgt.add(ctx.H.root); if (ctx.saM) tgt.add(ctx.saM); ctx.hParent = tgt; }
   }
   function skinShader(m, U) {
-    m.onBeforeCompile = sh => { sh.uniforms.uOp = U.uOp; sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uOp;")
-      .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.96*min(1.0,uOp*6.0),fr);}"); };
+    m.onBeforeCompile = sh => { sh.uniforms.uOp = U.uOp;
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aF;varying float vF;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=aF;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uOp;varying float vF;")
+      .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.96*min(1.0,uOp*6.0),fr)*vF;}"); };
   }
-  function addChair(ctx, T, R, P, n, real) {
-    let yb = 9, yf = 9, zb = 9, zk = -9;
-    for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
-      if (y < yf) yf = y;
-      if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y;
-      if (Math.abs(x) < 0.12 && y > 0.2 && y < 0.45 && z < zb) zb = z;
-      if (Math.abs(x) < 0.25 && y > -0.05 && y < 0.25 && z > zk) zk = z; }
-    const z0 = zb - 0.02, z1 = Math.min(zk - 0.05, z0 + 0.48), wS = 0.48, tS = 0.045, yS = yb - 0.004;
-    const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
-    const ex = { depth: tS, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 };
-    const cm = physMat(T, 0x3d4248, { roughness: 0.78 }, real), lm = physMat(T, 0x9aa1a8, { roughness: 0.32, metalness: 0.85 }, real), ch = new T.Group();
-    const seat = new T.Mesh(new T.ExtrudeGeometry(rr(wS, z1 - z0, 0.05), ex), cm); seat.rotation.x = Math.PI / 2; seat.position.set(0, yS, (z0 + z1) / 2); ch.add(seat);
-    const bH = 0.42, back = new T.Mesh(new T.ExtrudeGeometry(rr(wS * 0.92, bH, 0.05), Object.assign({}, ex, { depth: 0.035 })), cm); back.position.set(0, yS + 0.06 + bH / 2, z0 - 0.07); back.rotation.x = -0.12; ch.add(back);
-    const lg = new T.CylinderGeometry(0.013, 0.011, 1, 12), hL = yS - tS - yf;
-    [[-1, z0 + 0.04], [1, z0 + 0.04], [-1, z1 - 0.04], [1, z1 - 0.04]].forEach(([sx, z]) => { const l = new T.Mesh(lg, lm); l.scale.y = hL; l.position.set(sx * (wS / 2 - 0.04), yf + hL / 2, z); ch.add(l); });
-    [-1, 1].forEach(sx => { const p = new T.Mesh(lg, lm); p.scale.y = 0.5; p.position.set(sx * (wS / 2 - 0.06), yS + 0.18, z0 - 0.055); ch.add(p); });
-    ch.traverse(o => { if (o.isMesh) o.renderOrder = 1; }); R.add(ch); return yb;
+  // височина на седалището (моделът е в седнала поза) — опорна точка за таза; столът е махнат
+  function seatY(P, n) {
+    let yb = 9;
+    for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y; }
+    return yb;
+  }
+  // само глава и труп: частта на мрежата, свързана с темето, без ръцете (под раменете) и краката; срезовете избледняват
+  function torsoOnly(T, g) {
+    const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const P = g.attributes.position.array, n = P.length / 3, I = g.index.array, ok = new Uint8Array(n), fd = new Float32Array(n);
+    let seed = 0, ym = -9;
+    for (let i = 0; i < n; i++) { const x = Math.abs(P[3 * i]), y = P[3 * i + 1], z = P[3 * i + 2];
+      const arm = x > 0.17 ? 1 - (1 - sstep(0.47, 0.56, y)) * sstep(0.17, 0.2, x) : 1, leg = y < 0.27 ? 1 - sstep(0.105, 0.165, z) * (1 - sstep(0.2, 0.27, y)) : 1, low = sstep(-0.02, 0.03, y);
+      fd[i] = arm * leg * low; ok[i] = fd[i] > 0.002 ? 1 : 0; if (y > ym) { ym = y; seed = i; } }
+    const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+    const find = v => { while (par[v] !== v) { par[v] = par[par[v]]; v = par[v]; } return v; };
+    for (let f = 0; f < I.length; f += 3) { const a = I[f], b = I[f + 1], c = I[f + 2]; if (ok[a] && ok[b] && ok[c]) { const ra = find(a); par[find(b)] = ra; par[find(c)] = ra; } }
+    const root = find(seed), map = new Int32Array(n).fill(-1), idx = []; let m = 0;
+    for (let f = 0; f < I.length; f += 3) { const a = I[f], b = I[f + 1], c = I[f + 2]; if (!(ok[a] && ok[b] && ok[c]) || find(a) !== root) continue;
+      [a, b, c].forEach(v => { if (map[v] < 0) map[v] = m++; idx.push(map[v]); }); }
+    const out = new T.BufferGeometry();
+    ["position", "normal", "color"].forEach(k => { const at = g.attributes[k]; if (!at) return; const sz = at.itemSize, src = at.array, dst = new Float32Array(m * sz);
+      for (let i = 0; i < n; i++) { const j = map[i]; if (j >= 0) for (let c = 0; c < sz; c++) dst[j * sz + c] = src[i * sz + c]; }
+      out.setAttribute(k, new T.BufferAttribute(dst, sz)); });
+    const fo = new Float32Array(m); for (let i = 0; i < n; i++) if (map[i] >= 0) fo[map[i]] = fd[i];
+    // тъмното облекло и косата на модела → в тона на кожата (иначе остават тъмни ивици при срезовете)
+    const cl = out.attributes.color;
+    if (cl) { const c = cl.array; let r = 0, gg = 0, b = 0, k = 0;
+      const sk = i => c[3 * i] + c[3 * i + 1] + c[3 * i + 2] > 0.9 && c[3 * i] > 1.2 * c[3 * i + 2];
+      for (let i = 0; i < m; i++) if (sk(i)) { r += c[3 * i]; gg += c[3 * i + 1]; b += c[3 * i + 2]; k++; }
+      if (k) { r /= k; gg /= k; b /= k; for (let i = 0; i < m; i++) if (!sk(i)) { c[3 * i] = r; c[3 * i + 1] = gg; c[3 * i + 2] = b; } } }
+    out.setAttribute("aF", new T.BufferAttribute(fo, 1)); out.setIndex(idx);
+    return out;
   }
   function placeBrain(ctx, T, R, o, head) {
     const h = new T.Group(); h.add(o); h.rotation.y = 0.888; ORG.fit(h, 1);
@@ -357,11 +375,12 @@
     if (zE < -1) zE = zF - 0.005; const eyeZ = zE - 0.013;
     // --- кожа ---
     const U = ctx.skinU = { uOp: { value: 0.14 } };
-    const pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; R.add(pre);
+    const tg = torsoOnly(T, g);
+    const pre = new T.Mesh(tg, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; R.add(pre);
     const sm = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.56, clearcoat: lo ? 0 : 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true })
       : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
-    skinShader(sm, U); sm.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(g, sm); skin.renderOrder = 3; R.add(skin);
-    const yb = addChair(ctx, T, R, P, n, real);
+    skinShader(sm, U); sm.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(tg, sm); skin.renderOrder = 3; R.add(skin);
+    const yb = seatY(P, n);
     // --- мозък ---
     const head = { top, zB, zF }, Hp = V(0, top - 0.09, (zB + zF) / 2 + 0.006);
     const fallback = () => { const m = new T.Mesh(lumpy(T, 1, 0, Hp.y + 0.035, Hp.z - 0.01, 3, 0.068, 0.06, 0.08, 0.05), physMat(T, COL.cns, { roughness: 0.6, transparent: true, opacity: 0.5, depthWrite: false }, real)); m.renderOrder = 1.2; R.add(m); };
@@ -460,9 +479,9 @@
     const thA = sd => { const tx = [], ty = []; [0.08, 0.16, 0.24, 0.32].forEach(z0 => { let sx = 0, sy = 0, c = 0; for (let i = 0; i < n; i++) { const x = P[3 * i] * sd, y = P[3 * i + 1], z = P[3 * i + 2]; if (x > 0.03 && x < 0.22 && y > -0.02 && y < 0.24 && Math.abs(z - z0) < 0.02) { sx += x; sy += y; c++; } } tx.push(c ? sx / c * sd : 0.11 * sd); ty.push(c ? sy / c : 0.11); }); return [tx, ty]; };
     const arts = [], epiP = [];
     const arch = V(0.004, 0.565, colZ(0.565) + 0.06), dA = y => V(0.01, y, colZ(y) + 0.032);
-    [-1, 1].forEach(s => { const [tx, ty] = thA(s), fem = [dA(0.21), V(s * 0.04, 0.16, colZ(0.16) + 0.075), V(s * 0.075, 0.12, 0.06), V(tx[0], ty[0] + 0.035, 0.08), V(tx[1], ty[1] + 0.035, 0.16), V(tx[2], ty[2] + 0.03, 0.24), V(tx[3], ty[3] + 0.025, 0.32)];
+    [-1, 1].forEach(s => { const [tx, ty] = thA(s), fem = [dA(0.21), V(s * 0.04, 0.16, colZ(0.16) + 0.075), V(s * 0.075, 0.12, 0.06), V(tx[0], ty[0] + 0.035, 0.08), V(tx[1], ty[1] + 0.035, 0.15)];   // бедрената артерия свършва при среза на бедрото
       arts.push(tubeG(T, fem.slice(1), 0.0042, 40, 8)); const car = [arch, V(s * 0.022, 0.62, colZ(0.62) + 0.06), V(s * 0.03, 0.7, colZ(0.7) + 0.05), V(s * 0.034, my + 0.02, colZ(my) + 0.04)]; arts.push(tubeG(T, car, 0.0036, 30, 8));
-      if (s > 0) ctx.bA.vess = V(tx[2], ty[2] + 0.03, 0.24);
+      if (s > 0) ctx.bA.vess = V(tx[1], ty[1] + 0.035, 0.14);
       epiP.push(mkPath(T, [adrP(s), V(s * 0.02, 0.33, colZ(0.33) + 0.06), V(-0.016, 0.4, colZ(0.4) + 0.07), V(-0.02, 0.46, HC.z), HC], 40));
       epiP.push(mkPath(T, [HC, arch, dA(0.45), dA(0.3)].concat(fem), 70), mkPath(T, [HC].concat(car), 40)); });
     { const m = new T.Mesh(merge(T, arts), vM); m.renderOrder = 1.1; R.add(m); }
@@ -784,9 +803,9 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0, 0.2, 0, 7.0, -0.45, 1.45], [0.05, 0.86, -0.7, 4.4, 1.95, 1.45], [0, 0.42, 0, 4.7, 0.3, 1.5], [0, 0.18, 0, 6.3, 0.22, 1.5],
-    [0.1, -0.05, 0, 6.4, 0.12, 1.5], [0.1, 0, 0, 5.6, 0.2, 1.42], [0, 0.2, 0, 7.0, 0.5, 1.45]];
-  const PH = [1.05, 1.2, 1.55, 1.75, 1.38, 1, 1.05], FOCN = { 0: [0, 0.2, 0, 5.95, -0.45, 1.45], 2: [0, 0.75, 0, 6.3, 0.3, 1.5], 3: [0, 0.45, 0, 8.0, 0.22, 1.5], 4: [0.1, -0.05, 0, 6.4, 0.12, 1.5], 5: [0, 0.3, 0, 6.6, 0.2, 1.42], 6: [0, 0.2, 0, 5.95, 0.5, 1.45] };
+  const FOC = [[0, 0.82, 0, 5.0, -0.45, 1.45], [0.05, 0.86, -0.7, 4.4, 1.95, 1.45], [0, 0.42, 0, 4.7, 0.3, 1.5], [0, 0.18, 0, 6.3, 0.22, 1.5],
+    [0.1, -0.05, 0, 6.4, 0.12, 1.5], [0.1, 0, 0, 5.6, 0.2, 1.42], [0, 0.82, 0, 5.0, 0.5, 1.45]];
+  const PH = [1.05, 1.2, 1.55, 1.75, 1.38, 1, 1.05], FOCN = { 0: [0, 0.82, 0, 4.1, -0.45, 1.45], 2: [0, 0.75, 0, 6.3, 0.3, 1.5], 3: [0, 0.45, 0, 8.0, 0.22, 1.5], 4: [0.1, -0.05, 0, 6.4, 0.12, 1.5], 5: [0, 0.3, 0, 6.6, 0.2, 1.42], 6: [0, 0.82, 0, 4.1, 0.5, 1.45] };
   const narrow = () => typeof matchMedia === "function" && matchMedia("(max-width:700px)").matches;
 
   // ---------- изграждане ----------
