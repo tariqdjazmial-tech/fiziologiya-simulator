@@ -687,221 +687,228 @@
  ],
  "stages": [
   {
-   "t": "Тялото: приход и разход",
-   "short": "Тяло",
+   "t": "Колко енергия струва кислородът?",
+   "short": "Газообмен",
    "badge": "1",
-   "foc": "body",
-   "vars": [
-    "intake",
-    "tee",
-    "bal",
-    "pw"
-   ],
-   "d": "Храната внася енергия, тялото я харчи: <b>основна обмяна</b>, движение и <b>термичен ефект на храната</b>. Вдишваме O₂, издишваме CO₂ и отдаваме топлина (≈120 W в покой и при лек труд).",
-   "visual": "тяло (patient.txt); гориво влиза в корема ∝ intake; O₂ навътре/CO₂ навън през устата ∝ vo2, vco2; топлинен ореол ∝ pw",
+   "d": "Сравнете двата наклона за една минута. Отделеният CO₂, разделен на поетия O₂, дава <b>RQ</b> при установено състояние. Умножете литрите O₂ за ден по калорийния еквивалент при този RQ, за да получите дневния разход.",
    "labels": [
-    "прием",
     "O₂",
     "CO₂",
-    "топлина"
+    "RQ",
+    "Разход"
    ],
-   "en": {
-    "t": "The body: energy in and out",
-    "short": "Body",
-    "badge": "1",
-    "d": "Food brings energy in and the body spends it: <b>basal metabolism</b>, movement and the <b>thermic effect of food</b>. We inhale O₂, exhale CO₂ and give off heat (≈120 W at rest and light work).",
-    "labels": [
-     "intake",
-     "O₂",
-     "CO₂",
-     "heat"
-    ]
-   }
-  },
-  {
-   "t": "Мускулът поема гориво и кислород",
-   "short": "Мускул",
-   "badge": "2",
-   "foc": "muscle",
+   "foc": "lungs",
    "vars": [
     "vo2",
+    "vco2",
+    "rq",
+    "eq",
+    "tee",
+    "vo2b",
+    "bmr"
+   ],
+   "visual": "Вдишване и издишване с разширяване на дяловете. Наклоните за O₂ и CO₂ са пропорционални на vo2 и vco2.",
+   "en": {
+    "t": "How much energy per litre of oxygen?",
+    "short": "Gas exchange",
+    "badge": "1",
+    "d": "Compare the slopes over one minute. At steady state, CO₂ output divided by O₂ uptake gives the <b>RQ</b>. Multiply the litres of O₂ used per day by the caloric equivalent at this RQ to find daily expenditure.",
+    "labels": [
+     "O₂",
+     "CO₂",
+     "RQ",
+     "Expenditure"
+    ]
+   }
+  },
+  {
+   "t": "Как горивото променя RQ?",
+   "short": "Гориво",
+   "badge": "2",
+   "d": "Променете дела на въглехидратите. Когато клетката окислява само мазнини, на 10 молекули O₂ се отделят около 7 CO₂. При глюкоза се отделят 10. Проследете как се променят <b>RQ</b> и енергията от литър O₂.",
+   "labels": [
+    "Въглехидрати",
+    "Мазнини",
+    "RQ",
+    "Еквивалент"
+   ],
+   "foc": "cell",
+   "vars": [
     "carb",
     "rq",
-    "aee"
+    "eq",
+    "vo2",
+    "vco2"
    ],
-   "d": "Зуум в бедрения мускул. От капиляра в мускулното влакно минават <b>глюкоза</b>, <b>мастни киселини</b> и O₂, а CO₂ излиза обратно. Делът на горивата определя <b>RQ</b>: 1,0 при въглехидрати, 0,7 при мазнини.",
-   "visual": "зуум в бедрото → влакна с капиляр; глюкоза : мастни к-ни = carb : (100−carb); O₂ в клетката, CO₂ обратно (CO₂/O₂ = rq); темпо ∝ vo2",
-   "labels": [
-    "капиляр",
-    "мускулно влакно",
-    "глюкоза",
-    "мастни киселини"
-   ],
+   "visual": "Два потока през клетката според carb. Делът на горивата променя RQ и калорийния еквивалент.",
    "en": {
-    "t": "Muscle takes up fuel and oxygen",
-    "short": "Muscle",
+    "t": "How does fuel change RQ?",
+    "short": "Fuel mix",
     "badge": "2",
-    "d": "Zoom into the thigh muscle. <b>Glucose</b>, <b>fatty acids</b> and O₂ pass from the capillary into the fibre and CO₂ returns. The fuel mix sets the <b>RQ</b>: 1.0 for carbohydrate, 0.7 for fat.",
+    "d": "Change the carbohydrate fraction. When the cell oxidises fat alone, it releases about 7 CO₂ molecules per 10 O₂ molecules consumed. With glucose it releases 10. Watch the <b>RQ</b> and the energy per litre of O₂ change.",
     "labels": [
-     "capillary",
-     "muscle fibre",
-     "glucose",
-     "fatty acids"
+     "Carbohydrate",
+     "Fat",
+     "RQ",
+     "Equivalent"
     ]
    }
   },
   {
-   "t": "Митохондрият: матрикс и кристи",
-   "short": "Митохондрий",
+   "t": "Къде се отделя CO₂?",
+   "short": "Окисление",
    "badge": "3",
+   "d": "Проследете въглерода от горивото до CO₂ в матрикса. <b>NADH</b> пренася електрони към дихателната верига по кристите. Увеличете активността и вижте как двата потока се ускоряват.",
+   "labels": [
+    "Матрикс",
+    "NADH",
+    "CO₂",
+    "Криста"
+   ],
    "foc": "mito",
    "vars": [
+    "carb",
     "o2mol",
-    "carb"
+    "vco2"
    ],
-   "d": "Между миофибрилите лежат <b>митохондрии</b>. В матрикса цикълът на Кребс и β-окислението откъсват водорода от горивото и пълнят <b>NADH</b>, а въглеродът излиза като CO₂. Кристите са нагъната вътрешна мембрана.",
-   "visual": "митохондрий (≈1×2 µm) между миофибрилите; външна/вътрешна мембрана, кристи; NADH в матрикса ∝ o2mol; CO₂ излиза",
-   "labels": [
-    "външна мембрана",
-    "криста",
-    "матрикс",
-    "NADH"
-   ],
+   "visual": "Вход на гориво в матрикса, NADH към кристите според o2mol и изходящ CO₂ според vco2.",
    "en": {
-    "t": "The mitochondrion: matrix and cristae",
-    "short": "Mitochondrion",
+    "t": "Where is CO₂ released?",
+    "short": "Oxidation",
     "badge": "3",
-    "d": "<b>Mitochondria</b> lie between the myofibrils. In the matrix the Krebs cycle and β-oxidation strip hydrogen from fuel to load <b>NADH</b>, and the carbon leaves as CO₂. The cristae are folds of the inner membrane.",
+    "d": "Trace carbon from fuel to CO₂ in the matrix. <b>NADH</b> carries electrons to the respiratory chain on the cristae. Increase activity and watch both flows speed up.",
     "labels": [
-     "outer membrane",
-     "crista",
-     "matrix",
-     "NADH"
+     "Matrix",
+     "NADH",
+     "CO₂",
+     "Crista"
     ]
    }
   },
   {
-   "t": "Веригата изпомпва H⁺, O₂ става вода",
-   "short": "Верига",
+   "t": "Електроните задвижват помпите",
+   "short": "Помпи",
    "badge": "4",
+   "d": "Една двойка електрони от NADH стига през I, Q, III и цитохром c до IV, където O₂ се редуцира до вода. Вижте колко H⁺ преминават от матрикса към лумена на кристата при I, III и IV.",
+   "labels": [
+    "I",
+    "III",
+    "IV",
+    "O₂"
+   ],
    "foc": "etc",
    "vars": [
     "vo2",
     "o2mol"
    ],
-   "d": "NADH дава 2 e⁻ на <b>комплекс I</b>; те минават през Q, <b>комплекс III</b>, <b>цитохром c</b> и <b>комплекс IV</b>, където O₂ приема електроните. По пътя I, III и IV изпомпват 4 + 4 + 2 H⁺ към кристата.",
-   "visual": "криста с I, III, IV; cyt c се движи; e⁻ светлинка I→Q→III→c→IV; H⁺ навън 4/4/2 на NADH; O₂ изчезва в IV; скорост ∝ vo2",
-   "labels": [
-    "комплекс I",
-    "комплекс III",
-    "цитохром c",
-    "комплекс IV",
-    "H⁺"
-   ],
+   "visual": "Електрони от I през III и цитохром c към IV, изпомпване на H⁺ в отношение 4 към 4 към 2.",
    "en": {
-    "t": "The chain pumps H⁺, O₂ becomes water",
-    "short": "Chain",
+    "t": "Electrons drive the pumps",
+    "short": "Pumps",
     "badge": "4",
-    "d": "NADH gives 2 e⁻ to <b>complex I</b>; they pass through Q, <b>complex III</b>, <b>cytochrome c</b> and <b>complex IV</b>, where O₂ accepts them. Along the way I, III and IV pump 4 + 4 + 2 H⁺ into the crista.",
+    "d": "An electron pair from NADH travels via I, Q, III and cytochrome c to IV, where O₂ is reduced to water. Count the H⁺ transferred from the matrix into the crista lumen at I, III and IV.",
     "labels": [
-     "complex I",
-     "complex III",
-     "cytochrome c",
-     "complex IV",
-     "H⁺"
+     "I",
+     "III",
+     "IV",
+     "O₂"
     ]
    }
   },
   {
-   "t": "ATP-синтазата: H⁺ въртят ротора",
-   "short": "ATP-синтаза",
+   "t": "Потокът на H⁺ върти ротора",
+   "short": "Синтез на ATP",
    "badge": "5",
+   "d": "H⁺ се връщат към матрикса през ATP-синтазата. Завъртането на ротора променя формата на каталитичните места, където от ADP и фосфат се образува ATP. Сравнете оборота на ATP при ниска и висока активност.",
+   "labels": [
+    "H⁺",
+    "Ротор",
+    "ADP + Pᵢ",
+    "ATP"
+   ],
    "foc": "atps",
    "vars": [
     "atp_mol",
     "atp_kg",
     "po"
    ],
-   "d": "H⁺ се връщат в матрикса през <b>ATP-синтазата</b> и въртят ротора ѝ; главата свързва ADP с фосфат. Около 2,5 ATP на NADH. Така за ден се оборотват ≈50 kg ATP — колкото тежи човек.",
-   "visual": "ATP-синтаза (статор + ротор); H⁺ през c-пръстена; ротор ∝ atp_mol; ADP (блед) навътре, ATP (ярък) навън; брояч atp_kg",
-   "labels": [
-    "ATP-синтаза",
-    "ротор",
-    "ATP",
-    "ADP"
-   ],
+   "visual": "Връщане на протони, въртене около оста на c-пръстена и отделяне на ATP според atp_mol.",
    "en": {
-    "t": "ATP synthase: H⁺ turn the rotor",
-    "short": "ATP synthase",
+    "t": "H⁺ flow turns the rotor",
+    "short": "ATP synthesis",
     "badge": "5",
-    "d": "H⁺ return to the matrix through <b>ATP synthase</b> and turn its rotor; the head joins ADP with phosphate. About 2.5 ATP per NADH. A person turns over ≈50 kg of ATP a day — roughly their own weight.",
+    "d": "H⁺ flow back into the matrix through ATP synthase. Rotor motion changes the shape of catalytic sites where ADP and phosphate form ATP. Compare ATP turnover at low and high activity.",
     "labels": [
-     "ATP synthase",
-     "rotor",
-     "ATP",
-     "ADP"
+     "H⁺",
+     "Rotor",
+     "ADP + Pᵢ",
+     "ATP"
     ]
    }
   },
   {
-   "t": "Изтичане и UCP1: енергия като топлина",
-   "short": "Топлина",
+   "t": "Каква е цената на изтичането?",
+   "short": "Разпрягане",
    "badge": "6",
+   "d": "В кафявата мастна тъкан H⁺ могат да заобиколят синтазата през <b>UCP1</b>. Увеличете изтичането от 20% на 50%. При същото търсене на ATP се изразходва повече O₂ и по-голям дял от енергията става топлина.",
+   "labels": [
+    "UCP1",
+    "Топлина",
+    "O₂",
+    "ATP"
+   ],
    "foc": "ucp",
    "vars": [
     "leak",
-    "eff",
     "heat",
-    "tee"
+    "eff",
+    "vo2",
+    "atp_mol"
    ],
-   "d": "Част от H⁺ се връщат покрай синтазата. В кафявата мастна тъкан <b>UCP1</b> отваря този път при студ: веригата ускорява, гори се повече гориво, но ATP не нараства — енергията става <b>топлина</b>.",
-   "visual": "UCP1 до синтазата; дял leak от H⁺ минава през UCP1, тя свети ∝ heat; оборотът на синтазата не се мени; веригата ∝ tee",
-   "labels": [
-    "UCP1",
-    "H⁺",
-    "топлина",
-    "ATP-синтаза"
-   ],
+   "visual": "Поток на H⁺ през UCP1 според leak и vo2 до работеща ATP-синтаза. Дял топлина според heat.",
    "en": {
-    "t": "Leak and UCP1: energy as heat",
-    "short": "Heat",
+    "t": "What does a proton leak cost?",
+    "short": "Uncoupling",
     "badge": "6",
-    "d": "Some H⁺ return bypassing the synthase. In brown fat <b>UCP1</b> opens this path in the cold: the chain speeds up and burns more fuel, but ATP does not rise — the energy becomes <b>heat</b>.",
+    "d": "In brown fat, H⁺ can bypass ATP synthase via <b>UCP1</b>. Raise the leak from 20% to 50%. With ATP demand unchanged, more O₂ is used and a larger fraction of the energy is released as heat.",
     "labels": [
      "UCP1",
-     "H⁺",
-     "heat",
-     "ATP synthase"
+     "Heat",
+     "O₂",
+     "ATP"
     ]
    }
   },
   {
-   "t": "Обратно към тялото: баланс и тегло",
-   "short": "Баланс",
+   "t": "Запасяване или разграждане?",
+   "short": "Запаси",
    "badge": "7",
-   "foc": "body",
+   "d": "Сравнете преяждането с нискокалорийната диета. При излишък мастната тъкан складира енергия, при дефицит освобождава гориво. С промяната на теглото се променя и разходът. Вижте как седмичната промяна намалява при доближаване до равновесие.",
+   "labels": [
+    "Прием",
+    "Разход",
+    "Баланс",
+    "Тегло"
+   ],
+   "foc": "fat",
    "vars": [
+    "intake",
+    "tee",
     "bal",
     "W",
-    "dW",
-    "bmi"
+    "dW"
    ],
-   "d": "При <b>положителен баланс</b> излишъкът се складира като мазнини (≈7700 kcal/kg) и тялото расте; при отрицателен — отслабва. С теглото се мени и разходът, затова то спира при ново равновесие.",
-   "visual": "обратно към цялото тяло; торс и корем ∝ W (BMI); ореол ∝ pw; гориво навътре ∝ intake срещу топлина ∝ tee; стрелка ∝ dW",
-   "labels": [
-    "баланс",
-    "тегло",
-    "ИТМ"
-   ],
+   "visual": "Поток към или от депото според bal, размер според W, посока на промяната според dW.",
    "en": {
-    "t": "Back to the body: balance and weight",
-    "short": "Balance",
+    "t": "Store or mobilise fat?",
+    "short": "Fat stores",
     "badge": "7",
-    "d": "With a <b>positive balance</b> the surplus is stored as fat (≈7700 kcal/kg) and the body grows; with a negative one it slims. Expenditure changes with weight, so weight stops at a new equilibrium.",
+    "d": "Compare overeating with the low-calorie diet. Adipose tissue stores energy in surplus and releases fuel in deficit. Expenditure changes with weight. Watch the weekly change shrink as intake and expenditure approach equilibrium.",
     "labels": [
-     "balance",
-     "weight",
-     "BMI"
+     "Intake",
+     "Expenditure",
+     "Balance",
+     "Weight"
     ]
    }
   }

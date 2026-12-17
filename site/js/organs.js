@@ -9,6 +9,9 @@
 (function () {
   "use strict";
   const M = {
+    energy_mito: { f: "org_energy_mito", n: "Mitokondria", a: "winasafutri", u: "https://sketchfab.com/3d-models/c29592b6d4934b068ef6905b33b2367c" },
+    energy_fat: { f: "org_energy_fat", n: "Perivascular Adipose Tissue And Nerve", a: "GLS", u: "https://sketchfab.com/3d-models/6f2aa839da5e4bc88e61ac2068024a54" },
+    energy_ucp: { f: "mol/energy_ucp", n: "UCP1 · 8G8W A", a: "Gogoi et al.", u: "https://www.rcsb.org/structure/8G8W", lic: "CC0 1.0", lu: "https://creativecommons.org/publicdomain/zero/1.0/" },
     // hpaxis: изолирани части, олекотени мрежи и нови карти на тъканите
     hpaxis_pit: { f: "org_hpaxis_pit", n: "Limbic System – AP Psychology", a: "shojig", u: "https://sketchfab.com/3d-models/042b7c37263f4309bc8b4e18dc989102" },
     hpaxis_thy: { f: "org_hpaxis_thy", n: "Thyroid in the neck", a: "sophiewolfson", u: "https://sketchfab.com/3d-models/1397c94d778848cbae862ac78811f925" },
