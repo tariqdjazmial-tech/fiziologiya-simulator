@@ -3962,7 +3962,17 @@ const MK={
     const pal=o.pal||[[0xf0a39b,0xf3b6ad,0xe58f88],[0xf0a39b,0xd8807b,0xf3b6ad]];
     H.forEach((h,i)=>{m.makeTranslation(h[0],h[1],h[2]);hm.setMatrixAt(i,m);const p=pal[h[3]>0?0:1];c.copy(LIN(T,p[i%p.length]));hm.setColorAt(i,c)});g.add(hm);
     const tm=new T.InstancedMesh(new T.CylinderGeometry(0.11,0.09,1.55,LOWGPU?3:5,1,true),MK.mat(T,o.tail||0xc48e8c,{roughness:0.7,clearcoat:0}),Tl.length);
-    Tl.forEach((t,i)=>{m.makeTranslation(t[0],t[1]*1.0,t[2]);tm.setMatrixAt(i,m)});g.add(tm);g.userData={heads:hm,tails:tm};(MK._bil=MK._bil||[]).push(g);return g},
+    Tl.forEach((t,i)=>{m.makeTranslation(t[0],t[1]*1.0,t[2]);tm.setMatrixAt(i,m)});g.add(tm);g.userData={heads:hm,tails:tm};
+    /* сърцевина между двата листа: без нея фонът прозира през процепите между опашките и в средната равнина (черни черти по среза).
+       Отворите (от o.holes и от отпечатъка на заредените белтъци — MK.cullLipids) се изрязват във фрагментния шейдър. */
+    if(o.core!==false){const nz=Math.floor(d/(sp*0.866)),zb=z0-d/2+0.12,zf=z0-d/2+nz*sp*0.866-0.16,x0=-w/2+0.3,x1=-w/2+Math.floor(w/sp)*sp+0.3,uHo={value:[]};
+      for(let i=0;i<16;i++){const h=holes[i];uHo.value.push(new T.Vector3(h?h[0]:0,h?h[1]:0,h?h[2]:0))}
+      const cm=new T.MeshStandardMaterial({color:LIN(T,o.tail||0xc48e8c).clone().multiplyScalar(0.7),roughness:0.86,metalness:0,side:T.DoubleSide});
+      cm.onBeforeCompile=sh=>{sh.uniforms.uHo=uHo;sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec2 vBx;").replace("#include <begin_vertex>","#include <begin_vertex>\nvBx=position.xz;");
+        sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform vec3 uHo[16];varying vec2 vBx;").replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\nfor(int i=0;i<16;i++){vec3 hh=uHo[i];vec2 dd=vBx-hh.xy;if(hh.z>0.0&&dot(dd,dd)<hh.z*hh.z)discard;}")};
+      cm.customProgramCacheKey=()=>"bilCore";
+      if(x1>x0&&zf>zb){const cg=new T.BoxGeometry(x1-x0,3.3,zf-zb);cg.translate((x0+x1)/2,0,(zb+zf)/2);const core=new T.Mesh(cg,cm);g.add(core);g.userData.core=core;g.userData.coreH=uHo.value;g.userData.coreN=Math.min(16,holes.length)}}
+    (MK._bil=MK._bil||[]).push(g);return g},
   // белтъчна повърхност от метатопки: balls=[[x,y,z,r,hex?]]
   blob(T,balls,o={}){const res=o.res||44;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];balls.forEach(b=>{for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],b[k]-b[3]*1.8);mx[k]=Math.max(mx[k],b[k]+b[3]*1.8)}});
     const c=[0,1,2].map(k=>(mn[k]+mx[k])/2),h=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2*1.08;const colored=balls.some(b=>b[4]!=null);
@@ -4172,6 +4182,7 @@ MK.cullLipids=function(){const T=window.THREE;if(!T||!MK._bil)return;MK._bil=MK.
       let cx=0,cz=0;for(let i=0;i<pts.length;i+=2){cx+=pts[i];cz+=pts[i+1]}cx/=pts.length/2;cz/=pts.length/2;const Rr=new Float32Array(36);
       for(let i=0;i<pts.length;i+=2){const a=Math.atan2(pts[i+1]-cz,pts[i]-cx),k=((Math.round(a/(Math.PI*2)*36)%36)+36)%36,r=Math.hypot(pts[i]-cx,pts[i+1]-cz);if(r>Rr[k])Rr[k]=r}
       for(let k=0;k<36;k++)Rr[k]=Math.max(Rr[k],Math.min(Rr[(k+35)%36],Rr[(k+1)%36]));fps.push([cx,cz,Rr])});
+    if(B.userData.coreH){const Hh=B.userData.coreH;let n=B.userData.coreN||0;fps.forEach(([cx,cz,Rr])=>{if(n>=16)return;const a=Array.from(Rr).sort((p,q)=>p-q);Hh[n++].set(cx,cz,a[18]*0.85)});for(let i=n;i<16;i++)Hh[i].set(0,0,0)}
     [B.userData.heads,B.userData.tails].forEach(I=>{if(!I||!fps.length)return;let ch=0;for(let i=0;i<I.count;i++){I.getMatrixAt(i,M);q.setFromMatrixPosition(M);if(M.elements[0]===0)continue;
       for(const [cx,cz,Rr] of fps){const a=Math.atan2(q.z-cz,q.x-cx),k=((Math.round(a/(Math.PI*2)*36)%36)+36)%36;if(Math.hypot(q.x-cx,q.z-cz)<Rr[k]+0.3){I.setMatrixAt(i,Zm);ch=1;break}}}if(ch)I.instanceMatrix.needsUpdate=true})})};
 MK.cullSoon=function(){clearTimeout(MK._ct);MK._ct=setTimeout(()=>{try{MK.cullLipids()}catch(e){console.error(e)}},450)};
