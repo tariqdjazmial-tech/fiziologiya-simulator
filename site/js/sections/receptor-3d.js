@@ -599,16 +599,37 @@
     parts.push(lumpy(T, 1, 0, 0, 0, 3, 3.2, 2.6, 3.2, 0.1, 18)); parts.push(lumpy(T, 1, 0, 6, 0, 4, 3.4, 1.9, 3.4, 0.12, 18)); parts.push(lumpy(T, 1, 0, -5, 0, 6, 2.2, 1.6, 2.2, 0.12, 16));
     void R; return merge(T, parts.map(p => (p.index ? p.toNonIndexed() : p)));
   }
+  // Липидните глави над и под белтъка се махат по неговия отпечатък: иначе белтъкът се вижда на парчета между тях.
+  // items: [{P, M}] — върхове и матрица към координатите на мембраната (null = същите); hf(x, y, z) → височина спрямо средната равнина.
+  function clearHeads(T, mem, items, hf) {
+    const hm = mem && mem.userData.heads; if (!hm) return; const CS = 0.7, top = new Set(), bot = new Set(), v = new T.Vector3();
+    items.forEach(it => { const P = it.P; for (let i = 0; i < P.length; i += 3) { v.set(P[i], P[i + 1], P[i + 2]); if (it.M) v.applyMatrix4(it.M); const h = hf(v.x, v.y, v.z), k = Math.round(v.x / CS) * 4096 + Math.round(v.z / CS); if (h > 1.2) top.add(k); else if (h < -1.2) bot.add(k); } });
+    const m = new T.Matrix4(), e = m.elements;
+    for (let i = 0; i < hm.count; i++) { hm.getMatrixAt(i, m); const S = e[13] > 0 ? top : bot, kx = Math.round(e[12] / CS), kz = Math.round(e[14] / CS); let hit = false;
+      for (let a = -1; a <= 1 && !hit; a++) for (let b = -1; b <= 1; b++) if (S.has((kx + a) * 4096 + kz + b)) { hit = true; break; }
+      if (hit) { e[0] = e[1] = e[2] = e[4] = e[5] = e[6] = e[8] = e[9] = e[10] = 0; hm.setMatrixAt(i, m); } }
+    hm.instanceMatrix.needsUpdate = true;
+  }
+  // силует през мембраната: вградената в двуслоя част се вижда като оцветена сянка (иначе сърцевината я скрива)
+  const ghostMat = (T, hex) => new T.MeshBasicMaterial({ color: lin(T, hex), transparent: true, opacity: 0.3, depthTest: false, depthWrite: false });
+  // S1K.protein → onReady: чисти главите над белтъка в плоска мембрана и добавя силуета
+  function embed(T, mem, g, hex) {
+    const parts = (g.userData && g.userData.parts) || []; if (!parts.length) return; g.updateMatrix(); const gm = ghostMat(T, hex);
+    clearHeads(T, mem, parts.map(me => ({ P: me.geometry.attributes.position.array, M: g.matrix })), (x, y) => y);
+    parts.forEach(me => { const gh = new T.Mesh(me.geometry, gm); gh.renderOrder = 5; g.add(gh); });
+  }
   function buildMem(ctx, T, G) {
     const g = lvl(ctx, G, "mem"), real = ctx.real, lo = ctx.low, S1 = window.S1K;
     ctx.dU = { uDA: { value: DA0 }, uDS2: { value: DS2 } };
-    if (S1) { const mem = S1.membrane(T, { w: 76, d: 30, sp: lo ? 1.12 : 0.98 }); g.add(mem); domeMem(ctx, T, mem, 76, 30, "dm"); ctx.mIn = innerIdx(T, mem); }
+    if (S1) { const mem = S1.membrane(T, { w: 76, d: 30, sp: lo ? 1.12 : 0.98 }); g.add(mem); domeMem(ctx, T, mem, 76, 30, "dm"); ctx.mIn = innerIdx(T, mem); ctx.memG = mem; }
     // Piezo2: PDB (три вериги = три перки) или схема; сплескване в шейдъра ∝ Po, групата се вдига с купола
     ctx.pzU = { uPF: { value: 0 }, uDA0: { value: DA0 }, uDS2: { value: DS2 } };
     const pzm = molM(T, real, { emissive: lin(T, COL.pz), emissiveIntensity: 0.12 }); ctx.pzM = pzm;
-    patch(pzm, "pz", ctx.pzU, vs => vs.replace("#include <common>", "#include <common>\nuniform float uPF; uniform float uDA0; uniform float uDS2;").replace("#include <begin_vertex>", "#include <begin_vertex>\n{float r2=dot(transformed.xz,transformed.xz); transformed.y -= uPF*uDA0*(1.0-exp(-r2/(2.0*uDS2))); transformed.xz *= 1.0+0.07*uPF;}"), null);
+    const pzVS = vs => vs.replace("#include <common>", "#include <common>\nuniform float uPF; uniform float uDA0; uniform float uDS2;").replace("#include <begin_vertex>", "#include <begin_vertex>\n{float r2=dot(transformed.xz,transformed.xz); transformed.y -= uPF*uDA0*(1.0-exp(-r2/(2.0*uDS2))); transformed.xz *= 1.0+0.07*uPF;}");
+    patch(pzm, "pz", ctx.pzU, pzVS, null);
+    const pzGh = ghostMat(T, COL.pz); patch(pzGh, "pzg", ctx.pzU, pzVS, null);
     const pz = ctx.pz = new T.Group(); g.add(pz); const schM = new T.Mesh(paintGeo(T, piezoSch(T), COL.pz), pzm); pz.add(schM);
-    if (real) Promise.all(["piezo_a", "piezo_b", "piezo_c"].map(n => ld(ctx, T, "m/mol/" + n + ".txt"))).then(gs => { if (ctx.dead || gs.some(x => !x)) return; gs.forEach(ge => { if (ge.attributes.color) ge.deleteAttribute("color"); paintGeo(T, ge, COL.pz); ge.computeVertexNormals(); pz.add(new T.Mesh(ge, pzm)); }); schM.visible = false; ctx.pzPDB = true; }).catch(e => { if (!ctx.dead) console.warn("receptor-3d: piezo", e && e.message); });
+    if (real) Promise.all(["piezo_a", "piezo_b", "piezo_c"].map(n => ld(ctx, T, "m/mol/" + n + ".txt"))).then(gs => { if (ctx.dead || gs.some(x => !x)) return; gs.forEach(ge => { if (ge.attributes.color) ge.deleteAttribute("color"); paintGeo(T, ge, COL.pz); ge.computeVertexNormals(); pz.add(new T.Mesh(ge, pzm)); const gh = new T.Mesh(ge, pzGh); gh.renderOrder = 5; pz.add(gh); }); schM.visible = false; ctx.pzPDB = true; clearHeads(T, ctx.memG, gs.map(ge => ({ P: ge.attributes.position.array, M: null })), (x, y, z) => y - 0.6 - DA0 * (1 - Math.exp(-(x * x + z * z) / (2 * DS2)))); }).catch(e => { if (!ctx.dead) console.warn("receptor-3d: piezo", e && e.message); });
     // пора (светла ос, отваря се ∝ Po): полупрозрачен канал в цвета на Na⁺
     ctx.pzPore = new T.Mesh(new T.CylinderGeometry(0.9, 0.7, 10, 18, 1, true), new T.MeshStandardMaterial({ color: lin(T, COL.na), transparent: true, opacity: 0.1, emissive: lin(T, COL.na), emissiveIntensity: 0.3, depthWrite: false, side: T.DoubleSide })); ctx.pzPore.renderOrder = 6; pz.add(ctx.pzPore);
     // K2P (теч на K⁺, покой), в плоската част на мембраната
@@ -688,11 +709,12 @@
   }
   function buildNode(ctx, T, G) {
     const g = lvl(ctx, G, "node"), real = ctx.real, lo = ctx.low, S1 = window.S1K, W = 86, D = 24;
-    if (S1) { const mem = S1.membrane(T, { w: W, d: D, sp: lo ? 1.12 : 1.0 }); g.add(mem); ctx.nIn = innerIdx(T, mem); }
+    let nMem = null; if (S1) { const mem = nMem = S1.membrane(T, { w: W, d: D, sp: lo ? 1.12 : 1.0 }); g.add(mem); ctx.nIn = innerIdx(T, mem); }
+    const emb = hex => p => { if (!ctx.dead && nMem) embed(T, nMem, p, hex); };
     // Nav (на възела), Kv, Na⁺/K⁺-ATP-аза
-    ctx.nav = []; if (S1) NAVX.forEach((x, k) => { const p = S1.protein(T, "m/mol/cm_nav_x.txt", { pore: { ion: "na", r: 0.75, y0: -2.9, y1: 3.0 }, open: 0, fallback: { r: 2.6, h: 7.8, n: 4, rad: 0.5, off: 0.86, a0: Math.PI / 4, lump: 0.15 } }); p.position.set(x, 0, k === 1 ? -4 : 3); p.rotation.y = k * 1.3; g.add(p); tintP(T, p, COL.na); ctx.nav.push(p); });
-    if (S1) { const kv = ctx.kv = S1.protein(T, "m/mol/cm_kv4_x.txt", { pore: { ion: "k", r: 0.7, y0: -2.6, y1: 2.6 }, open: 0, fallback: { r: 2.7, h: 6.4, n: 4, rad: 0.5, off: 0.86, a0: Math.PI / 4, lump: 0.15 } }); kv.position.set(KVX, 0, 2); g.add(kv); tintP(T, kv, COL.k);
-      const nka = ctx.nka = S1.protein(T, "m/mol/cm_nka_x.txt", { fallback: { r: 3.2, h: 9, n: 3, lump: 0.15 } }); nka.position.set(NKAX, -1.2, 0); g.add(nka); tintP(T, nka, COL.nka); }
+    ctx.nav = []; if (S1) NAVX.forEach((x, k) => { const p = S1.protein(T, "m/mol/cm_nav_x.txt", { onReady: emb(COL.na), pore: { ion: "na", r: 0.75, y0: -2.9, y1: 3.0 }, open: 0, fallback: { r: 2.6, h: 7.8, n: 4, rad: 0.5, off: 0.86, a0: Math.PI / 4, lump: 0.15 } }); p.position.set(x, 0, k === 1 ? -4 : 3); p.rotation.y = k * 1.3; g.add(p); tintP(T, p, COL.na); ctx.nav.push(p); });
+    if (S1) { const kv = ctx.kv = S1.protein(T, "m/mol/cm_kv4_x.txt", { onReady: emb(COL.k), pore: { ion: "k", r: 0.7, y0: -2.6, y1: 2.6 }, open: 0, fallback: { r: 2.7, h: 6.4, n: 4, rad: 0.5, off: 0.86, a0: Math.PI / 4, lump: 0.15 } }); kv.position.set(KVX, 0, 2); g.add(kv); tintP(T, kv, COL.k);
+      const nka = ctx.nka = S1.protein(T, "m/mol/cm_nka_x.txt", { onReady: emb(COL.nka), fallback: { r: 3.2, h: 9, n: 3, lump: 0.15 } }); nka.position.set(NKAX, -1.2, 0); g.add(nka); tintP(T, nka, COL.nka); }
     // лидокаин: малки молекули във вътрешния вестибюл на Nav (отдолу)
     ctx.lid = []; const lm = physMat(T, COL.lido, { roughness: 0.5, emissive: lin(T, COL.lido), emissiveIntensity: 0.15 }, real);
     NAVX.forEach((x, k) => { const l = new T.Mesh(merge(T, [sph(T, 0.55, -0.5, 0, 0, 10), sph(T, 0.5, 0.35, 0.25, 0.1, 10), sph(T, 0.4, 0.95, -0.15, 0.2, 8)]), lm); l.position.set(x, -3.4, k === 1 ? -4 : 3); l.visible = false; g.add(l); ctx.lid.push(l); });
