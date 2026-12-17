@@ -79,26 +79,28 @@
   "notes": "Без обратна регулация: активностите на факторите са зададени (пресетите ги сменят). Хепарин и тежка ДИК може да не дадат съсирек (clotTime недефинирано). Числата са учебни — верни по посока и порядък.",
   "presets": [
     {"key": "norm","label": "Норма","en": "Normal","set": {},"info": "Tpeak ≈357 nM, съсирек ≈19 s; PT 12, INR 1,0, aPTT 30, TT 16 s, BT 2,5 min; спазъм 87 %, тапа 100 %, фибрин 79 %.","info_en": "Tpeak ≈357 nM, clot ≈19 s; PT 12, INR 1.0, aPTT 30, TT 16 s, BT 2.5 min; spasm 87%, plug 100%, fibrin 79%."},
-    {"key": "hemA","label": "Хемофилия A (VIII 2 %)","en": "Haemophilia A (VIII 2%)","set": {"f8": 2},"info": "Без VIIIa теназата спира → изблик почти няма (Tpeak ≈34 nM). aPTT ≈265 s; PT и BT нормални.","info_en": "No VIIIa → tenase stalls, almost no burst (Tpeak ≈34 nM). aPTT ≈265 s; PT and BT normal."},
+    {"key": "hemA","label": "Хемофилия A (VIII 2 %)","en": "Haemophilia A (VIII 2%)","set": {"f8": 2},"info": "Без VIIIa теназата спира → изблик почти няма (Tpeak ≈34 nM). aPTT ≈99 s; PT и BT нормални.","info_en": "No VIIIa → tenase stalls, almost no burst (Tpeak ≈34 nM). aPTT ≈99 s; PT and BT normal."},
     {"key": "warf","label": "Варфарин (витамин K ↓)","en": "Warfarin (vitamin K ↓)","set": {"f2": 40,"f7": 30,"f9": 40,"f10": 40,"pc": 40},"info": "↓ II, VII, IX, X (и протеин C) → PT/INR пръв расте (PT ≈38 s, INR ≈3,8); aPTT също. Контрол по INR.","info_en": "↓ II, VII, IX, X (and protein C) → PT/INR rises first (PT ≈38 s, INR ≈3.8); aPTT too. Monitored by INR."},
-    {"key": "hep","label": "Хепарин","en": "Heparin","set": {"hep": 1},"info": "Антитромбин ×10 → тромбин и Xa инактивирани; изблик почти няма, съсирек не се образува. aPTT ≈431, TT ≈96 s.","info_en": "Antithrombin ×10 → thrombin and Xa inactivated; almost no burst, no clot. aPTT ≈431, TT ≈96 s."},
+    {"key": "hep","label": "Хепарин","en": "Heparin","set": {"hep": 1},"info": "Антитромбин ×10 → тромбин и Xa инактивирани; изблик почти няма, съсирек не се образува. aPTT ≈130, TT ≈96 s.","info_en": "Antithrombin ×10 → thrombin and Xa inactivated; almost no burst, no clot. aPTT ≈130, TT ≈96 s."},
     {"key": "thr","label": "Тромбоцитопения (25×10⁹/L)","en": "Thrombocytopenia (25×10⁹/L)","set": {"plt": 25},"info": "Малка тапа (≈10 %), слаба PS-мембрана → по-малко тромбин. BT ≈16 min, голяма кръвозагуба; PT/aPTT нормални.","info_en": "Small plug (≈10%), poor PS membrane → less thrombin. BT ≈16 min, large loss; PT/aPTT normal."}
   ],
   "cases": [
     {"name": "норма","preset": "norm","expect": {"Tpeak": [330,385],"clotTime": [16,23],"fibPct": [74,83],"fibGL": [2.2,2.5],"plugPct": [99,100],"spasmPct": [83,91],"X13Pct": [98,100],"clotStr": [82,90],"PT": [11.8,12.2],"INR": [0.97,1.03],"aPTT": [29.5,30.5],"TT": [15.8,16.2],"BT": [2.3,2.7],"ATact": [99,101],"plsPct": [11,18]}},
-    {"name": "хемофилия A","preset": "hemA","expect": {"Tpeak": [20,60],"aPTT": [180,330],"PT": [12,13.6],"BT": [2.3,2.7],"fibPct": [40,60]}},
-    {"name": "хемофилия B","preset": "norm","set": {"f9": 2},"expect": {"aPTT": [180,340],"PT": [12,13.6],"BT": [2.3,2.7]}},
-    {"name": "варфарин","preset": "warf","expect": {"PT": [33,44],"INR": [3.2,4.4],"aPTT": [85,120],"Tpeak": [60,130]}},
-    {"name": "хепарин","preset": "hep","expect": {"aPTT": [350,520],"TT": [80,115],"Tpeak": [0,5],"clotStr": [30,40],"ATact": [999,1001]}},
+    {"name": "хемофилия A","preset": "hemA","expect": {"Tpeak": [20,60],"aPTT": [85,115],"PT": [12,13.6],"BT": [2.3,2.7],"fibPct": [40,60]}},
+    {"name": "хемофилия B","preset": "norm","set": {"f9": 2},"expect": {"aPTT": [85,115],"PT": [12,13.6],"BT": [2.3,2.7]}},
+    {"name": "варфарин","preset": "warf","expect": {"PT": [33,44],"INR": [3.2,4.4],"aPTT": [50,70],"Tpeak": [60,130]}},
+    {"name": "хепарин","preset": "hep","expect": {"aPTT": [110,150],"TT": [80,115],"Tpeak": [0,5],"clotStr": [30,40],"ATact": [999,1001]}},
     {"name": "тромбоцитопения","preset": "thr","expect": {"plugPct": [6,14],"BT": [13,20],"loss": [70,120],"clotStr": [24,37],"PT": [11.8,12.2],"aPTT": [29.5,30.5]}},
     {"name": "аспирин (pf 25%)","preset": "norm","set": {"pf": 25},"expect": {"BT": [7,11],"clotStr": [54,67],"PT": [11.8,12.2],"aPTT": [29.5,30.5],"Tpeak": [250,360]}},
-    {"name": "vWD","preset": "norm","set": {"vwf": 20,"f8": 40},"expect": {"BT": [6,10],"aPTT": [38,48],"PT": [11.8,12.3]}},
+    {"name": "vWD (vWF 20 %): време на кървене ↑, aPTT леко ↑ (VIII пада без носителя си), PT нормално","preset": "norm","set": {"vwf": 20},"expect": {"BT": [6,10],"aPTT": [33,40],"PT": [11.8,12.3]}},
+    {"name": "хипофибриногенемия 1 g/L: TT ↑","preset": "norm","set": {"fbg": 1},"expect": {"TT": [22,32],"aPTT": [29,32]}},
+    {"name": "фибриноген 2 g/L (долна граница на нормата): TT нормално","preset": "norm","set": {"fbg": 2},"expect": {"TT": [15,18]}},
     {"name": "V Лайден","preset": "norm","set": {"leiden": 1},"expect": {"Tpeak": [820,1150],"clotTime": [15,23]}},
     {"name": "тромболиза tPA","preset": "norm","set": {"tpa": 500},"expect": {"fibPct": [0,6],"ddimer": [58,76],"plsPct": [58,76]}},
     {"name": "голяма рана","preset": "norm","set": {"tf": 3},"expect": {"clotTime": [8,14],"spasmPct": [92,98]}},
     {"name": "малка рана","preset": "norm","set": {"tf": 0.3},"expect": {"clotTime": [31,46],"spasmPct": [60,73]}},
     {"name": "фибриноген 6 g/L","preset": "norm","set": {"fbg": 6},"expect": {"fibGL": [3.5,4.1],"clotStr": [97,100]}},
-    {"name": "VIII 0%","preset": "norm","set": {"f8": 0},"expect": {"aPTT": [350,520],"PT": [12,13.6],"Tpeak": [0,45]}}
+    {"name": "VIII 0%","preset": "norm","set": {"f8": 0},"expect": {"aPTT": [110,180],"PT": [12,13.6],"Tpeak": [0,45]}}
   ],
   "stages": [
     {"t": "Нараняване на съда","short": "Рана","badge": "0 s","foc": "vessel","d": "Срязан малък съд: кръвта изтича (<b>загубата</b> зависи от запушването). Оголват се <b>колаген</b> и <b>тъканен фактор (TF)</b> — пусковият сигнал.","visual": "съд в разрез (ендотел #c0705a, гладък мускул); оголен колаген #868e96 и TF #e8590c; еритроцити cell_rbc.txt изтичат ∝ loss; лумен ∝ (1−spasm).","vars": ["loss","tf","spasmPct"],"labels": ["ендотел","колаген","тъканен фактор","еритроцити"],"en": {"t": "Vessel injury","short": "Wound","badge": "0 s","d": "A small vessel is cut: blood escapes (<b>loss</b> depends on sealing). <b>Collagen</b> and <b>tissue factor (TF)</b> are exposed — the trigger.","labels": ["endothelium","collagen","tissue factor","red cells"]}},

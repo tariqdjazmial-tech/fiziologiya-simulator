@@ -397,11 +397,17 @@ function viewBloodGroups(main){
 }
 /* ===== VI.1 Гломерулна филтрация и клирънс ===== */
 const piLP=C=>2.1*C+0.16*C*C+0.009*C*C*C;// Landis–Pappenheimer, C в g/dL
+// P_B зависи от тубулния поток: p.pb е стойността при GFR 125 mL/min; при по-малка филтрация спада (до −8 mmHg), при по-голяма расте.
+// При обструкция (P_B ≥ 30) налягането се задава от запушването. Същата функция е в js/sections/gfr.js (моделът за Node тестовете).
+const GFR_PBK=8/125,gfrPb=(p,G)=>Math.max(4,p.pb+GFR_PBK*(G-125)*Math.max(0,Math.min(1,1-(p.pb-18)/12)));
+function gfrFilt(p,RPF,Pgc,pb,prof){const N=40;let Q=RPF,C=p.prot,G=0;
+  for(let i=0;i<N;i++){const net=Pgc-pb-piLP(C),f=Math.max(0,net)*p.kf/N;const df=Math.min(f,Q*0.9);G+=df;C=C*Q/(Q-df);Q-=df;if(prof)prof.push([i/(N-1),Pgc,pb+piLP(C),net])}
+  return {G,C}}
 function gfrCore(p,Ra){// p:{map,Re,prot,pb,kf,hct}
   const Rv=0.0127,Pv=4,R=Ra+p.Re+Rv,RBF=Math.max(0,(p.map-Pv)/R),RPF=RBF*(1-p.hct/100),Pgc=p.map-RBF*Ra;
-  const N=40;let Q=RPF,C=p.prot,G=0;const prof=[];
-  for(let i=0;i<N;i++){const net=Pgc-p.pb-piLP(C),f=Math.max(0,net)*p.kf/N;const df=Math.min(f,Q*0.9);G+=df;C=C*Q/(Q-df);Q-=df;prof.push([i/(N-1),Pgc,p.pb+piLP(C),net])}
-  return {RBF,RPF,Pgc,GFR:G,FF:RPF?G/RPF:0,piE:piLP(C),prof,Ra}}
+  let lo=0,hi=gfrFilt(p,RPF,Pgc,gfrPb(p,0)).G;for(let i=0;i<24&&hi-lo>0.02;i++){const m=(lo+hi)/2;gfrFilt(p,RPF,Pgc,gfrPb(p,m)).G>m?lo=m:hi=m}
+  const pb=gfrPb(p,(lo+hi)/2),prof=[],r=gfrFilt(p,RPF,Pgc,pb,prof);
+  return {RBF,RPF,Pgc,GFR:r.G,FF:RPF?r.G/RPF:0,piE:piLP(r.C),prof,Ra,pb}}
 const GFR_RA0=0.0364,GFR_RE0=0.0382;
 function gfrSolve(p){const Ra0=GFR_RA0*p.aff,base=gfrCore(p,Ra0);if(!p.auto)return base;
   // миогенен отговор + тубулогломерулна обратна връзка: аферентното съпротивление се настройва (в граници)
@@ -413,10 +419,10 @@ const GFR_PRE={
  hypo:{n:"Хипотония (САН 75 mmHg)",map:75,aff:1,eff:1,prot:7,pb:18,kf:12.5,auto:1},
  sym:{n:"Силна симпатикусова стимулация (шок)",map:65,aff:2.6,eff:1.6,prot:7,pb:18,kf:12.5,auto:0},
  ang:{n:"Ангиотензин II (умерено)",map:100,aff:1.15,eff:1.9,prot:7,pb:18,kf:12.5,auto:1},
- stenACE:{n:"Стеноза на бъбречната артерия + ACE инхибитор",map:70,aff:1,eff:0.7,prot:7,pb:18,kf:12.5,auto:1},
+ stenACE:{n:"Стеноза на бъбречната артерия + ACE инхибитор",map:65,aff:1,eff:0.6,prot:7,pb:18,kf:12.5,auto:1},
  nsaid:{n:"НСПВС при хиповолемия",map:80,aff:2.0,eff:1.3,prot:7,pb:18,kf:12.5,auto:0},
  obstr:{n:"Обструкция на уретера",map:100,aff:1,eff:1,prot:7,pb:40,kf:12.5,auto:1},
- lowprot:{n:"Хипопротеинемия (нефротичен синдром)",map:100,aff:1,eff:1,prot:4.2,pb:18,kf:12.5,auto:0},
+ lowprot:{n:"Хипопротеинемия (нефротичен синдром)",map:100,aff:1,eff:1,prot:4.2,pb:18,kf:12.5,auto:1},
  gn:{n:"Гломерулонефрит (K_f 35 %)",map:110,aff:1,eff:1,prot:7,pb:18,kf:4.4,auto:1},
  dm:{n:"Ранен захарен диабет (хиперфилтрация)",map:100,aff:0.7,eff:1,prot:7,pb:18,kf:14,auto:0}};
 const GFR_INFO={
@@ -467,7 +473,7 @@ function viewGFR(main){
   S.aff=slider($("#gfc1"),{label:"Тонус на аферентната артериола",min:30,max:300,step:5,value:100,unit:"%",hint:"симпатикус, аденозин, НСПВС ↑; простагландини ↓"},n);
   S.eff=slider($("#gfc1"),{label:"Тонус на еферентната артериола",min:30,max:400,step:5,value:100,unit:"%",hint:"ангиотензин II ↑; ACE инхибитор ↓"},n);
   S.prot=slider($("#gfc2"),{label:"Плазмени белтъци",min:3,max:10,step:0.1,value:7,d:1,unit:"g/dL",hint:"π ≈ "+fmt(piLP(7),0)+" mmHg при 7 g/dL"},n);
-  S.pb=slider($("#gfc2"),{label:"Налягане в капсулата на Боуман",min:5,max:60,step:1,value:18,unit:"mmHg"},n);
+  S.pb=slider($("#gfc2"),{label:"Налягане в капсулата на Боуман",min:5,max:60,step:1,value:18,unit:"mmHg",hint:"при нормална филтрация · спада, когато потокът в тубула намалее"},n);
   S.kf=slider($("#gfc2"),{label:"K<sub>f</sub> (площ × пропускливост)",min:2,max:25,step:0.1,value:12.5,d:1,unit:"mL/min/mmHg"},n);
   const cA=$("#gfAuto");cA.onchange=n;
   const par=()=>({map:S.map.get(),aff:S.aff.get()/100,Re:GFR_RE0*S.eff.get()/100,prot:S.prot.get(),pb:S.pb.get(),kf:S.kf.get(),hct:45,auto:cA.checked});
@@ -492,7 +498,7 @@ function viewGFR(main){
       na:"Около 25 000 mmol Na⁺ се филтрират дневно, а се отделят само 100–200 mmol: реабсорбират се над 99 %. Фракционната екскреция на Na⁺ (FE<sub>Na</sub>) под 1 % говори за преренална причина при остра бъбречна недостатъчност."};
     $("#clN").innerHTML=T[sub];linkTerms($("#clN"))}
   function upd(){R=gfrSolve(par());const p=par();
-    $("#gfS").innerHTML=statsHTML([["GFR",fmt(R.GFR,0)+" mL/min"],["Бъбречен кръвоток",fmt(R.RBF,0)+" mL/min"],["Плазмен кръвоток",fmt(R.RPF,0)+" mL/min"],["Филтрационна фракция",fmt(R.FF,2)],["P<sub>GC</sub>",fmt(R.Pgc,0)+" mmHg"],["π<sub>GC</sub> в началото / края",fmt(piLP(p.prot),0)+" / "+fmt(R.piE,0)+" mmHg"],["Аферентно съпротивление",fmt(R.Ra/GFR_RA0*100,0)+" %"],["Филтрат за денонощие",fmt(R.GFR*1.44,0)+" L"]]);
+    $("#gfS").innerHTML=statsHTML([["GFR",fmt(R.GFR,0)+" mL/min"],["Бъбречен кръвоток",fmt(R.RBF,0)+" mL/min"],["Плазмен кръвоток",fmt(R.RPF,0)+" mL/min"],["Филтрационна фракция",fmt(R.FF,2)],["P<sub>GC</sub>",fmt(R.Pgc,0)+" mmHg"],["P<sub>B</sub>",fmt(R.pb,0)+" mmHg"],["π<sub>GC</sub> в началото / края",fmt(piLP(p.prot),0)+" / "+fmt(R.piE,0)+" mmHg"],["Аферентно съпротивление",fmt(R.Ra/GFR_RA0*100,0)+" %"],["Филтрат за денонощие",fmt(R.GFR*1.44,0)+" L"]]);
     const xs=[],g1=[],r1=[],g0=[];for(let m=40;m<=200;m+=4){const a=gfrSolve(Object.assign({},p,{map:m,auto:true})),b=gfrSolve(Object.assign({},p,{map:m,auto:false}));xs.push(m);g1.push(a.GFR);r1.push(a.RBF/10);g0.push(b.GFR)}
     plot($("#gfA"),{xmin:40,xmax:200,ymin:0,ymax:Math.max(200,Math.ceil(Math.max(...g1,...r1,R.GFR)/50)*50),xlabel:"САН, mmHg",ylabel:"mL/min",shade:[{x0:75,x1:160,color:"rgba(28,126,214,.08)"}],series:[{x:xs,y:g0,color:css("--muted"),width:1.4,dash:[5,4]},{x:xs,y:r1,color:css("--accent2"),width:2},{x:xs,y:g1,color:css("--accent"),width:2.4}],marks:[{x:p.map,y:R.GFR,color:css("--ink"),label:"сега"}]});
     const px=R.prof.map(q=>q[0]*100);plot($("#gfP"),{xmin:0,xmax:100,ymin:0,ymax:Math.max(80,Math.ceil(R.Pgc/10)*10+10),xlabel:"по дължината на капиляра, %",ylabel:"mmHg",series:[{x:px,y:R.prof.map(q=>q[1]),color:css("--accent4"),width:2.4},{x:px,y:R.prof.map(q=>q[2]),color:css("--accent5"),width:2.4}],shade:[]});
@@ -504,7 +510,7 @@ function viewGFR(main){
     // тубул
     g.strokeStyle="#d9480f";g.lineWidth=3;g.beginPath();g.moveTo(330+128*Math.cos(0.35*Math.PI),170+128*Math.sin(0.35*Math.PI));g.lineTo(420,330);g.moveTo(330+128*Math.cos(2.65*Math.PI)+0,170+128*Math.sin(2.65*Math.PI));g.lineTo(520,320);g.stroke();
     g.fillStyle="#ffe3e3";g.beginPath();g.moveTo(330+128*Math.cos(0.35*Math.PI),170+128*Math.sin(0.35*Math.PI));g.lineTo(420,330);g.lineTo(520,320);g.lineTo(330+128*Math.cos(0.65*Math.PI-2*Math.PI),170+128*Math.sin(0.65*Math.PI));g.closePath();
-    g.fillStyle=css("--muted");g.font=RFONT(11,700);g.textAlign="center";g.fillText("капсула на Боуман  P_B = "+fmt(p.pb,0)+" mmHg",330,28);g.fillText("→ проксимален тубул",520,336);
+    g.fillStyle=css("--muted");g.font=RFONT(11,700);g.textAlign="center";g.fillText("капсула на Боуман  P_B = "+fmt(R.pb,0)+" mmHg",330,28);g.fillText("→ проксимален тубул",520,336);
     // аферентна (отляво отгоре) и еферентна
     const vess=(x1,y1,x2,y2,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
     vess(20,100,250,150,wA,"#e03131");vess(250,190,40,250,wE,"#c2255c");
@@ -532,7 +538,7 @@ function viewGFR(main){
 function tubCalc(p){// p:{adh 0–1 (≈ 0–10 pg/mL), resp, tal, dct, enac, aldo, vr, urea, load}
   const ae=p.adh*p.resp,G=p.tal*(0.55+0.45*Math.min(1.4,p.urea)*(0.5+0.5*Math.min(1,ae/0.3)))/(0.6+0.4*p.vr)/(0.85+0.15*p.load);
   const Mp=Math.max(300,Math.min(1400,300+900*G));
-  const Otal=100+200*(1-p.tal),Odct=Otal-40*p.dct*p.tal,Umin=Math.max(50,Odct*0.55),Umax=0.95*Mp;
+  const Otal=100+200*(1-p.tal),Odct=Otal-40*p.dct*p.tal,Umin=Math.min(285,Math.max(45,Odct*1.25-25))/* минималният U_osm следва разреждането в TAL и DCT: тиазид → ≈100, бримков диуретик → ≈290 */,Umax=0.95*Mp;
   let U=Umin+(Umax-Umin)*(1-Math.exp(-ae/0.35));U+=(320-U)*Math.min(0.8,Math.max(0,p.load-1)*0.35);
   const Sx=0.5*p.load*(1+2*(1-p.tal)+0.5*(1-p.dct)+0.25*(1-p.enac))*(1-0.1*(p.aldo-1));
   const V=Sx*1000/U,Cosm=Sx*1000/290,CH2O=V-Cosm;

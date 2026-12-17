@@ -34,7 +34,7 @@ der(s,p,mode){const a=k=>p[k]/100;
   const ext=(mode==="aptt"||mode==="tt")?0:(mode==="pt"?6:p.tf)*a("f7")*Math.exp(-s.t/(mode?400:60))*tfpi;
   const contact=mode==="aptt"?0.004*a("f12"):(mode?0:0.0004*a("f12"));
   const apc=1/(1+4*s.APC);
-  const V8=a("f8")*(0.04+s.Th/(s.Th+0.04))*apc;               // VIIIa (тромбин-активиран, ↓ от APC)
+  const V8=a("f8")*(0.3+0.7*Math.min(1,a("vwf")))*(0.04+s.Th/(s.Th+0.04))*apc; // VIIIa (тромбин-активиран, ↓ от APC); vWF носи и пази VIII в плазмата
   const V5=a("f5")*s.Th/(s.Th+0.02)*(p.leiden?1/(1+0.4*s.APC):apc); // Va (Лайден: резистентен на APC)
   const dir=mode==="pt"?0.25:0.02;                            // PT: TF–VIIa активира X директно (не зависи от VIII/IX)
   const d={};
@@ -61,8 +61,10 @@ _ref:null,_lab:{},
 labs(p){const key=[p.f2,p.f5,p.f7,p.f8,p.f9,p.f10,p.f11,p.f12,p.fbg,p.at,p.hep,p.vwf,p.plt,p.pf,p.leiden,p.tfpi].join(",");
   if(M._lab[key])return M._lab[key];
   if(!M._ref){const n=M.params0();M._ref={pt:M.raw(n,"pt"),aptt:M.raw(n,"aptt"),tt:M.raw(n,"tt")};}
-  const pt=12*M.raw(p,"pt")/M._ref.pt, aptt=30*M.raw(p,"aptt")/M._ref.aptt;
-  const tt=16*M.raw(p,"tt")/M._ref.tt*(1+p.hep*5);
+  // aPTT: реагентът и уредът компресират закъснението (тежка хемофилия ≈ 3× контролата; уредът спира на 180 s)
+  const pt=12*M.raw(p,"pt")/M._ref.pt, aptt=Math.min(180,30*Math.pow(M.raw(p,"aptt")/M._ref.aptt,0.55));
+  // TT: под ≈1,8 g/L фибриноген съсирекът в епруветката закъснява (хипо-/афибриногенемия)
+  const tt=16*M.raw(p,"tt")/M._ref.tt*(1+p.hep*5)*Math.pow(Math.max(1,1.8/Math.max(0.1,p.fbg)),0.9);
   const pltf=Math.min(1,p.plt/200), vw=Math.min(1,p.vwf/100*0.9+0.1);
   const bt=Math.min(30, 2.5/Math.pow(Math.max(0.03,pltf*(p.pf/100)*vw),0.9)); // min (норма ≈2–9)
   const r={pt,inr:Math.pow(pt/12,1.15),aptt,tt,bt};
@@ -104,9 +106,9 @@ return M;})();
   Object.keys(HP).forEach(k => { EV["p_" + k] = hidEv(HP[k]); });
   const PRE = {
     norm: { n: L("Норма", "Normal"), set: {}, ev: "p_norm", info: L("Пик на тромбина ≈357 nM, съсирек ≈19 s; PT 12, INR 1,0, aPTT 30, TT 16 s, BT 2,5 min; спазъм 87 %, тапа 100 %, фибрин 79 %.", "Thrombin peak ≈357 nM, clot ≈19 s; PT 12, INR 1.0, aPTT 30, TT 16 s, BT 2.5 min; spasm 87%, plug 100%, fibrin 79%.") },
-    hemA: { n: L("Хемофилия A (VIII 2 %)", "Haemophilia A (VIII 2%)"), set: { f8: 2 }, ev: "p_hemA", info: L("Без VIIIa теназата спира: изблик почти няма (пик ≈34 nM). aPTT ≈265 s; PT и време на кървене са нормални.", "Without VIIIa the tenase stalls: almost no burst (peak ≈34 nM). aPTT ≈265 s; PT and bleeding time are normal.") },
+    hemA: { n: L("Хемофилия A (VIII 2 %)", "Haemophilia A (VIII 2%)"), set: { f8: 2 }, ev: "p_hemA", info: L("Без VIIIa теназата спира: изблик почти няма (пик ≈34 nM). aPTT ≈99 s; PT и време на кървене са нормални.", "Without VIIIa the tenase stalls: almost no burst (peak ≈34 nM). aPTT ≈99 s; PT and bleeding time are normal.") },
     warf: { n: L("Варфарин (витамин K ↓)", "Warfarin (vitamin K ↓)"), set: {}, ev: "p_warf", info: L("↓ II, VII, IX, X (и протеин C): PT/INR расте пръв (PT ≈38 s, INR ≈3,8); aPTT също. Контрол по INR.", "↓ II, VII, IX, X (and protein C): PT/INR rises first (PT ≈38 s, INR ≈3.8); aPTT too. Monitored by INR.") },
-    hep: { n: L("Хепарин", "Heparin"), set: {}, ev: "p_hep", info: L("Антитромбин ×10: тромбинът и Xa се инактивират, съсирек не се образува. aPTT ≈431 s, TT ≈96 s.", "Antithrombin ×10: thrombin and Xa are inactivated, no clot forms. aPTT ≈431 s, TT ≈96 s.") },
+    hep: { n: L("Хепарин", "Heparin"), set: {}, ev: "p_hep", info: L("Антитромбин ×10: тромбинът и Xa се инактивират, съсирек не се образува. aPTT ≈130 s, TT ≈96 s.", "Antithrombin ×10: thrombin and Xa are inactivated, no clot forms. aPTT ≈130 s, TT ≈96 s.") },
     thr: { n: L("Тромбоцитопения (25×10⁹/L)", "Thrombocytopenia (25×10⁹/L)"), set: { plt: 25 }, ev: "p_thr", info: L("Малка тапа (≈10 %), слаба PS-мембрана → по-малко тромбин. Време на кървене ≈16 min, голяма кръвозагуба; PT и aPTT са нормални.", "Small plug (≈10%), poor PS membrane → less thrombin. Bleeding time ≈16 min, large loss; PT and aPTT are normal.") }
   };
   const SL = [

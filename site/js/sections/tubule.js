@@ -11,7 +11,7 @@
   function tubCalc(p) { // p:{adh 0–1 (≈ 0–10 pg/mL), resp, tal, dct, enac, aldo, vr, urea, load}
     const ae = p.adh * p.resp, G = p.tal * (0.55 + 0.45 * Math.min(1.4, p.urea) * (0.5 + 0.5 * Math.min(1, ae / 0.3))) / (0.6 + 0.4 * p.vr) / (0.85 + 0.15 * p.load);
     const Mp = Math.max(300, Math.min(1400, 300 + 900 * G));
-    const Otal = 100 + 200 * (1 - p.tal), Odct = Otal - 40 * p.dct * p.tal, Umin = Math.max(50, Odct * 0.55), Umax = 0.95 * Mp;
+    const Otal = 100 + 200 * (1 - p.tal), Odct = Otal - 40 * p.dct * p.tal, Umin = Math.min(285, Math.max(45, Odct * 1.25 - 25)), Umax = 0.95 * Mp;
     let U = Umin + (Umax - Umin) * (1 - Math.exp(-ae / 0.35)); U += (320 - U) * Math.min(0.8, Math.max(0, p.load - 1) * 0.35);
     const Sx = 0.5 * p.load * (1 + 2 * (1 - p.tal) + 0.5 * (1 - p.dct) + 0.25 * (1 - p.enac)) * (1 - 0.1 * (p.aldo - 1));
     const V = Sx * 1000 / U, Cosm = Sx * 1000 / 290, CH2O = V - Cosm;

@@ -9,11 +9,21 @@
   const cl = (v, a, b) => Math.max(a, Math.min(b, v));
   // ---- дословно от blood-renal.js ----
   const piLP = C => 2.1 * C + 0.16 * C * C + 0.009 * C * C * C;   // Landis–Pappenheimer, C в g/dL → mmHg
+  // Налягането в капсулата на Боуман зависи от тубулния поток: p.pb е стойността при GFR 125 mL/min, а при по-малка
+  // филтрация то спада (до −8 mmHg при GFR 0) и при по-голяма расте. Без това филтрацията спираше твърде рязко
+  // (аферентен тонус ×2 → GFR 0), а хипопротеинемията я удвояваше. Guyton & Hall гл. 27: P_B ≈ 18 mmHg в норма.
+  const PB_K = 8 / 125, pbAt = (p, G) => Math.max(4, p.pb + PB_K * (G - 125) * cl(1 - (p.pb - 18) / 12, 0, 1));   // при обструкция (P_B ≥ 30) налягането се задава от запушването
+  function filt(p, RPF, Pgc, pb, prof) {
+    const N = 40; let Q = RPF, C = p.prot, G = 0;
+    for (let i = 0; i < N; i++) { const net = Pgc - pb - piLP(C), f = Math.max(0, net) * p.kf / N; const df = Math.min(f, Q * 0.9); G += df; C = C * Q / (Q - df); Q -= df; if (prof) prof.push([i / (N - 1), Pgc, pb + piLP(C), net]); }
+    return { G, C };
+  }
   function gfrCore(p, Ra) {   // p:{map,Re,prot,pb,kf,hct}
     const Rv = 0.0127, Pv = 4, R = Ra + p.Re + Rv, RBF = Math.max(0, (p.map - Pv) / R), RPF = RBF * (1 - p.hct / 100), Pgc = p.map - RBF * Ra;
-    const N = 40; let Q = RPF, C = p.prot, G = 0; const prof = [];
-    for (let i = 0; i < N; i++) { const net = Pgc - p.pb - piLP(C), f = Math.max(0, net) * p.kf / N; const df = Math.min(f, Q * 0.9); G += df; C = C * Q / (Q - df); Q -= df; prof.push([i / (N - 1), Pgc, p.pb + piLP(C), net]); }
-    return { RBF, RPF, Pgc, GFR: G, FF: RPF ? G / RPF : 0, piE: piLP(C), prof, Ra };
+    let lo = 0, hi = filt(p, RPF, Pgc, pbAt(p, 0)).G;                       // G = F(P_B(G)): F намалява с P_B, P_B расте с G → един корен
+    for (let i = 0; i < 24 && hi - lo > 0.02; i++) { const m = (lo + hi) / 2; filt(p, RPF, Pgc, pbAt(p, m)).G > m ? lo = m : hi = m; }
+    const pb = pbAt(p, (lo + hi) / 2), prof = [], r = filt(p, RPF, Pgc, pb, prof);
+    return { RBF, RPF, Pgc, GFR: r.G, FF: RPF ? r.G / RPF : 0, piE: piLP(r.C), prof, Ra, pb };
   }
   const GFR_RA0 = 0.0364, GFR_RE0 = 0.0382;
   function gfrSolve(p) {
@@ -39,7 +49,7 @@
       let eq = 1; for (const r of pr) if (r[3] <= 0.05) { eq = r[0]; break; }      // точка на филтрационно равновесие (дял от дължината)
       const affRel = R.Ra / GFR_RA0;                                                 // реален аферентен тонус след ауторегулацията
       return {
-        GFR: R.GFR, RBF: R.RBF, RPF: R.RPF, FF: R.FF, Pgc: R.Pgc, piA: pi0, piE: R.piE, pb: Q.pb,   // mL/min, mmHg
+        GFR: R.GFR, RBF: R.RBF, RPF: R.RPF, FF: R.FF, Pgc: R.Pgc, piA: pi0, piE: R.piE, pb: R.pb == null ? Q.pb : R.pb,   // mL/min, mmHg
         nfpA, nfpE, nfp: (nfpA + nfpE) / 2, eqFrac: eq, Kf: Q.kf, map: Q.map,
         affTone: affRel, effTone: p.eff, autoOn: Q.auto ? 1 : 0, prot: Q.prot, prof: pr,
         Cin: R.GFR, Cpah: 0.9 * R.RPF,                                              // клирънс на инулин = GFR; PAH ≈ 90 % от RPF (mL/min)

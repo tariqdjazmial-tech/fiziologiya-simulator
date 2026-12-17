@@ -583,3 +583,29 @@ html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!i
  const st=document.createElement("style");st.id="pz-scrim";st.textContent="@media (max-width:1279px){html:root body #scrim{left:min(400px,92vw)!important}}";document.head.appendChild(st);
  const o=s.onclick;s.onclick=e=>{const r=n.getBoundingClientRect();if(e&&r.right>0&&e.clientX<=r.right+2)return;if(o)o.call(s,e)};
 })();
+
+/* ===== Статистики: стойност или етикет, които не се побират, заемат две колони (вместо да се режат с многоточие) =====
+   Много изгледи пренаписват статистиките във всеки кадър, затова ширината се помни като CSS правило по позиция
+   (контейнер + пореден номер), а не като стил върху елемента — така няма примигване. Правилата се чистят при смяна на темата. */
+(function(){
+ if(typeof document==="undefined")return;
+ const st=document.createElement("style");st.id="pz-statfit";document.head.appendChild(st);
+ let seq=0,rules=new Set(),hash=location.hash;
+ const scan=()=>{
+  if(location.hash!==hash){hash=location.hash;rules=new Set();st.textContent=""}
+  const main=document.getElementById("main");if(!main||document.hidden)return;
+  let add=false;
+  main.querySelectorAll(".stat>.v,.stat>.k").forEach(v=>{
+   if(v.scrollWidth<=v.clientWidth)return;
+   const s=v.parentNode,box=s.parentNode;if(!box||!v.clientWidth)return;
+   if(!box.dataset.pzs)box.dataset.pzs=String(++seq);
+   const cs=getComputedStyle(box),grid=cs.display==="grid"&&cs.gridTemplateColumns.split(" ").length>=2;
+   const sel=`[data-pzs="${box.dataset.pzs}"]>.stat:nth-child(${Array.prototype.indexOf.call(box.children,s)+1})`,span=sel+"{grid-column:span 2}";
+   // първо две колони; ако и така не стига (или решетката е с една колона) — стойността минава на втори ред
+   const r=grid&&!rules.has(span)?span:sel+(v.classList.contains("k")?">.k":">.v")+"{white-space:normal;overflow:visible;text-overflow:clip}";
+   if(!rules.has(r)){rules.add(r);add=true}
+  });
+  if(add){st.textContent=[...rules].join("\n");setTimeout(scan,80)}   // веднага втора проверка: ако две колони не стигат → нов ред
+ };
+ setInterval(scan,450);
+})();

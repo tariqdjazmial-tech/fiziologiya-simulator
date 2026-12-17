@@ -13,7 +13,7 @@
   const gxC=(P,q,p50)=>1.34*q.Hb*(1-q.co/100)*gxS(P,p50)+0.003*P;
   const gxPofC=(C,q,p50)=>{let a=0,b=700;for(let i=0;i<50;i++){const m=(a+b)/2;gxC(m,q,p50)<C?a=m:b=m}return (a+b)/2};
   // газовете в алвеолите и по дължината на капиляра
-  function gxSolve(q){const p50=gxP50(q),Patm=760*Math.exp(-q.alt/8400),Fi=q.fio2/100,PIO2=Fi*(Patm-47),VO2=250+2750*q.ex/100,VCO2=200+2800*q.ex/100,CO=5+15*q.ex/100;
+  function gxSolve(q){const p50=gxP50(q),Patm=760*Math.exp(-q.alt/8050),Fi=q.fio2/100,PIO2=Fi*(Patm-47),VO2=250+2750*q.ex/100,VCO2=200+2800*q.ex/100,CO=5+15*q.ex/100;
     const PACO2=Math.min(150,0.863*VCO2/Math.max(0.3,q.VA)),PAO2=Math.max(5,PIO2-PACO2*(Fi+(1-Fi)/0.8)),tt=Math.max(0.22,0.75*Math.pow(5/CO,0.85)),s=q.sh/100;
     let Pv=40,prof=[],Cc,Ca,Cv,Pend;
     for(let it=0;it<25;it++){let P=Pv;prof=[[0,P]];const n=120,h=tt/n;for(let i=1;i<=n;i++){const dS=(gxS(P+0.5,p50)-gxS(P-0.5,p50)),cap=1+1.34*q.Hb*(1-q.co/100)*dS/0.003;P+=h*250*q.D/100*(1+2*q.ex/100)*(PAO2-P)/cap;if((PAO2-Pv)*(PAO2-P)<0)P=PAO2;prof.push([i*h,P])}

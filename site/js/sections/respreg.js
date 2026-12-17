@@ -12,10 +12,15 @@
   const q = p => ({ co2: p.co2, alt: p.alt, fio2: p.fio2, hco3: p.hco3, ex: p.ex, sens: p.sens / 100, pnx: p.pnx / 100, vag: !!p.vag, copd: !!p.copd });
 
   // стимули → алвеоларна вентилация, L/min (cen: централни хеморецептори, hyp: хипоксия, acid: H⁺ в кръвта, exr: натоварване)
+  // Взаимодействието O₂×CO₂ е мултипликативно (Lloyd–Cunningham; Guyton & Hall гл. 42, фиг. 42-7): хипоксичният стимул расте
+  // с артериалния H⁺ (PaCO₂/HCO₃⁻) и изчезва при H⁺ ≈ 22 nmol/L, а хипокапнията може само да изключи централния стимул, не да го направи
+  // отрицателен. Така на височина остава умерена хипервентилация, спирана от алкалозата (остро до ≈1,65× по G&H гл. 44).
   function drives(p, P, PaO2) {
     const H = Math.pow(10, 9 - (6.1 + Math.log10(p.hco3 / (0.03 * P)))), setp = (p.copd ? 50 : 40) + (1 - p.sens) * 25, gc = p.copd ? 0.07 : 2.0, base = p.copd ? 0.6 : 4.2,
-      cen = gc * (P - setp), hyp = 16 * Math.exp(-(PaO2 - 30) / 13), acid = 1.0 * (H - 40) * (p.copd ? 0.3 : 1), exr = 4.2 * 0.95 * (2800 * p.ex / 100) / 200;
-    return { cen, hyp, acid, exr, H, tot: Math.max(0, (base + cen + hyp + acid) * p.sens + exr) };
+      exr = 4.2 * 0.95 * (2800 * p.ex / 100) / 200, mO2 = Math.max(0, 1 + (H - 40) / 18), hyp = (p.copd ? 16 : 22) * Math.exp(-(PaO2 - 30) / 13) * mO2;
+    let cen = gc * (P - setp), acid = 1.0 * (H - 40) * (p.copd ? 0.3 : 1);
+    if (base + cen + acid < 0) { const r = -base / (cen + acid); cen *= r; acid *= r; }      // хеморефлексът по CO₂/H⁺ не пада под нула
+    return { cen, hyp, acid, exr, H, tot: Math.max(0, (base + cen + acid + hyp) * p.sens + exr) };
   }
   function pattern(s, p) {
     const VA = s.VA, VD = 0.15; if (VA < 0.15) return { RR: 0, VT: 0, Ti: 2 };
@@ -23,7 +28,7 @@
     const VT = VA / RR + VD; return { RR, VT, Ti: 60 / RR * 0.38 };
   }
   function model(s, p, dt) {
-    const Patm = 760 * Math.exp(-p.alt / 8400), Fi = p.fio2 / 100, PIO2 = Fi * (Patm - 47), PICO2 = p.co2 / 100 * (Patm - 47), VCO2 = 200 + 2800 * p.ex / 100, Aa = p.copd ? 25 : 6, PaO2 = Math.max(15, s.O - Aa);
+    const Patm = 760 * Math.exp(-p.alt / 8050), Fi = p.fio2 / 100, PIO2 = Fi * (Patm - 47), PICO2 = p.co2 / 100 * (Patm - 47), VCO2 = 200 + 2800 * p.ex / 100, Aa = p.copd ? 25 : 6, PaO2 = Math.max(15, s.O - Aa);
     const d = drives(p, s.P, PaO2); s.dr = d; let tgt = d.tot; if (s.hv > 0) { tgt = 22; s.hv -= dt; } if (s.bh) { tgt = 0; if (s.P >= 52 || PaO2 < 55) s.bh = 0; }
     s.VA += (tgt - s.VA) * Math.min(1, dt / 4);
     s.P += (0.863 * VCO2 - s.VA * (s.P - PICO2)) / 600 * dt; s.P = cl(s.P, 8, 130);

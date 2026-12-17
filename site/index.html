@@ -6417,7 +6417,7 @@ const gxS=(P,p50)=>{const a=Math.pow(Math.max(P,0),GX_N);return a/(a+Math.pow(p5
 const gxC=(P,q,p50)=>1.34*q.Hb*(1-q.co/100)*gxS(P,p50)+0.003*P;
 const gxPofC=(C,q,p50)=>{let a=0,b=700;for(let i=0;i<50;i++){const m=(a+b)/2;gxC(m,q,p50)<C?a=m:b=m}return (a+b)/2};
 // газовете в алвеолите и по дължината на капиляра
-function gxSolve(q){const p50=gxP50(q),Patm=760*Math.exp(-q.alt/8400),Fi=q.fio2/100,PIO2=Fi*(Patm-47),VO2=250+2750*q.ex/100,VCO2=200+2800*q.ex/100,CO=5+15*q.ex/100;
+function gxSolve(q){const p50=gxP50(q),Patm=760*Math.exp(-q.alt/8050),Fi=q.fio2/100,PIO2=Fi*(Patm-47),VO2=250+2750*q.ex/100,VCO2=200+2800*q.ex/100,CO=5+15*q.ex/100;
   const PACO2=Math.min(150,0.863*VCO2/Math.max(0.3,q.VA)),PAO2=Math.max(5,PIO2-PACO2*(Fi+(1-Fi)/0.8)),tt=Math.max(0.22,0.75*Math.pow(5/CO,0.85)),s=q.sh/100;
   let Pv=40,prof=[],Cc,Ca,Cv,Pend;
   for(let it=0;it<25;it++){let P=Pv;prof=[[0,P]];const n=120,h=tt/n;for(let i=1;i<=n;i++){const dS=(gxS(P+0.5,p50)-gxS(P-0.5,p50)),cap=1+1.34*q.Hb*(1-q.co/100)*dS/0.003;P+=h*250*q.D/100*(1+2*q.ex/100)*(PAO2-P)/cap;if((PAO2-Pv)*(PAO2-P)<0)P=PAO2;prof.push([i*h,P])}
@@ -6431,7 +6431,7 @@ const GX_PRE={
  normal:{n:"Норма в покой",alt:0,fio2:21,VA:4.2,ex:0,D:100,sh:2,Hb:15},
  exer:{n:"Тежко натоварване",alt:0,fio2:21,VA:60,ex:85,D:100,sh:2,Hb:15},
  alt:{n:"Височина 4500 m (първи дни)",alt:4500,fio2:21,VA:6.5,ex:0,D:100,sh:2,Hb:15},
- ever:{n:"Връх Еверест без кислород",alt:8848,fio2:21,VA:20,ex:5,D:100,sh:2,Hb:18},
+ ever:{n:"Връх Еверест без кислород",alt:8848,fio2:21,VA:20,ex:0,D:100,sh:2,Hb:18,pH:7.6},
  hypo:{n:"Хиповентилация (опиати)",alt:0,fio2:21,VA:2.6,ex:0,D:100,sh:2,Hb:15},
  fib:{n:"Удебелена мембрана + натоварване",alt:0,fio2:21,VA:30,ex:45,D:35,sh:3,Hb:15},
  shunt:{n:"Шънт 30 % (пневмония, ARDS)",alt:0,fio2:21,VA:5,ex:0,D:100,sh:30,Hb:15},
@@ -6441,7 +6441,7 @@ const GX_INFO={
  normal:"Алвеоларният P<sub>O₂</sub> е около 104 mmHg, а в кръвта, която идва в капиляра — около 40 mmHg. Кръвта се изравнява с алвеоларния газ още в първата третина от капиляра. Артериалната кръв има P<sub>O₂</sub> около 95 mmHg, защото към нея се примесва малко венозна кръв (бронхиалните вени — физиологичен шънт).",
  exer:"Сърдечният дебит е голям и еритроцитът минава през капиляра за около една трета от времето в покой. Благодарение на резерва (изравняване в първата третина) кръвта пак се насища. Дифузионният капацитет също нараства, защото се отварят спящи капиляри.",
  alt:"Атмосферното налягане е около 440 mmHg и вдишваният P<sub>O₂</sub> е малък. Хипоксията стимулира периферните хеморецептори — вентилацията се увеличава и P<sub>CO₂</sub> пада, което позволява P<sub>AO₂</sub> да е малко по-висок.",
- ever:"На върха атмосферното налягане е около 253 mmHg. Само огромната хипервентилация (P<sub>CO₂</sub> около 10 mmHg) и полицитемията позволяват оцеляване без кислород.",
+ ever:"На върха атмосферното налягане е около 253 mmHg. Оцеляването без кислород се дължи на три неща: огромна хипервентилация (P<sub>CO₂</sub> ≈ 8–10 mmHg), дихателна алкалоза, която измества кривата на хемоглобина наляво (сатурация ≈ 70 % при P<sub>O₂</sub> ≈ 30 mmHg), и полицитемия.",
  hypo:"Алвеоларната вентилация е спаднала наполовина. P<sub>ACO₂</sub> се удвоява, а P<sub>AO₂</sub> пада. Градиентът A–a остава нормален — проблемът не е в белия дроб.",
  fib:"Мембраната е удебелена и дифузията е бавна. В покой кръвта още успява да се изравни, но при натоварване времето в капиляра е кратко и тя излиза ненаситена. Затова фиброзата първо се проявява с хипоксемия при усилие.",
  shunt:"Кръвта, която минава през невентилирани алвеоли, не среща кислород. Тя се смесва с артериалната и понижава P<sub>aO₂</sub>. Градиентът A–a е голям.",
@@ -6486,7 +6486,7 @@ function viewGasX(main){
   function vqOf(v){return v<=0?0:v>=100?Infinity:Math.pow(10,-2+4*v/100)}
   const q=()=>({alt:S.alt.get(),fio2:S.fio2.get(),VA:S.VA.get(),ex:S.ex.get(),D:S.D.get(),sh:S.sh.get(),Hb:S.Hb.get(),pH:S.pH.get(),temp:S.temp.get(),dpg:S.dpg.get(),co:S.co.get()});
   let R=null,cells=[],mol=[];
-  const setPre=(k,o={})=>{const p=GX_PRE[k];sel.value=k;["alt","fio2","VA","ex","D","sh","Hb"].forEach(x=>S[x].set(p[x]));S.pH.set(o.pH||7.4);S.temp.set(o.temp||37);S.dpg.set(100);S.co.set(0);if(o.vq!=null)S.vq.set(o.vq);$("#gxN").innerHTML=GX_INFO[k];linkTerms($("#gxN"));recalc()};
+  const setPre=(k,o={})=>{const p=GX_PRE[k];sel.value=k;["alt","fio2","VA","ex","D","sh","Hb"].forEach(x=>S[x].set(p[x]));S.pH.set(o.pH||p.pH||7.4);S.temp.set(o.temp||37);S.dpg.set(100);S.co.set(0);if(o.vq!=null)S.vq.set(o.vq);$("#gxN").innerHTML=GX_INFO[k];linkTerms($("#gxN"));recalc()};
   sel.onchange=()=>setPre(sel.value);
   function recalc(){const Q=q();R=gxSolve(Q);window.__R3={R,Q};
     $("#gxS").innerHTML=statsHTML([["P<sub>AO₂</sub> (алвеоли)",fmt(R.PAO2,0)+" mmHg"],["P<sub>aO₂</sub> (артерия)",fmt(R.PaO2,0)+" mmHg"],["P<sub>aCO₂</sub>",fmt(R.PaCO2,0)+" mmHg"],["S<sub>aO₂</sub>",fmt(R.SaO2*100,0)+" %"],["C<sub>aO₂</sub>",fmt(R.Ca*10,0)+" mL/L"],["Градиент A–a",fmt(R.AaG,0)+" mmHg"],["Време в капиляра",fmt(R.tt,2)+" s"],["Атм. налягане",fmt(R.Patm,0)+" mmHg"]]);
@@ -6597,12 +6597,16 @@ function viewRespReg(main){
   let s,hist,brh,st={play:1,sp:5};
   const reset=()=>{s={P:40,O:100,VA:4.2,t:0,ph:0,ramp:0,vol:0,hv:0,bh:0,dr:{}};hist=[];brh=[];for(let i=0;i<3000;i++)model(0.5,true);s.t=0;hist=[];brh=[]};
   // стимули → вентилация
+  // O₂×CO₂/H⁺ се умножават (Lloyd–Cunningham; G&H гл. 42): хипоксичният стимул расте с артериалния H⁺, а хипокапнията
+  // може само да изключи хеморефлекса по CO₂/H⁺, не да го направи отрицателен. Същата функция е в js/sections/respreg.js.
   function drives(p,P,PaO2){const H=Math.pow(10,9-(6.1+Math.log10(p.hco3/(0.03*P)))),setp=(p.copd?50:40)+(1-p.sens)*25,gc=p.copd?0.07:2.0,base=p.copd?0.6:4.2,
-      cen=gc*(P-setp),hyp=16*Math.exp(-(PaO2-30)/13),acid=1.0*(H-40)*(p.copd?0.3:1),exr=4.2*0.95*(2800*p.ex/100)/200;
-    return {cen,hyp,acid,exr,H,tot:Math.max(0,(base+cen+hyp+acid)*p.sens+exr)}}
+      exr=4.2*0.95*(2800*p.ex/100)/200,mO2=Math.max(0,1+(H-40)/18),hyp=(p.copd?16:22)*Math.exp(-(PaO2-30)/13)*mO2;
+    let cen=gc*(P-setp),acid=1.0*(H-40)*(p.copd?0.3:1);
+    if(base+cen+acid<0){const r=-base/(cen+acid);cen*=r;acid*=r}
+    return {cen,hyp,acid,exr,H,tot:Math.max(0,(base+cen+acid+hyp)*p.sens+exr)}}
   // стационарно състояние при свободно променящ се CO₂ (за кривата на O₂)
   function steadyAt(p,PaO2){let a=8,b=90;for(let i=0;i<40;i++){const P=(a+b)/2,VA=Math.max(0.05,drives(p,P,PaO2).tot);(0.863*200/VA>P)?a=P:b=P}const P=(a+b)/2;return {P,VA:drives(p,P,PaO2).tot}}
-  function model(dt,quiet){const p=par(),Patm=760*Math.exp(-p.alt/8400),Fi=p.fio2/100,PIO2=Fi*(Patm-47),PICO2=p.co2/100*(Patm-47),VCO2=200+2800*p.ex/100,VO2=250+2750*p.ex/100,Aa=p.copd?25:6,PaO2=Math.max(15,s.O-Aa);
+  function model(dt,quiet){const p=par(),Patm=760*Math.exp(-p.alt/8050),Fi=p.fio2/100,PIO2=Fi*(Patm-47),PICO2=p.co2/100*(Patm-47),VCO2=200+2800*p.ex/100,VO2=250+2750*p.ex/100,Aa=p.copd?25:6,PaO2=Math.max(15,s.O-Aa);
     const d=drives(p,s.P,PaO2);s.dr=d;let tgt=d.tot;if(s.hv>0){tgt=22;s.hv-=dt}if(s.bh){tgt=0;if(s.P>=52||PaO2<55)s.bh=0}
     s.VA+=(tgt-s.VA)*Math.min(1,dt/4);
     s.P+=(0.863*VCO2-s.VA*(s.P-PICO2))/600*dt;s.P=Math.max(8,Math.min(130,s.P));
@@ -6656,7 +6660,7 @@ function viewRespReg(main){
     if(p.ex>0){rArrow(g,SX(250),22,SX(212),48,css("--accent3"),2.5);g.fillStyle=css("--accent3");g.font=RFONT(10.5,700);g.textAlign="left";g.fillText("от кората и мускулите",SX(254),20)}
     g.restore()}
   function draw(){const p=par(),PaO2=Math.max(15,s.O-(p.copd?25:6)),pH=6.1+Math.log10(p.hco3/(0.03*s.P)),pat=s.pat||{RR:0,VT:0};
-    $("#rrS").innerHTML=statsHTML([["P<sub>aCO₂</sub>",fmt(s.P,0)+" mmHg"],["P<sub>aO₂</sub>",fmt(PaO2,0)+" mmHg"],["pH",fmt(pH,2)],["Алвеоларна вентилация",fmt(s.VA,1)+" L/min"],["Честота",fmt(pat.RR,0)+" /min"],["Дихателен обем",fmt(pat.VT*1000,0)+" mL"],["Състояние",s.bh?"задържане на дъха":s.hv>0?"хипервентилация "+fmt(s.hv,0)+" s":pat.RR===0?"апнея":s.VA>9?(s.P>44?"хиперпнея (задържан CO₂)":s.P<35?"хипервентилация":"хиперпнея"):s.VA<3?"хиповентилация":s.P>45?"хиперкапния":"спокойно дишане"]]);
+    $("#rrS").innerHTML=statsHTML([["P<sub>aCO₂</sub>",fmt(s.P,0)+" mmHg"],["P<sub>aO₂</sub>",fmt(PaO2,0)+" mmHg"],["pH",fmt(pH,2)],["Алв. вентилация",fmt(s.VA,1)+" L/min"],["Честота",fmt(pat.RR,0)+" /min"],["Дихателен обем",fmt(pat.VT*1000,0)+" mL"],["Състояние",s.bh?"задържане на дъха":s.hv>0?"хипервентилация "+fmt(s.hv,0)+" s":pat.RR===0?"апнея":s.VA>9?(s.P>44?"хиперпнея (задържан CO₂)":s.P<35?"хипервентилация":"хиперпнея"):s.VA<3?"хиповентилация":s.P>45?"хиперкапния":"спокойно дишане"]]);
     const xs=brh.map(b=>b[0]-s.br);plot($("#rrR"),{xmin:-20,xmax:0,ymin:0,ymax:Math.max(1.2,Math.ceil(Math.max(...brh.map(b=>Math.max(b[1]*0.5,b[2])),0.5)*5+1)/5),xlabel:"реално време, s",ylabel:"обем, L",series:[{x:xs,y:brh.map(b=>b[1]*0.5),color:css("--accent5"),width:1.8},{x:xs,y:brh.map(b=>b[2]),color:css("--accent"),width:2.4}]});
     const tm=hist.map(h=>(h[0]-s.t)/60),win=Math.max(2,Math.min(20,s.t/60));plot($("#rrG"),{xmin:-win,xmax:0,ymin:0,ymax:Math.max(120,Math.ceil(Math.max(...hist.map(h=>Math.max(h[1],h[2],h[3]*5)),0)/20)*20),xlabel:"време на модела, min",ylabel:"mmHg; L/min ×5",series:[{x:tm,y:hist.map(h=>h[1]),color:css("--accent4"),width:2.2},{x:tm,y:hist.map(h=>h[2]),color:css("--accent2"),width:2.2},{x:tm,y:hist.map(h=>h[3]*5),color:css("--accent3"),width:2}]})}
   function curves(){const p=par(),xs=[],a=[],b=[],c=[];for(let P=20;P<=80;P+=0.5){xs.push(P);a.push(Math.max(0,drives(Object.assign({},p,{ex:0,hco3:24*P/40}),P,100).tot));b.push(Math.max(0,drives(Object.assign({},p,{ex:0,hco3:24*P/40*Math.pow(10,7.3-7.4)}),P,100).tot));c.push(Math.max(0,drives(Object.assign({},p,{ex:0,hco3:24*P/40*Math.pow(10,7.5-7.4)}),P,100).tot))}
