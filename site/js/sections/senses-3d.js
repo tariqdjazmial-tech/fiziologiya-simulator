@@ -212,7 +212,7 @@
   // НИВО 1: ГЛАВА И ТЯЛО (1 единица = 1 m × 3; седнала поза, лице към +z; дясната страна е при x < 0)
   // =====================================================================================
   const BS = 3, EYE_R = [-0.032, 0.808, 0.098], EYE_L = [0.032, 0.808, 0.098], EAR_I = [-0.046, 0.8, 0.004];
-  const objZ = d => EYE_R[2] + 0.012 + (d <= 0.6 ? d : 0.6 + (d - 0.6) * 0.185);   // предметът: истинско разстояние до 0,6 m, после сгъстено (6 m → 1,6 m)
+  const objZ = d => EYE_R[2] + 0.012 + (d <= 0.6 ? d : 0.6 + (d - 0.6) * 0.09);   // предметът: истинско разстояние до 0,6 m, после сгъстено (6 m → 1,1 m)
   function buildHead(ctx, T, G) {
     const g = lvl(ctx, G, "head"), R = new T.Group(), real = ctx.real; R.scale.setScalar(BS); R.position.set(0, -0.19 * BS, -0.18 * BS); g.add(R); ctx.hR = R;
     // очи (склера, роговица, ирис, зеница ∝ pup)
@@ -231,8 +231,8 @@
     const spk = new T.Group(), gm = physMat(T, 0x2f3338, { roughness: 0.6 }, real), mm = physMat(T, 0x9aa1a8, { roughness: 0.3, metalness: 0.8 }, real);
     const box = new T.Mesh(new T.BoxGeometry(0.16, 0.24, 0.14), gm); spk.add(box);
     const cone = new T.Mesh(new T.CylinderGeometry(0.05, 0.022, 0.03, 24, 1, true), physMat(T, 0x1d1f22, { roughness: 0.8, side: T.DoubleSide }, real)); cone.rotation.x = Math.PI / 2; cone.position.z = 0.07; spk.add(cone);
-    spk.position.set(-0.62, 0.86, -0.12); spk.lookAt(EAR_I[0], EAR_I[1] - 0.06, EAR_I[2]); R.add(spk); ctx.spk = spk;
-    ctx.spkSrc = new T.Vector3(-0.62, 0.86, -0.12).add(new T.Vector3(EAR_I[0] + 0.62, EAR_I[1] - 0.86, EAR_I[2] + 0.12).normalize().multiplyScalar(0.08));
+    spk.position.set(-0.44, 0.86, -0.12); spk.lookAt(EAR_I[0], EAR_I[1] - 0.06, EAR_I[2]); R.add(spk); ctx.spk = spk;
+    ctx.spkSrc = new T.Vector3(-0.44, 0.86, -0.12).add(new T.Vector3(EAR_I[0] + 0.44, EAR_I[1] - 0.86, EAR_I[2] + 0.12).normalize().multiplyScalar(0.08));
     ctx.waves = [];
     for (let k = 0; k < 4; k++) { const w = new T.Mesh(new T.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, 0.42), new T.MeshBasicMaterial({ color: lin(T, COL.snd), transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
       w.position.copy(ctx.spkSrc); w.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(EAR_I[0], EAR_I[1], EAR_I[2]).sub(ctx.spkSrc).normalize()); w.renderOrder = 5; R.add(w); ctx.waves.push(w); }
@@ -245,7 +245,7 @@
     // лъчи от таблицата към дясното око + фотони ∝ lgI
     ctx.hRay = pool(T, R, new T.CylinderGeometry(1, 1, 1, 6, 1, true), glowMat(T, COL.light, 0.22), 9, 6);
     ctx.hPh = pool(T, R, new T.SphereGeometry(1, 8, 6), glowMat(T, COL.light, 0.75), 40, 7);
-    ctx.hA = { eye: new T.Vector3(EYE_R[0] - 0.01, EYE_R[1] + 0.07, EYE_R[2] + 0.05), ear: new T.Vector3(EAR_I[0] - 0.05, EAR_I[1] - 0.11, EAR_I[2] - 0.06), snd: new T.Vector3(-0.62, 1.0, -0.12), obj: new T.Vector3() };
+    ctx.hA = { eye: new T.Vector3(EYE_R[0] - 0.01, EYE_R[1] + 0.07, EYE_R[2] + 0.05), ear: new T.Vector3(EAR_I[0] - 0.05, EAR_I[1] - 0.11, EAR_I[2] - 0.06), snd: new T.Vector3(-0.44, 1.0, -0.12), obj: new T.Vector3() };
     ctx.nyst = 0;
     ld(ctx, T, "m/patient.txt").then(gm2 => { if (ctx.dead || !gm2) return; onBody(ctx, T, gm2); }).catch(e => { if (!ctx.dead) console.warn("senses-3d: body", e && e.message); });
   }
@@ -253,29 +253,27 @@
     if (ctx.dead) return; const R = ctx.hR, real = ctx.real;
     g.computeVertexNormals(); const P = g.attributes.position.array, n = P.length / 3;
     const U = { uOp: { value: real ? 0.3 : 0.36 } };
-    const pre = new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; R.add(pre);
+    // само глава и шия: върховете над раменете; срезът избледнява (без труп, крайници и стол)
+    const hg = (() => { const I = g.index.array, map = new Int32Array(n).fill(-1), idx = []; let m = 0;
+      for (let f = 0; f < I.length; f += 3) { const a = I[f], b = I[f + 1], c = I[f + 2]; if (P[3 * a + 1] < 0.575 || P[3 * b + 1] < 0.575 || P[3 * c + 1] < 0.575) continue; [a, b, c].forEach(v => { if (map[v] < 0) map[v] = m++; idx.push(map[v]); }); }
+      const out = new T.BufferGeometry();
+      ["position", "normal", "color"].forEach(k => { const at = g.attributes[k]; if (!at) return; const sz = at.itemSize, src = at.array, dst = new Float32Array(m * sz);
+        for (let i = 0; i < n; i++) { const q = map[i]; if (q >= 0) for (let c = 0; c < sz; c++) dst[q * sz + c] = src[i * sz + c]; }
+        out.setAttribute(k, new T.BufferAttribute(dst, sz)); });
+      const fd = new Float32Array(m); for (let i = 0; i < n; i++) if (map[i] >= 0) fd[map[i]] = sstep(0.585, 0.665, P[3 * i + 1]);
+      out.setAttribute("aF", new T.BufferAttribute(fd, 1)); out.setIndex(idx); return out; })();
+    const pre = new T.Mesh(hg, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); pre.renderOrder = 2.5; R.add(pre);
     const sm = real ? new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.56, clearcoat: ctx.low ? 0 : 0.14, clearcoatRoughness: 0.5, envMapIntensity: 0.5, transparent: true, depthWrite: true })
       : new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, envMapIntensity: 0.2, transparent: true, depthWrite: true });
-    patch(sm, "skin", U, null, fs => fs.replace("#include <common>", "#include <common>\nuniform float uOp;").replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.96,fr);}"));
-    sm.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(g, sm); skin.renderOrder = 3; R.add(skin);
-    // стол (моделът е седнал)
-    let yb = 9, yf = 9, zb = 9, zk = -9;
-    for (let i = 0; i < n; i++) { const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2]; if (y < yf) yf = y; if (Math.abs(x) < 0.2 && z > -0.16 && z < 0.14 && y < 0.15 && y < yb) yb = y;
-      if (Math.abs(x) < 0.12 && y > 0.2 && y < 0.45 && z < zb) zb = z; if (Math.abs(x) < 0.25 && y > -0.05 && y < 0.25 && z > zk) zk = z; }
-    const z0 = zb - 0.02, z1 = Math.min(zk - 0.05, z0 + 0.48), wS = 0.48, tS = 0.045, yS = yb - 0.004;
-    const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
-    const ex = { depth: tS, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 };
-    const cm = physMat(T, 0x3d4248, { roughness: 0.78, transparent: true }, real), lm = physMat(T, 0x9aa1a8, { roughness: 0.32, metalness: 0.85, transparent: true }, real), ch = new T.Group();
-    const seat = new T.Mesh(new T.ExtrudeGeometry(rr(wS, z1 - z0, 0.05), ex), cm); seat.rotation.x = Math.PI / 2; seat.position.set(0, yS, (z0 + z1) / 2); ch.add(seat);
-    const bH = 0.42, back = new T.Mesh(new T.ExtrudeGeometry(rr(wS * 0.92, bH, 0.05), Object.assign({}, ex, { depth: 0.035 })), cm); back.position.set(0, yS + 0.06 + bH / 2, z0 - 0.07); back.rotation.x = -0.12; ch.add(back);
-    const lg = new T.CylinderGeometry(0.013, 0.011, 1, 12), hL = yS - tS - yf;
-    [[-1, z0 + 0.04], [1, z0 + 0.04], [-1, z1 - 0.04], [1, z1 - 0.04]].forEach(([sx, z]) => { const l = new T.Mesh(lg, lm); l.scale.y = hL; l.position.set(sx * (wS / 2 - 0.04), yf + hL / 2, z); ch.add(l); });
-    [-1, 1].forEach(sx => { const p = new T.Mesh(lg, lm); p.scale.y = 0.5; p.position.set(sx * (wS / 2 - 0.06), yS + 0.18, z0 - 0.055); ch.add(p); });
-    ch.traverse(o => { if (o.isMesh) o.renderOrder = 2.6; }); R.add(ch);
+    patch(sm, "skin", U, vs => vs.replace("#include <common>", "#include <common>\nattribute float aF;varying float vF;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=aF;"),
+      fs => fs.replace("#include <common>", "#include <common>\nuniform float uOp;varying float vF;").replace("#include <dithering_fragment>", "#include <dithering_fragment>\n{float fr=pow(1.0-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7);gl_FragColor.a=mix(uOp,0.96,fr)*vF;}"));
+    sm.depthFunc = T.LessEqualDepth; const skin = new T.Mesh(hg, sm); skin.renderOrder = 3; R.add(skin);
+    // говорителят и таблицата стоят на къси стойки на нивото на раменете
+    const yf = 0.56;
     ctx.yFloor = yf; ctx.bodyOK = true;
     // стойка на говорителя
-    const st = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.86 - 0.12 - yf, 12), physMat(T, 0x9aa1a8, { roughness: 0.3, metalness: 0.8 }, real)); st.position.set(-0.62, (0.86 - 0.12 + yf) / 2, -0.12); R.add(st);
-    const ft = new T.Mesh(new T.CylinderGeometry(0.1, 0.11, 0.015, 24), physMat(T, 0x2f3338, { roughness: 0.6 }, real)); ft.position.set(-0.62, yf + 0.0075, -0.12); R.add(ft);
+    const st = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.86 - 0.12 - yf, 12), physMat(T, 0x9aa1a8, { roughness: 0.3, metalness: 0.8 }, real)); st.position.set(-0.44, (0.86 - 0.12 + yf) / 2, -0.12); R.add(st);
+    const ft = new T.Mesh(new T.CylinderGeometry(0.1, 0.11, 0.015, 24), physMat(T, 0x2f3338, { roughness: 0.6 }, real)); ft.position.set(-0.44, yf + 0.0075, -0.12); R.add(ft);
     if (ctx.msg) { ctx.msg.remove(); ctx.msg = null; }
   }
   function updHead(ctx, V, dt, t) {
@@ -727,7 +725,7 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0.05, 0.3, 1.9, 9.6, -1.0, 1.42], [-9, 0.5, 0, 62, 0.3, 1.45], [-8.6, 4.2, 0, 18, 0.22, 1.42], [0, 22.5, 0, 88, 0.5, 1.38], [-4, -27, 0, 128, 0.45, 1.3], [0, -12, 0, 132, 0.3, 1.42], [6, 3, 0, 112, 0.1, 1.3]];
+  const FOC = [[-0.35, 1.85, 1.15, 5.0, -1.0, 1.42], [-9, 0.5, 0, 62, 0.3, 1.45], [-8.6, 4.2, 0, 18, 0.22, 1.42], [0, 22.5, 0, 88, 0.5, 1.38], [-4, -27, 0, 128, 0.45, 1.3], [0, -12, 0, 132, 0.3, 1.42], [6, 3, 0, 112, 0.1, 1.3]];
   const PH = [1.12, 1.1, 1.15, 1.0, 1.15, 1.0, 1.0];
 
   // ---------- изграждане ----------
@@ -794,7 +792,7 @@
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 7,
       cam: { r: FOC[0][3], th: FOC[0][4], phi: FOC[0][5], target: [FOC[0][0], FOC[0][1], FOC[0][2]], min: 1.5, max: 400, fov: 38 },
-      foc: FOC.map((f, k) => (nw ? [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]] : f)),
+      foc: FOC.map((f, k) => (nw ? (k === 0 ? [-0.15, 1.85, 1.0, 4.9, -0.5, 1.42] : [f[0], f[1], f[2], f[3] * PH[k], f[4], f[5]]) : f)),   // телефон, общ план: по-косо, за да се съберат звукът и предметът
       legend: legRows(0), stages: STG,
       build(G, T, ctx) { ctx.G = G; build(G, T, ctx, H); },
       update(ctx, i, u, dt) { if (!ctx.dead && !H.dead) update(ctx, i, u, dt); },
