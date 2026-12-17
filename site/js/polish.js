@@ -405,7 +405,11 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
 #main .znav{gap:8px!important}#main .znav .b{min-height:40px;display:inline-flex;align-items:center}
 @media (pointer:coarse){#main .znav .b{min-height:44px}}
 #main label:has(>input[type=checkbox]),#main label:has(>input[type=radio]){display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important;cursor:pointer}
-#main input[type=checkbox],#main input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--pri,#C8102E);margin:0}
+#main input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--pri,#C8102E);margin:0}
+/* отметка в стила на бутоните: 24 px кутия със заоблен ръб, в цвета на акцента при избор (редът с етикета е висок 44 px) */
+#main input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;flex:none;margin:0;border-radius:7px;border:1.5px solid rgba(29,29,31,.32);background:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(20,22,30,.08);cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+#main input[type=checkbox]:checked{border-color:var(--pri,#C8102E);background:var(--pri,#C8102E) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.4 5.9 10 11 4.2'/%3E%3C/svg%3E") center/14px 14px no-repeat}
+#main input[type=checkbox]:disabled{opacity:.5;cursor:default}
 #main select{min-height:44px;font-size:16px}
 #main input[type=text],#main input[type=search],#main input:not([type]){font-size:16px}
 .pw-sec>span{color:#A50D26!important}

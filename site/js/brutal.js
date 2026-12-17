@@ -101,7 +101,8 @@ html body:not(#nb) .exp{border:var(--nb-b)!important;border-radius:0!important;b
 html body:not(#nb) .expl{border:2px solid var(--nb-ink)!important;border-left-width:6px!important;border-radius:0!important;background:var(--nb-paper)!important;color:#111!important;box-shadow:none!important}
 html body:not(#nb) .expl *{color:#111}
 /* полета и плъзгачи в симулациите */
-html body:not(#nb) #main input:not([type=range]):not([type=checkbox]):not([type=radio]),html body:not(#nb) #main select{border-radius:0!important;border:var(--nb-b)!important}
+/* падащите менюта не са тук: стилът им е при бутоните в glass.js (преди оставаха с прав ръб и вида на браузъра) */
+html body:not(#nb) #main input:not([type=range]):not([type=checkbox]):not([type=radio]){border-radius:0!important;border:var(--nb-b)!important}
 html body:not(#nb) input[type=checkbox]{accent-color:#111}
 html body:not(#nb) input[type=range]{accent-color:var(--nb-tl)}
 
