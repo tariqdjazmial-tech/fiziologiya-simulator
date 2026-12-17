@@ -137,6 +137,7 @@
   }
   // половин елипсоид (z ≤ 0), отворен към камерата — стена на разреза
   function halfEll(T, rx, ry, rz, ws, hs) { const g = new T.SphereGeometry(1, ws || 36, hs || 22, Math.PI, Math.PI); g.scale(rx, ry, rz); return g; }
+  function quartEll(T, rx, ry, rz, ws, hs) { const g = new T.SphereGeometry(1, ws || 24, hs || 12, 0, Math.PI, Math.PI / 2, Math.PI / 2); g.scale(rx, ry, rz); return g; }   // преден-долен квадрант (z > 0, y < 0)
   function setA(g, name, v) { const n = g.attributes.position.count, a = new Float32Array(n).fill(v); g.setAttribute(name, new T_.BufferAttribute(a, 1)); return g; }
   function colorGeo(T, g, hex, k) { const n = g.attributes.position.count, c = new Float32Array(n * 3), b = lin(T, hex), f = k || 1; for (let i = 0; i < n; i++) { c[3 * i] = b.r * f; c[3 * i + 1] = b.g * f; c[3 * i + 2] = b.b * f; } g.setAttribute("color", new T.BufferAttribute(c, 3)); return g; }
   function glowMat(T, hex, op) { return new T.MeshBasicMaterial({ color: lin(T, hex), transparent: true, opacity: op || 0.5, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }); }
@@ -524,7 +525,8 @@
     const cIn = new T.Color(0x56313f), cOut = new T.Color(COL.pac), cc = new T.Color(), shc = (a, k) => cc.copy(cIn).lerp(cOut, Math.pow(a, 0.75)).multiplyScalar(k).getHex();
     const fl = halfEll(T, PRX + 0.06, PRY + 0.06, PRY + 0.06, lo ? 30 : 40, lo ? 16 : 22); setA(fl, "aJ", 1);
     const flm = physMat(T, 0x3b2430, { roughness: 0.9, clearcoat: 0, envMapIntensity: 0.05, side: T.BackSide }, real); patch(flm, "cmpF", ctx.pU, CMP, null); g.add(new T.Mesh(fl, flm));
-    const sh = []; for (let j = NL - 1; j >= 0; j--) { const f = Math.pow((j + 1) / NL, 1.25), a = j / (NL - 1), gg = halfEll(T, 6.7 + (PRX - 6.7) * f, 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), lo ? 30 : 40, lo ? 16 : 22); setA(gg, "aJ", a); colorGeo(T, gg, shc(a, 0.85), 1); sh.push(gg); }
+    const sh = []; for (let j = NL - 1; j >= 0; j--) { const f = Math.pow((j + 1) / NL, 1.25), a = j / (NL - 1), gg = halfEll(T, 6.7 + (PRX - 6.7) * f, 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), lo ? 30 : 40, lo ? 16 : 22); setA(gg, "aJ", a); colorGeo(T, gg, shc(a, 0.85), 1); sh.push(gg);
+      if (j % 2 === 0 && j < NL - 1) { const rxx = 6.7 + (PRX - 6.7) * f, ryy = 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), q4 = quartEll(T, rxx, ryy, ryy, lo ? 20 : 28, lo ? 8 : 12); setA(q4, "aJ", a); colorGeo(T, q4, shc(a, 0.85), 1); sh.push(q4); } }
     const lm = shellMat(T, 0xffffff, lo ? 0.2 : 0.15, { vertexColors: true, roughness: 0.85, clearcoat: 0, envMapIntensity: 0.05 }, real); patch(lm, "cmp", ctx.pU, CMP, null);
     const lam = new T.Mesh(merge(T, sh), lm); lam.renderOrder = 4; g.add(lam);
     const rims = [];
@@ -539,6 +541,18 @@
         for (let k = 0; k < nn; k++) { const a = R() * 6.283, m = rr(a), ng = new T.SphereGeometry(1, 10, 6); ng.scale(0.2 + 0.1 * R(), 0.055 + 0.03 * f, 0.09);
           tv.set(-rx * Math.sin(a), ry * Math.cos(a), 0).normalize(); q.setFromUnitVectors(up, tv); ng.applyMatrix4(mq.makeRotationFromQuaternion(q)); ng.translate(rx * m * Math.cos(a), ry * m * Math.sin(a), 0.03);
           setA(ng, "aJ", aJ); colorGeo(T, ng, shc(aJ, 0.4), 1); rims.push(ng); } } }
+    // телцето е обемно: отрязан е само предният-горен квадрант. Долу отпред се вижда изпъкналата капсула,
+    // а по хоризонталния срез (y = 0, z > 0) — същите ламели като дъги.
+    { const R2 = RNG(43), NR2 = lo ? 12 : 16;
+      for (let j = 0; j < NR2; j++) { const f = Math.pow((j + 1 + (j < NR2 - 1 ? (R2() - 0.5) * 0.5 : 0)) / NR2, 1.2), rx = 6.7 + (PRX - 6.7) * f, ry = 1.0 + (PRY - 1.0) * Math.pow(f, 0.92), aJ = clamp((NL * Math.pow(f, 0.8) - 1) / (NL - 1), 0, 1), p1 = R2() * 6.283, P = [];
+        for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI, m = 1 + (j < NR2 - 1 ? 0.011 * Math.sin(3 * a + p1) : 0); P.push(new T.Vector3(rx * m * Math.cos(a), 0, ry * m * Math.sin(a))); }
+        const tg = new T.TubeGeometry(new T.CatmullRomCurve3(P, false), 80, (0.045 + 0.06 * f) * (0.8 + 0.5 * R2()), 5, false); setA(tg, "aJ", aJ); colorGeo(T, tg, shc(aJ, 0.62), 1); rims.push(tg); }
+      const cap = quartEll(T, PRX + 0.02, PRY + 0.02, PRY + 0.02, lo ? 36 : 56, lo ? 14 : 22); setA(cap, "aJ", 1);
+      const capM = physMat(T, shc(1, 0.78), { roughness: 0.62, clearcoat: real && !lo ? 0.25 : 0, clearcoatRoughness: 0.5, envMapIntensity: 0.25 }, real);
+      patch(capM, "cmpK", ctx.pU, CMP, fs => fs.replace("#include <common>", "#include <common>\nvarying vec3 vOPk;").replace("#include <color_fragment>", "#include <color_fragment>\n{float l=sin(vOPk.y*9.+1.7*sin(vOPk.x*.9))*.5+.5;diffuseColor.rgb*=.88+.14*l;}"));
+      const pk = capM.onBeforeCompile; capM.onBeforeCompile = function (sh2, r) { pk.call(this, sh2, r); sh2.vertexShader = sh2.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOPk;").replace("#include <begin_vertex>", "vOPk=position;\n#include <begin_vertex>"); };
+      const capMesh = new T.Mesh(cap, capM); capMesh.renderOrder = 2; g.add(capMesh);
+      const fl2 = quartEll(T, PRX + 0.05, PRY + 0.05, PRY + 0.05, lo ? 24 : 36, lo ? 10 : 14); setA(fl2, "aJ", 1); g.add(new T.Mesh(fl2, flm)); }
     const rm = physMat(T, 0xffffff, { vertexColors: true, roughness: 0.75, clearcoat: 0, envMapIntensity: 0.08 }, real); patch(rm, "cmpR", ctx.pU, CMP, null); g.add(new T.Mesh(merge(T, rims), rm));
     // вътрешна сърцевина (хемиламели, най-плътна) и окончанието в нея; деформацията на окончанието ∝ def
     const core = halfEll(T, 6.5, 0.95, 0.95, 32, 14); setA(core, "aJ", 0); const cm = physMat(T, 0x5e3a49, { roughness: 0.8, clearcoat: 0, envMapIntensity: 0.05, transparent: true, opacity: 0.75, depthWrite: false, side: T.DoubleSide }, real); patch(cm, "cmpC", ctx.pU, CMP, null);
