@@ -541,8 +541,6 @@ html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!i
 (function(){const RM=matchMedia("(prefers-reduced-motion:reduce)");if(RM.matches)return;
  const st=document.createElement("style");st.id="pz-load";
  st.textContent=`
-#boot{transition:opacity .7s var(--mo-in),visibility .7s,transform .7s var(--mo-in)!important}
-#boot.done{transform:scale(1.035)}
 #main.pz-in>*{animation:mo-rise .34s var(--mo-in) both!important}
 #main.pz-in>*:nth-child(2){animation-delay:.02s!important}#main.pz-in>*:nth-child(3){animation-delay:.04s!important}#main.pz-in>*:nth-child(n+4){animation-delay:.06s!important}
 #main .mo-pre{opacity:0;transform:translate3d(0,14px,0)}
@@ -554,7 +552,7 @@ html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!i
 #main img.mo-img{opacity:0}#main img.mo-img.mo-ok{opacity:1;transition:opacity .5s var(--mo-in)}`;
  document.head.appendChild(st);
  const again=()=>{const m=document.getElementById("main");if(!m)return;m.classList.remove("pz-in");void m.offsetWidth;m.classList.add("pz-in");setTimeout(()=>m.classList.remove("pz-in"),900)};
- // след зареждащия екран съдържанието влиза наново (иначе анимацията му минава, докато още е скрито)
+ // след покритието #boot съдържанието влиза наново (иначе анимацията му минава, докато още е скрито)
  const bt=document.getElementById("boot");if(bt)new MutationObserver((r,o)=>{if(bt.classList.contains("done")){o.disconnect();again()}}).observe(bt,{attributes:true,attributeFilter:["class"]});
  // карти при превъртане (12.2026: единственият механизъм за поява на картите; преди 0,7 s и чак при ≥4 % видимост над долните 6 % —
  // картите стояха празни до 1,5 s. Сега: показват се в мига, в който влязат в екрана; не се скриват карти в скрити табове, вложени или с 3D)

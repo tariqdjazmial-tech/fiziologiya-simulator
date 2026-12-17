@@ -242,46 +242,19 @@ details.tb summary{cursor:pointer}
 .toc li .p{font-size:12.5px;color:var(--muted);margin-left:6px;font-variant-numeric:tabular-nums}
 .homeinfo{color:var(--muted);font-size:14px;margin:0 0 6px}
 
-/* ——— екран за зареждане ——— */
-#boot{position:fixed;inset:0;z-index:100;background-color:var(--paper);display:flex;flex-direction:column;justify-content:flex-end;padding:0 6vw 9vh;transition:opacity .45s ease,visibility .45s;
-  background-image:linear-gradient(var(--paperbold) 1px,transparent 1px),linear-gradient(90deg,var(--paperbold) 1px,transparent 1px),linear-gradient(var(--paperline) 1px,transparent 1px),linear-gradient(90deg,var(--paperline) 1px,transparent 1px);
-  background-size:50px 50px,50px 50px,10px 10px,10px 10px;background-position:-1px -1px}
-#boot.done{opacity:0;visibility:hidden}
-#boot canvas{position:absolute;left:0;top:18vh;width:100%;height:34vh}
-#boot h1{position:relative;margin:0;font:600 clamp(64px,13vw,150px)/.88 var(--cond);color:var(--ink);letter-spacing:-.01em}
-#boot p{position:relative;margin:14px 0 0;font-size:16px;color:var(--ink);display:flex;gap:10px;align-items:center}
-#boot p i{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
-@media (prefers-reduced-motion:reduce){#boot{transition:none}}
 
 @media(max-width:620px){.stage-card .grid2{grid-template-columns:minmax(0,1fr)!important}.stage-card canvas[data-k=dia]{height:250px!important}.stage-card{padding:8px!important}.stage-card h3{font-size:16px}.grid2.zsl{grid-template-columns:minmax(0,1fr)!important}.znav{font-size:12px!important}}
 .zhint{display:none;font-size:11.5px;color:var(--muted);text-align:center;margin-top:2px}@media(max-width:600px){.zhint{display:block}}
+/* покритие, докато се заредят скриптовете и шрифтовете: същият сребрист вид като #hxo (старият екран с ЕКГ хартия и червена мрежа е махнат) */
+#boot{position:fixed;inset:0;z-index:100;background:linear-gradient(115deg,#D9DCE0 0%,#F4F5F6 28%,#C9CDD2 46%,#EEF0F2 64%,#D3D7DB 82%,#F6F7F8 100%);display:grid;place-items:center;color:#5E5E63;font:600 13px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;transition:opacity .45s ease,visibility .45s}
+#boot.done{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){#boot{transition:none}}
 @media(max-width:620px){#tab_sim .grid2{grid-template-columns:minmax(0,1fr)!important}#tab_sim .grid2>*{min-width:0}}
 </style>
 </head>
 <body><div id="hxo" style="position:fixed;inset:0;z-index:100000;background:linear-gradient(115deg,#D9DCE0 0%,#F4F5F6 28%,#C9CDD2 46%,#EEF0F2 64%,#D3D7DB 82%,#F6F7F8 100%);display:grid;place-items:center;color:#5E5E63;font:600 13px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase">PhysioNova</div><script>/* въведение: черен екран веднага; предпазител, ако js/heartintro.js не поеме */document.documentElement.style.overflow="hidden";setTimeout(function(){if(!window.__hxo){var o=document.getElementById("hxo");if(o)o.remove();document.documentElement.style.overflow=""}},25000);</script>
-<div id="boot" role="status" aria-live="polite">
-  <canvas id="bootcv" aria-hidden="true"></canvas>
-  <h1>PhysioNova</h1>
-  <p><i></i><span id="bootmsg">Зареждане на моделите…</span></p>
-</div>
-<script>
-(function(){var cv=document.getElementById("bootcv"),g=cv.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1),W=0,H=0,ys=null,run=true,raf=0;
-  var st=getComputedStyle(document.documentElement),ink=st.getPropertyValue("--ink").trim()||"#1a2533",red=st.getPropertyValue("--accent").trim()||"#c0283a";
-  var red2=red;
-  function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);var o=ys;ys=new Float32Array(Math.max(1,Math.ceil(W))).fill(NaN);if(o)for(var i=0;i<Math.min(o.length,ys.length);i++)ys[i]=o[i]}
-  function ecg(p){var G=function(c,w){var d=(p-c)/w;return Math.exp(-d*d)};return 0.13*G(0.17,0.035)-0.09*G(0.285,0.011)+1.0*G(0.305,0.011)-0.24*G(0.328,0.013)+0.3*G(0.55,0.055)}
-  size();window.addEventListener("resize",size);
-  var beat=function(){return Math.max(220,Math.min(380,W*0.3))},speed=function(){return Math.max(260,W*0.32)},xt=0,last=performance.now();
-  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function yOf(x){return H*0.62-ecg(((x/beat())%1+1)%1)*H*0.55}
-  function draw(pen){g.clearRect(0,0,W,H);g.lineWidth=2.4;g.lineJoin="round";g.strokeStyle=ink;g.beginPath();var on=false,gap=Math.max(40,W*0.04);
-    for(var x=0;x<ys.length;x++){var y=ys[x];var hide=pen!=null&&x>pen&&x<pen+gap;if(isNaN(y)||hide){on=false;continue}if(!on){g.moveTo(x,y);on=true}else g.lineTo(x,y)}g.stroke();
-    if(pen!=null&&!isNaN(ys[pen|0])){var py=ys[pen|0];g.fillStyle=red2;g.globalAlpha=0.22;g.beginPath();g.arc(pen,py,11,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(pen,py,4.5,0,7);g.fill()}}
-  if(reduce){for(var x=0;x<ys.length;x++)ys[x]=yOf(x);draw(null)}
-  else{var loop=function(now){if(!run)return;raf=requestAnimationFrame(loop);var dt=Math.min(0.05,(now-last)/1000);last=now;var n=speed()*dt;for(var k=0;k<n;k++){xt+=1;var x=(xt|0)%ys.length;ys[x]=yOf(xt)}draw((xt|0)%ys.length)};raf=requestAnimationFrame(loop)}
-  window.__boot={msg:function(t){var m=document.getElementById("bootmsg");if(m)m.textContent=t},done:function(){var b=document.getElementById("boot");if(!b||b.classList.contains("done"))return;b.classList.add("done");setTimeout(function(){run=false;cancelAnimationFrame(raf);if(b.parentNode)b.parentNode.removeChild(b);window.__boot=null},600)}};
-})();
-</script>
+<div id="boot" role="status" aria-live="polite" aria-label="PhysioNova">PhysioNova</div>
+<script>window.__boot={msg:function(){},done:function(){var b=document.getElementById("boot");if(!b||b.classList.contains("done"))return;b.classList.add("done");setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b);window.__boot=null},600)}};</script>
 <header class="bar">
   <button id="menuBtn" class="iconbtn" aria-label="Конспект" aria-controls="nav" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></button>
   <a class="brand" href="#home" aria-label="Начало"><svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><path d="M1 16h8.5l1.6-2.4 1.6 2.4h1.6l2.6-14 3.2 21 2.2-7.5h1.6l1.8 1.5h7.3" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><b>PhysioNova</b></a>
@@ -8170,10 +8143,12 @@ if(wideNav()&&store.get("navOpen",true)===false)document.body.classList.add("nav
 $("#menuBtn").setAttribute("aria-expanded",String(navIsOpen()));
 window.addEventListener("hashchange",route);
 route();
-// екран за зареждане: скрива се, когато 3D библиотеката и шрифтовете са готови
-(function(){if(!window.__boot)return;window.__boot.msg("Подготвяне на 3D моделите…");
+// покритието се маха, когато са готови 3D библиотеката, шрифтовете и всички по-късни скриптове (оформлението и темите) — най-късно след 9 s.
+// Преди се махаше още преди слоевете с оформлението да са се заредили и за миг се виждаше старата тъмна страница.
+(function(){if(!window.__boot)return;
   const ready=Promise.all([loadThree().catch(()=>{}),document.fonts?document.fonts.ready:Promise.resolve()]);
-  Promise.race([ready,new Promise(r=>setTimeout(r,7000))]).then(()=>{if(window.__boot)window.__boot.msg("Готово");setTimeout(()=>window.__boot&&window.__boot.done(),Math.max(150,1300-performance.now()))})})();
+  const all=new Promise(r=>{const go=()=>Promise.resolve(window.__sectionsReady).then(r,r);document.readyState==="complete"?go():addEventListener("load",go,{once:true})});
+  Promise.race([Promise.all([ready,all]),new Promise(r=>setTimeout(r,9000))]).then(()=>setTimeout(()=>window.__boot&&window.__boot.done(),150))})();
 </script>
 <script src="js/blood-renal.js"></script>
 
