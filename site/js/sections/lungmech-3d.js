@@ -274,7 +274,7 @@ float lmMat=.35;
   float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lm),diffuseColor.rgb,.4)*vec3(.86,.79,.83),uFib*.72);
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.6,.5,.56),uFib*hc*cy*.7);diffuseColor.rgb=mix(diffuseColor.rgb,uRet,uFib*bs*rt*.7);
   float hgt=uFib*bs*(.55*rt-.7*cy*hc-.25*cy)*.1;vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);vec2 dh=vec2(dFdx(hgt),dFdy(hgt));
-  vec3 r1=cross(dpy,normal),r2=cross(normal,dpx);float det=dot(dpx,r1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*r1+dh.y*r2));}
+  vec3 fR1=cross(dpy,normal),fR2=cross(normal,dpx);float det=dot(dpx,fR1);normal=normalize(abs(det)*normal-sign(det)*(dh.x*fR1+dh.y*fR2));}
  float atl=clamp(uAtel*smoothstep(.25,.5,wb+.35*(e3f(vR*.45+5.)-.45)+.1*(1.-smoothstep(-6.,2.,vR.z)))/.35,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.016,.028)*(.75+.5*n1),atl*.92);diffuseColor.rgb*=1.-.25*uAtel;
  lmMat=max(lmMat,max(atl,uFib*.6));roughnessFactor=mix(roughnessFactor,.85,lmMat);}`)
         .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef CLEARCOAT\nmaterial.clearcoat*=1.-.9*lmMat;\n#endif")
