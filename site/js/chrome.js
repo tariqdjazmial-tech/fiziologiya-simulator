@@ -194,7 +194,10 @@ const tc=()=>{document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m
 const fb=document.createElement("div");fb.id="lm-bg-fallback";
 const cv=document.createElement("canvas");cv.id="lm-bg";cv.setAttribute("aria-hidden","true");
 function mountBg(){if(!document.body)return setTimeout(mountBg,30);document.body.prepend(cv);document.body.prepend(fb);startGL()}
-const U={mx:.5,my:.35,scroll:0,calm:0};
+/* calm: 0 на началната страница (body.lp), 1 във всяка тема и страница с текст. Преди го задаваше GSAP;
+   когато CDN-ът не се зареди, оставаше 0 и графитната и червената дъга стояха зад заглавията. */
+const calmT=()=>document.body&&document.body.classList.contains("lp")?0:1;
+const U={mx:.5,my:.35,scroll:0,calm:/^#?(home)?$/.test(location.hash)?0:1};
 function startGL(){
   const gl=cv.getContext("webgl",{antialias:false,alpha:false,premultipliedAlpha:false,powerPreference:"low-power"});if(!gl){cv.remove();return}
   const VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
@@ -228,9 +231,9 @@ void main(){
   col=mix(col,c3,s3);
   col+=vec3(1.,.84,.86)*exp(-pow(d3/.009,2.))*.55;
   col+=(hash(gl_FragCoord.xy)-.5)*.012;
-  /* в уроците: почти равномерен сребрист фон */
-  vec3 flt=mix(vec3(.885,.89,.90),vec3(.955,.958,.962),uv.y);
-  col=mix(col,flt,uCalm*.85);
+  /* в темите: равномерен светъл фон, без тъмни и наситени форми зад текста (тъмен текст върху графитната дъга беше нечетим) */
+  vec3 flt=mix(vec3(.905,.91,.92),vec3(.962,.965,.969),uv.y);
+  col=mix(col,flt,uCalm);
   gl_FragColor=vec4(col,1.);
 }`;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));return null}return o};
@@ -252,7 +255,7 @@ void main(){
   const PHONE=(()=>{try{return matchMedia("(max-width:700px)").matches||/iPhone|iPad|Android/i.test(navigator.userAgent)||matchMedia("(hover:none) and (pointer:coarse)").matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))}catch(e){return false}})();
   let touching=false,sig="",tFrozen=0,scF=0,mxF=U.mx,myF=U.my;if(PHONE){addEventListener("touchstart",()=>touching=true,{passive:true});addEventListener("touchend",()=>setTimeout(()=>touching=false,250),{passive:true});addEventListener("touchcancel",()=>touching=false,{passive:true})}
   /* в урока (calm) фонът е 85 % равномерен: скролът и пръстът не го прерисуват, за да стои неподвижен и евтин */
-  function draw(now){if(window.__navCover){requestAnimationFrame(draw);return}if(PHONE&&vis){const calm=U.calm>0.5;if(!calm&&!touching)tFrozen=(now-t0)/1000;if(!calm){scF=U.scroll;mxF=U.mx;myF=U.my}
+  function draw(now){if(window.__navCover){requestAnimationFrame(draw);return}{const ct=calmT();if(U.calm!==ct){U.calm=RM?ct:U.calm+(ct-U.calm)*.1;if(Math.abs(ct-U.calm)<.004)U.calm=ct}}if(PHONE&&vis){const calm=U.calm>0.5;if(!calm&&!touching)tFrozen=(now-t0)/1000;if(!calm){scF=U.scroll;mxF=U.mx;myF=U.my}
       const k=[cv.width,cv.height,U.calm.toFixed(3),scF.toFixed(3),mxF.toFixed(3),myF.toFixed(3),calm?0:tFrozen.toFixed(2)].join();
       if(k===sig||now-last<(calm?66:40)){requestAnimationFrame(draw);return}sig=k;last=now;gl.uniform2f(uRes,cv.width,cv.height);gl.uniform1f(uTime,RM?0:tFrozen);gl.uniform1f(uScroll,scF);gl.uniform2f(uMouse,mxF,myF);gl.uniform1f(uCalm,U.calm);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw);return}
     if(vis&&now-last>=33){last=now;gl.uniform2f(uRes,cv.width,cv.height);gl.uniform1f(uTime,RM?0:(now-t0)/1000);gl.uniform1f(uScroll,U.scroll);gl.uniform2f(uMouse,U.mx,U.my);gl.uniform1f(uCalm,U.calm);gl.drawArrays(gl.TRIANGLES,0,3)}
@@ -270,7 +273,6 @@ function initMotion(){const gsap=window.gsap;gsap.registerPlugin(window.ScrollTr
   const gcST=()=>{try{ST.getAll().forEach(t=>{const el=t.trigger||(t.vars&&t.vars.trigger);if(el&&el.nodeType===1&&!el.isConnected)t.kill()})}catch(e){}};addEventListener("hashchange",()=>setTimeout(gcST,400));
   /* курсорът и скролът местят отблясъците по метала плавно, с инерция */
   const qx=gsap.quickTo(U,"mx",{duration:3.5,ease:"power2.out"}),qy=gsap.quickTo(U,"my",{duration:3.5,ease:"power2.out"});
-  const calmNow=()=>gsap.to(U,{calm:document.body.classList.contains("lp")?0:1,duration:1.2,ease:"power2.out"});calmNow();addEventListener("hashchange",()=>setTimeout(calmNow,60));
   addEventListener("pointermove",e=>{qx(e.clientX/innerWidth);qy(1-e.clientY/innerHeight)},{passive:true});
   const qs=gsap.quickTo(U,"scroll",{duration:2.5,ease:"power2.out"});
   addEventListener("scroll",()=>qs(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)),{passive:true});
