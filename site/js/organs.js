@@ -9,6 +9,10 @@
 (function () {
   "use strict";
   const M = {
+    // hpaxis: изолирани части, олекотени мрежи и нови карти на тъканите
+    hpaxis_pit: { f: "org_hpaxis_pit", n: "Limbic System – AP Psychology", a: "shojig", u: "https://sketchfab.com/3d-models/042b7c37263f4309bc8b4e18dc989102" },
+    hpaxis_thy: { f: "org_hpaxis_thy", n: "Thyroid in the neck", a: "sophiewolfson", u: "https://sketchfab.com/3d-models/1397c94d778848cbae862ac78811f925" },
+    hpaxis_cell: { f: "org_hpaxis_cell", n: "Human Cell", a: "markdragan", u: "https://sketchfab.com/3d-models/60ef7d2515b0403986ff9e8b7f234a66" },
     hemo_artery: { f: "org_hemo_artery", n: "Cross section of artery", a: "arloopa", u: "https://sketchfab.com/3d-models/334b981769944832917ad55f1aa0e613" },
     hemo_vein: { f: "org_hemo_vein", n: "Cross section of vein", a: "arloopa", u: "https://sketchfab.com/3d-models/ffc22da44d6d46779aa94a9317a3c134" },
     hemo_wall: { f: "", n: "Blood Vessel", a: "IMU University (elearning.imu)", u: "https://sketchfab.com/3d-models/5eb016b47434454eb764f4dc0a52f7ca" },
