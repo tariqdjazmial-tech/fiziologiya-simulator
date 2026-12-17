@@ -1,6 +1,6 @@
 /* ===== Втори език (английски): превод на ниво блок в DOM + надписите върху платната ===== */
 (function(){"use strict";
-let LANG="bg";try{const sv=localStorage.getItem("fizsim_lang");if(sv==='"en"')LANG="en";else if(sv==null&&!window.__HARVEST){LANG=localStorage.getItem("fizsim_auth_seen")||localStorage.getItem("fizsim_auth_users")?"bg":"en";localStorage.setItem("fizsim_lang",JSON.stringify(LANG))}}catch(e){}
+let LANG="bg";try{const sv=localStorage.getItem("fizsim_lang");if(sv==='"en"')LANG="en";else if(sv==null&&!window.__HARVEST){/* без запазен избор: български, ако езикът на браузъра започва с „bg“, иначе английски; изборът се пази чак когато потребителят смени езика */LANG=/^bg\b/i.test(navigator.language||"")?"bg":"en"}}catch(e){}
 const HV=!!window.__HARVEST;if(HV)LANG="en";
 window.PHYS_LANG=LANG;
 // смяна на езика: веднага видима обратна връзка (бутоните се заключват, слой „Зареждане…“), после презареждане; двойно натискане не прави нищо
