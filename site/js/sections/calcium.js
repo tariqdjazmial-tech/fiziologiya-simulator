@@ -82,7 +82,7 @@ step(s,p,dt){const d=M.core(s,p),r=t=>1-Math.exp(-dt/t),dI=Math.max(0,s.inf)*r(p
   const KEYS = ["pt", "vd", "intake", "kid", "pH"];
   const full = p => { const o = M.params0(); KEYS.forEach(k => { if (p[k] != null) o[k] = p[k]; }); return o; };
   const EV = {
-    iv: { l: L("Калций венозно", "IV calcium"), f: (s, p) => { s.inf += p.ivCa; } },
+    iv: { l: L("Калций венозно", "IV calcium"), f: (s, p) => { s.inf += full(p || {}).ivCa; } },
     cit: { l: L("Цитрат (свързва Ca²⁺)", "Citrate (binds Ca²⁺)"), f: (s) => { s.cit += 0.12; } }
   };
 

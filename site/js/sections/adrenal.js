@@ -69,7 +69,7 @@ return M})();
   };
   const KEYS = ["str", "dex", "kin", "res", "e21"];
   const full = p => { const o = Object.assign(M.params0(), EXTRA); KEYS.forEach(k => { if (p[k] != null) o[k] = p[k]; }); return o; };
-  const EV = { syn: { l: L("ACTH тест (синактен 250 µg)", "ACTH test (Synacthen 250 µg)"), f: (s, p) => { s.Ax += p.synA; } } };
+  const EV = { syn: { l: L("ACTH тест (синактен 250 µg)", "ACTH test (Synacthen 250 µg)"), f: (s, p) => { s.Ax += full(p || {}).synA; } } };
 
   // равновесие: кеш по хронични параметри (28 денонощия се смятат веднъж); пръстен на кортизола по час от денонощието (48 × 30 min)
   const CACHE = {}, ring = new Array(48).fill(NaN);
