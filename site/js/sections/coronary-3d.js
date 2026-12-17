@@ -573,6 +573,16 @@ diffuseColor.rgb*=band*(.5+.22*tx+.4*bg)*(1.-.6*dk);gH=-.6*smoothstep(.44,.5,m)+
     m.color.multiplyScalar(0.7 + 0.28 * hs2(xd, rf)); m.color.g *= 0.92 + 0.12 * hs2(rf, xd);
     return m;
   }
+  // органично влакно по x: некръгло сечение и леки стеснения (клетките не са идеални цилиндри); краищата са плосък срез
+  function fibGeo(T, L, R, seg, nx, seed, amp) {
+    const P = [], I = [], rnd = RNG(seed), f1 = rnd() * 6.28, f2 = rnd() * 6.28, f3 = rnd() * 6.28, k1 = (rnd() - 0.5) * 0.06, q = 0.12 + rnd() * 0.1, a = amp == null ? 1 : amp;
+    const rr = (th, x) => R * (1 + a * (0.035 * Math.sin(2 * th + f1 + k1 * x) + 0.02 * Math.sin(3 * th + f2) + 0.012 * Math.sin(q * x + f3)));
+    for (let i = 0; i <= nx; i++) { const x = -L / 2 + L * i / nx; for (let j = 0; j <= seg; j++) { const th = j / seg * 2 * Math.PI, r = rr(th, x); P.push(x, r * Math.cos(th), r * Math.sin(th)); } }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < seg; j++) { const a0 = i * (seg + 1) + j, b = a0 + seg + 1; I.push(a0, a0 + 1, b, a0 + 1, b + 1, b); }
+    [-1, 1].forEach(sx => { const c = P.length / 3; P.push(sx * L / 2, 0, 0); for (let j = 0; j <= seg; j++) { const th = j / seg * 2 * Math.PI, r = rr(th, sx * L / 2); P.push(sx * L / 2, r * Math.cos(th), r * Math.sin(th)); }
+      for (let j = 0; j < seg; j++) { if (sx > 0) I.push(c, c + 1 + j, c + 2 + j); else I.push(c, c + 2 + j, c + 1 + j); } });
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+  }
   function rbcMat(ctx, T, rg) { return new T.MeshPhysicalMaterial({ vertexColors: !!rg.attributes.color, color: 0xffffff, roughness: 0.55, clearcoat: ctx.real && !ctx.low ? 0.25 : 0, clearcoatRoughness: 0.5, envMapIntensity: ctx.real ? 0.2 : 0.1 }); }
 
   // ================= КАПИЛЯРИ И КАРДИОМИОЦИТИ (етап 4), 1 единица = 1 µm =================
@@ -583,7 +593,7 @@ diffuseColor.rgb*=band*(.5+.22*tx+.4*bg)*(1.-.6*dk);gH=-.6*smoothstep(.44,.5,m)+
   function buildCap(ctx, T) {
     const low = ctx.low, g = ctx.gC, R = RNG(23), seg = low ? 28 : 44;
     // цели влакна
-    FIBS.forEach(([y, z, xd], k) => { const m = new T.Mesh(new T.CylinderGeometry(RF, RF, FL, seg, 1, false).rotateZ(-Math.PI / 2), fiberMat(ctx, T, "fib4", xd, 1, FL / 2, RF)); m.position.set(0, y, z); g.add(m); });
+    FIBS.forEach(([y, z, xd], k) => { const m = new T.Mesh(fibGeo(T, FL, RF, seg, low ? 18 : 30, 101 + k, 1), fiberMat(ctx, T, "fib4", xd, 1, FL / 2, RF)); m.position.set(0, y, z); g.add(m); });
     // срязаното влакно: задна половина + равнина на среза
     const half = new T.Mesh(new T.CylinderGeometry(RF, RF, FL, seg, 1, false, Math.PI / 2, Math.PI).rotateZ(-Math.PI / 2), fiberMat(ctx, T, "fib4", 14, 1, FL / 2, RF)); g.add(half);
     const cm = ctx.mat(C.myo, { roughness: 0.45, clearcoat: ctx.real && !low ? 0.4 : 0, clearcoatRoughness: 0.3, envMapIntensity: ctx.real ? 0.45 : 0.15 });
@@ -718,7 +728,7 @@ diffuseColor.rgb*=c;gH=fb*.8+fb2*.4+nu*.5;}`, th => 0.35 * (vn2(th * 1.7, 3.1) -
     }
     sg.setAttribute("cv", new T.InstancedBufferAttribute(cvA, 3)); g.add(smc);
     // кардиомиоцити под артериолата (⌀ 19 µm), набраздени, с вмъкнати дискове
-    [[-3.8, 0, 5], [-1.9, 0, 9], [0, 0, -4], [1.9, 0, 2], [3.8, 0, -9], [-2.85, -1.65, -2], [-0.95, -1.65, 6], [0.95, -1.65, -7], [2.85, -1.65, 11]].forEach(([z, dy, xd]) => { const m = new T.Mesh(new T.CylinderGeometry(0.95, 0.95, AL, low ? 24 : 36, 1, false).rotateZ(-Math.PI / 2), fiberMat(ctx, T, "fib5", xd * 10, 10, AL * 5, 9.5)); m.position.set(0, AFY + dy, z); g.add(m); });
+    [[-3.8, 0, 5], [-1.9, 0, 9], [0, 0, -4], [1.9, 0, 2], [3.8, 0, -9], [-2.85, -1.65, -2], [-0.95, -1.65, 6], [0.95, -1.65, -7], [2.85, -1.65, 11]].forEach(([z, dy, xd], k) => { const m = new T.Mesh(fibGeo(T, AL, 0.95 * (0.93 + 0.12 * R()), low ? 24 : 36, low ? 24 : 40, 201 + k, 1.7), fiberMat(ctx, T, "fib5", xd * 10, 10, AL * 5, 9.5)); m.position.set(0, AFY + dy, z); g.add(m); });
     // еритроцити (⌀ 7,8 µm) в лумена
     const rg = typeof b3RbcGeo === "function" ? b3RbcGeo(T, 0.782, low ? 16 : 24) : new T.SphereGeometry(0.39, 10, 8).scale(1, 0.35, 1);
     const NR = low ? 90 : 160; ctx.rbcA = ctx.pool(rg, rbcMat(ctx, T, rg), NR, g);
