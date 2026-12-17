@@ -51,8 +51,8 @@
       "Сърцето изпраща <b>5 L/min</b> кръв с ≈<b>20 mL O₂/dL</b>: доставка <b>DO₂ ≈1000 mL/min</b>. В покой тъканите вземат само <b>250 mL/min</b> (≈25 %); останалото се връща с венозната кръв като резерв за усилие.",
       "The heart pumps <b>5 L/min</b> of blood carrying ≈<b>20 mL O₂/dL</b>: delivery <b>DO₂ ≈1000 mL/min</b>. At rest tissues take only <b>250 mL/min</b> (≈25%); the rest returns in venous blood as a reserve for exercise."],
     ["Алвеолата: натоварване с O₂", "The alveolus: loading O₂", "Алвеола", "Alveolus", "97 %", "97%",
-      "При <b>PaO₂ 95 mmHg</b> O₂ дифундира от алвеолата в плазмата и в еритроцита: <b>SaO₂ ≈97 %</b>, ≈3,9 O₂ на молекула Hb, почти всички тетрамери са в R. На платото SaO₂ се пази: при 60 mmHg е още ≈91 %.",
-      "At <b>PaO₂ 95 mmHg</b> O₂ diffuses from the alveolus into plasma and the red cell: <b>SaO₂ ≈97%</b>, ≈3.9 O₂ per Hb molecule, almost all tetramers in R. The plateau protects SaO₂: at 60 mmHg it is still ≈91%."],
+      "При <b>PaO₂ 95 mmHg</b> O₂ минава от алвеолата през стена ≈0,5 µm в еритроцита и го насища още в първата третина на капиляра (≈0,25 s): <b>SaO₂ ≈97 %</b>, ≈3,9 O₂ на Hb. На платото SaO₂ се пази: при 60 mmHg е още ≈91 %.",
+      "At <b>PaO₂ 95 mmHg</b> O₂ crosses a wall ≈0.5 µm thick from the alveolus into the red cell and saturates it within the first third of the capillary (≈0.25 s): <b>SaO₂ ≈97%</b>, ≈3.9 O₂ per Hb. The plateau protects SaO₂: at 60 mmHg it is still ≈91%."],
     ["Еритроцитът: опаковка за хемоглобин", "The red cell: a package of haemoglobin", "Еритроцит", "Red cell", "15 g/dL", "15 g/dL",
       "Еритроцитът (⌀ 7,8 µm) е пълен с Hb (34 g/dL в клетката); в кръвта <b>Hb 15 g/dL</b>. 1 g Hb свързва <b>1,34 mL O₂</b> → капацитет 20 mL/dL. Разтворени са само 0,003 mL/dL на mmHg (0,29 mL/dL). 2,3-BPG (≈5 mM) държи кривата надясно.",
       "The red cell (⌀ 7.8 µm) is packed with Hb (34 g/dL of cell); blood has <b>Hb 15 g/dL</b>. 1 g Hb binds <b>1.34 mL O₂</b> → capacity 20 mL/dL. Only 0.003 mL/dL per mmHg is dissolved (0.29 mL/dL). 2,3-BPG (≈5 mM) keeps the curve to the right."],
@@ -96,6 +96,7 @@
   const legRows = (i, co) => LEGS[i].filter(k => k !== "co" || co).map(k => LR[k]);
   const LB = {
     lungs: L("бели дробове", "lungs"), heart: L("сърце", "heart"), art: L("артерии", "arteries"), vein: L("вени", "veins"), musc: L("мускул", "muscle"),
+    air: L("въздух в алвеолата", "alveolar air"), wall: L("стена ≈0,5 µm", "wall ≈0.5 µm"),
     alv: L("алвеола", "alveolus"), cap: L("капиляр", "capillary"), rbc: L("еритроцит", "red cell"), mem: L("мембрана", "membrane"), hb: L("хемоглобин", "haemoglobin"),
     a: L("α-верига", "α chain"), b: L("β-верига", "β chain"), heme: L("хем", "haem"), fib: L("мускулно влакно", "muscle fibre"), deo: L("дезоксиHb", "deoxyHb"),
     artP: L("артерия", "artery"), venP: L("вена", "vein"), norm: L("норма", "normal"),
@@ -208,7 +209,13 @@
     for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 0.8 + 0.2 * Math.sin(x * 1.7 * k + y * 1.1 * k) * Math.cos(z * 1.3 * k - y * 0.8 * k); c[3 * i] = f; c[3 * i + 1] = f; c[3 * i + 2] = f; }
     g.setAttribute("color", new T.BufferAttribute(c, 3)); return g;
   }
-  const ld = (ctx, T, url) => (typeof MK !== "undefined" && MK.loadMesh ? MK.loadMesh(T, url).then(g => (ctx.dead ? null : g.clone())) : Promise.reject(new Error("MK")));
+  // PDB повърхнините понякога са с обърната намотка (знаков обем < 0) → обръщаме индексите, иначе се вижда вътрешната стена
+  function outw(geo) { const ix = geo.index, p = geo.attributes.position; if (!ix) return geo; const a = ix.array; let v = 0;
+    for (let i = 0; i < a.length; i += 3) { const A = a[i], B = a[i + 1], D = a[i + 2];
+      v += p.getX(A) * (p.getY(B) * p.getZ(D) - p.getZ(B) * p.getY(D)) - p.getY(A) * (p.getX(B) * p.getZ(D) - p.getZ(B) * p.getX(D)) + p.getZ(A) * (p.getX(B) * p.getY(D) - p.getY(B) * p.getX(D)); }
+    if (v < 0) { for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } ix.needsUpdate = true; geo.computeVertexNormals(); }
+    return geo; }
+  const ld = (ctx, T, url) => (typeof MK !== "undefined" && MK.loadMesh ? MK.loadMesh(T, url).then(g => (ctx.dead ? null : outw(g.clone()))) : Promise.reject(new Error("MK")));
   function scaleBar(T, len, label, size) {
     try { if (window.S1K && S1K.scale) return S1K.scale(T, len, label, { size: size || 0.4, th: len * 0.012 }); } catch (e) { /* без линийка */ }
     return null;
@@ -378,56 +385,57 @@
   }
 
   // =====================================================================================
-  // НИВО 2: АЛВЕОЛА (1 ед. = 10 µm): разрез през алвеоларна торбичка, капиляри по стената, еритроцити
+  // НИВО 2: АЛВЕОЛАРЕН КАПИЛЯР (1 ед. = 1 µm): преграда между две алвеоли, видяна отгоре и отпред. Повърхността е
+  // релеф с издутини над капилярната мрежа; предният срез минава надлъжно през един капиляр (лумен ⌀ 7,2 µm,
+  // стена ендотел + пневмоцит I ≈0,5 µm). Еритроцитите минават в една редица и се насищат в първата третина.
   // =====================================================================================
-  const AR = 10, ATH = 0.55, ACR = 0.42;
-  function cup(T, R, th, m, g, pos, s) {
-    const grp = new T.Group(); grp.position.set(pos[0], pos[1], pos[2]); grp.scale.setScalar(s || 1); g.add(grp);
-    const lo = LOW(), seg = lo ? 40 : 64;
-    const o = new T.SphereGeometry(R + th, seg, seg >> 1, 0, TAU, 0, Math.PI / 2); o.rotateX(-Math.PI / 2);
-    const inn = new T.SphereGeometry(R, seg, seg >> 1, 0, TAU, 0, Math.PI / 2); inn.rotateX(-Math.PI / 2); { const ix = inn.index.array; for (let i = 0; i < ix.length; i += 3) { const t0 = ix[i]; ix[i] = ix[i + 2]; ix[i + 2] = t0; } inn.computeVertexNormals(); const nn = inn.attributes.normal; for (let i = 0; i < nn.count; i++) nn.setXYZ(i, -nn.getX(i), -nn.getY(i), -nn.getZ(i)); }
-    const rim = new T.RingGeometry(R, R + th, seg, 1);
-    [o, inn, rim].forEach(geo => { const me = new T.Mesh(geo, m); me.renderOrder = 1; grp.add(me); });
-    return grp;
+  const ACR = 3.6, AWO = 4.15, ALX = 19, ALZ = 30;
+  const ACAP = [[[-19, 0], [19, 0], 4.15], [[-19, -9], [-8, -12], 3.9], [[-8, -12], [2, -9], 3.8], [[2, -9], [12, -13], 3.9], [[12, -13], [19, -10], 3.8],
+    [[-8, -12], [-10, -22], 3.7], [[-10, -22], [-19, -25], 3.8], [[2, -9], [0, -20], 3.6], [[0, -20], [10, -27], 3.8], [[12, -13], [14, -24], 3.7], [[14, -24], [19, -28], 3.7], [[-10, -22], [0, -20], 3.5]];
+  function alvH(x, z, o) {   // височина на релефа и близост до капиляр (0..1)
+    let e = Math.exp(3 * 0.85), w = 0;
+    for (let k = 0; k < ACAP.length; k++) { const a = ACAP[k][0], b = ACAP[k][1], R = ACAP[k][2], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1), d = Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz);
+      if (d < R) { e += Math.exp(3 * Math.sqrt(R * R - d * d)); w = Math.max(w, sstep(R, R - 2.2, d)); } }
+    if (o) o.w = w; return Math.log(e) / 3;
   }
   function buildAlv(ctx, T, G) {
     const g = lvl(ctx, G, "alv"), real = ctx.real, k = ctx.low ? 0.6 : 1, Rn = RNG(21), V = (x, y, z) => new T.Vector3(x, y, z);
-    const wm = tisM(T, COL.alv, real, { roughness: 0.55, clearcoat: real ? 0.6 : 0, clearcoatRoughness: 0.25, side: T.DoubleSide }, { ms: 0.9, mot: 0.18 });
-    cup(T, AR, ATH, wm, g, [0, 0, 0], 1);
-    [[-19.6, 3, -2.5, 0.92], [19.2, -2, -2, 0.95], [2, 19.5, -3, 0.9], [-4, -19.6, -2.5, 0.88], [-15, -15, -6, 0.8], [15, 15, -6, 0.82]].forEach(a => cup(T, AR, ATH, wm, g, a, a[3]));
-    // капилярна мрежа по вътрешната повърхност (изпъква в лумена)
-    const dirA = (a, b) => V(Math.sin(a) * Math.cos(b), Math.sin(a) * Math.sin(b), -Math.cos(a));
-    const arc = (a, b, rr) => { const pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24, p = _v[0].copy(a).multiplyScalar(1 - u).addScaledVector(b, u).normalize(); pts.push(p.clone().multiplyScalar(rr)); } return pts; };
-    const R0 = AR - 0.12, main = arc(V(-0.9, -0.3, -0.3).normalize(), V(0.9, -0.3, -0.3).normalize(), R0), arcs = [main];
-    for (let j = 0; j < 7; j++) { const a = dirA(0.35 + 1.0 * Rn(), Rn() * TAU); let b; do { b = dirA(0.35 + 1.0 * Rn(), Rn() * TAU); } while (a.dot(b) > 0.3); arcs.push(arc(a, b, R0)); }
-    const tubes = arcs.map(p => new T.TubeGeometry(new T.CatmullRomCurve3(p), 60, ACR, ctx.low ? 10 : 14, false));
-    const em = tisM(T, COL.endo, real, { roughness: 0.45, clearcoat: real ? 0.5 : 0, side: T.DoubleSide }, { ms: 2.5, mot: 0.12, fres: [0.22, 0.85] });
-    const cm = new T.Mesh(merge(T, tubes), em); cm.renderOrder = 3; g.add(cm);
-    ctx.aPa = arcs.map(p => mkPath(T, p, 0));
-    // еритроцити (процедурни; в „Реалистичен“ — модел cell_rbc)
-    const NM = Math.round(30 * k), NO = Math.round(9 * k), NT = NM + NO * (arcs.length - 1);
-    ctx.aRbc = pool(T, g, rbcGeo(T), rbcMat(T, real, null), NT, 2); colorize(ctx.aRbc, T);
-    ctx.aRph = new Float32Array(NT); for (let i = 0; i < NT; i++) ctx.aRph[i] = i < NM ? i / NM : ((i - NM) % NO) / NO + 0.1 * Rn(); ctx.aNM = NM; ctx.aNO = NO; ctx.aAcc = 0;
-    rbcModel(ctx, T, (geo, nm) => { const P = ctx.aRbc.m, og = P.geometry, om = P.material; P.geometry = geo; P.material = rbcMat(T, real, nm); og.dispose(); om.dispose(); });
-    // O₂: от лумена към капилярите; CO₂ — обратно
+    // релеф на алвеоларната повърхност (пневмоцити I върху капилярната мрежа)
+    const nx = ctx.low ? 76 : 120, nz = ctx.low ? 60 : 96, hg = new T.PlaneGeometry(2 * ALX, ALZ, nx, nz); hg.rotateX(-Math.PI / 2); hg.translate(0, 0, -ALZ / 2);
+    const P = hg.attributes.position, col = new Float32Array(P.count * 3), cA = lin(T, COL.alv), cE = lin(T, COL.endo), o = { w: 0 };
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = Math.min(0, P.getZ(i)), h = alvH(x, z, o), n = 0.92 + 0.08 * Math.sin(x * 1.9 + z * 1.3) * Math.cos(z * 2.3 - x * 0.7), w = o.w * 0.75;
+      P.setY(i, h + 0.05 * Math.sin(x * 3.1 + z * 2.7)); col[3 * i] = (cA.r + (cE.r - cA.r) * w) * n; col[3 * i + 1] = (cA.g + (cE.g - cA.g) * w) * n; col[3 * i + 2] = (cA.b + (cE.b - cA.b) * w) * n; }
+    hg.setAttribute("color", new T.BufferAttribute(col, 3)); hg.computeVertexNormals();
+    const wm = tisM(T, 0xffffff, real, { vertexColors: true, roughness: 0.5, clearcoat: real ? 0.55 : 0, clearcoatRoughness: 0.3, side: T.DoubleSide }, { ms: 0.9, mot: 0.12 });
+    const top = new T.Mesh(hg, wm); top.renderOrder = 1; g.add(top);
+    // срезът: лумен (вътрешна повърхност на ендотела) + двата слоя на стената по ръба
+    const em = tisM(T, COL.endo, real, { roughness: 0.5, clearcoat: real ? 0.4 : 0, side: T.DoubleSide }, { ms: 0.7, mot: 0.14 });
+    const lum = new T.CylinderGeometry(ACR, ACR, 2 * ALX, ctx.low ? 28 : 44, 1, true, Math.PI / 2, Math.PI); lum.rotateZ(Math.PI / 2);
+    const lm = new T.Mesh(lum, em); lm.renderOrder = 1; g.add(lm);
+    const am = tisM(T, COL.alv, real, { roughness: 0.55 }, { ms: 0.9, mot: 0.12 }), mid = (ACR + AWO) / 2;
+    [1, -1].forEach(s => { const e1 = new T.Mesh(new T.BoxGeometry(2 * ALX, mid - ACR, 0.06), em); e1.position.set(0, s * (ACR + mid) / 2, 0.02); g.add(e1);
+      const e2 = new T.Mesh(new T.BoxGeometry(2 * ALX, AWO - mid, 0.06), am); e2.position.set(0, s * (mid + AWO) / 2, 0.02); g.add(e2); });
+    // долната страна на преградата (към съседната алвеола): огледален релеф, само близо до среза
+    const bot = new T.Mesh(hg, wm); bot.scale.y = -1; bot.renderOrder = 1; g.add(bot);
+    // еритроцити в една редица (диск ⟂ на потока, леко свити от тесния капиляр)
+    const NR = 7; ctx.aRbc = pool(T, g, rbcGeo(T), rbcMat(T, real, null), NR, 2); colorize(ctx.aRbc, T); ctx.aAcc = 0;
+    rbcModel(ctx, T, (geo, nm) => { const Pm = ctx.aRbc.m, og = Pm.geometry, om = Pm.material; Pm.geometry = geo; Pm.material = rbcMat(T, real, nm); og.dispose(); om.dispose(); });
+    // O₂: от въздуха на двете алвеоли през стената в еритроцита (най-много в началото на капиляра); CO₂ — обратно
     const op = [], cp = [];
-    for (let j = 0; j < 18; j++) { const a = V((Rn() - 0.5) * 10, (Rn() - 0.3) * 8, -2 - Rn() * 5), u = j < 12 ? Rn() : Rn(), pa = j < 12 ? ctx.aPa[0] : ctx.aPa[1 + (j % (arcs.length - 1))], b = pathAt(pa, 0.08 + 0.84 * u, V(0, 0, 0)), m = a.clone().lerp(b, 0.6).add(V(0, 0.8, 0.5));
-      op.push(mkPath(T, [a, m, b.clone().multiplyScalar(1.0)], 12)); cp.push(mkPath(T, [b.clone(), m.clone().add(V(1, 0.5, 0.8)), a.clone().add(V(0.5, -1, 1))], 12)); }
+    for (let j = 0; j < 20; j++) { const s = j % 3 === 2 ? -1 : 1, u = Rn(), x = -16 + 30 * u * u, a = V(x - 1 + 2 * Rn(), s * (7 + 3.5 * Rn()), -0.6 - (s > 0 ? 4 : 1.5) * Rn()), w = V(x, s * AWO, -0.5), b = V(x + 1.8, s * 2.2 * Rn(), -1.2);
+      op.push(mkPath(T, [a, w, b], 12)); const x2 = -15 + 30 * Rn(); cp.push(mkPath(T, [V(x2, s * 2 * Rn(), -1.2), V(x2 + 1, s * AWO, -0.5), V(x2 + 2.5 * Rn(), s * (7 + 3 * Rn()), -0.6 - (s > 0 ? 4 : 1.5) * Rn())], 12)); }
     const om2 = physMat(T, COL.o2, { roughness: 0.35 }, real), oc2 = physMat(T, COL.co2, { roughness: 0.35 }, real);
     ctx.aP = { o2: pool(T, g, molGeo(T, "o2"), om2, Math.round(90 * k), 4), co2: pool(T, g, molGeo(T, "co2"), oc2, Math.round(60 * k), 4) };
-    ctx.aS = { o2: stream(ctx.aP.o2, op, Math.round(90 * k), { size: 0.42, jit: 0.4, seed: 31, fade: 0.1 }), co2: stream(ctx.aP.co2, cp, Math.round(60 * k), { size: 0.42, jit: 0.4, seed: 32, fade: 0.1 }) };
-    const sc = scaleBar(T, 5, "50 µm", 1.6); if (sc) { sc.position.set(5, -9.5, 3); g.add(sc); }
-    ctx.aA = { alv: V(-1.5, 2.5, -6), cap: pathAt(ctx.aPa[0], 0.72, V(0, 0, 0)).add(V(0, -0.6, 0.4)), o2: op[0] ? pathAt(op[0], 0.4, V(0, 0, 0)) : V(0, 0, -3), rbc: V(0, 0, 0) };
+    ctx.aS = { o2: stream(ctx.aP.o2, op, Math.round(90 * k), { size: 0.8, jit: 0.5, seed: 31, fade: 0.1 }), co2: stream(ctx.aP.co2, cp, Math.round(60 * k), { size: 0.8, jit: 0.5, seed: 32, fade: 0.1 }) };
+    const sc = scaleBar(T, 10, "10 µm", 2.0); if (sc) { sc.position.set(6, -7.8, 0.5); g.add(sc); }
+    ctx.aA = { alv: V(-6, 6.2, -16), wall: V(9.5, AWO - 0.1, 0.1), cap: V(-13.5, -2.6, -1.5), o2: pathAt(op[0], 0.3, V(0, 0, 0)), rbc: V(0, 0, 0) };
   }
   function updAlv(ctx, V, dt, t) {
-    const q = clamp(V.Qc / 5, 0.3, 2.5), P = ctx.aRbc, v = _v[2], w = _v[3], sv = _v.s, c = _v.c; ctx.aAcc += dt * 0.035 * q;
-    for (let i = 0; i < P.max; i++) {
-      const ai = i < ctx.aNM ? 0 : 1 + Math.floor((i - ctx.aNM) / ctx.aNO), pa = ctx.aPa[ai]; if (!pa) break;
-      const u = fr(ctx.aRph[i] + ctx.aAcc * (ai ? 0.8 : 1)); pathAt(pa, u, v); pathAt(pa, Math.min(1, u + 0.01), w); w.sub(v); if (w.lengthSq() < 1e-8) w.set(1, 0, 0); w.normalize();
-      _q[2].setFromUnitVectors(_v.Y, w); const f = Math.min(1, u / 0.05, (1 - u) / 0.05); sv.set(0.38 * f, 0.4 * f, 0.38 * f); putS(P, v, sv, _q[2]);
-      satCol(ctx, V.SvO2 + (V.SaO2 - V.SvO2) * (1 - Math.exp(-u / 0.15)), c); P.m.setColorAt(P.k - 1 < 0 ? 0 : P.k - 1, c);
-      if (i === 3) ctx.aA.rbc.copy(v);
-    }
+    const q = clamp(V.Qc / 5, 0.3, 2.5), P = ctx.aRbc, v = _v[2], sv = _v.s, c = _v.c, L0 = 2 * ALX + 4; ctx.aAcc += dt * 1.9 * q;
+    // сатурацията достига артериалната стойност още в първата третина на капиляра (≈0,25 s от 0,75 s)
+    for (let j = 0; j < P.max; j++) { const x = -L0 / 2 + fr((j / P.max) + ctx.aAcc / L0) * L0, u = clamp((x + ALX) / (2 * ALX), 0, 1); v.set(x, 0.12 * Math.sin(j * 1.7), -0.25 + 0.1 * Math.cos(j * 2.3));
+      _q[2].setFromUnitVectors(_v.Y, _v.X); const f = clamp((ALX - 1.6 - Math.abs(x)) / 1.4, 0, 1); if (f <= 0) continue; sv.set(3.25 * f, 3.4 * f, 3.25 * f); putS(P, v, sv, _q[2]); satCol(ctx, V.SvO2 + (V.SaO2 - V.SvO2) * (1 - Math.exp(-u / 0.12)), c); P.m.setColorAt(P.k - 1, c);
+      if (Math.abs(x - 1) < L0 / P.max / 2) ctx.aA.rbc.set(x, 2.9, -0.3); }
     endP(P);
     const k = ctx.low ? 0.6 : 1;
     runS(ctx.aS.o2, 60 * k * clamp(V.PaO2 / 95, 0.1, 1.5), 0.22, dt, t); runS(ctx.aS.co2, 30 * k * clamp(V.avCO2 / 4, 0, 2), 0.2, dt, t);
@@ -459,7 +467,7 @@
     // капилярна стена (задната половина)
     const cw = new T.CylinderGeometry(5.4, 5.4, 26, 48, 1, true, 1.3, TAU - 2.6); cw.rotateZ(Math.PI / 2);
     const em = tisM(T, COL.endo, real, { roughness: 0.5, clearcoat: real ? 0.4 : 0, side: T.DoubleSide }, { ms: 0.8, mot: 0.2, fres: [0.2, 0.78] });
-    const cwm = new T.Mesh(cw, em); cwm.renderOrder = 3; g.add(cwm);
+    const cwm = new T.Mesh(cw, em); cwm.renderOrder = 3; if (narrow()) cwm.scale.set(1, 2.2, 2.2);   /* висок екран: ръбовете на стената остават извън кадъра */ g.add(cwm);
     // Hb (символни): обем в запазените ¾, сгъстени към разрезите (само те се виждат)
     const NH = Math.round(760 * k), hp = new Float32Array(NH * 4), rank = new Float32Array(NH);
     for (let i = 0; i < NH; i++) { const x = 0.96 * Math.sqrt(Rn()), side = Rn() < 0.5, ph = Rn() < 0.62 ? (side ? PH0 + 0.04 + 0.5 * Rn() : PH1 - 0.04 - 0.5 * Rn()) : PH0 + 0.04 + (PH1 - PH0 - 0.08) * Rn();
@@ -599,7 +607,8 @@
     // 2,3-BPG в централната кухина между β-веригите — само в T; при R излиза; размер ∝ p.BPG
     const bv = (1 - sstep(0.15, 0.6, r)) * clamp(V.BPG / 5, 0, 1.4); H.bpg.visible = bv > 0.04; H.bpg.position.set(0, 1.55 + 3.2 * sstep(0.1, 0.7, r), 0.1); H.bpg.scale.setScalar(0.62 * Math.max(0.05, Math.min(1, bv * 1.2)));
     H.bpg.rotation.set(0.3, t * 0.4, 0.2);
-    ctx.hA.heme.copy(H.hem[0].c).addScaledVector(H.hem[0].n, -0.3); let oj = null; for (let j = 0; j < 4; j++) { const h = H.hem[j]; if (!oj && h.o.visible && h.o.scale.x > 0.8) oj = h; } ctx.hA.o2v = !!oj; if (oj) ctx.hA.o2.copy(oj.o.position).addScaledVector(oj.n, 0.35);
+    let hj = H.hem[0], oj = null; for (let j = 0; j < 4; j++) { const h = H.hem[j]; if (h.c.z > hj.c.z) hj = h; if (h.o.visible && h.o.scale.x > 0.8 && (!oj || h.c.z > oj.c.z)) oj = h; }   /* етикетите сочат към хема, обърнат към камерата */
+    ctx.hA.heme.copy(hj.c).addScaledVector(hj.n, -0.3); ctx.hA.o2v = !!oj; if (oj) ctx.hA.o2.copy(oj.o.position).addScaledVector(oj.n, 0.35);
     ctx.hA.bpg.copy(H.bpg.position).add(_v[7].set(0, 0.5, 0)); ctx.hA.bpgV = H.bpg.visible && bv > 0.3;
   }
 
@@ -647,9 +656,9 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0, 0.4, -0.45, 3.85, -0.22, 1.47], [0, -1.0, -3.0, 40, 0.15, 1.12], [0, -0.3, 0, 12, 0.0, 1.1], [0.1, 0.1, 0, 12.5, 0.28, 1.38],
+  const FOC = [[0, 0.4, -0.45, 3.85, -0.22, 1.47], [0, -0.5, -6.0, 47, 0.2, 1.0], [0, -0.3, 0, 12, 0.0, 1.1], [0.1, 0.1, 0, 12.5, 0.28, 1.38],
     [0, -1.5, -1.5, 38, 0.42, 1.02], [0, -0.3, 0, 12, 0.18, 1.12], [1.2, 0.5, -0.3, 5.9, -0.08, 1.47]];
-  const PH = [0.8, 1.0, 1.05, 1.1, 1.0, 1.05, 1.6];
+  const PH = [0.8, 1.26, 1.05, 1.1, 1.0, 1.05, 1.6];
 
   // ---------- изграждане ----------
   function build(G, T, ctx, H) {
@@ -702,7 +711,7 @@
     if (i === 0 && ctx.bA) { const g = ctx.bR, A = ctx.bA; label(ctx, TT(LB.lungs), g, A.lungs); label(ctx, TT(LB.heart), g, A.heart); label(ctx, TT(LB.musc), g, A.musc); label(ctx, TT(LB.art), g, A.art); label(ctx, TT(LB.vein), g, A.vein); }
     else if (i === 6) { const P = ctx.pan, g = P.g; _v[7].set(P.p5.position.x + 0.22, Y0 + 0.2, 0.05); label(ctx, "P50 " + fx(V.P50, 1), g, _v[7]); _v[7].copy(P.pa.position).add(_v[6].set(0, 0.2, 0)); label(ctx, TT(LB.artP), g, _v[7]);
       _v[7].copy(P.pv.position).add(_v[6].set(0.34, -0.12, 0)); label(ctx, TT(LB.venP), g, _v[7]); _v[7].set(px(82), py(satAt(ctx, 82, V, true)) - 0.36, 0.03); label(ctx, TT(LB.norm), g, _v[7]); }
-    else if (i === 1) { const g = lv.g, A = ctx.aA; label(ctx, TT(LB.alv), g, A.alv); label(ctx, TT(LB.cap), g, A.cap); label(ctx, "O₂", g, A.o2); label(ctx, TT(LB.rbc), g, A.rbc); }
+    else if (i === 1) { const g = lv.g, A = ctx.aA; label(ctx, TT(LB.air), g, A.alv); label(ctx, TT(LB.wall), g, A.wall); label(ctx, TT(LB.cap), g, A.cap); label(ctx, TT(LB.rbc), g, A.rbc); label(ctx, "O₂", g, A.o2); }
     else if (i === 2) { const g = lv.g, A = ctx.rA; label(ctx, TT(LB.mem), g, A.mem); label(ctx, TT(LB.hb), g, A.hb); if (V.BPG > 0.3) label(ctx, "2,3-BPG", g, A.bpg); }
     else if (i === 5) { const g = lv.g, A = ctx.rA; label(ctx, "CO₂", g, A.co2); label(ctx, "HCO₃⁻", g, A.hco); label(ctx, "Cl⁻", g, A.cl); label(ctx, TT(LB.deo), g, A.deo); label(ctx, "AE1", g, A.ae); }
     else if (i === 3) { const g = lv.g, A = ctx.hA; label(ctx, TT(LB.a), g, A.a); label(ctx, TT(LB.b), g, A.b); label(ctx, TT(LB.heme), g, A.heme); if (A.o2v) label(ctx, "O₂", g, A.o2); if (A.bpgV) label(ctx, "2,3-BPG", g, A.bpg); }
