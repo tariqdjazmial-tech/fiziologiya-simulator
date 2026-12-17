@@ -36,6 +36,13 @@
 - Playwright (вграденият Chromium; three.js от `scratchpad/three/package` чрез `page.route`, защото CDN е блокиран): `--use-gl=swiftshader`; тестов режим чрез `addInitScript`, който налага `PHYS_CFG.testOpen=true`.
 - Анимацията тук върви бавно — числата в динамичните модели се четат с по-дълго чакане.
 - Гледай снимките сам, преди да твърдиш, че нещо изглежда добре.
+- **Обходи на всички теми** (сървър на порт 8977: `cd site && python3 -m http.server 8977`; `NODE_PATH=$(npm root -g)`):
+  - `node design/tools/qa/t_sweep.js <ipad|phone> [ids…]` — грешки в конзолата, хоризонтален скрол, отрязани стойности в статистиките (≈7 min за 53 теми);
+  - `node design/tools/qa/t_events.js [ids…]` — натиска всеки бутон за събитие и всеки пресет; търси NaN/∞ и статистики, които стават „—“ (≈13 min);
+  - `node design/tools/qa/t_fuzz.js [ids…]` — всеки плъзгач на минимум и максимум, всяка опция на менютата, всеки бутон (≈25 min).
+  Пускай ги след промяна в `plot`, `mkSim`, `statsHTML` или в модел. NaN в статистиките се показва като „—“, затова сам поглед не го хваща.
+- **Капан при mkSim:** `ev[k].f(s, p)` получава в `p` само плъзгачите. Параметър, който не е плъзгач (`mealV`, `synA`, `ivCa`), се взима през `full(p)`, иначе състоянието става NaN (17.12.2026: gisec, adrenal, calcium).
+- **Модел на две места:** при „хибридните“ теми изгледът в `index.html`/`blood-renal.js` смята със собствено копие, а `sections/<id>.js` държи копие за Node тестовете (gfr, respreg, tubule, gasx). Поправка в модела се прави и на двете места.
 
 ## Публикуване
 - `git commit` (с attribution редовете) и `git push -u origin claude/beautiful-gates-8tw82o`.
