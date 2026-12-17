@@ -455,7 +455,7 @@
     Object.keys(ctx.LV).forEach(k => { ctx.LV[k].g.visible = false; });
   }
   function readState(ctx) {
-    let s = null; try { s = ctx.H.get ? ctx.H.get() : null; } catch (e) { s = null; } if (!s || !isFinite(s.Part) && !isFinite(s.SBPm)) s = MOCK();
+    let s = null, live = 1; try { s = ctx.H.get ? ctx.H.get() : null; } catch (e) { s = null; } if (!s || !isFinite(s.Part) && !isFinite(s.SBPm)) { s = MOCK(); live = 0; }
     const V = ctx.V, p = s.p || P0, f = (x, d) => (isFinite(x) ? +x : d), vp = V.p;
     vp.Strue = f(p.Strue, 120); vp.Dtrue = f(p.Dtrue, 80); vp.HR = f(p.HR, 70); vp.cuffK = f(p.cuffK, 1); vp.armH = f(p.armH, 0); vp.rate = f(p.rate, 2.5); vp.kOpen = f(p.kOpen, 18);
     const strE = V.p.Strue + 0.77 * V.p.armH, dtrE = Math.min(V.p.Dtrue + 0.77 * V.p.armH, strE - 10);
@@ -464,16 +464,20 @@
     V.DBPm = s && s.DBPm > 0 ? Math.round(s.DBPm) : Math.round(dtrE / V.p.cuffK);
     V.PP = V.SBPm - V.DBPm; V.MAPm = Math.round(V.DBPm + V.PP / 3);
     V.errS = V.SBPm - V.p.Strue; V.errD = V.DBPm - V.p.Dtrue; V.korPh = f(s.korPh, 5);
+    // живият манометър от модела (NaN, ако няма модел): общият план и „Резултат“ го следват
+    V.livePc = live && isFinite(s.Pcuff) ? +s.Pcuff : NaN; V.livePart = live && isFinite(s.Part) ? +s.Part : NaN;
     return V;
   }
   function computeD(ctx, V, i, dt) {
     const p = V.p, Sr = p.Strue, Dr = p.Dtrue;
     ctx.beatPh = (ctx.beatPh + dt * clamp(p.HR, 40, 150) / 60) % 1;
-    const part = Dr + (Sr - Dr) * pulse(ctx.beatPh);
+    let part = Dr + (Sr - Dr) * pulse(ctx.beatPh);
+    const hasL = isFinite(V.livePc) && isFinite(V.livePart), follow = hasL && (i === 0 || (i === 6 && V.livePc > 1));
     let Pc;
     if (i === 0) Pc = Sr + 20; else if (i === 1) Pc = Sr + 28; else if (i === 2) Pc = Sr - 3;
     else if (i === 3) Pc = Dr + 0.55 * (Sr - Dr); else if (i === 4) Pc = Math.max(8, Dr - 12); else if (i === 5) Pc = Dr + 0.5 * (Sr - Dr);
     else { ctx.pc7 = ctx.pc7 == null ? Sr + 20 : Math.max(0, ctx.pc7 - dt * 32); Pc = ctx.pc7; }
+    if (follow) { Pc = V.livePc; part = V.livePart; if (i === 6) ctx.pc7 = 0; }   // след истинско измерване учебното изпускане не тръгва отново
     const Pceff = Pc * p.cuffK, ptm = part - Pceff, of = clamp(ptm / 18, 0, 1);
     if (ctx.prevOf == null) ctx.prevOf = of;
     if (ctx.prevOf < 0.05 && of >= 0.05) ctx.toneEnv = 1;

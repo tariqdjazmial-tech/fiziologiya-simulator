@@ -25,11 +25,14 @@ function tubCalc(p){// p:{adh 0–1 (≈ 0–10 pg/mL), resp, tal, dct, enac, al
   const UK=0.06*Math.pow(p.aldo,0.8)*(1+0.8*(1-p.tal)+0.5*(1-p.dct)+0.3*(p.load-1))*(0.15+0.85*p.enac);
   const fTip=44-22*(Mp-300)/900,Occd=Odct+(300-Odct)*Math.min(1,ae/0.25),fCcd=Math.max(V,fTip*Odct/Occd*0.85);
   return {Mp,Otal,Odct,U,Sx,V,Cosm,CH2O,UNa,UK,fTip,Occd,fCcd,ae}}
+const ECF_N=13.62,VOL_W=0.8,MC_P=0.14,K_EXP=4;   // норма на ECF (L); задържан обем за пълния пресорен ефект (L); степен на алдостерона; чувствителност на секрецията на K⁺ към плазмения K⁺
 function vrInit(){return {t:0,TBW:42.08,NaE:1977,PV:2.916,RBC:2.0,ICFos:8260,ADH:2.69,K:4.14,ren:1.066,ang:1.066,aldo:1.028,aldoE:1.028,anp:0.951,q:[],inW:0,inNa:0,outW:0,outNa:0,V:0.72,U:623,UNa:0.0833}}
 function vrDer(s,o){const Posm=(s.ICFos+2*s.NaE)/s.TBW,ECF=2*s.NaE/Posm,ICF=s.ICFos/Posm,PV=s.PV,BV=PV+s.RBC,Na=(Posm-10)/2;
   const angA=o.arb?AT1_BLOCK*s.ang:s.ang;   // Ang II, който реално действа през AT1 (сартан: рецепторът е блокиран)
-  // налягане: обем × Ang II × излишък на алдостерон (минералкортикоидна хипертония)
-  const MAP=93*Math.pow(BV/5,0.8)*Math.pow(Math.max(0.05,angA),0.06)*Math.pow(Math.max(1,s.aldoE),0.095);
+  // налягане: обем × Ang II × минералкортикоиден излишък. Алдостеронът вдига налягането само доколкото е задържан обем
+  // (G&H гл. 78: след ↑ на ECF с 5–15 %), затова хипертонията идва след задържането на Na⁺, а не преди него
+  const volx=Math.max(0,Math.min(1,(ECF-ECF_N)/VOL_W));
+  const MAP=93*Math.pow(BV/5,0.8)*Math.pow(Math.max(0.05,angA),0.06)*Math.pow(Math.max(1,s.aldoE),MC_P*volx);
   let ADHt=0.6*Math.max(0,Posm-286)+0.6*(Math.exp(Math.max(0,1-BV/5)*12)-1)+0.5*Math.max(0,angA-1)*0.3;   // осмоларен праг 286 mOsm/kg
   if(o.cdi)ADHt=0;if(o.siadh)ADHt=Math.max(ADHt,8);
   // ренин: налягане в аферентната артериола, доставка на NaCl до macula densa (∝ ECF), ANP
@@ -43,7 +46,7 @@ function vrKid(s,o,D){const resp=o.ndi?0.03:o.siadh?SIADH_RESP:1,angE=Math.max(0
   const T=tubCalc({adh:Math.min(1,s.ADH/10),resp,tal:1,dct:1,enac:1,aldo:Math.max(0.2,Math.min(3,s.aldoE)),vr:1,urea:1,load:1});
   const gf=Math.max(0.05,Math.min(1.3,Math.pow(D.MAP/93,2)*Math.pow(D.ECF/13.5,2)));   // GFR: при хиповолемия се филтрира по-малко
   const Sx=(2*UNa+0.28)*gf,U=Math.max(50,Math.min(1200,T.U)),V=Sx*1000/U;
-  const UK=0.06*Math.pow(Math.max(0.03,s.aldoE),0.8)*Math.pow(s.K/4.2,1.5)*Math.pow(Math.max(0.3,V/0.8),0.15);return {UNa,U,V,Sx,UK}}
+  const UK=0.06*Math.pow(Math.max(0.03,s.aldoE),0.8)*Math.pow(s.K/4.2,K_EXP)*Math.pow(Math.max(0.3,V/0.8),0.15);return {UNa,U,V,Sx,UK}}
 let VR_BASE=null;
 function vrBase(){if(VR_BASE)return VR_BASE;const s=vrInit(),D=vrDer(s,{}),K=vrKid(s,{},D);VR_BASE={w:K.V+0.6,na:K.UNa,k:K.UK};return VR_BASE}
 function vrStep(s,o,dt){const D=vrDer(s,o),K=vrKid(s,o,D),B=vrBase();
@@ -103,7 +106,7 @@ const PRE={
  bleed:{n:L("Кръвозагуба","Haemorrhage"),set:{},ev:"bleed",info:L("Загуба на 1 L кръв: 0,6 L плазма и 0,4 L еритроцити. Осмолалитетът и хематокритът в първите часове не се променят, но обемът и налягането падат. Плазмата се попълва от интерстиция за часове. Ренинът, Ang II и алдостеронът растат, ANP пада, а ADH се отделя от обемния стимул. Включи жаждата: ако се пие само вода, Na⁺ пада.","Loss of 1 L of blood: 0.6 L of plasma and 0.4 L of red cells. Osmolality and haematocrit do not change in the first hours, but volume and pressure fall. Plasma is refilled from the interstitium over hours. Renin, Ang II and aldosterone rise, ANP falls, and ADH is released by the volume stimulus. Switch thirst on: if only water is drunk, Na⁺ falls.")},
  siadh:{n:L("SIADH","SIADH"),set:{wIn:3},cond:"siadh",info:L("ADH остава висок въпреки ниския осмолалитет. При прием 3 L вода на ден водата се задържа и Na⁺ пада бавно. Урината остава неподходящо концентрирана (≈ 650 mOsm/kg). Обемът на извънклетъчната течност расте малко и няма отоци, защото ANP и налягането поддържат натриурезата.","ADH stays high despite the low osmolality. With 3 L of water a day, water is retained and Na⁺ falls slowly. The urine stays inappropriately concentrated (≈ 650 mOsm/kg). Extracellular volume rises only slightly and there is no oedema, because ANP and pressure keep natriuresis going.")},
  cdi:{n:L("Централен безвкусен диабет","Central diabetes insipidus"),set:{},cond:"cdi",info:L("Липсва ADH и се отделят ≈ 10 L разредена урина на ден. Без пиене Na⁺ расте бързо. Включи жаждата и сравни: пиенето почти покрива загубата.","ADH is absent and ≈ 10 L of dilute urine is passed per day. Without drinking, Na⁺ rises fast. Switch thirst on and compare: drinking almost covers the loss.")},
- conn:{n:L("Синдром на Conn","Conn's syndrome"),set:{},cond:"conn",info:L("Първичен хипералдостеронизъм: Na⁺ се задържа, а K⁺ се губи. Обемът расте малко, защото по-високото налягане връща натриурезата към приема (алдостероново бягство). Налягането е с ≈ 8 mmHg по-високо, ренинът е потиснат, K⁺ пада.","Primary hyperaldosteronism: Na⁺ is retained and K⁺ is lost. Volume rises only a little, because the higher pressure brings natriuresis back to intake (aldosterone escape). Pressure is ≈ 8 mmHg higher, renin is suppressed and K⁺ falls.")},
+ conn:{n:L("Синдром на Conn","Conn's syndrome"),set:{},cond:"conn",info:L("Първичен хипералдостеронизъм: Na⁺ се задържа, а K⁺ се губи. За 2–3 дни обемът расте с ≈ 0,5 L; после по-високото налягане връща натриурезата към приема (алдостероново бягство). Налягането е с ≈ 8 mmHg по-високо, ренинът е потиснат, K⁺ пада.","Primary hyperaldosteronism: Na⁺ is retained and K⁺ is lost. Over 2–3 days volume rises by ≈ 0.5 L; the higher pressure then brings natriuresis back to intake (aldosterone escape). Pressure is ≈ 8 mmHg higher, renin is suppressed and K⁺ falls.")},
  ndi:{n:L("Нефрогенен безвкусен диабет","Nephrogenic diabetes insipidus"),set:{},cond:"ndi",info:L("ADH е висок, но бъбрекът не отговаря: V2 рецепторът или аквапорин-2 не работят. Урината е много и разредена, както при централната форма, но десмопресинът не помага. Включи жаждата, за да се запази Na⁺.","ADH is high, but the kidney does not respond: the V2 receptor or aquaporin-2 does not work. The urine is copious and dilute, as in the central form, but desmopressin does not help. Switch thirst on to keep Na⁺ normal.")},
  addison:{n:L("Адисонова болест","Addison's disease"),set:{},cond:"addison",info:L("Без алдостерон Na⁺ се губи с урината, обемът и налягането падат, а K⁺ се задържа. Ренинът е висок. Na⁺ в плазмата пада, защото ниският обем отделя ADH; при болните липсата на кортизол допълнително засилва ADH.","Without aldosterone Na⁺ is lost in the urine, volume and pressure fall, and K⁺ is retained. Renin is high. Plasma Na⁺ falls because low volume releases ADH; in patients the lack of cortisol increases ADH further.")}
 };
