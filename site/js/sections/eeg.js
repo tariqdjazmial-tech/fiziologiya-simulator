@@ -13,7 +13,7 @@
 // Нощ: M.night(s) пуска хипнограма (90-min цикли, 8 h) с ускорение p.nsp min/s; тогава ACh/NA следват таблицата TGT, а не плъзгачите.
 // Сигнали за следите: eeg (µV), eye (°), emgv (µV) + кръгови буфери bE/bO/bM (6 s при 250 Hz), индекс k (следващата позиция).
 // Пристъпът: sz (0–1) с бавна умора rf; видимата част zz = (sz−0,1)/0,8. nsz брои епизодите.
-// Вътрешни (не са за 3D): rf, on, acc, k, pa, ps, pp, pw, tw, nz, rs, sac, bE, bO, bM.
+// Вътрешни (не са за 3D): rf, on, acc, k, pa, ps, pp, pw, tw, nz, ea, es, fj, fk, b1, b2, rs, sac, bE, bO, bM.
 (window.__M=window.__M||{})["eeg"]=(function(){
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),sg=x=>1/(1+Math.exp(-x)),DT=0.004,N=1500,TP=2*Math.PI;
 // хипнограма: [край, min; стадий 0 W, 1 N1, 2 N2, 3 N3, 4 REM] — 5 цикъла по 90 min; N3 в първата третина, REM се удължава към сутринта
@@ -45,16 +45,21 @@ q(s,p){const gTe=M.gTe(p),V=s.Vtc,z=M.zz(s),
  return {gTe,bT,brst,w,act,synT,synS,syn:(1-z)*syn0+z,fT,fS,fdom,amp,atn,emg,spn,rem:atn*(1-z),stg}},
 rnd(s){s.rs=(Math.imul(s.rs,1664525)+1013904223)>>>0;return s.rs/4294967296},
 wave(s,p){const d=M.q(s,p),z=M.zz(s);s.tw+=DT;
- s.pa+=TP*d.fT*(1+0.04*Math.sin(0.9*s.tw))*DT;
- s.ps+=TP*d.fS*(1+0.08*Math.sin(0.37*s.tw+1))*DT;
+ const g=()=>(M.rnd(s)+M.rnd(s)+M.rnd(s)-1.5)*2,ou=(x,tau)=>x-x*DT/tau+Math.sqrt(2*DT/tau)*g(); // Орнщайн–Уленбек, σ = 1
+ s.ea=ou(s.ea,0.45);s.es=ou(s.es,1.1);s.fj=ou(s.fj,0.7);s.fk=ou(s.fk,1.6);                 // обвивки и трептене на честотата
+ s.pa+=TP*d.fT*(1+(0.035+0.07*d.act)*s.fj)*DT;                                              // α 10 ± 0,4 Hz; β е по-неправилен
+ s.ps+=TP*d.fS*(1+0.14*s.fk)*DT;
  s.pw+=TP*p.fsw*DT;s.pp+=TP*13*DT;
- s.nz+=M.rnd(s)-0.5-0.15*s.nz;
- const ta=0.5*(p.A0+p.As*d.synT)*(0.8+0.2*Math.sin(TP*0.2*s.tw)),sa=0.5*(p.A0+p.As*d.synS);
+ s.nz+=M.rnd(s)-0.5-0.15*s.nz;                                                              // фон < 7 Hz
+ const nb=1.72*s.b1-0.8649*s.b2+g();s.b2=s.b1;s.b1=nb;                                      // фон ≈ 21 Hz (резонатор, r = 0,93)
+ const ta=0.5*(p.A0+p.As*d.synT)*Math.max(0.18,Math.min(1.3,0.72+0.3*s.ea)),              // α идва на „вретена“ за 1–2 s
+  sa=0.5*(p.A0+p.As*d.synS)*Math.max(0.4,Math.min(1.35,0.84+0.26*s.es));
  let v=(1-z)*(d.w*ta*Math.sin(s.pa)+(1-d.w)*sa*(Math.sin(s.ps)+0.25*Math.sin(2*s.ps+0.5))/1.1);
+ v+=(1-z)*((2.2+0.1*(1-d.w)*sa)*s.nz+(0.2+0.2*d.act+0.18*d.rem)*nb);
  const u=s.tw%5.3;if(u<1)v+=d.spn*18*Math.sin(Math.PI*u)*Math.sin(s.pp);                  // сънно вретено 13 Hz, ≈1 s
  const kc=(s.tw+2.1)%9.7;if(kc<0.6)v+=d.spn*(kc<0.2?-70*Math.sin(Math.PI*kc/0.2):45*Math.sin(Math.PI*(kc-0.2)/0.4)); // K-комплекс
  if(z>0.01){const x=(s.pw/TP)%1;v+=z*0.5*p.Asw*(x<0.08?Math.sin(Math.PI*x/0.08):x>0.15?-Math.sin(Math.PI*(x-0.15)/0.85):0)} // шип–вълна
- s.eeg=v+2*s.nz;
+ s.eeg=v;
  const r1=M.rnd(s),r2=M.rnd(s);                                                             // очи: сакади (REM на пачки, будност с внимание)
  if(d.rem>0.3&&s.tw%4<2.2){if(r1<DT/0.3)s.sac=(r2-0.5)*30}else if(d.act>0.3&&d.rem<0.3){if(r1<DT/1.2)s.sac=(r2-0.5)*20}else s.sac*=1-DT/0.5;
  const slow=Math.exp(-Math.pow((s.Vtc+67)/1.5,2))*(1-d.rem)*12*Math.sin(TP*0.25*s.tw);       // N1: бавни търкалящи движения
@@ -72,7 +77,7 @@ sub(s,p){const t=M.tgt(s,p);
  M.wave(s,p)},
 night(s){s.tn=0;return s},                                   // събитие „Нощ“: хипнограмата тръгва от 0 min
 init(p){const s={ACh:p.ach,NA:p.na,Vtc:-60,hT:0,sz:0,rf:0,nsz:0,on:0,tn:p.night0?p.tn0:-1,eeg:0,eye:0,emgv:0,
-  acc:0,k:0,pa:0,ps:0,pp:0,pw:0,tw:0,nz:0,rs:12345,sac:0,ey:0,bE:new Array(N).fill(0),bO:new Array(N).fill(0),bM:new Array(N).fill(0)};
+  acc:0,k:0,pa:0,ps:0,pp:0,pw:0,tw:0,nz:0,ea:0,es:0,fj:0,fk:0,b1:0,b2:0,rs:12345,sac:0,ey:0,bE:new Array(N).fill(0),bO:new Array(N).fill(0),bM:new Array(N).fill(0)};
  const t=M.tgt(s,p);s.ACh=t[0];s.NA=t[1];s.Vtc=M.Vinf(s,p);s.hT=M.hinf(s.Vtc,p);s.rf=cl(M.Z(p)-0.05,0,1.5);
  for(let i=0;i<N;i++)M.wave(s,p);                            // пълни 6 s следа без да мести състоянието
  return s},
