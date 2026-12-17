@@ -15,7 +15,7 @@ window.PHYS_SECTIONS = [
   "macro-pump", // макро режим „В организма“: nka → сърце (дигоксин), transport → бъбрек (диуретици)
   "ap", "channels",
   // макро-опит „жабешки препарат“: модел → 3D → карта (обвива ap, channels, synapse и skeletal, затова е СЛЕД тях)
-  "frogprep", "frogprep-3d", "frogprep-ui",
+  "frogprep", "frogprep-3d", "frogprep-ui", "spinalfrog", "spinalfrog-3d", "spinalfrog-ui",
   "cardio-3d", "cardio",
   "ecg-3d", "ecg", "ecg-read",
   "coronary-3d", "coronary",
