@@ -313,6 +313,25 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
   // ================= СЦЕНА 0: ТЯЛО (етапи 1, 5, 7) =================
   // Рамка: cm, начало — стерналният ъгъл на тялото; +x = ляво на пациента, +y = нагоре, +z = напред.
   const BODY_M = [0, 0.545, 0.108];
+  // само глава и труп: без ръце и крака (седналият модел m/patient.txt); aF = плавно избледняване при срезовете
+  function torsoOnly(T, g) {
+    const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const P = g.attributes.position.array, N = g.attributes.normal && g.attributes.normal.array, n = P.length / 3, I = g.index.array, ok = new Uint8Array(n), fd = new Float32Array(n);
+    let seed = 0, ym = -9;
+    for (let i = 0; i < n; i++) { const x = Math.abs(P[3 * i]), y = P[3 * i + 1], z = P[3 * i + 2];
+      const arm = x > 0.17 ? 1 - (1 - ss(0.47, 0.56, y)) * ss(0.17, 0.2, x) : 1, leg = y < 0.27 ? 1 - ss(0.1, 0.31, z) * (1 - ss(0.2, 0.27, y)) : 1, lo = ss(-0.05, 0.0, y);
+      fd[i] = arm * leg * lo; ok[i] = fd[i] > 0.002 ? 1 : 0; if (y > ym) { ym = y; seed = i; } }
+    const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+    const find = v => { while (par[v] !== v) { par[v] = par[par[v]]; v = par[v]; } return v; };
+    for (let f = 0; f < I.length; f += 3) { const a = I[f], b = I[f + 1], c = I[f + 2]; if (ok[a] && ok[b] && ok[c]) { const ra = find(a); par[find(b)] = ra; par[find(c)] = ra; } }
+    const root = find(seed), map = new Int32Array(n).fill(-1), idx = []; let m = 0;
+    for (let f = 0; f < I.length; f += 3) { const a = I[f], b = I[f + 1], c = I[f + 2]; if (!(ok[a] && ok[b] && ok[c]) || find(a) !== root) continue;
+      for (const v of [a, b, c]) { if (map[v] < 0) map[v] = m++; idx.push(map[v]); } }
+    const out = new T.BufferGeometry(), po = new Float32Array(m * 3), no = new Float32Array(m * 3), fo = new Float32Array(m);
+    for (let i = 0; i < n; i++) { const j = map[i]; if (j < 0) continue; for (let c = 0; c < 3; c++) { po[3 * j + c] = P[3 * i + c]; if (N) no[3 * j + c] = N[3 * i + c]; } fo[j] = fd[i]; }
+    out.setAttribute("position", new T.BufferAttribute(po, 3)); out.setAttribute("normal", new T.BufferAttribute(no, 3)); out.setAttribute("aF", new T.BufferAttribute(fo, 1)); out.setIndex(idx);
+    return out;
+  }
   function sBody(ctx) {
     ctx.pk = 0.26; ctx.mk = 0.5;
     const T = ctx.T, sc = { g: new T.Group(), ims: [] }, g = sc.g, low = ctx.low, V = (x, y, z) => new T.Vector3(x, y, z);
@@ -323,9 +342,12 @@ float e3f(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*e3n(p);p*=2.07;a*=.5
     const sideA = (un, k) => (s, out) => out.copy(un.A[k]).multiplyScalar(KS).setX(un.A[k].x * KS * s).add(s > 0 ? A.kR : A.kL);   // s = +1 десен (медиално = +x), −1 ляв (огледален)
     // ---- тяло: стъклено (Френел) ----
     const skinM = pMat(ctx, C.skin, { ns: 0.12, na: 0.15, bump: 0, ro: 0.5, cc: 0.25, env: 0.5, fres: [0.07, 0.6], sss: 0.05, ro: 0.85 }); skinM.clearcoat = 0; skinM.envMapIntensity = 0.08;
+    { const ob = skinM.onBeforeCompile; skinM.onBeforeCompile = sh => { ob(sh);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aF;varying float vF;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvF=aF;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vF;").replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.a*=vF;"); }; const ck = skinM.customProgramCacheKey; skinM.customProgramCacheKey = () => ck() + "aF"; }
     const need = { body: 0, brain: 0, lungs: 0, liver: 0, heart: 0, kid: 0 }, done = k => { need[k] = 1; if (Object.values(need).every(Boolean)) { st.ready = 1; } };
     const warn = (w, e) => { if (!ctx.dead) console.warn("volreg-3d: " + w, e && e.message); };
-    if (typeof MK !== "undefined" && MK.loadMesh) MK.loadMesh(T, "m/patient.txt").then(g0 => { if (ctx.dead) return; const geo = g0.clone().applyMatrix4(new T.Matrix4().makeScale(100, 100, 100).multiply(new T.Matrix4().makeTranslation(-BODY_M[0], -BODY_M[1], -BODY_M[2])));
+    if (typeof MK !== "undefined" && MK.loadMesh) MK.loadMesh(T, "m/patient.txt").then(g0 => { if (ctx.dead) return; const geo = torsoOnly(T, g0).applyMatrix4(new T.Matrix4().makeScale(100, 100, 100).multiply(new T.Matrix4().makeTranslation(-BODY_M[0], -BODY_M[1], -BODY_M[2])));
       geo.computeVertexNormals(); const me = new T.Mesh(geo, skinM); me.renderOrder = 9; g.add(me); }).catch(e => warn("body", e)).then(() => done("body")); else done("body");
     // ---- органи (ORG, CC BY) ----
     const oOpt = ctx.real ? {} : { clearcoat: 0, env: 0.3 };
@@ -745,7 +767,7 @@ vec3 capCol(vec3 P,inout float rf){vec2 q=P.zy/3.;   /* 3 = SCL[1] */float n=e3f
   const EXPO = [0.95, 0.95, 0.9, 0.9], LK = [0.72, 0.9, 0.5, 0.9];   // сила на светлините по сцена (процедурните клетки са без текстура → по-малко светлина)
   const MB = [sBody, sBrain, sCell, sJga];
   function mkCfg(H, id, h, nar) {
-    const foc = FOC.map((f, i) => { const q = f.slice(), k = SCL[SCN[i]]; for (let j = 0; j < 4; j++) q[j] *= k; if (nar) q[3] *= [1.12, 1.25, 1.3, 1.22, 1.0, 1.3, 1.0][i]; return q; });
+    const foc = FOC.map((f, i) => { const q = f.slice(), k = SCL[SCN[i]]; for (let j = 0; j < 4; j++) q[j] *= k; if (nar) q[3] *= [1.36, 1.25, 1.3, 1.22, 1.0, 1.3, 1.0][i]; return q; });
     return {
       id, title: TX.title, intro: isReal() ? TX.intro : TX.introS, h: h || 460, dur: 9,
       cam: (f => ({ r: f[3], th: f[4], phi: f[5], target: [f[0], f[1], f[2]], min: 3, max: 900, fov: 38 }))(foc[0]),
