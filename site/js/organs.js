@@ -9,6 +9,11 @@
 (function () {
   "use strict";
   const M = {
+    adrenal_cyp: { f: "mol/adrenal_cyp", n: "CYP21A2 · 4Y8W", a: "Pallan et al.", u: "https://www.rcsb.org/structure/4Y8W", lic: "CC0 1.0", lu: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    adrenal_gr: { f: "mol/adrenal_gr", n: "GR LBD · 1M2Z", a: "Bledsoe et al.", u: "https://www.rcsb.org/structure/1M2Z", lic: "CC0 1.0", lu: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    adrenal_hsp: { f: "mol/adrenal_hsp", n: "HSP90 · 7KRJ", a: "Noddings et al.", u: "https://www.rcsb.org/structure/7KRJ", lic: "CC0 1.0", lu: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    adrenal_enac: { f: "mol/adrenal_enac", n: "ENaC · 6BQN", a: "Noreng et al.", u: "https://www.rcsb.org/structure/6BQN", lic: "CC0 1.0", lu: "https://creativecommons.org/publicdomain/zero/1.0/" },
+    adrenal_kir: { f: "mol/cm_kir_x", n: "Kir2.2 · 3JYC", a: "Tao et al.", u: "https://www.rcsb.org/structure/3JYC", lic: "CC0 1.0", lu: "https://creativecommons.org/publicdomain/zero/1.0/" },
     energy_mito: { f: "org_energy_mito", n: "Mitokondria", a: "winasafutri", u: "https://sketchfab.com/3d-models/c29592b6d4934b068ef6905b33b2367c" },
     energy_fat: { f: "org_energy_fat", n: "Perivascular Adipose Tissue And Nerve", a: "GLS", u: "https://sketchfab.com/3d-models/6f2aa839da5e4bc88e61ac2068024a54" },
     energy_ucp: { f: "mol/energy_ucp", n: "UCP1 · 8G8W A", a: "Gogoi et al.", u: "https://www.rcsb.org/structure/8G8W", lic: "CC0 1.0", lu: "https://creativecommons.org/publicdomain/zero/1.0/" },
