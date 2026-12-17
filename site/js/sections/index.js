@@ -50,7 +50,36 @@ window.PHYS_SECTIONS = [
     try { if (typeof buildNav === "function" && typeof curView !== "undefined") buildNav(curView); } catch (e) { console.error(e); }
   };
 
-  const list = (window.PHYS_SECTIONS || []).filter(Boolean);
+  /* ===== 3D файловете (<id>-3d.js, общо ≈3,6 MB) не се теглят при старта =====
+     За всеки се слага заместител SEC3D[id] със същия договор mount(wrap, getState) → stop.
+     Файлът се тегли при влизане в темата (hashchange) или при първото mount; тогава сам заменя заместителя с истинския обект.
+     Изключения: frogprep-3d и spinalfrog-3d (малки, ползват FROG3D/SFROG3D). window.__SECTIONS_EAGER=1 връща стария режим. */
+  const all = (window.PHYS_SECTIONS || []).filter(Boolean);
+  const isLazy = n => !window.__SECTIONS_EAGER && /-3d$/.test(n) && !/^(frogprep|spinalfrog)-3d$/.test(n);
+  const pend = {};
+  const need = id => pend[id] || (pend[id] = new Promise((ok, bad) => {
+    const s = document.createElement("script"); s.src = "js/sections/" + id + "-3d.js";
+    s.onload = () => ok(); s.onerror = () => { delete pend[id]; bad(new Error("Липсва js/sections/" + id + "-3d.js")); };
+    document.body.appendChild(s);
+  }));
+  all.filter(isLazy).forEach(n => {
+    const id = n.slice(0, -3);
+    window.SEC3D[id] = { __lazy: true, mount(wrap, getState) {
+      let stop = null, dead = false; const pre = window.__pre3d;      // предварителното (скрито) построяване важи и за забавеното mount
+      need(id).then(() => {
+        const real = window.SEC3D[id]; if (dead || !real || real.__lazy) return;
+        const keep = window.__pre3d; window.__pre3d = pre;
+        try { const r = real.mount(wrap, getState); if (typeof r === "function") stop = r; } catch (e) { console.error(e); if (typeof show3DError === "function") try { show3DError(typeof wrap === "string" ? document.querySelector(wrap) : wrap, e); } catch (e2) { } }
+        finally { window.__pre3d = keep; }
+      }).catch(e => { console.error(e); if (typeof show3DError === "function") try { show3DError(typeof wrap === "string" ? document.querySelector(wrap) : wrap, e); } catch (e2) { } });
+      return () => { dead = true; if (stop) { const f = stop; stop = null; try { f(); } catch (e) { console.error(e); } } };
+    } };
+  });
+  window.__sec3dNeed = id => (window.SEC3D[id] && window.SEC3D[id].__lazy ? need(id) : Promise.resolve());
+  const warm3d = () => { const id = (location.hash || "").replace(/^#/, "").split(/[?&/]/)[0]; if (id && window.SEC3D[id] && window.SEC3D[id].__lazy) need(id).catch(() => { }); };
+  addEventListener("hashchange", warm3d); warm3d();
+
+  const list = all.filter(n => !isLazy(n));
   window.__sectionsReady = new Promise(done => {
     if (!list.length) return done([]);
     const res = []; let left = list.length;

@@ -172,7 +172,11 @@
 
     window.__sfState = D;   // за проверка от браузърните тестове
     window.__sfSet = (o) => { Object.assign(P, o); reset(); };
-    if (window.SFROG3D) (window.__cleanups = window.__cleanups || []).push(window.SFROG3D.mount("#" + w3.id, D));
+    /* 3D сцената се строи чак при първото показване на изгледа „Макро“ (S1VIEW вика c.__s1show) */
+    let stop3d = null, gone = false;
+    const show3d = () => { if (stop3d || gone || !window.SFROG3D) return; stop3d = window.SFROG3D.mount("#" + w3.id, D); };
+    (window.__cleanups = window.__cleanups || []).push(() => { gone = true; if (stop3d) { try { stop3d(); } catch (e) { } stop3d = null; } });
+    if (!window.S1VIEW || window.S1VIEW.mode() === "macro") show3d(); else c.__s1show = show3d;
   }
 
   function wrap(id) {

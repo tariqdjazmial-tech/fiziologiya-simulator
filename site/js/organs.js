@@ -49,7 +49,19 @@
   const GLTF = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
   const ROOM = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js";
   const ld = u => (typeof loadScript === "function" ? loadScript(u) : new Promise((res, rej) => { if ([...document.scripts].some(s => s.src === u)) return res(); const s = document.createElement("script"); s.src = u; s.onload = res; s.onerror = rej; document.head.appendChild(s); }));
-  const cache = {};
+  const cache = {}, tag = {};
+  const vid = () => (location.hash || "").replace(/^#/, "").split(/[?&/]/)[0];
+  /* освобождаване на паметта: разчетените модели (геометрии + текстури, десетки MB на орган) се пазят само за отворената тема.
+     Вика се няколко секунди след смяна на темата; старите сцени вече са разрушени от route(). dispose() е обратимо (three качва наново при нужда). */
+  function evict() {
+    const v = vid();
+    Object.keys(cache).forEach(id => {
+      if (tag[id] === v) return;
+      const pr = cache[id]; delete cache[id]; delete tag[id];
+      pr.then(gl => { if (!gl || !gl.scene) return; gl.scene.traverse(o => { if (!o.isMesh) return; try { o.geometry.dispose(); } catch (e) { }
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!m) return; ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap"].forEach(k => { if (m[k]) try { m[k].dispose(); } catch (e) { } }); try { m.dispose(); } catch (e) { } }); }); }).catch(() => { });
+    });
+  }
   const LOW = () => (typeof LOWGPU !== "undefined" && LOWGPU) || /iPhone|Android/.test(navigator.userAgent);
 
   // „органичен“ материал: пази PBR картите на модела; по-матов от еталона на ЕКГ (Codex: по-малко восък),
@@ -85,6 +97,7 @@ float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
 
   function parse(id) {
     const meta = M[id]; if (!meta) return Promise.reject(new Error("ORG: няма " + id));
+    tag[id] = vid();
     if (!cache[id]) cache[id] = ld(GLTF).then(() => fetch("m/" + meta.f + ".txt")).then(r => { if (!r.ok) throw new Error("ORG: " + meta.f); return r.text(); }).then(b64 => {
       const bin = atob(b64.trim()), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return new Promise((res, rej) => new THREE.GLTFLoader().parse(u8.buffer, "", res, rej));
@@ -95,6 +108,7 @@ float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
   window.ORG = {
     meta: M,
     material: organMat,
+    evict,
     warm: parse,   // само изтегляне и разчитане (кешира се) — за предварително зареждане (preload.js)
     load(id, opt) {
       return parse(id).then(gl => {

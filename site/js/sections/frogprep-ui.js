@@ -288,7 +288,10 @@
     window.__frogState = D;   // за проверка от браузърните тестове
     window.__frogSet = o => { if (o.sol) setSol(o.sol); Object.keys(o).forEach(k => { if (k === "sol") return; if (k === "tl") tl = o[k]; else if (k === "speed") speed = o[k]; else P[k] = o[k];
       const n = k === "speed" ? "spd" : k; if (SL[n]) SL[n].set(o[k]); }); if (o.site != null) tgS.querySelectorAll("button").forEach((x, j) => x.classList.toggle("primary", j === o.site)); refresh(); };
-    if (window.FROG3D) (window.__cleanups = window.__cleanups || []).push(window.FROG3D.mount("#" + w3.id, D));
+    /* 3D сцената (WebGL контекст + модел 1,1 MB) се строи чак при първото показване на изгледа „Макро“ */
+    let stop3d = null, gone = false;
+    c.__s1show = () => { if (stop3d || gone || !window.FROG3D) return; stop3d = window.FROG3D.mount("#" + w3.id, D); };
+    (window.__cleanups = window.__cleanups || []).push(() => { gone = true; if (stop3d) { try { stop3d(); } catch (e) { } stop3d = null; } });
     p.style.margin = "12px 0 0"; c.appendChild(p);
     S1.attach(body, id, c, cfg.micro);
   }
@@ -312,6 +315,7 @@
       const set = m => {
         window.__s1view = m; body.classList.toggle("s1-macro", m === "macro"); body.classList.toggle("s1-micro", m !== "macro");
         sw.querySelectorAll("button").forEach(b => b.classList.toggle("primary", b.dataset.v === m));
+        if (m === "macro") body.querySelectorAll(":scope > .s1-frog").forEach(x => { if (x.__s1show) { const f = x.__s1show; x.__s1show = null; try { f(); } catch (e) { console.error(e); } } });
         try { window.dispatchEvent(new Event("resize")); } catch (e) { }
       };
       if (!sw) {

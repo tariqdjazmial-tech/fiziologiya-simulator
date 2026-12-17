@@ -425,7 +425,11 @@ html body:not(#nb) aside#nav .nsl a{min-height:44px!important;display:flex!impor
 (function(){const L=[],big=innerWidth*(devicePixelRatio||1)>900;
  ["rbc","lungs","heart","kidney","muscle","clot"].forEach(f=>L.push(`img/sec-${f}-${big?1600:900}.webp`));
  ["myelin","muscle","rbc","heart","lungs","kidney","tubule","gut","mito","thyroid","retina","neurons"].forEach(f=>L.push(`img/sec-${f}-900.webp`));
- const keep=window.__imgKeep=[];const get=u=>{const i=new Image();i.decoding="async";i.src=u;keep.push(i)};
+ // Тегли се само докато потребителят е на началната страница и най-много по две наведнъж: в тема лентата е за 3D моделите.
+ const keep=window.__imgKeep=[],Q=[];let act=0;
+ const home=()=>{try{return curView==="home"}catch(e){return !location.hash||location.hash==="#home"}};
+ const pump=()=>{while(act<2&&Q.length&&home()){const i=new Image();act++;i.decoding="async";i.onload=i.onerror=()=>{act--;pump()};i.src=Q.shift();keep.push(i)}};
+ const get=u=>{Q.push(u);pump()};addEventListener("hashchange",()=>setTimeout(pump,300));
  const idle=window.requestIdleCallback||(f=>setTimeout(f,400));
  const go=()=>{[...new Set(L)].forEach(get);
   setTimeout(()=>idle(()=>{try{const lg=window.PHYS_LANG==="en"?"en":"bg";"acidbase ans baro bgroups calcium cardap cardio ecg eeg energy gasx gfr gimot gisec glucose hbcurve heart3d hemo hemost hpaxis lungmech receptor reflex respreg senses skeletal smooth starling thermo tubule volreg xb".split(" ").forEach(id=>get(`img/${lg}_${id}.webp`))}catch(e){}}),2500)};
