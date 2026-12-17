@@ -28,22 +28,23 @@
   }
 
   /* --- деформация на мускула: скъсяване по оста си около проксималния край + издуване --- */
-  function muscleMat(T, g, base) {
+  function muscleMat(T, g, base, uV, ax) {
     const m = new T.MeshPhysicalMaterial({ color: LIN(T, base), roughness: 0.72, clearcoat: 0.22,
       clearcoatRoughness: 0.55, metalness: 0, side: T.DoubleSide, envMapIntensity: 0.8 });
     m.userData.uS = { value: 0 };
     m.onBeforeCompile = sh => {
-      sh.uniforms.uS = m.userData.uS;
+      sh.uniforms.uS = m.userData.uS; sh.uniforms.uV = uV || { value: 1 }; sh.uniforms.uVc = { value: ax ? ax.c : g.P }; sh.uniforms.uVa = { value: ax ? ax.a : g.axis };
       sh.uniforms.uP = { value: g.P }; sh.uniforms.uA = { value: g.axis };
       sh.vertexShader = sh.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float uS;uniform vec3 uP;uniform vec3 uA;\nvarying vec3 vOP;")
+        .replace("#include <common>", "#include <common>\nuniform float uS;uniform float uV;uniform vec3 uVc;uniform vec3 uVa;uniform vec3 uP;uniform vec3 uA;\nvarying vec3 vOP;")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
  {vec3 d=transformed-uP;float t=dot(d,uA);vec3 r=d-uA*t;
-  transformed=uP+uA*(t*(1.0-uS))+r*(1.0+0.95*uS);} vOP=position;`);
+  transformed=uP+uA*(t*(1.0-uS))+r*(1.0+0.95*uS);} vOP=position;
+ {vec3 d2=transformed-uVc;float t2=dot(d2,uVa);transformed=uVc+uVa*t2+(d2-uVa*t2)*uV;}   /* осмоза: мускулът набъбва или се свива около собствената си ос */`);
       // снопчета и кръвоснабдяване: тъмни ивици по оста + петна
       sh.fragmentShader = sh.fragmentShader
         .replace("#include <common>", `#include <common>
-varying vec3 vOP;uniform vec3 uP;uniform vec3 uA;
+varying vec3 vOP;uniform vec3 uP;uniform vec3 uA;uniform float uV;
 float fh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
  return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),
@@ -53,9 +54,23 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
   float fib=sin(dot(r,vec3(2.3,1.9,2.7))*2.4+t*0.35);                  /* посока на влакната */
   float n=fn(vOP*0.55)*0.65+fn(vOP*1.7)*0.35;
   diffuseColor.rgb*=1.0-0.16*(n-0.5)*2.0-0.055*fib;
-  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(0.84,0.72,0.74),0.3*smoothstep(0.58,0.92,n));}`);
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(0.84,0.72,0.74),0.3*smoothstep(0.58,0.92,n));
+  diffuseColor.rgb*=1.0+0.55*(uV-1.0);}                              /* набъбнал — по-блед, свит — по-тъмен */`);
     };
     return m;
+  }
+
+  /* --- център и надлъжна ос на мускул: главната компонента на върховете му --- */
+  function meshAxis(T, geo) {
+    const P = geo.attributes.position, n = P.count, st = Math.max(1, Math.floor(n / 500));
+    let cx = 0, cy = 0, cz = 0, k = 0;
+    for (let i = 0; i < n; i += st) { cx += P.getX(i); cy += P.getY(i); cz += P.getZ(i); k++; }
+    cx /= k; cy /= k; cz /= k;
+    let xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
+    for (let i = 0; i < n; i += st) { const x = P.getX(i) - cx, y = P.getY(i) - cy, z = P.getZ(i) - cz; xx += x * x; xy += x * y; xz += x * z; yy += y * y; yz += y * z; zz += z * z; }
+    let a = [1, 1, 1];
+    for (let it = 0; it < 24; it++) { const b = [xx * a[0] + xy * a[1] + xz * a[2], xy * a[0] + yy * a[1] + yz * a[2], xz * a[0] + yz * a[1] + zz * a[2]], l = Math.hypot(b[0], b[1], b[2]) || 1; a = [b[0] / l, b[1] / l, b[2] / l]; }
+    return { c: new T.Vector3(cx, cy, cz), a: new T.Vector3(a[0], a[1], a[2]) };
   }
 
   /* --- тръба по крива --- */
@@ -69,9 +84,11 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
     const wrap = typeof sel === "string" ? document.querySelector(sel) : sel;
     if (!wrap) return () => {};
     const ctrl = window.mk3DView(sel, () => {
-      const G = window.make3D(wrap, { r: 17, th: 0.6, phi: 1.08, target: [3.5, -1.65, 0.2], fov: 33, hq: true });
+      const s0 = getState() || {}, two = !!(s0.p && s0.p.two);
+      const G = window.make3D(wrap, two ? { r: 19.5, th: 0.6, phi: 1.1, target: [3.9, -1.0, 0.2], fov: 33, hq: true }
+        : { r: 17, th: 0.6, phi: 1.08, target: [3.5, -1.65, 0.2], fov: 33, hq: true });
       const T = G.T, g = frogGeom(T), S = G.scene;
-      const ctx = { G, T, g, parts: {}, muscMats: [], ready: 0, pen: null, drumA: 0, lastEv: -1, flash: 0, pk: 0 };
+      const ctx = { G, T, g, parts: {}, muscMats: [], ready: 0, pen: null, drumA: 0, lastEv: -1, flash: 0, pk: 0, two, uV: { value: 1 }, musc2: [], foot2: [], ax: {} };
       if (window.ORG && ORG.env) ORG.env(G);
 
       /* ---------- статив, щипка, лост, кимограф ---------- */
@@ -107,6 +124,7 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
         cp.position.set(8.9, -3.5, 0.15 + dz); cp.rotation.x = Math.PI / 2; S.add(cp); });
       const spin = new T.Mesh(new T.CylinderGeometry(0.1, 0.12, 2.2, 12), dmet); spin.position.set(8.9, -4.6, 0.15); S.add(spin);
       ctx.drum = drum; ctx.kx = kx; ctx.tex = tex; ctx.px = 0;
+      if (two) { drum.visible = false; spin.visible = false; S.children.forEach(o => { if (o.geometry && o.geometry.type === "CylinderGeometry" && o.material === dmet && Math.abs(o.position.x - 8.9) < 0.01) o.visible = false; }); }
 
       /* ---------- нерв и електроди ---------- */
       const V = (x, y, z) => g.put(new T.Vector3(x, y, z));
@@ -146,6 +164,37 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
       const thr = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 1, 6),
         new T.MeshBasicMaterial({ color: LIN(T, HEX.thread) })); S.add(thr); ctx.thread = thr;
 
+      /* ---------- капкомер с разтвора над мускула ---------- */
+      const B0 = ctx.endp.position.clone().lerp(ctx.achil, 0.42);
+      const dp = new T.Group(); S.add(ctx.drop = dp);
+      const gl = new T.MeshPhysicalMaterial({ color: LIN(T, 0xdfe6ee), roughness: 0.06, metalness: 0, transparent: true, opacity: 0.5, clearcoat: 1, clearcoatRoughness: 0.05, side: T.DoubleSide, depthWrite: false });
+      const liq = new T.MeshBasicMaterial({ color: LIN(T, HEX.ca), transparent: true, opacity: 0.8, depthWrite: false });
+      const tubeG = new T.Mesh(new T.CylinderGeometry(0.11, 0.035, 2.3, 14, 1, true), gl); tubeG.position.y = 1.15; dp.add(tubeG);
+      const liqM = new T.Mesh(new T.CylinderGeometry(0.075, 0.025, 1.3, 10), liq); liqM.position.y = 0.67; dp.add(liqM);
+      const bulb = new T.Mesh(new T.SphereGeometry(0.23, 16, 12), new T.MeshStandardMaterial({ color: LIN(T, 0x23252b), roughness: 0.8, metalness: 0 }));
+      bulb.scale.y = 1.6; bulb.position.y = 2.62; dp.add(bulb);
+      dp.position.copy(B0).add(new T.Vector3(0.62, 0.42, 0.5)); dp.rotation.z = -0.62; dp.rotation.x = 0.28;
+      if (two) { dp.position.copy(B0).add(new T.Vector3(-0.5, -0.5, 0.62)); dp.rotation.set(1.05, 0, 0.5); }   // отпред-вляво, за да не закрива втория нерв
+      const dr = new T.Mesh(new T.SphereGeometry(0.06, 10, 8), liq.clone()); S.add(dr); ctx.dr = dr; ctx.drT = 0;
+      ctx.dropTip = dp.position.clone(); ctx.dropHit = two ? B0.clone().add(new T.Vector3(-0.35, -0.72, 0.4)) : B0.clone().add(new T.Vector3(0.42, 0.12, 0.42));
+      ctx.dropTop = new T.Vector3(0, 2.9, 0).applyEuler(dp.rotation).add(dp.position);
+
+      /* ---------- втори препарат (опит на Матеучи): нервът му лежи върху първия мускул ---------- */
+      const OFF = new T.Vector3(6.3, 1.75, 0.35);
+      if (two) {
+        const cl2 = cl.clone(); cl2.position.copy(OFF); S.add(cl2);
+        const post2 = new T.Mesh(new T.CylinderGeometry(0.15, 0.18, 8.6, 14), dmet); post2.position.set(OFF.x - 3.1, -0.8, OFF.z - 2.5); S.add(post2);
+        const N2 = [OFF.clone().add(new T.Vector3(3.55, 0.44, 0.22)), OFF.clone().add(new T.Vector3(2.85, 0.3, -0.42)), OFF.clone().add(new T.Vector3(2.0, 0.18, -0.78)),
+                    OFF.clone().add(new T.Vector3(0.9, 0.1, -1.05)), OFF.clone().add(new T.Vector3(-0.3, 0.05, -1.1)), OFF.clone().add(new T.Vector3(-1.05, -0.75, -0.55)),
+                    B0.clone().add(new T.Vector3(1.05, 0.95, 0.3)), B0.clone().add(new T.Vector3(0.62, 0.3, 0.52)), B0.clone().add(new T.Vector3(0.2, -0.12, 0.56)),
+                    B0.clone().add(new T.Vector3(-0.28, -0.42, 0.44)), B0.clone().add(new T.Vector3(-0.62, -0.62, 0.12))];
+        N2.reverse();                                   // u = 0 при контакта с първия мускул, u = 1 при втория мускул
+        ctx.n2Curve = new T.CatmullRomCurve3(N2); S.add(tube(T, N2, 0.075, nMat, 96));
+        const sp2 = new T.Mesh(new T.SphereGeometry(0.19, 12, 10), new T.MeshBasicMaterial({ color: LIN(T, HEX.spark), transparent: true, opacity: 0 }));
+        S.add(sp2); ctx.spark2 = sp2;
+      }
+      ctx.OFF = OFF;
+
       /* ---------- крайникът ---------- */
       const simple = () => {                        // „Опростен“: схема от кости и вретено
         const grp = new T.Group(); S.add(grp); ctx.limb = grp;
@@ -154,10 +203,17 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
           m.position.copy(p).lerp(q, 0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), q.clone().sub(p).normalize()); grp.add(m); };
         seg(g.H, g.K, 0.17); seg(g.K, g.A, 0.14); seg(g.A, new T.Vector3(-6, -44, 6), 0.1);
         const P = g.put(g.P), D = g.put(g.D), L = P.distanceTo(D);
-        const sp = new T.Mesh(new T.SphereGeometry(1, 20, 14), muscleMat(T, g, HEX.musc));
+        const AX0 = { c: new T.Vector3(0, 0, 0), a: new T.Vector3(0, 1, 0) };
+        const sp = new T.Mesh(new T.SphereGeometry(1, 20, 14), muscleMat(T, g, HEX.musc, ctx.uV, AX0));
         sp.scale.set(0.52, L / 2, 0.52); sp.position.copy(P).lerp(D, 0.5);
         sp.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), D.clone().sub(P).normalize());
         grp.add(sp); ctx.simpleMusc = sp; ctx.ready = 1;
+        if (two) {                                      // вторият препарат като същата схема
+          const g2 = new T.Group(); g2.position.copy(ctx.OFF); S.add(g2);
+          grp.children.forEach(m => { if (m !== sp) g2.add(m.clone()); });
+          const s2 = new T.Mesh(sp.geometry, muscleMat(T, g, HEX.muscHi, ctx.uV, AX0)); s2.scale.copy(sp.scale); s2.position.copy(sp.position); s2.quaternion.copy(sp.quaternion);
+          g2.add(s2); ctx.musc2.push(s2.material);
+        }
       };
 
       const real = (typeof MK === "undefined" || MK.real !== false) && window.ORG;
@@ -173,9 +229,26 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
           m.geometry.computeVertexNormals();
           const n = m.name || (m.parent && m.parent.name) || "";
           if (n.indexOf("b_") === 0) m.material = new T.MeshPhysicalMaterial({ color: LIN(T, HEX.bone), roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35, metalness: 0 });
-          else { const hero = n === "m_plantaris"; const mm = muscleMat(T, g, hero ? HEX.muscHi : HEX.musc);
+          else { const hero = n === "m_plantaris"; const ax = hero ? null : (ctx.ax[n] = meshAxis(T, m.geometry)); const mm = muscleMat(T, g, hero ? HEX.muscHi : HEX.musc, ctx.uV, ax);
             if (!hero) mm.userData.uS = { value: 0 }; m.material = mm; if (hero) ctx.muscMats.push(mm); ctx.parts[n] = m; }
         });
+        if (two) {
+          /* вторият крайник: същите геометрии, собствени материали; ходилото се върти около глезена при съкращение */
+          const o2 = o.clone(true), in2 = new T.Group(); in2.position.copy(g.H).multiplyScalar(-1); in2.add(o2);
+          const grp2 = new T.Group(); grp2.quaternion.copy(g.Q); grp2.scale.setScalar(MM); grp2.position.copy(ctx.OFF); grp2.add(in2); S.add(grp2);
+          const shank = g.A.clone().sub(g.K).normalize(), c = new T.Vector3();
+          o2.traverse(m => {
+            if (!m.isMesh) return;
+            const n = m.name || (m.parent && m.parent.name) || "";
+            if (n.indexOf("b_") === 0) {
+              if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+              m.geometry.boundingBox.getCenter(c);
+              if (c.sub(g.A).dot(shank) > 1.5) { m.matrixAutoUpdate = false; ctx.foot2.push(m); }
+            } else { const hero = n === "m_plantaris", mm = muscleMat(T, g, hero ? HEX.muscHi : HEX.musc, ctx.uV, hero ? null : ctx.ax[n]); m.material = mm; if (hero) ctx.musc2.push(mm); }
+          });
+          const tip = new T.Vector3(-6, -44, 6).sub(g.A).normalize();
+          ctx.footAxis = new T.Vector3().crossVectors(tip, shank).normalize();
+        }
         ctx.ready = 1;
         if (window.ORG && ORG.credit) ORG.credit(wrap, ["frogleg"]);
       }).catch(() => { if (!G.dead) simple(); });
@@ -190,6 +263,24 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
       /* мускулът */
       ctx.muscMats.forEach(m => { m.userData.uS.value = sh; });
       if (ctx.simpleMusc) { const m = ctx.simpleMusc.material; if (m.userData.uS) m.userData.uS.value = sh; }
+      /* осмоза: радиусът следва корен от обема (дължината е фиксирана от костите) */
+      const vol = Math.max(0.5, Math.min(1.8, (s.vol_pct || 100) / 100));
+      ctx.uV.value += (Math.sqrt(vol) - ctx.uV.value) * Math.min(1, dt * 2.5);
+      /* втори препарат: мускулът се скъсява, ходилото се изпъва */
+      if (ctx.two) {
+        const F2 = Math.max(0, Math.min(1, s.F2 || 0));
+        ctx.musc2.forEach(m => { m.userData.uS.value = 0.19 * F2; });
+        if (ctx.foot2.length && ctx.footAxis) {
+          const a = Math.min(0.8, F2 * 3.4), A = g.A;
+          const M4 = (ctx._m4 = ctx._m4 || new T.Matrix4()), R4 = (ctx._r4 = ctx._r4 || new T.Matrix4()), B4 = (ctx._b4 = ctx._b4 || new T.Matrix4());
+          M4.makeTranslation(A.x, A.y, A.z); R4.makeRotationAxis(ctx.footAxis, a); B4.makeTranslation(-A.x, -A.y, -A.z); M4.multiply(R4).multiply(B4);
+          ctx.foot2.forEach(m => { m.matrix.copy(M4); });
+        }
+      }
+      /* капката от капкомера */
+      ctx.drT = (ctx.drT + dt / 1.7) % 1;
+      { const k = Math.min(1, ctx.drT / 0.45), kk = k * k; ctx.dr.position.copy(ctx.dropTip).lerp(ctx.dropHit, kk);
+        ctx.dr.material.opacity = ctx.drT < 0.45 ? 0.75 : 0; ctx.dr.scale.setScalar(0.6 + 0.6 * Math.min(1, ctx.drT / 0.12)); }
 
       /* конецът и лостът: ахилесовият край се вдига с мускула */
       const ach = ctx.achil.clone().addScaledVector(g.axis.clone().applyQuaternion(g.Q).multiplyScalar(MM), -sh * g.len);
@@ -224,6 +315,14 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
       ctx.endp.material.opacity = inSyn ? 0.85 * Math.min(1, (s.epp || 0) / 70) : Math.max(0, (ctx.endp.material.opacity || 0) - dt * 4);
       ctx.endp.scale.setScalar(1 + 0.5 * ctx.endp.material.opacity);
 
+      /* втори нерв: токът на действие на първия мускул го възбужда при контакта */
+      if (ctx.spark2) {
+        const a2 = (s.t != null && s.t2 != null) ? s.t - s.t2 : 9, tC2 = Math.max(0.0012, vis);
+        const on = a2 >= 0 && a2 <= tC2 && (s.sec > 0 || (s.block2 | 0) === 3);
+        ctx.spark2.material.opacity = on ? 1 : Math.max(0, ctx.spark2.material.opacity - dt * 6);
+        if (on) ctx.spark2.position.copy(ctx.n2Curve.getPoint(Math.min(1, a2 / tC2)));
+      }
+
       /* кимограф: барабанът се върти, писецът чертае силата */
       const rot = dt * 0.55; ctx.drum.rotation.y -= rot; ctx.drumA += rot;
       const W = 1024, Hc = 256, x = (ctx.px = (ctx.px + rot / (2 * Math.PI) * W) % W);
@@ -239,8 +338,10 @@ float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
         [EN("n. ischiadicus"), ctx.nCurve.getPoint(0.45).clone().add(V3(0, -0.55, -0.3))],
         [site === 2 ? EN("електрод") : EN("електроди"), (site === 2 ? ctx.mElec.position : ctx.nCurve.getPoint(ctx.eU[site === 1 ? 1 : 0])).clone().add(V3(-0.1, 0.8, 0))],
         [EN("m. gastrocnemius"), ach.clone().lerp(ctx.endp.position, 0.45).add(V3(0.95, 0, 0))],
-        [EN("кимограф"), ctx.drum.position.clone().add(V3(0, 1.9, 0))]
-      ]);
+        ctx.two ? [EN("втори препарат"), ctx.OFF.clone().add(V3(2.2, 1.25, 0))] : [EN("кимограф"), ctx.drum.position.clone().add(V3(0, 1.9, 0))],
+        ctx.two ? [EN("втори нерв"), ctx.n2Curve.getPoint(0.42).clone().add(V3(0.75, 0.1, 0.2))] : null,
+        s.sol ? [s.sol, ctx.dropTop.clone().add(V3(0.2, 0.35, 0))] : null
+      ].filter(Boolean));
     }, { lowhq: true });
     return ctrl && ctrl.stop ? () => ctrl.stop() : () => {};
   }

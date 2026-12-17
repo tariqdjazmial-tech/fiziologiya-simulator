@@ -39,6 +39,7 @@
     const M = window.__M && window.__M.spinalfrog; if (!M) return;
     const K = M.K, cfg = TOPIC[id] || TOPIC.chemsyn, list = cfg.drugs.map(k => DRUGS.find(x => x[0] === k)).filter(Boolean);
     const c = el("div", "card"); c.style.marginTop = "14px"; body.appendChild(c);
+    if (window.S1VIEW) window.S1VIEW.attach(body, id, c, EN("синапс", "synapse"));
     c.appendChild(el("h3", null, EN("Опит със спинална жаба", "Spinal frog experiment")));
     const p = el("p", "small", EN(
       "Жаба с разрушен главен мозък (спинална жаба) лежи върху препаровъчна дъска. Две щипки върху кожата на дясното стъпало подават серия електрически импулси. Гръбначният мозък сам затваря рефлексната дъга — кожни рецептори → аферентни влакна → интерневрони → мотоневрони → флексори — и кракът се отдръпва. Светенето над гърба показва колко близо до прага е сборният ВПСП в мотоневроните.",
@@ -158,7 +159,7 @@
     (function loop(now) {
       raf = requestAnimationFrame(loop);
       const dtr = Math.min(0.05, (now - last) / 1000); last = now;
-      if (!c.isConnected) return;
+      if (!c.isConnected || c.offsetParent === null) return;      // скрита (изглед „Микро“)
       if (S.ev < lastEv) lastEv = S.ev;
       S = M.step(S, P, dtr);
       const d = M.derived(S, P); phF += d.rF * dtr; phE += d.rE * dtr; let sF = 0, sE = 0;
