@@ -620,19 +620,22 @@
     ctx.vV = [[-40, 42.5, 0, 1, 25, 1], [-64, 61, -6, 0, 25, 1], [-18, 63, 8, 0, 25, 1], [40, 37.5, 0, 1, 20, 0], [62, 51, -5, 0, 20, 0], [20, 53, 8, 0, 20, 0]].map(([x, y, z, d, r, ne]) => {
       const v = vesicle(ctx, T, g, r, !!ne, ne ? "ne" : "ach", ne ? 14 : 18); v.position.set(x, y, z); v.userData = { y, d, ne }; return v; });
     // рецептори (GPCR + G-белтък), PLCβ под Gq, AChE с колагенова опашка, NET в мембраната на варикозитета
+    // силует през мембраната: вградената в двуслоя част на рецептора се вижда като оцветена сянка (иначе стърчат само парчета)
+    const ghost = hex => new T.MeshBasicMaterial({ color: lin(T, hex), transparent: true, opacity: 0.3, depthTest: false, depthWrite: false }), ghM = ghost(COL.rec);
     const rg = gpcrGeo(T); paintGeo(T, rg, COL.rec);
-    ctx.vR = RV.map(([k, x, z], i) => { const m = new T.Mesh(rg, molM(T, real, { emissive: lin(T, COL.rec), emissiveIntensity: 0.1 })); m.position.set(x, fM(x, z), z); orient(m, x / RVM, i * 1.7); m.renderOrder = 2; g.add(m); return m; });
+    ctx.vR = RV.map(([k, x, z], i) => { const m = new T.Mesh(rg, molM(T, real, { emissive: lin(T, COL.rec), emissiveIntensity: 0.1 })); m.position.set(x, fM(x, z), z); orient(m, x / RVM, i * 1.7); m.renderOrder = 2; g.add(m);
+      const gh = new T.Mesh(rg, ghM); gh.renderOrder = 6; m.add(gh); m.userData.gh = gh; return m; });
     const plc = paintGeo(T, lumpy(T, 4, 0, 0, 0, 17, 1.1, 0.55, 1.2, 0.12, 16), 0xb15fc7), plcM = molM(T, real, { emissive: lin(T, COL.rec), emissiveIntensity: 0.05 });
     const plcs = [0, 4].map(i => { const m = new T.Mesh(plc, plcM); m.position.set(RV[i][1] + 7, fM(RV[i][1] + 7, 0) - 13, RV[i][2] + 2); g.add(m); return m; });
     const ag = merge(T, [lumpy(T, 3.6, -2.6, 0, 0, 21, 1, 0.8, 1, 0.12, 14), lumpy(T, 3.6, 2.6, 0.4, 0.5, 22, 1, 0.8, 1, 0.12, 14)]); paintGeo(T, ag, COL.ache);
     const aM = molM(T, real, { emissive: lin(T, COL.ache), emissiveIntensity: 0.06 }); ctx.aM = aM;
     const aches = ACHE.map(([x, y, z], i) => { const m = new T.Mesh(ag, aM); m.position.set(x, y, z); m.rotation.y = i * 2; g.add(m); g.add(new T.Mesh(tubeG(T, [[x, y - 2.5, z], [x + 1.5, y - 5, z + 1], [x + 0.5, fM(x, z) + 2.2, z + 0.5]], 0.35, 10, 5), physMat(T, COL.ache, { roughness: 0.6 }, real))); return m; });
-    const ng = paintGeo(T, lumpy(T, 2.8, 0, 0, 0, 31, 0.9, 1.55, 0.9, 0.12, 14), COL.ache), nM = molM(T, real, { emissive: lin(T, COL.ache), emissiveIntensity: 0.06 });
-    ctx.netP = NETP.map(x => { const y = fS(x, 0), e = 0.05, n = V(-(fS(x + e, 0) - fS(x - e, 0)) / (2 * e), 1, 0).normalize(), m = new T.Mesh(ng, nM); m.position.set(x, y, 0); m.quaternion.setFromUnitVectors(V(0, 1, 0), n); g.add(m); return { p: V(x, y, 0), n }; });
+    const ng = paintGeo(T, lumpy(T, 2.8, 0, 0, 0, 31, 0.9, 1.55, 0.9, 0.12, 14), COL.ache), nM = molM(T, real, { emissive: lin(T, COL.ache), emissiveIntensity: 0.06 }), ghN = ghost(COL.ache);
+    ctx.netP = NETP.map(x => { const y = fS(x, 0), e = 0.05, n = V(-(fS(x + e, 0) - fS(x - e, 0)) / (2 * e), 1, 0).normalize(), m = new T.Mesh(ng, nM); m.position.set(x, y, 0); m.quaternion.setFromUnitVectors(V(0, 1, 0), n); g.add(m); const gh = new T.Mesh(ng, ghN); gh.renderOrder = 6; m.add(gh); return { p: V(x, y, 0), n }; });
     if (real) {
       Promise.all(["gpcr_r", "gpcr_ga", "gpcr_gb", "gpcr_gg"].map(f => ld(ctx, T, "m/mol/" + f + ".txt"))).then(gs => { if (ctx.dead || gs.some(x => !x)) return;
         const mg = merge(T, gs.map(x => x.toNonIndexed())), cols = []; gs.forEach(x => { recolor(T, x, COL.rec); const c = x.attributes.color, n = x.index ? x.index.count : c.count; for (let i = 0; i < n; i++) { const j = x.index ? x.index.getX(i) : i; cols.push(c.getX(j), c.getY(j), c.getZ(j)); } });
-        mg.setAttribute("color", new T.Float32BufferAttribute(cols, 3)); mg.computeBoundingBox(); const c0 = mg.boundingBox.getCenter(new T.Vector3()); mg.translate(-c0.x, 0.7, -c0.z); mg.computeVertexNormals(); ctx.vR.forEach(m => { m.geometry = mg; }); rg.dispose(); }).catch(() => {});
+        mg.setAttribute("color", new T.Float32BufferAttribute(cols, 3)); mg.computeBoundingBox(); const c0 = mg.boundingBox.getCenter(new T.Vector3()); mg.translate(-c0.x, 0.7, -c0.z); mg.computeVertexNormals(); ctx.vR.forEach(m => { m.geometry = mg; m.userData.gh.geometry = mg; }); rg.dispose(); }).catch(() => {});
       ld(ctx, T, "m/mol/sm_plc_b.txt").then(x => { if (!x || ctx.dead) return; recolor(T, x, 0xb15fc7); x.computeBoundingBox(); const c0 = x.boundingBox.getCenter(new T.Vector3()); x.translate(-c0.x, -c0.y, -c0.z); x.computeVertexNormals(); plcs.forEach(m => { m.geometry = x; }); plc.dispose(); }).catch(() => {});
       Promise.all(["ache_a", "ache_b"].map(f => ld(ctx, T, "m/mol/" + f + ".txt"))).then(gs => { if (ctx.dead || gs.some(x => !x)) return;
         const mg = merge(T, gs.map(x => x.toNonIndexed())), cols = []; gs.forEach(x => { recolor(T, x, COL.ache); const c = x.attributes.color, n = x.index ? x.index.count : c.count; for (let i = 0; i < n; i++) { const j = x.index ? x.index.getX(i) : i; cols.push(c.getX(j), c.getY(j), c.getZ(j)); } });
@@ -651,7 +654,7 @@
       ach: stream(ctx.vp.ach, aP, Math.round(60 * k), { size: 1.3, jit: 1.2, seed: 33 }), hyd: stream(ctx.vp.ach, hP, Math.round(80 * k), { size: 1.3, jit: 1.0, seed: 34, fade: 0.25 }),
       camp: stream(ctx.vp.camp, cP, Math.round(55 * k), { size: 1.4, jit: 0.5, seed: 35, fade: 0.05 }) };
     ctx.vPh = [0, 0];
-    const sc = scaleBar(T, 20, "20 nm", 3.2); if (sc) { sc.position.set(-62, -34, 22); g.add(sc); }
+    const sc = scaleBar(T, 20, "20 nm", 3.2); if (sc) { sc.position.set(-50, -34, 22); g.add(sc); }
     ctx.vA = { ne: V(-31, 7, 2), rec: V(-42, fM(-42, 0) - 9, 6), ach: V(30, 7, 2), m: V(49, fM(49, 0) - 9, -5), ache: V(42, 7.5, 13) };
   }
   function updVar(ctx, S, dt, t) {
