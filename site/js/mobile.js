@@ -11,6 +11,7 @@ const st=document.createElement("style");st.id="mobileCss";st.textContent=`
   html body #main .card .card{padding:12px!important}
   html body #main p,html body #main li{line-height:1.6}
   html body #main h2{font-size:26px!important;line-height:1.15!important}
+  html body #main:has(>.booktabs>button.on[data-tab=sim])>h2{font-size:19px!important;line-height:1.2!important}
   html body #main h3{font-size:19px!important;line-height:1.25!important}
   html body #main .btns{gap:6px!important}
   html body #main .btns .b{padding:9px 13px!important;font-size:13.5px!important}

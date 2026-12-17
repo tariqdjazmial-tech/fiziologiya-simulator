@@ -8079,7 +8079,7 @@ function renderBook(mn,v){const B=BOOK[v];
   const show=k=>{if(!LTABS.some(t=>t[0]===k))k="th";if(cur==="sim"&&k!=="sim")teardown();cur=k;bar.querySelectorAll("button").forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
     LTABS.forEach(([t])=>$("#tab_"+t,mn).hidden=t!==k);$(".bt-hint",bar).textContent=HINT[k];
     if(k==="sim"){clearTimeout(preT);sp.classList.remove("pz-pre");sp.style.width="";build();if(window.onresize)try{window.onresize()}catch(e){}}else if(!built&&!preT&&STAGES_PRE(v))preT=setTimeout(prePause,1200);store.set("tab_"+v,k)};
-  bar.querySelectorAll("button").forEach(b=>b.onclick=()=>{const ld=$(".lead",mn),y=ld.getBoundingClientRect().bottom+window.scrollY-(document.querySelector("header.bar").offsetHeight||56)+4;show(b.dataset.tab);if(window.scrollY>y)window.scrollTo(0,y)});
+  bar.querySelectorAll("button").forEach(b=>b.onclick=()=>{show(b.dataset.tab);const y=bar.getBoundingClientRect().top+window.scrollY-(document.querySelector("header.bar").offsetHeight||56)-8;if(window.scrollY>y)window.scrollTo(0,Math.max(0,y))});
   return show}
 function STAGES_PRE(v){return !window.__noPre3d&&!(navigator.connection&&navigator.connection.saveData)}
 function lessonParts(mn,v){const tp=$("#tab_tst",mn),gp=$("#tab_gl",mn);
