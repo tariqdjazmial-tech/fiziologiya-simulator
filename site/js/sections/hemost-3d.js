@@ -37,7 +37,7 @@
   const COL = {
     blood: 0x8e1b22, scab: 0x4a1016, skin: 0xa9725d, endo: 0xc0705a, smc: 0xa1574a, adv: 0x94605a, nuc: 0x5e3442, col: 0xa8969c, sub: 0x86737a,
     tf: 0xe8590c, et: 0xe64980, rbc: 0x8a1a20, plt: 0xb197fc, vwf: 0x868e96, gp: 0x9c36b5, fib: 0xc9b2bd, node: 0xa67cc0, ca: 0x74c0fc,
-    enz: 0x7950f2, cof: 0x5f3dc4, thr: 0xC8102E, tfpi: 0x9c36b5, ps: 0xb197fc, head: [0xf0a39b, 0xf3b6ad, 0xe58f88], tail: 0xc48e8c,
+    enz: 0x7950f2, cof: 0x3b5bdb, thr: 0xC8102E, tfpi: 0x9c36b5, ps: 0xb197fc, head: [0xf0a39b, 0xf3b6ad, 0xe58f88], tail: 0xc48e8c,
     pls: 0x1c7ed6, dd: 0x868e96, fp: 0x868e96
   };
   const FBC = [0xc9b2bd, 0xbba3b0, 0xd3c0c8];   // Aα, Bβ, γ — оттенъци на фибрина
@@ -46,8 +46,8 @@
   // ---------- текстове ----------
   const TX = {
     title: L("Хемостаза: от раната до фибриновата мрежа", "Haemostasis: from the wound to the fibrin mesh"),
-    intro: L("Зуум от рана на предмишницата до молекулите и обратно: артериола в разрез → тромбоцити върху колаген → мембрани с теназа и протромбиназа → фибриноген → фибринова мрежа → фибринолиза. Модели: тяло MakeHuman (CC0); еритроцит „Red Blood Cells“ (_Bonehead14, CC BY 4.0); тромбин PDB 1PPB и фибриноген PDB 3GHG (RCSB PDB, обществено достояние). Тромбоцитите, съдът, мембраните и факторите са процедурни; плазминът и D-димерите в общия план са символно уголемени.",
-      "A zoom from a forearm wound to the molecules and back: sectioned arteriole → platelets on collagen → membranes with tenase and prothrombinase → fibrinogen → fibrin mesh → fibrinolysis. Models: MakeHuman body (CC0); red cell “Red Blood Cells” (_Bonehead14, CC BY 4.0); thrombin PDB 1PPB and fibrinogen PDB 3GHG (RCSB PDB, public domain). Platelets, the vessel, membranes and factors are procedural; plasmin and D-dimers in the overview are symbolically enlarged."),
+    intro: L("Зуум от рана на предмишницата до молекулите и обратно: артериола в разрез → тромбоцити върху колаген → мембрани с теназа и протромбиназа → фибриноген → фибринова мрежа → фибринолиза. Модели: тяло MakeHuman (CC0); еритроцит „Red Blood Cells“ (_Bonehead14, CC BY 4.0); тромбин PDB 1PPB, фибриноген 3GHG, TF·VIIa 1DAN, протромбиназа Va·Xa 7TPQ; теназата е съставена от VIII (2R7E) и IXa (1PFX) по подобие на протромбиназата (RCSB PDB, обществено достояние). Тромбоцитите, съдът и мембраните са процедурни; плазминът и D-димерите в общия план са символно уголемени.",
+      "A zoom from a forearm wound to the molecules and back: sectioned arteriole → platelets on collagen → membranes with tenase and prothrombinase → fibrinogen → fibrin mesh → fibrinolysis. Models: MakeHuman body (CC0); red cell “Red Blood Cells” (_Bonehead14, CC BY 4.0); thrombin PDB 1PPB, fibrinogen 3GHG, TF·VIIa 1DAN, prothrombinase Va·Xa 7TPQ; tenase is assembled from VIII (2R7E) and IXa (1PFX) by analogy with prothrombinase (RCSB PDB, public domain). Platelets, the vessel and membranes are procedural; plasmin and D-dimers in the overview are symbolically enlarged."),
     introS: L("Опростен изглед: същите нива със схематични белтъци (без PDB) и процедурни еритроцити.", "Simplified view: the same levels with schematic proteins (no PDB) and procedural red cells."),
     load: L("Зареждане на модела…", "Loading the model…")
   };
@@ -73,7 +73,8 @@
     tf: [hx(COL.tf), L("тъканен фактор", "tissue factor"), "box"], et: [hx(COL.et), L("ендотелин, TXA₂", "endothelin, TXA₂")], rbc: [hx(COL.rbc), L("еритроцити", "red cells")],
     plt: [hx(COL.plt), L("тромбоцити", "platelets"), "box"], vwf: [hx(COL.vwf), "vWF / GPIb", "box"], gp: [hx(COL.gp), "GPIIb/IIIa", "box"], adp: [hx(COL.et), "ADP, TXA₂"],
     lip: [hx(COL.head[0]), L("мембрана (липиди)", "membrane (lipids)"), "box"], ps: [hx(COL.ps), L("PS (фосфатидилсерин)", "PS (phosphatidylserine)"), "box"], ca: [hx(COL.ca), "Ca²⁺"],
-    tfv: [hx(COL.tf), "TF·VIIa", "box"], enz: [hx(COL.enz), "Xa, IXa", "box"], ten: [hx(COL.enz), L("теназа / протромбиназа", "tenase / prothrombinase"), "box"],
+    tfv: [hx(COL.tf), L("тъканен фактор (TF)", "tissue factor (TF)"), "box"], enz: [hx(COL.enz), L("ензими VIIa, Xa, IXa", "enzymes VIIa, Xa, IXa"), "box"], ten: [hx(COL.enz), L("ензими IXa, Xa", "enzymes IXa, Xa"), "box"],
+    cof: [hx(COL.cof), L("кофактори VIIIa, Va", "cofactors VIIIa, Va"), "box"],
     thr: [hx(COL.thr), L("тромбин (PDB 1PPB)", "thrombin (PDB 1PPB)"), "box"], tfpi: [hx(COL.tfpi), "TFPI", "box"],
     fbg: [hx(COL.fib), L("фибриноген → фибрин (PDB 3GHG)", "fibrinogen → fibrin (PDB 3GHG)"), "box"], fp: [hx(COL.fp), L("фибринопептиди A, B", "fibrinopeptides A, B")],
     xl: [hx(COL.node), L("XIIIa омрежване", "XIIIa cross-links"), "box"], fib: [hx(COL.fib), L("фибрин", "fibrin"), "box"], clot: [hx(COL.fib), L("фибринов съсирек", "fibrin clot"), "box"],
@@ -81,7 +82,7 @@
   };
   Object.keys(LR).forEach(k => { const [c, l, sh] = LR[k], i = `<i class="${sh || "dot"}" style="background:${c}"></i>`; if (EN[l]) EN[i + l] = i + EN[l]; });
   const LEGS = [["blood", "scab", "skin"], ["endo", "smc", "col", "tf", "et", "rbc", "plt"], ["plt", "vwf", "gp", "adp", "col"], ["lip", "tfv", "enz", "tfpi", "thr", "ca"],
-    ["ps", "lip", "ca", "ten", "thr"], ["fbg", "thr", "fp", "xl"], ["clot", "rbc", "plt", "pls", "dd", "wall"]];
+    ["ps", "lip", "ca", "cof", "ten", "thr"], ["fbg", "thr", "fp", "xl"], ["clot", "rbc", "plt", "pls", "dd", "wall"]];
   const LEG6B = ["fib", "xl", "rbc", "plt"];
   const legRows = (i, key) => (key === "fib" ? LEG6B : LEGS[i]).map(k => LR[k]);
   const LB = {
@@ -374,8 +375,8 @@
   // =====================================================================================
   // НИВО 2: АРТЕРИОЛА В РАЗРЕЗ (1 ед. = 5 µm; R0 = 3 = 15 µm). Прорез в горната стена при |x| < G. Ос x, гледаме отпред (+z).
   // =====================================================================================
-  const ART = { X: 10, R0: 3, E: 0.14, AM: 11, AD: 0.75, G: 1.25, AG: Math.PI * 1.75 };
-  function artRad(ctx, V) { const s = clamp(V.spasmPct / 100, 0, 1), R = ART.R0 * (1 - 0.55 * s), re = R + ART.E, rm = Math.sqrt(re * re + ART.AM); ctx.aR = R; ctx.aRe = re; ctx.aRm = rm; ctx.aRo = rm + ART.AD; }
+  const ART = { X: 10, R0: 4.2, E: 0.14, AM: 11, AD: 0.75, G: 1.25, AG: Math.PI * 1.75 };
+  function artRad(ctx, V) { const s = clamp(V.spasmPct / 100, 0, 1), R = ART.R0 * (1 - 0.4 * s), re = R + ART.E, rm = Math.sqrt(re * re + ART.AM); ctx.aR = R; ctx.aRe = re; ctx.aRm = rm; ctx.aRo = rm + ART.AD; }
   // точка по „координати на прореза“: x, радиален дял f (< 0 в лумена, 0..1 в стената, > 1 вън), ъгъл a
   function gapPt(ctx, x, f, a, o) { const r = f < 0 ? ctx.aR * (1 + 0.9 * f) : f <= 1 ? ctx.aR + (ctx.aRo - ctx.aR) * f : ctx.aRo + (f - 1) * 3.2; return o.set(x, r * Math.cos(a), r * Math.sin(a)); }
   function buildArt(ctx, T, G) {
@@ -395,7 +396,7 @@
       for (let m = 0; m <= 4; m++) { const x = s * (15 - 3.1 * m); pts.push(V(x, y0 + 0.35 * Math.sin(m * 1.9 + k), z0 + 0.4 * Math.cos(m * 1.4 + j))); }
       const cu = tube(T, g, pts, 0.42 + 0.12 * k, cm, ts >> 1, rs); if (!ctx.aCol && s > 0) ctx.aCol = cu.getPointAt(1).clone(); } });
     // пулове
-    const rg = ctx.rbcGeo, nF = lo ? 28 : 46, nL = lo ? 12 : 20, nT = 7;
+    const rg = ctx.rbcGeo, nF = lo ? 64 : 120, nL = lo ? 20 : 36, nT = 7;   /* гъста кръв: хематокритът се вижда */
     ctx.aRbc = pool(T, g, rg, rbcMat(T, real), nF + nL + nT, 2); ctx.rbcPools.push(ctx.aRbc); ctx.aNF = nF; ctx.aNL = nL;
     const A = ctx.aRf = new Float32Array(nF * 5); for (let i = 0; i < nF; i++) { A[5 * i] = R(); A[5 * i + 1] = Math.sqrt(R()); A[5 * i + 2] = Math.PI * (0.9 + 1.2 * R()); A[5 * i + 3] = R() * TAU; A[5 * i + 4] = R(); }
     const B = ctx.aRl = new Float32Array(nL * 4); for (let i = 0; i < nL * 4; i++) B[i] = R();
@@ -577,7 +578,7 @@
     const enz = prot(T, ENZ(COL.enz, 21)), ten = merge(T, [prot(T, COF(COL.cof, 31)), prot(T, sh(ENZ(COL.enz, 41), -1.9, 0, 0.3))]), ptase = merge(T, [prot(T, COF(COL.cof, 51)), prot(T, sh(ENZ(COL.enz, 61), -1.9, 0, -0.3))]);
     const tfpi = prot(T, [[0.55, 0, 0, 0, 1, 0.9, 1, COL.tfpi, 71], [0.55, 1.0, 0.35, 0.2, 1, 0.9, 1, COL.tfpi, 72], [0.55, 1.9, 0.1, -0.2, 1, 0.9, 1, COL.tfpi, 73], [0.32, 2.6, -0.3, 0, 1.3, 0.8, 0.8, COL.tfpi, 74]]);
     ctx.mGeo = [tfv, enz, ten, ptase, tfpi];
-    ctx.mTF = [[-22.5, -3.5], [-15.5, 1.8], [-10, -5.8]].map(p => ({ p, c: add(tfv, p[0], p[1], R() * 0.6), xa: add(enz, p[0] + 3.4, p[1] + 0.9, 0.4), ti: add(tfpi, p[0] + 1.1, p[1] + 1.4, 0.2) }));
+    ctx.mTF = [[-22.5, -3.5], [-15.5, 1.8], [-10, -5.8]].map(p => ({ p, c: add(tfv, p[0], p[1], R() * 0.6), xa: add(enz, p[0] + 4.1, p[1] + 1.3, 0.4), ti: add(tfpi, p[0] + 1.1, p[1] + 1.4, 0.2) }));
     ctx.mTF.forEach(o => { o.ti.position.y = 4.9; });
     ctx.mTen = [[9, -6.5], [15.5, 0.3], [28.5, -6.5]].map(p => ({ p, m: add(ten, p[0], p[1], R() * TAU) }));
     ctx.mPro = [[9, 0.6], [22, 0.6], [15.5, -6.8], [22, -7.2], [28.5, 0.8]].map(p => ({ p, m: add(ptase, p[0], p[1], R() * TAU) }));
@@ -592,16 +593,32 @@
     const sc2 = scaleBar(T, 5, "10 nm", 0.6); if (sc2) { sc2.position.set(7, -2.2, 5.6); g.add(sc2); }
     ctx.mA = { tfv: V(-15.5 + 0.6, 7.2, 1.8), xa: V(), ixa: V(), thr: V(), tfpi: V(), ps: V(8.5, 1.6, 4.6), ca: V(), ten: V(), pro: V(), thr2: V() };
   }
+  // Истински структури (1 nm = 0,5 ед.; дъното на Gla/C-домейните лежи върху главите на липидите): TF·VIIa 1DAN, протромбиназа Va·Xa 7TPQ,
+  // Xa от 7TPQ, теназа = VIII 2R7E + IXa 1PFX, подредени по подобие на протромбиназата (design/tools/pdbsurf.py ORIENT=none).
+  const HSF = { tfv: ["hs_tf", "hs_f7"], xa: ["hs_xa"], ten: ["hs_f8", "hs_f9"], pro: ["hs_f5", "hs_f10"] };
+  function realFactors(ctx, T) {
+    const one = k => Promise.all(HSF[k].map(f => ld(ctx, T, "m/mol/" + f + ".txt"))).then(gs => { if (ctx.dead || gs.some(g => !g)) { gs.forEach(g => g && g.dispose()); return null; }
+      if (k === "ten" || k === "pro") recolor(T, gs[0], COL.cof);   /* кофакторът (VIIIa, Va) е индигов, ензимът — виолетов */
+      const g = merge(T, gs); g.scale(0.5, 0.5, 0.5); g.translate(0, MEM.Y - 0.2, 0); return g; });
+    Promise.all(["tfv", "xa", "ten", "pro"].map(one)).then(([tfv, xa, ten, pro]) => {
+      if (ctx.dead || !tfv || !xa || !ten || !pro) { [tfv, xa, ten, pro].forEach(g => g && g.dispose()); return; }
+      const old = ctx.mGeo.slice(0, 4);
+      ctx.mTF.forEach(o => { o.c.geometry = tfv; o.xa.geometry = xa; }); ctx.mTen.forEach(o => { o.m.geometry = ten; }); ctx.mPro.forEach(o => { o.m.geometry = pro; });
+      const og = ctx.mE.m.geometry; ctx.mE.m.geometry = xa; if (old.indexOf(og) < 0) og.dispose();
+      old.forEach(g => g.dispose()); ctx.mGeo = [tfv, xa, ten, pro, ctx.mGeo[4]]; ctx.mReal = true;
+    }).catch(e => { if (!ctx.dead) console.warn("hemost-3d: factors", e && e.message); });
+  }
   function updMem(ctx, V, dt, t, i) {
     const v = _v[2], q = _q[2], e = _v.e, A = ctx.mA, nXa = Math.sqrt(clamp(V.Xa / 4, 0, 1)), nIX = Math.sqrt(clamp(V.IXa / 4, 0, 1)), Ca = ctx.mCa;
     // TF-клетка: Xa до комплексите ∝ Xa; TFPI гаси ∝ Xa (TFPI–Xa–TF–VIIa)
     const nX = clamp(Math.ceil(3 * Math.max(nXa, 0.25)), 1, 3), nTi = clamp(Math.round(3 * clamp(V.Xa / 2.5, 0, 1)), 0, 3);
-    ctx.mTF.forEach((o, k) => { o.xa.visible = k < nX; o.ti.visible = k < nTi; o.c.position.y = 0.04 * Math.sin(t * 1.3 + k); _v[3].set(o.p[0] - 1.0, 1.25, o.p[1]); put(Ca, _v[3], 1, null); _v[3].x += 0.5; _v[3].z += 0.3; put(Ca, _v[3], 1, null); });
-    A.xa.set(ctx.mTF[1].p[0] + 3.6, 6.6, ctx.mTF[1].p[1] + 0.9); A.tfpi.set(ctx.mTF[0].p[0] + 2.2, 6.4, ctx.mTF[0].p[1] + 1.4);
+    ctx.mTF.forEach((o, k) => { o.xa.visible = k < nX; o.ti.visible = k < nTi; o.c.position.y = 0.04 * Math.sin(t * 1.3 + k); _v[3].set(o.p[0] - (ctx.mReal ? 0.1 : 1.0), 1.25, o.p[1]); put(Ca, _v[3], 1, null); _v[3].x += 0.5; _v[3].z += 0.3; put(Ca, _v[3], 1, null); });
+    { const o = ctx.mTF[Math.min(1, nX - 1)].p; A.xa.set(o[0] + 4.1, 6.6, o[1] + 1.3); } A.tfpi.set(ctx.mTF[0].p[0] + 2.2, 6.4, ctx.mTF[0].p[1] + 1.4);
     // тромбоцит: теназа ∝ IXa, протромбиназа ∝ Xa (с Ca²⁺ под Gla домейните)
     const nT = clamp(Math.ceil(3 * nIX), 1, 3), nP = clamp(Math.ceil(5 * nXa), 1, 5);
-    ctx.mTen.forEach((o, k) => { o.m.visible = k < nT; if (k < nT) for (let j = 0; j < 2; j++) { _v[3].set(o.p[0] + (j ? -1.9 : 0) * Math.cos(o.m.rotation.y), 1.25, o.p[1] + (j ? 1.9 : 0) * Math.sin(o.m.rotation.y)); put(Ca, _v[3], 1, null); } });
-    ctx.mPro.forEach((o, k) => { o.m.visible = k < nP; if (k < nP) for (let j = 0; j < 2; j++) { _v[3].set(o.p[0] + (j ? -1.9 : 0) * Math.cos(o.m.rotation.y), 1.25, o.p[1] + (j ? 1.9 : 0) * Math.sin(o.m.rotation.y)); put(Ca, _v[3], 1, null); } });
+    const gla = (o, gx, gz) => { const c = Math.cos(o.m.rotation.y), sn = Math.sin(o.m.rotation.y); _v[3].set(o.p[0], 1.25, o.p[1]); put(Ca, _v[3], 1, null); _v[3].set(o.p[0] + gx * c + gz * sn, 1.25, o.p[1] - gx * sn + gz * c); put(Ca, _v[3], 1, null); }, rl = ctx.mReal;
+    ctx.mTen.forEach((o, k) => { o.m.visible = k < nT; if (k < nT) gla(o, rl ? -2.5 : -1.9, rl ? -1.78 : 0); });
+    ctx.mPro.forEach((o, k) => { o.m.visible = k < nP; if (k < nP) gla(o, rl ? -1.73 : -1.9, rl ? -1.23 : 0); });
     A.ten.set(ctx.mTen[1].p[0], 7.6, ctx.mTen[1].p[1]); A.pro.set(ctx.mPro[0].p[0], 7.4, ctx.mPro[0].p[1]); A.ca.set(ctx.mPro[0].p[0] + 0.4, 1.4, ctx.mPro[0].p[1] + 0.8);
     // свободни Ca²⁺ над мембраните
     const Ch = ctx.mCh; for (let k = 0; k < 24; k++) { const u = fr(Ch[3 * k] + t * 0.03); v.set(-28 + 58 * fr(Ch[3 * k + 1] + 0.03 * Math.sin(t * 0.4 + k)), 2 + 9 * Ch[3 * k + 2] + 0.6 * Math.sin(t * 0.7 + k * 2), -9 + 14 * u); put(Ca, v, 1, null); }
@@ -615,7 +632,7 @@
     // тромбин: малко от TF-клетката, изблик от протромбиназите ∝ IIa (Tpeak ≈ 350 nM)
     const Th = ctx.mTh, TP = ctx.mThr, nS = clamp(Math.round(V.IIa / 70), V.IIa > 1 ? 1 : 0, 3), nB = Math.round((TP.max - 3) * clamp(V.IIa / 360, 0, 1));
     for (let k = 0; k < nS + nB; k++) { const u = fr(Th[4 * k] + t * 0.05 * (0.7 + 0.6 * Th[4 * k + 1])), small = k < nS, o = small ? ctx.mTF[2].p : ctx.mPro[k % 5].p, an = Th[4 * k + 2] * TAU, d = 1.5 + 7.5 * u;
-      v.set(o[0] + 0.3 + d * Math.cos(an) * (small ? 0.6 : 1) + (small ? 9 * u : 0), 5.2 + 5.2 * u + 1.0 * Math.sin(t * 0.8 + k), o[1] + d * Math.sin(an) * 0.7);
+      v.set(o[0] + 0.3 + d * Math.cos(an) * (small ? 0.6 : 1) + (small ? 9 * u : 0), (ctx.mReal ? 7.9 : 5.2) + 5.2 * u + 1.0 * Math.sin(t * 0.8 + k), o[1] + d * Math.sin(an) * 0.7);
       e.set(t * 0.4 + k * 1.3, Th[4 * k + 3] * 6 + t * 0.3, k); q.setFromEuler(e); put(TP, v, 0.5 * Math.min(1, u * 8, (1 - u) * 5), q); if (k === 0) A.thr.copy(v); if (k === nS) A.thr2.copy(v); }
     endP(TP);
   }
@@ -727,8 +744,8 @@
   }
 
   // ---------- камера по етапи [x, y, z, r, th, phi] ----------
-  const FOC = [[0.78, -0.16, 0.14, 2.85, 1.0, 1.25], [0, 2.2, 0, 19.5, 0.28, 1.3], [2.5, 2.4, -0.8, 17, 0.22, 1.1], [-16.5, 3.4, -1.8, 20.5, 0.16, 1.1],
-    [18.5, 4.2, -1.8, 22, -0.16, 1.1], [3, 1.0, 0, 15.5, 0.3, 1.36], [0, 2.4, 0, 18.5, -0.25, 1.22]];
+  const FOC = [[0.78, -0.16, 0.14, 2.85, 1.0, 1.25], [0, 1.4, 0, 22, 0.5, 1.2], [2.5, 2.4, -0.8, 17, 0.22, 1.1], [-16.5, 3.4, -1.8, 20.5, 0.16, 1.1],
+    [18.5, 4.2, -1.8, 25, -0.16, 1.1], [3, 1.0, 0, 15.5, 0.3, 1.36], [0, 1.6, 0, 21, -0.45, 1.16]];
   const PH = [1.0, 1.3, 1.25, 1.4, 1.4, 1.25, 1.3];
 
   // ---------- изграждане ----------
@@ -742,6 +759,7 @@
     loadRbc(ctx, T);
     if (ctx.real) ld(ctx, T, "m/mol/thr_x.txt").then(geo => { if (!geo) return; if (ctx.dead) { geo.dispose(); return; } geo.computeVertexNormals(); recolor(T, geo, COL.thr); ctx.thrPools.forEach(P => { P.m.geometry = geo; }); ctx.thrGeo.dispose(); ctx.thrGeo = geo; })
       .catch(e => { if (!ctx.dead) console.warn("hemost-3d: thrombin", e && e.message); });
+    if (ctx.real) realFactors(ctx, T);
     ctx.labP = []; for (let k = 0; k < 6; k++) ctx.labP.push(["", new T.Vector3()]); ctx.labOut = [];
     ctx.V = { IIa: 0, Tpeak: 0, Xa: 0, IXa: 0, fibPct: 0, fibGL: 0, plugPct: 0, spasmPct: 0, X13Pct: 0, plsPct: 0, ddimer: 0, clotStr: 0, clotTime: NaN, loss: 0, PT: 12, INR: 1, aPTT: 30, TT: 16, BT: 2.5, ATact: 100,
       plt: 250, pf: 100, fbg: 3, rate: 0, bl: 0, t0: null, l0: 0 };

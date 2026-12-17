@@ -63,6 +63,8 @@ if os.environ.get("AXIS") == "c3":   # тримери с извити лопат
     if d[rad > np.percentile(rad, 90)].mean() < d[rad < 25].mean(): nrm = -nrm; d = -d   # купата е отворена към извънклетъчното (лопатите се издигат навън)
     core = (rad < 30) & np.array([a[2] in HYD for a in allA]); c0 = float(np.median(d[core])) + float((cx - ctr) @ nrm)
 ex = np.cross(nrm, [0, 0, 1.0]) if abs(nrm[2]) < .9 else np.cross(nrm, [1.0, 0, 0]); ex /= np.linalg.norm(ex); ez = np.cross(ex, nrm)
+if os.environ.get("ORIENT") == "none":   # координатите вече са подредени (напр. от place.py): без завъртане и без отместване
+    nrm = np.array([0, 1.0, 0]); ex = np.array([1.0, 0, 0]); ez = np.array([0, 0, 1.0]); ctr = np.zeros(3); c0 = 0.0
 def tf(p):
     q = p - ctr; return np.c_[q @ ex, q @ nrm - c0, q @ ez] * .1   # Å → nm
 
