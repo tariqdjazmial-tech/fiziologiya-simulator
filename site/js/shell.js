@@ -27,7 +27,7 @@ select{border-radius:10px;padding:9px 12px}
 .note{border-radius:0 10px 10px 0}
 .stat{border-top-width:1.5px}
 h2{font-size:clamp(30px,5.2vw,42px)}
-.booktabs{margin-left:0!important;box-shadow:0 0 0 6px var(--bg);background:var(--chip);border-radius:999px;padding:4px;display:inline-flex!important;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}.booktabs::-webkit-scrollbar{display:none}
+.booktabs{margin-inline:auto!important;box-shadow:0 0 0 6px var(--bg);background:var(--chip);border-radius:999px;padding:4px;display:inline-flex!important;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}.booktabs::-webkit-scrollbar{display:none}
 .booktabs button{border:0;background:transparent;color:var(--muted);padding:8px 18px}.booktabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.14)}
 .booktabs .bt-hint{display:none}
 .secchip{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--sec);background:color-mix(in srgb,var(--sec) 10%,transparent);border-radius:999px;padding:4px 12px 4px 6px;margin:2px 0 4px;text-decoration:none}

@@ -115,13 +115,29 @@ p.lead{color:var(--muted);margin:0 0 16px;max-width:var(--measure);font-size:16p
 .booktabs button:hover{background:var(--chip)}.booktabs button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}.booktabs button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 .booktabs .bt-hint{margin-left:8px;color:var(--muted);font-size:13px;white-space:nowrap}@media (max-width:600px){.booktabs .bt-hint{display:none}}
 section.book h3{margin:0 0 10px}
-.brow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.95fr);gap:24px;align-items:start}
-@media (max-width:900px){.brow{grid-template-columns:1fr}}
-/* мярка на реда: 65–75 знака (--measure). Картата без фигура се свива до текста си, за да не остава полупразна отдясно;
-   в карта с фигура (.brow) текстът и фигурата са един до друг. Таблиците ползват цялата ширина. */
+.brow{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+/* мярка на реда: 65–75 знака (--measure). Теорията е една центрирана колона (--col = мярката + отстъпа на картата):
+   всяка карта — само с текст, с фигура, с таблица и „Запомни“ — е еднакво широка, с еднакъв ляв и десен ръб.
+   Фигурата стои под текста (до него не се събира, без редът да падне под 60 знака); широка таблица се превърта в картата. */
+:root{--col:calc(var(--measure) + 48px)}
 :root:lang(en){--measure:33.5rem} /* латиницата е по-тясна от кирилицата: същите 65–75 знака на ред */
-.btxt{max-width:var(--measure)}.btxt:has(table){max-width:none}
-section.book:not(:has(.brow,table)){max-width:calc(var(--measure) + 48px)}
+.btxt{max-width:var(--measure)}.btxt:has(table){overflow-x:auto}
+section.book{max-width:var(--col);margin-inline:auto}
+/* заглавната част на урока (раздел, заглавие, значки, увод, табове) е на същата ос като колоната, за да е цялата страница симетрична.
+   Заглавието и значките са центрирани; уводът е блок по средата, но с ляво подравнен текст (няколко центрирани реда се четат трудно)
+   и започва на една линия с текста в картите. Лентата с табовете е широка колкото колоната на ВСЕКИ таб, за да не се мести при смяна.
+   На телефон (≤700px) колоната е целият екран и заглавната част остава подравнена вляво. */
+@media (min-width:701px){
+#main:has(>.booktabs)>h2{margin-inline:auto;text-align:center;text-wrap:balance;max-width:var(--col)}
+#main:has(>.booktabs)>p.lead{margin-inline:auto}
+#main:has(>.booktabs)>.secchip{display:flex;width:fit-content;margin-inline:auto}
+#main:has(>.booktabs)>.badges{justify-content:center}
+}
+#main>.booktabs{max-width:min(100%,var(--col))}
+#main:has(>.booktabs>button.on[data-tab=th])>.pager{max-width:var(--col);margin-inline:auto}
+/* легнал таблет: фигурата не става по-висока от половин екран, за да се вижда заедно с текста си */
+@media (min-width:701px) and (max-height:860px){.bfig svg,.bfig img{max-height:52vh}}
+.booktabs button:first-of-type{margin-left:auto}.booktabs button:last-of-type{margin-right:auto}
 .btxt p{margin:0 0 10px;line-height:1.58}.btxt ul{margin:0 0 10px;padding-left:20px}.btxt li{line-height:1.55;margin:3px 0}
 .bfig{margin:0}.bfig svg{width:100%;height:auto;display:block;overflow:visible}.bfig svg text{font-family:inherit}
 .bfig figcaption{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}

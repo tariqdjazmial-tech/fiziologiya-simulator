@@ -143,7 +143,7 @@ section.book h3 .num,section.book h3>span:first-child{color:var(--pri)!important
 a.gl,abbr,.term{text-decoration-color:color-mix(in srgb,var(--pri) 55%,transparent)!important}
 /* кутии */
 .callout,section.keyp,.note{position:relative;border:1px solid var(--line)!important;border-left:4px solid var(--c)!important;border-radius:10px!important;background:var(--cb)!important;box-shadow:none!important;padding:14px 16px 14px 16px!important}
-section.keyp{--c:var(--warn);--cb:var(--warn-50)}
+section.keyp{--c:var(--warn);--cb:var(--warn-50);padding-inline:24px!important} /* същото странично поле като другите карти: текстът на „Запомни“ започва на една линия с тях */
 .note{--c:var(--pri);--cb:var(--pri-50);font-size:14.5px;line-height:1.55;color:var(--ink)}
 .co-clin{--c:#0284C7;--cb:#F0F9FF}
 @media (prefers-color-scheme:dark){.co-clin{--cb:#0C2333}}
