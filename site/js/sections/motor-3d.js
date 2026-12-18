@@ -270,6 +270,7 @@
     lv.halo.position.y = 0.35; eg.add(lv.halo);
     eg.position.copy(tip); eg.quaternion.setFromUnitVectors(V3(T, 0, 1, 0), dir); eg.visible = false; g.add(eg); lv.dbs = eg;
     lv.lab = {
+      caud5: [V3(T, -1.6, 2.1, 0.0), V3(T, -0.7, 3.0, 1.17)], put5: [V3(T, -3.0, 0.9, 1.0), V3(T, 0.1, 1.0, 2.56)],
       caud: [V3(T, -1.6, 2.1, 0.0), V3(T, -2.4, 3.9, 1.0)], put: [V3(T, -3.0, 0.9, 1.0), V3(T, -4.5, 2.2, 3.6)], gpi: [V3(T, -1.97, 0.5, 0.38), V3(T, -3.8, 0.4, -3.0)],
       gpe: [V3(T, -2.31, 0.49, 0.91), V3(T, -4.4, -1.4, 3.6)], thal: [V3(T, -1.2, 1.0, -1.1), V3(T, -3.0, 2.8, -2.6)], stn: [V3(T, -1.25, -0.55, -0.15), V3(T, -3.2, -2.4, -2.4)],
       sn: [V3(T, -0.7, -1.25, -0.3), V3(T, -2.6, -3.2, 1.6)], dbs: [V3(T, -1.94, 1.8, 0.81), V3(T, -2.4, 2.6, -1.9)]
@@ -406,9 +407,9 @@
     ctx.LV = { brain: buildBrain(ctx, T), bg: buildBG(ctx, T), purk: buildPurk(ctx, T), arm: buildArm(ctx, T) };
     for (const k in ctx.LV) { ctx.LV[k].g.visible = false; G.scene.add(ctx.LV[k].g); }
   }
-  const BL = [["m1", "caps", "pyr", "dec"], ["caud", "put", "gpi", "thal", "stn", "sn"], ["put", "gpi", "thal"], ["put", "gpe", "stn", "gpi"], ["sn", "put", "caud"],
+  const BL = [["m1", "caps", "pyr", "dec"], ["caud", "put", "gpi", "thal", "stn", "sn"], ["put", "gpi", "thal"], ["put", "gpe", "stn", "gpi"], ["sn", "put5", "caud5"],
     ["cblL", "pons", "olive", "dent", "thal"]];
-  const LTX = { cblL: "cbl", gpi: "GPi", gpe: "GPe", stn: "STN" };
+  const LTX = { put5: "put", caud5: "caud", cblL: "cbl", gpi: "GPi", gpe: "GPe", stn: "STN" };
   function setLabels(ctx, i) {
     const k = LEVELS[i], lv = ctx.LV[k], T = ctx.T; ctx.labels.length = 0; ctx.labDirty = false; let list = [];
     const name = n => { const x = LTX[n] || n; return TX[x] ? tr(TX[x]) : x; };

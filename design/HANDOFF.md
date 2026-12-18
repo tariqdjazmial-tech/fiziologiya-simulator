@@ -194,3 +194,13 @@
   - `headsec.py` → `m/cbf_head.webp` (цвят + алфа = глава), `cbf_head_m.webp` (R = ликвор в браздите, G = поле със знак на камерите, B = разстояние до черепа), `cbf_head_s.webp` (опростен). Шейдърът в `buildSection` рисува всичко, което се мени.
 - Новите теми не са в `MK.SWT`, затова винаги вървят в реалистичен режим; опростеният клон е проверен, като `REAL()` е наложен временно.
 - Проверено и непроверено: `design/topics/cbf/cost.md`.
+
+### 18.12.2026 — motor: „Двигателен контрол: базални ганглии и малък мозък“ (нова тема, раздел XII, в менюто след `cbf`)
+- Файлове: `design/topics/motor/{spec.json,spec-gen.py,model-ref.js,cost.md}`, `site/js/sections/motor.js`, `motor-3d.js`.
+- 3D нива: `brain` (етапи 1, 6), `bg` (2–5), `purk` (7), `arm` (8). `LEVELS` в `motor-3d.js`; етапите се генерират от spec.
+- Модели (офлайн, `design/tools/sculpt/`):
+  - `motor_zan.py` → `m/org_motor_brain.txt` (части: cortex, m1, capsule, stem, cbl, caud, put, gp, thal, stn, sn) и `m/org_motor_arm.txt` (upper, fore). Източник: OBJ от Z-Anatomy (BodyParts3D, CC BY-SA 4.0). Единици cm, началото е средата на AC–PC; за ръката началото е лакътят, оста е x. Ако Taubin изглаждането „избухне“ (шипове до −66 cm), причината са изродени лица и мънички компоненти — `clean()` ги маха преди изглаждането.
+  - `motor_purk.py` → `m/org_motor_purk.txt`: „Purkinje Cel V01“ (Forest man, CC BY 4.0). Сомата е в началото, дендритите в равнината XY към +y, 1 единица = 10 µm. Пътищата по повърхността (сома → аксон и 5 върха на дендрити) са вградени като `PK` в `motor-3d.js`.
+- GPi/GPe: `gp` се дели в браузъра по лице (`sub()` с `gpd > 0.087`); `Material.clone()` не копира `onBeforeCompile`, затова `sub()` го копира сам.
+- Гънките на малкия мозък са в шейдъра (`folia()`): дъги около входа на средното краче.
+- Проверено и непроверено: `design/topics/motor/cost.md`.

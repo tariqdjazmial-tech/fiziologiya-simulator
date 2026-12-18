@@ -141,22 +141,24 @@
 | 125 | (sections) | `js/sections/eeg.js` | 45 KB |  |
 | 126 | (sections) | `js/sections/cbf-3d.js` | 46 KB |  |
 | 127 | (sections) | `js/sections/cbf.js` | 79 KB |  |
-| 128 | (sections) | `js/sections/senses-3d.js` | 105 KB |  |
-| 129 | (sections) | `js/sections/senses.js` | 46 KB |  |
-| 130 | (sections) | `js/sections/baro-3d.js` | 121 KB |  |
-| 131 | (sections) | `js/sections/baro.js` | 45 KB |  |
-| 132 | (sections) | `js/sections/starling-3d.js` | 71 KB |  |
-| 133 | (sections) | `js/sections/starling.js` | 45 KB |  |
-| 134 | (sections) | `js/sections/hemo-3d.js` | 63 KB |  |
-| 135 | (sections) | `js/sections/hemo.js` | 48 KB |  |
-| 136 | (sections) | `js/sections/hbcurve-3d.js` | 88 KB |  |
-| 137 | (sections) | `js/sections/hbcurve.js` | 46 KB |  |
-| 138 | (sections) | `js/sections/hemost-3d.js` | 113 KB |  |
-| 139 | (sections) | `js/sections/hemost.js` | 48 KB |  |
-| 140 | (sections) | `js/sections/bgroups-3d.js` | 89 KB |  |
-| 141 | (sections) | `js/sections/bgroups.js` | 55 KB |  |
-| 142 | (sections) | `js/sections/bp-3d.js` | 63 KB |  |
-| 143 | (sections) | `js/sections/bp.js` | 81 KB |  |
+| 128 | (sections) | `js/sections/motor-3d.js` | 52 KB |  |
+| 129 | (sections) | `js/sections/motor.js` | 77 KB |  |
+| 130 | (sections) | `js/sections/senses-3d.js` | 105 KB |  |
+| 131 | (sections) | `js/sections/senses.js` | 46 KB |  |
+| 132 | (sections) | `js/sections/baro-3d.js` | 121 KB |  |
+| 133 | (sections) | `js/sections/baro.js` | 45 KB |  |
+| 134 | (sections) | `js/sections/starling-3d.js` | 71 KB |  |
+| 135 | (sections) | `js/sections/starling.js` | 45 KB |  |
+| 136 | (sections) | `js/sections/hemo-3d.js` | 63 KB |  |
+| 137 | (sections) | `js/sections/hemo.js` | 48 KB |  |
+| 138 | (sections) | `js/sections/hbcurve-3d.js` | 88 KB |  |
+| 139 | (sections) | `js/sections/hbcurve.js` | 46 KB |  |
+| 140 | (sections) | `js/sections/hemost-3d.js` | 113 KB |  |
+| 141 | (sections) | `js/sections/hemost.js` | 48 KB |  |
+| 142 | (sections) | `js/sections/bgroups-3d.js` | 89 KB |  |
+| 143 | (sections) | `js/sections/bgroups.js` | 55 KB |  |
+| 144 | (sections) | `js/sections/bp-3d.js` | 63 KB |  |
+| 145 | (sections) | `js/sections/bp.js` | 81 KB |  |
 
 ## Теми
 
@@ -413,7 +415,7 @@
 
 ### 3D модели в site/m/ (зареждат се при нужда през getElementById → m/<id>.txt)
 
-Органи: 79 файла в `site/m/`; белтъци (PDB): 129 файла в `site/m/mol/`. Формат: base64 `<II nv,nf><6f min,size>`, uint16 позиции, uint32 индекси, по желание uint8 RGB.
+Органи: 82 файла в `site/m/`; белтъци (PDB): 129 файла в `site/m/mol/`. Формат: base64 `<II nv,nf><6f min,size>`, uint16 позиции, uint32 индекси, по желание uint8 RGB.
 
 ### Вградени 3D данни
 
