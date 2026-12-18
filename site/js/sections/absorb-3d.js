@@ -196,7 +196,7 @@
       lb.cap.set(X(cp[0]), X(cp[1]), zf); an.cap.set(X(cp[0]) - 2.6, X(cp[1]) + 0.9, zf + 0.5); lb.lact.set(X(lp[0]), X(lp[1]), zf); an.lact.set(X(lp[0]) + 2.6, X(lp[1]) + 0.8, zf + 0.5);
       lv.y0 = { cap: lb.cap.y, lact: lb.lact.y, acap: an.cap.y, alact: an.lact.y };
       lb.portal.set(-5.6, X(VJ.yve), zf); an.portal.set(-6, -6.1, zf + 0.4); lb.lymph.set(3.2, X(VJ.yly), zf); an.lymph.set(2.6, -6.1, zf + 0.4);
-      lb.villus.set(-7, 0, 0.5); lv.bar.position.set(-8.4, -6.5, CZ + 0.4);
+      lb.villus.set(-7, 0, 0.5); lv.bar.position.set(-8.6, -7.4, CZ + 0.4);
       lv.disp = () => { o.userData.dispose(); mesh.geometry.dispose(); caps.forEach(m => { m.geometry.dispose(); m.material.dispose(); }); tx.forEach(t => t.dispose()); };
     }).catch(e => { if (!ctx.dead) { console.warn("absorb: въсите не се заредиха, опростен модел", e); simple(); } }).then(() => { ctx.ready = true; });
   }
