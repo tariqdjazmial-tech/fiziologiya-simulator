@@ -20,7 +20,7 @@
   const lin = (T, h) => (typeof LIN === "function" ? LIN(T, h) : new T.Color(h).convertSRGBToLinear());
   const COL = { neu: 0xe0a0b4, lym: 0x6f8fe8, mon: 0xa98cd8, eos: 0xef7d7d, bas: 0x8a7ae0, nuc: 0x6b549e, rbc: 0xc92a2a,
     bac: 0xe8590c, mac: 0xc98bb0, endo: 0xd1737f, bm: 0x9e85a0, tiss: 0xbd9aa0, ck: 0xff8787, pus: 0xc9b2bd,
-    foll: 0x8a6fd0, lymf: 0xa5c0f0, ab: 0x4dabf7, g1: 0xff8787, g2: 0x74a0e8, vas: 0xc8102e };
+    foll: 0x8a6fd0, lymf: 0xa5c0f0, bly: 0xb197fc, dc: 0xdba3eb, ab: 0x4dabf7, g1: 0xff8787, g2: 0x74a0e8, vas: 0xc8102e };
 
   const STAGES = [
     { badge: "5", short: L("Левкоцити", "Leukocytes"), t: L("Петте левкоцита в кръвта", "The five leukocytes in blood"),
@@ -58,7 +58,8 @@
     g1: L("първични гранули", "primary granules"), g2: L("вторични гранули", "secondary granules"), phag: L("фагозома", "phagosome"),
     pseu: L("псевдопод", "pseudopod"), cap: L("капсула", "capsule"), cort: L("кора", "cortex"), foll: L("фоликул", "follicle"),
     med: L("медула", "medulla"), vas: L("съдове", "vessels"), aff: L("аферентна лимфа", "afferent lymph"), dend: L("дендритна клетка", "dendritic cell"),
-    th: L("Т-хелпер", "T helper"), ab: L("антитела", "antibodies"), sep: L("бактериемия", "bacteraemia"),
+    th: L("Т-хелпер", "T helper"), bly: L("В-лимфоцит", "B lymphocyte"), blyp: L("В-клетка, плазмоцит", "B cell, plasma cell"),
+    pla: L("плазматична клетка", "plasma cell"), ag: L("антиген", "antigen"), ab: L("антитела", "antibodies"), sep: L("бактериемия", "bacteraemia"),
     sWBC: L("Левкоцити", "Leukocytes"), sANC: L("Неутрофили", "Neutrophils"), sLy: L("Лимфоцити", "Lymphocytes"), sB: L("Бактерии", "Bacteria"),
     sCK: L("Цитокини", "Cytokines"), sAdh: L("Адхезия CD11/CD18", "Adhesion CD11/CD18"), sNt: L("В огнището", "In the focus"),
     sBand: L("Пръчкоядрени", "Band forms"), sOp: L("Опсонизация", "Opsonisation"), sPus: L("Гной", "Pus"), sTb: L("Температура", "Temperature"),
@@ -73,14 +74,14 @@
     [["neu", "neu"], ["bac", "bac"], ["endo", "endo", "box"], ["bm", "bm", "box"], ["mac", "mac"], ["tiss", "tiss", "box"]],
     [["neu", "neu"], ["nuc", "nuc"], ["g1", "g1"], ["g2", "g2"], ["bac", "bac"]],
     [["neu", "neu"], ["lym", "lym"], ["mon", "mon"], ["nuc", "nuc"], ["rbc", "rbc"]],
-    [["foll", "foll", "box"], ["lym", "th"], ["mon", "dend"], ["ab", "ab"], ["lymf", "aff"], ["vas", "vas"]],
+    [["foll", "foll", "box"], ["lym", "th"], ["bly", "blyp"], ["dc", "dend"], ["bac", "ag"], ["ab", "ab"], ["vas", "vas"]],
     [["bac", "bac"], ["pus", "pus"], ["neu", "neu"], ["endo", "endo", "box"], ["tiss", "tiss", "box"]]
   ];
   const legend = i => LEG[i].map(r => [css(COL[r[0]]), tr(TX[r[1]] || r[1]), r[2]]);
   //            x     y     z    r    th    phi
   const foc = [[3, 0, 0, 62, 0.12, 1.50], [-1.2, 0.3, 0.3, 15, 0.5, 1.20], [-0.4, 0.8, 0.0, 14, 0.46, 1.26], [-1.2, 0.2, 0.3, 14, 0.44, 1.24],
-    [0, 0, 0, 26, 0.2, 1.42], [0, 0, 0, 122, 0.22, 1.42], [0, 0, 0, 26, 0.0, 1.40], [0.6, 0.1, 0.3, 17, 0.42, 1.22]];
-  const mobile = [1.3, 1.18, 1.18, 1.16, 1.14, 1.14, 1.75, 1.16], mobY = [0, 1.0, 1.2, 1.0, 1.0, 1.0, 0.6, 1.0];
+    [0, 0, 0, 26, 0.2, 1.42], [0, 0, 0, 122, 0.22, 1.42], [0, 0.2, 0, 28, 0.0, 1.40], [0.6, 0.1, 0.3, 17, 0.42, 1.22]];
+  const mobile = [1.3, 1.18, 1.18, 1.16, 1.14, 1.14, 0.92, 1.16], mobY = [0, 1.0, 1.2, 1.0, 1.0, 1.0, -0.2, 1.0];
   const MOCK = () => ({ p: { INO: 5, VIR: 1, NEU: 100, ADH: 100, AB: 0, IMM: 0, GC: 0 }, t: 6, B: 4e6, CK: 1.1, Mt: 2.4, Nb: 8, Nt: 15, Nd: 8,
     bands: 0.11, Mo: 0.9, Ly: 1.3, Th: 0.2, Ab: 0.05, C: 0.5, Tb: 39, CRP: 18, WBC: 10.2, ANC: 8, pus: 0.03, op: 0.5, MAP: 87,
     bac: 0, sirs: 3, dx: 1, logB: 6.6, bandsP: 11, tClear: -1, Bpk: 6.6, CKpk: 1.1 });
@@ -108,12 +109,19 @@
     return out;
   }
 
+  // ORG.material няма собствен ключ за шейдъра: three.js кешира програмите по onBeforeCompile.toString(), което е еднакво
+  // за всички органни материали, и оттенъкът (tint/scale/variation) на втората част се губи. Ключ по действителните константи.
+  function orgKey(m, e) { const k = "lk" + JSON.stringify([!!e.vc, e.scale, e.tint, e.variation, e.deepen, e.dark]); m.customProgramCacheKey = () => k; return m; }
+  function orgLoad(id, opt) {
+    return ORG.load(id, opt).then(o => { o.traverse(m => { if (m.isMesh && m.material) orgKey(m.material, Object.assign({ vc: !!m.geometry.attributes.color }, opt[m.name] || {}, opt)); }); return o; });
+  }
+
   // ---------- ниво „кръв“ ----------
   const KINDS = [["neu", 12], ["lym", 8.5], ["mon", 16], ["eos", 13], ["bas", 11]];   // име, диаметър µm
   function buildBlood(ctx, T) {
     const g = new T.Group(), lv = { g, lab: {}, im: {}, D: [] };
     g.scale.setScalar(1);
-    ORG.load("leuk_cells", { tint: [1, 1, 1], variation: 0.05, dark: 0.1, scale: 2.2, roughness: 0.55, clearcoat: ctx.real && !ctx.low ? 0.4 : 0 }).then(o => {
+    orgLoad("leuk_cells", { tint: [1, 1, 1], variation: 0.05, dark: 0.1, scale: 2.2, roughness: 0.55, clearcoat: ctx.real && !ctx.low ? 0.4 : 0 }).then(o => {
       if (ctx.dead) { o.userData.dispose(); return; }
       lv.D.push(o.userData.dispose);
       const G = grab(o, ["neu_ml", "lym_ml", "mon_ml", "eos_ml", "bas_ml", "neu_nl", "lym_nl", "mon_nl", "eos_nl", "bas_nl"]);
@@ -205,7 +213,7 @@
   function buildFocus(ctx, T) {
     const g = new T.Group(), lv = { g, lab: {}, D: [] };
     const tis = { tint: [1, 1, 1] };
-    ORG.load("leuk_focus", { variation: 0.07, dark: 0.14, scale: 1.6, roughness: 0.62,
+    orgLoad("leuk_focus", { variation: 0.07, dark: 0.14, scale: 1.6, roughness: 0.62,
       clearcoat: ctx.real && !ctx.low ? 0.3 : 0, vwall: { tint: [1.0, 0.92, 0.93] }, tiss: { tint: [0.80, 0.62, 0.64] },
       bm: { tint: [0.88, 0.84, 0.96] }, mac: tis, macn: tis }).then(o => {
       if (ctx.dead) { o.userData.dispose(); return; }
@@ -214,7 +222,7 @@
       lv.ready = 1;
     }).catch(e => console.error(e));
     // клетки и бактерии: инстанции от изваяните форми
-    ORG.load("leuk_cells", { tint: [1, 1, 1], variation: 0.05, scale: 2.2 }).then(o => {
+    orgLoad("leuk_cells", { tint: [1, 1, 1], variation: 0.05, scale: 2.2 }).then(o => {
       if (ctx.dead) { o.userData.dispose(); return; }
       lv.D.push(o.userData.dispose);
       const G = grab(o, ["neu_ml", "neu_nl", "rod_l"]);
@@ -341,7 +349,7 @@
   function buildNeut(ctx, T) {
     const g = new T.Group(), lv = { g, lab: {}, D: [] };
     lv.U = { uPh: { value: 0 }, uDir: { value: new T.Vector3(1, 0, 0.3).normalize() } };
-    ORG.load("leuk_cells", { tint: [1, 1, 1], variation: 0.05, scale: 2.2, roughness: 0.52,
+    orgLoad("leuk_cells", { tint: [1, 1, 1], variation: 0.05, scale: 2.2, roughness: 0.52,
       clearcoat: ctx.real && !ctx.low ? 0.5 : 0, neu_m: { opacity: 0.55, transparent: true } }).then(o => {
       if (ctx.dead) { o.userData.dispose(); return; }
       lv.D.push(o.userData.dispose);
@@ -421,81 +429,177 @@
     if (!lv.lab.pseu) delete lv.lab.pseu;
   }
 
-  // ---------- ниво „лимфен възел“ (1 единица ≈ 0,6 mm) ----------
+  // ---------- ниво „лимфен възел“: вляво възелът (1 единица ≈ 0,6 mm), вдясно „лупа“ на един фоликул ----------
+  // В лупата радиусът на лимфоцита е 1 единица (≈ 3,5 µm): дендритна клетка → Т-хелпер → В-лимфоцит → плазматична клетка → IgG.
   const FOLL = [[2.59, 0.75, -0.22, 0.65], [1.51, 1.47, -0.19, 0.55], [-0.06, 1.73, -0.12, 0.57], [-1.60, 1.44, -0.21, 0.51],
     [-2.64, 0.69, -0.14, 0.68], [-2.84, -0.27, -0.17, 0.54], [-2.15, -1.15, -0.23, 0.68], [-0.77, -1.66, -0.17, 0.65],
     [0.84, -1.65, -0.18, 0.59], [2.20, -1.12, -0.21, 0.51]];
+  // разположение: iPad — един до друг; телефон — възелът горе, лупата долу (етикетите са в света, в същите единици)
+  const NL = sm => sm
+    ? { nx: 0, ny: 6.4, ns: 1.25, cx: 0, cy: -4.6, R: 6.3, fi: 8,
+      lab: { foll: [5.0, 2.4], dend: [-5.0, 2.4], th: [5.0, 0.2], bly: [5.6, -7.4], pla: [-4.8, -11.5], ab: [4.8, -11.5] } }
+    : { nx: -7.4, ny: 0.5, ns: 1.45, cx: 7.9, cy: 0, R: 6.6, fi: 0,
+      lab: { foll: [-1.4, -5.6], dend: [2.0, 7.9], th: [9.6, 8.0], bly: [14.0, 5.0], pla: [3.0, -7.9], ab: [12.6, -6.9] } };
+  // клетките в лупата (местни координати при радиус на лупата 6,3; +z е към камерата)
+  const ZC = { dc: [-2.55, 0.45, -0.3, 2.1], th: [0.45, 1.8, 0.25, 0.9], b: [2.15, 0.2, 0.15, 0.9], pla: [0.25, -3.0, 0.0, 1.75],
+    cl: [[3.9, 1.8, -0.15], [4.3, -0.7, 0.0], [3.05, 3.15, -0.3]],
+    bg: [[-4.6, 3.6], [-1.4, 4.9], [1.9, 4.6], [-5.4, -1.6], [-4.1, -3.9], [-1.9, -5.1], [2.9, -5.0], [5.2, -2.6], [5.4, 0.9], [-0.8, -1.0], [4.4, 3.6], [-3.0, 2.9]] };
+  function yGeo(T) {   // опростено антитяло „Y“ (в опростения режим молекулата от PDB не се тегли)
+    const parts = [[0, -0.16, 0, 0], [0.13, 0.1, 0, -0.62], [-0.13, 0.1, 0, 0.62]], P = [], N = [];
+    parts.forEach(([x, y, z, a]) => {
+      const c = new T.CylinderGeometry(0.06, 0.06, 0.32, 8).toNonIndexed(); c.rotateZ(a); c.translate(x, y, z);
+      P.push(...c.attributes.position.array); N.push(...c.attributes.normal.array); c.dispose();
+    });
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
+    return g;
+  }
   function buildNode(ctx, T) {
-    const g = new T.Group(), lv = { g, lab: {}, D: [] };
-    g.scale.setScalar(2.4);
-    const tt = { tint: [1, 1, 1] };
-    ORG.load("leuk_node", { variation: 0.06, dark: 0.1, scale: 1.1, roughness: 0.6,
-      clearcoat: ctx.real && !ctx.low ? 0.3 : 0, cap: { tint: [0.96, 0.86, 0.88] }, cortex: tt, foll: tt,
-      med: { tint: [0.94, 0.84, 0.86] }, vas: tt, aff: tt }).then(o => {
+    const g = new T.Group(), Lo = NL(ctx.small), lv = { g, lab: {}, D: [], L: Lo };
+    const nd = lv.nd = new T.Group(); nd.position.set(Lo.nx, Lo.ny, 0); nd.scale.setScalar(Lo.ns); g.add(nd);
+    const zm = lv.zm = new T.Group(); zm.position.set(Lo.cx, Lo.cy, 0); g.add(zm);
+    const zi = lv.zi = new T.Group(); zi.scale.setScalar(Lo.R / 6.3); zm.add(zi);
+    // фон на лупата: тъмен диск с лек преход към ръба и тънък светъл пръстен; линии от фоликула до лупата
+    const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+    const c2 = cv.getContext("2d"), gr = c2.createRadialGradient(64, 64, 8, 64, 64, 64);
+    gr.addColorStop(0, "#3a3842"); gr.addColorStop(0.8, "#2a2930"); gr.addColorStop(1, "#202026"); c2.fillStyle = gr; c2.fillRect(0, 0, 128, 128);
+    const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding;
+    const disk = new T.Mesh(new T.CircleGeometry(6.3, 72), new T.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    disk.position.z = -2.4; zi.add(disk);
+    const LM = new T.LineBasicMaterial({ color: 0xdedbe6, transparent: true, opacity: 0.6, toneMapped: false });
+    const ring = new T.Mesh(new T.TorusGeometry(6.3, 0.05, 6, 120), new T.MeshBasicMaterial({ color: 0xdedbe6, toneMapped: false }));
+    zi.add(ring);
+    const f = FOLL[Lo.fi], fr0 = new T.Mesh(new T.TorusGeometry(f[3] * 1.12, 0.035, 6, 64), ring.material);
+    fr0.position.set(f[0], f[1], 0.3); nd.add(fr0);
+    lv.con = new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(new Float32Array(12), 3)), LM);
+    lv.con.frustumCulled = false; g.add(lv.con);
+    lv.D.push(() => { tex.dispose(); disk.geometry.dispose(); disk.material.dispose(); ring.geometry.dispose(); ring.material.dispose();
+      fr0.geometry.dispose(); lv.con.geometry.dispose(); LM.dispose(); });
+    orgLoad("leuk_node", { variation: 0.06, dark: 0.1, scale: 1.1, roughness: 0.6,
+      clearcoat: ctx.real && !ctx.low ? 0.3 : 0, cap: { tint: [0.96, 0.86, 0.88] }, cortex: { tint: [1, 1, 1] }, foll: { tint: [1, 1, 1] },
+      med: { tint: [0.94, 0.84, 0.86] }, vas: { tint: [1, 1, 1] }, aff: { tint: [1, 1, 1] } }).then(o => {
       if (ctx.dead) { o.userData.dispose(); return; }
-      lv.D.push(o.userData.dispose); g.add(o); lv.ready = 1;
+      lv.D.push(o.userData.dispose); nd.add(o); lv.ready = 1;
     }).catch(e => console.error(e));
-    ORG.load("leuk_cells", { tint: [1, 1, 1], variation: 0.05, scale: 2.2 }).then(o => {
+    orgLoad("leuk_cells", { tint: [1, 1, 1], variation: 0.05, scale: 2.2 }).then(o => {
       if (ctx.dead) { o.userData.dispose(); return; }
       lv.D.push(o.userData.dispose);
-      const G = grab(o, ["lym_ml", "lym_nl", "mon_m", "mon_n"]);
-      lv.ly = pool(T, G.lym_ml, cellMat(T, COL.lym, { op: 0.8 }), 26); lv.ly.renderOrder = 2;
-      lv.lyn = pool(T, G.lym_nl, cellMat(T, COL.nuc), 26);
-      lv.dc = new T.Mesh(G.mon_m, cellMat(T, COL.mon, { op: 0.85 }));
-      lv.dcn = new T.Mesh(G.mon_n, cellMat(T, COL.nuc));
-      lv.dc.scale.setScalar(0.42); lv.dcn.scale.setScalar(0.42);
-      g.add(lv.lyn, lv.ly, lv.dcn, lv.dc);
+      const G = grab(o, ["lym_ml"]);
+      // фоликулите са В-зона: малки В-лимфоцити във възела и плътен фон от лимфоцити в лупата
+      lv.ly = pool(T, G.lym_ml, cellMat(T, COL.bly, { rough: 0.6 }), 26); nd.add(lv.ly);
+      lv.bg = pool(T, G.lym_ml, cellMat(T, COL.bly, { rough: 0.85, cc: 0.05 }), 12); lv.bg.material.color.multiplyScalar(0.24); zi.add(lv.bg);   // в сянка, извън фокус
     }).catch(e => console.error(e));
-    // антитела: три пръчици на „Y“
-    lv.ab = pool(T, new T.CylinderGeometry(0.035, 0.035, 0.26, 6), cellMat(T, COL.ab, { em: COL.ab, ei: 0.5, rough: 0.4 }), 96); g.add(lv.ab);
+    // изваяните клетки (форми по SEM/TEM): лимфоцит с микровили, плазматична клетка в срез, дендритна клетка с антиген
+    const cc = ctx.real && !ctx.low ? 0.35 : 0, W = { tint: [1, 1, 1] };
+    orgLoad("leuk_lymph", { variation: 0.05, dark: 0.08, scale: 3.0, roughness: 0.5, clearcoat: cc,
+      ly_m: W, pla_m: { tint: [1.7, 2.3, 1.12] }, pla_n: W, pla_go: W, pla_er: W, dc_m: W, dc_n: W, dc_ag: W }).then(o => {
+      if (ctx.dead) { o.userData.dispose(); return; }
+      lv.D.push(o.userData.dispose);
+      const M = {}; o.traverse(m => { if (m.isMesh) M[m.name] = m; });
+      lv.D.push(() => Object.values(M).forEach(m => { try { m.geometry.dispose(); m.material.dispose(); } catch (e) { } }));   // частите се местят от o
+      const lyMat = hex => { const c = lin(T, hex), e = { vc: true, tint: [c.r * 1.2, c.g * 1.2, c.b * 1.12], variation: 0.06, dark: 0.08, scale: 3.0, roughness: 0.5, clearcoat: cc };
+        const m = orgKey(ORG.material({}, e), e); m.vertexColors = true; lv.D.push(() => m.dispose()); return m; };
+      const mTh = lyMat(COL.lym), mB = lyMat(COL.bly);
+      const cell = (geo, mat, p) => { const m = new T.Mesh(geo, mat); m.position.set(p[0], p[1], p[2]); m.scale.setScalar(p[3]); zi.add(m); return m; };
+      lv.th = cell(M.ly_m.geometry, mTh, ZC.th);
+      lv.b = cell(M.ly_m.geometry, mB, ZC.b);
+      lv.cl = ZC.cl.map(p => cell(M.ly_m.geometry, mB, [p[0], p[1], p[2], 0.001]));
+      // дендритна клетка с комплексите антиген–MHC II (оранжево)
+      const dc = lv.dc = new T.Group(); dc.add(M.dc_m, M.dc_ag); dc.position.set(ZC.dc[0], ZC.dc[1], ZC.dc[2]); dc.scale.setScalar(ZC.dc[3]); zi.add(dc);
+      // плазматична клетка в срез: ядро „колело“, концентричен гранулярен ЕР, Голджи до ядрото
+      const pl = lv.pla = new T.Group(); pl.add(M.pla_m, M.pla_n, M.pla_go, M.pla_er);
+      pl.position.set(ZC.pla[0], ZC.pla[1], ZC.pla[2]); pl.scale.setScalar(ZC.pla[3]); zi.add(pl);
+      // малка дендритна клетка във възела: идва по аферентния лимфен съд
+      lv.dcs = new T.Mesh(M.dc_m.geometry, M.dc_m.material); lv.dcs.scale.setScalar(0.3); nd.add(lv.dcs);
+      lv.ready2 = 1;
+    }).catch(e => console.error(e));
+    // антитела IgG: PDB молекула (в реалистичния режим), иначе опростено „Y“
+    const abMat = cellMat(T, COL.ab, { em: COL.ab, ei: 0.35, rough: 0.4 });
+    lv.ab = pool(T, yGeo(T), abMat, 24); zi.add(lv.ab);
+    lv.abs = pool(T, yGeo(T), abMat, 24); nd.add(lv.abs);
+    if (ctx.real) MK.loadMesh(T, "m/mol/igg.txt").then(geo => {
+      if (!geo || ctx.dead) return;
+      const gg = geo.clone(); gg.computeBoundingBox(); const bb = gg.boundingBox, c = bb.getCenter(new T.Vector3()), s = bb.getSize(new T.Vector3());
+      gg.translate(-c.x, -c.y, -c.z); const k = 0.8 / Math.max(s.x, s.y, s.z); gg.scale(k, k, k); if (!gg.attributes.normal) gg.computeVertexNormals();
+      const old = lv.ab.geometry; lv.ab.geometry = gg; old.dispose(); lv.D.push(() => gg.dispose());
+    }).catch(e => console.warn("leuko-3d: igg", e && e.message));
     lv.seed = RNG(31); lv.P = []; for (let i = 0; i < 60; i++) lv.P.push([lv.seed(), lv.seed(), lv.seed()]);
+    lv.v = new T.Vector3(); lv.w = new T.Vector3();
     return lv;
   }
   function updNode(ctx, lv, i, dt) {
-    const T = ctx.T, v = ctx.v, t = ctx.t, q = new T.Quaternion(), ax = new T.Vector3();
+    const T = ctx.T, v = ctx.v, t = ctx.t, q = new T.Quaternion(), ax = new T.Vector3(), Lo = lv.L, nd = lv.nd, zi = lv.zi;
     const Ab = cl(v.Ab || 0, 0, 3.2), Th = cl(v.Th || 0, 0, 3);
-    // дендритната клетка идва по аферентния съд и влиза в кората
-    if (lv.dc) {
-      const u = cl(fr(t * 0.06) * 1.6, 0, 1);
-      const x = mix(-2.1, -1.2, u), y = mix(3.3, 1.2, u), z = 0.42;            // пред среза: видима
-      lv.dc.position.set(x, y, z); lv.dcn.position.set(x, y, z);
-      lv.dc.rotation.y = lv.dcn.rotation.y = t * 0.3;
-      lv.lab.dend = [V3(T, x, y, z), V3(T, -5.0, 1.0, z)];
+    // лупата гледа към камерата (дискът и пръстенът остават концентрични)
+    if (ctx.G.cam) { lv.zm.lookAt(ctx.G.cam.position); }
+    lv.g.updateMatrixWorld(true);
+    const W = (o, x, y, z) => o.localToWorld(new T.Vector3(x, y, z));
+    // линии от фоликула до лупата
+    {
+      const f = FOLL[Lo.fi], F = W(nd, f[0], f[1], 0.3), C = W(zi, 0, 0, 0), u = C.clone().sub(F).normalize(), p = new T.Vector3(-u.y, u.x, 0);
+      const rf = f[3] * 1.12 * Lo.ns, a = lv.con.geometry.attributes.position, A = [F.clone().addScaledVector(p, rf), C.clone().addScaledVector(p, Lo.R),
+        F.clone().addScaledVector(p, -rf), C.clone().addScaledVector(p, -Lo.R)];
+      A.forEach((P, j) => a.setXYZ(j, P.x, P.y, P.z)); a.needsUpdate = true;
     }
-    // лимфоцити във фоликулите: броят расте с Т-хелперите
+    const lab = (k, P) => { const L2 = Lo.lab[k]; lv.lab[k] = [P, new T.Vector3(L2[0], L2[1], P.z)]; };
+    // възелът: дендритната клетка идва по аферентния съд; В-лимфоцитите пълнят фоликулите
+    if (lv.dcs) {
+      const u = cl(fr(t * 0.06) * 1.6, 0, 1);
+      lv.dcs.position.set(mix(-2.1, -1.2, u), mix(3.3, 1.2, u), 0.42); lv.dcs.rotation.y = t * 0.3;
+    }
     if (lv.ly) {
-      const mm = lv.ly, nn = lv.lyn; mm.begin(); nn.begin();
-      const n = cl(Math.round(16 + 10 * cl(Th / 1.2, 0, 1)), 16, 26);   // фоликулите са пълни с лимфоцити; растат с Т-хелперите
+      const mm = lv.ly; mm.begin();
+      const n = cl(Math.round(16 + 10 * cl(Th / 1.2, 0, 1)), 16, 26);
       for (let j = 0; j < n; j++) {
         const f = FOLL[j % FOLL.length], p = lv.P[j % lv.P.length];
         const a = p[0] * 6.283 + t * 0.2, r = f[3] * (0.28 + 0.46 * p[1]);
-        const x = f[0] * 0.93 + r * Math.cos(a), y = f[1] * 0.93 + r * Math.sin(a) * 0.8;
-        const z = 0.24 + 0.1 * p[2] + 0.05 * Math.sin(t + j);          // пред равнината на среза: видими върху фоликула
         ax.set(p[0] - 0.5, p[1] - 0.5, p[2] - 0.5).normalize(); q.setFromAxisAngle(ax, t * 0.4 + j);
-        mm.add(x, y, z, 0.14, 0.14, 0.14, q); nn.add(x, y, z, 0.14, 0.14, 0.14, q);
-        if (j === 1) lv.lab.th = [V3(T, x, y, z + 0.2), V3(T, 4.6, 2.6, z)];
+        mm.add(f[0] * 0.93 + r * Math.cos(a), f[1] * 0.93 + r * Math.sin(a) * 0.8, 0.24 + 0.1 * p[2] + 0.05 * Math.sin(t + j), 0.14, 0.14, 0.14, q);
       }
-      mm.end(); nn.end();
+      mm.end();
     }
-    // антитела: излъчват се от медулата навън, броят ∝ Ab
-    if (lv.ab) {
-      const im = lv.ab, n = Math.round(cl(Ab / 2, 0, 1) * 24); im.begin();
+    if (lv.bg) {   // фон в лупата: другите лимфоцити на фоликула
+      const mm = lv.bg; mm.begin();
+      ZC.bg.forEach((b, j) => { const p = lv.P[j]; ax.set(p[0] - 0.5, p[1] - 0.5, p[2] - 0.5).normalize(); q.setFromAxisAngle(ax, t * 0.1 + j);
+        mm.add(b[0], b[1], -1.9 - 0.3 * p[2], 0.78, 0.78, 0.78, q); });
+      mm.end();
+    }
+    // лупата: Т-хелперът „опипва“ дендрита; В-клетката се дели ∝ Th; плазматичната клетка отделя IgG ∝ Ab
+    if (lv.ready2) {
+      lv.dc.rotation.set(0.06 * Math.sin(t * 0.4), 0.12 * Math.sin(t * 0.27), 0.05 * Math.sin(t * 0.33));
+      lv.th.rotation.y = t * 0.12; lv.th.position.x = ZC.th[0] + 0.05 * Math.sin(t * 0.9);
+      lv.b.rotation.y = -t * 0.1;
+      const c3 = cl(Th / 1.5, 0, 1) * 3;
+      lv.cl.forEach((m, j) => { const s = 0.9 * cl(c3 - j, 0, 1); m.scale.setScalar(Math.max(0.001, s)); m.visible = s > 0.02; m.rotation.y = t * 0.1 + j; });
+      lv.pla.rotation.set(0.04 * Math.sin(t * 0.3), 0.08 * Math.sin(t * 0.21), 0.03 * Math.sin(t * 0.4));
+      lab("dend", W(zi, ZC.dc[0] - 0.4, ZC.dc[1] + 0.5, ZC.dc[2] + 0.5));
+      lab("th", W(zi, ZC.th[0], ZC.th[1] + 0.5, ZC.th[2] + 0.6));
+      lab("bly", W(zi, ZC.b[0] + 0.4, ZC.b[1] + 0.3, ZC.b[2] + 0.6));
+      lab("pla", W(zi, ZC.pla[0] - 0.6, ZC.pla[1] - 0.4, 0.2));
+    }
+    {
+      const im = lv.ab, n = Math.round(cl(Ab / 2, 0, 1) * 24); im.begin(); let a0 = null;
       for (let j = 0; j < n; j++) {
-        const p = lv.P[(j * 3 + 1) % lv.P.length], u = fr(p[0] + t * 0.18);
-        const x = mix(2.6, 6.4, u) + 0.3 * Math.sin(t + j), y = mix(-0.4 + p[1] * 0.8, -1.6 + p[1] * 2.4, u), z = mix(0.1, 0.3 + p[2] * 0.6, u);
-        const s = 1 - 0.3 * u;
-        ax.set(0, 0, 1); q.setFromAxisAngle(ax, 0); im.add(x, y, z, s, s, s, q);          // стъбло
-        ax.set(0, 0, 1); q.setFromAxisAngle(ax, -0.9); im.add(x + 0.1 * s, y + 0.2 * s, z, s, s, s, q);
-        q.setFromAxisAngle(ax, 0.9); im.add(x - 0.1 * s, y + 0.2 * s, z, s, s, s, q);
-        if (j === 0) lv.lab.ab = [V3(T, x, y, z), V3(T, 6.2, -3.0, z)];
+        const p = lv.P[(j * 3 + 1) % lv.P.length], u = fr(p[0] + t * 0.07);
+        const ang = -0.75 + 1.0 * p[1], d = 1.6 + 3.3 * u;
+        const x = ZC.pla[0] + 0.9 + d * Math.cos(ang), y = ZC.pla[1] + 0.25 + d * Math.sin(ang) * 0.8, z = 0.3 + 0.6 * p[2];
+        const s = (1 - Math.pow(u, 6)) * cl(u * 8, 0, 1);
+        ax.set(p[2] - 0.5, p[0] - 0.5, p[1] - 0.5).normalize(); q.setFromAxisAngle(ax, t * 0.5 + j * 1.7);
+        im.add(x, y, z, s, s, s, q);
+        if (u > 0.35 && u < 0.75 && (!a0 || x > a0[0])) a0 = [x, y, z];
       }
       im.end();
-      if (!n) delete lv.lab.ab;
+      if (n && a0) lab("ab", W(zi, a0[0], a0[1], a0[2])); else delete lv.lab.ab;
     }
-    lv.lab.foll = [V3(T, FOLL[4][0], FOLL[4][1], 0.2), V3(T, -5.4, 2.6, 0.2)];
-    lv.lab.aff = [V3(T, 2.0, 3.3, 0.1), V3(T, 3.8, 4.4, 0.1)];
-    lv.lab.vas = [V3(T, 5.0, -0.9, 0.1), V3(T, 6.4, -2.2, 0.1)];
-    lv.lab.med = [V3(T, 2.6, 0.2, 0.2), V3(T, 4.4, 1.8, 0.2)];
+    {   // във възела антителата излизат през медулата по еферентния съд, броят ∝ Ab
+      const im = lv.abs, n = Math.round(cl(Ab / 2, 0, 1) * 14); im.begin();
+      for (let j = 0; j < n; j++) {
+        const p = lv.P[(j * 5 + 2) % lv.P.length], u = fr(p[0] + t * 0.18), s = 0.8 * (1 - 0.3 * u);
+        ax.set(0, 0, 1); q.setFromAxisAngle(ax, p[1] * 6.28 + t);
+        im.add(mix(2.6, 5.6, u) + 0.2 * Math.sin(t + j), mix(-0.4 + p[1] * 0.8, -1.6 + p[1] * 2.4, u), mix(0.1, 0.3 + p[2] * 0.5, u), s, s, s, q);
+      }
+      im.end();
+    }
+    const ff = FOLL[Lo.fi]; lab("foll", W(nd, ff[0] - ff[3] * 0.7, ff[1] - ff[3] * 0.6, 0.3));
   }
 
   // ---------- сцена ----------
@@ -508,12 +612,15 @@
       ORG.meta.leuk_focus = { f: "org_leuk_focus", n: "Inflammatory focus", a: "PhysioNova", u: "#", lic: "" };
       ORG.meta.leuk_node = { f: "org_leuk_node", n: "Lymph node", a: "PhysioNova", u: "#", lic: "" };
     }
+    if (!ORG.meta.leuk_lymph) {
+      ORG.meta.leuk_lymph = { f: "org_leuk_lymph", n: "Lymphatic cells", a: "PhysioNova", u: "#", lic: "" };
+    }
     ctx.lead = S1K.leaders(T, 7); G.scene.add(ctx.lead.obj);
     ctx.LV = { blood: buildBlood(ctx, T), focus: buildFocus(ctx, T), neut: buildNeut(ctx, T), node: buildNode(ctx, T) };
     for (const k in ctx.LV) { ctx.LV[k].g.visible = false; G.scene.add(ctx.LV[k].g); }
   }
   const BL = { blood: ["neu", "lym", "mon", "eos", "bas", "rbc"], focus: ["bac", "mac", "ck", "endo", "tiss"],
-    neut: ["neu", "nuc", "g1", "g2", "bac"], node: ["foll", "th", "dend", "ab", "aff"] };
+    neut: ["neu", "nuc", "g1", "g2", "bac"], node: ["foll", "dend", "th", "bly", "pla", "ab"] };
   function setLabels(ctx, i) {
     const k = LEVELS[i], lv = ctx.LV[k]; ctx.labels.length = 0; ctx.labDirty = false;
     let names = BL[k].slice();
@@ -551,6 +658,12 @@
     else if (k === "neut") updNeut(ctx, lv, i, dt);
     else updNode(ctx, lv, i, dt);
     if (lv.ready && !lv.labOk) { lv.labOk = 1; ctx.labDirty = true; }
+    // всички шейдъри наведнъж, щом всичко е заредено: без насичане при първото показване на всеки етап
+    if (!ctx.pre && ctx.G.ren && ctx.G.cam && ["blood", "focus", "neut", "node"].every(n => ctx.LV[n].ready) && ctx.LV.node.ready2) {
+      ctx.pre = 1; const vis = {}; for (const n in ctx.LV) { vis[n] = ctx.LV[n].g.visible; ctx.LV[n].g.visible = true; }
+      try { ctx.G.ren.compile(ctx.G.scene, ctx.G.cam); } catch (e) { /* само оптимизация */ }
+      for (const n in ctx.LV) ctx.LV[n].g.visible = vis[n];
+    }
     if ((ctx.fT = (ctx.fT || 0) + dt) > 0.25) { ctx.fT = 0; ctx.labDirty = true; }
     if (ctx.labDirty) setLabels(ctx, i);
   }
