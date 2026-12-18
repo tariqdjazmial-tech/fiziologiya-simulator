@@ -205,7 +205,7 @@
 - Гънките на малкия мозък са в шейдъра (`folia()`): дъги около входа на средното краче.
 - Проверено и непроверено: `design/topics/motor/cost.md`.
 
-### 18.12.2026 — surfact: „Сърфактант и закон на Лаплас“ (нова тема, раздел V, в менюто след `lungmech`)
+### 18.12.2026 — surfact: „Сърфактант и закон на Лаплас“ (нова тема, раздел V, в менюто след `lungmech`; версия 299, `1797620879-9ae6`)
 - Файлове: `design/topics/surfact/{spec.json,spec-gen.py,model-ref.js,cost.md,contact_ipad.png}`, `site/js/sections/surfact.js`, `surfact-3d.js`.
 - 3D нива: `acinus` (етапи 1, 6, 7), `pair` (2, 5), `wall` (3), `film` (4). `LEVELS` в `surfact-3d.js`.
 - Модели (офлайн, `design/tools/sculpt/`):
