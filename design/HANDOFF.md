@@ -215,7 +215,7 @@
 - `design/tools/qa/mview.js` има `--tint r,g,b` (за модели с цветове по върховете).
 - Проверено и непроверено: `design/topics/surfact/cost.md`.
 
-### 18.12.2026 — leuko: „Левкоцити и имунен отговор“ (нова тема, раздел IV, в менюто след `hemost`)
+### 18.12.2026 — leuko: „Левкоцити и имунен отговор“ (нова тема, раздел IV, в менюто след `hemost`; версия 300, `1797626384-9b52`)
 - Файлове: `design/topics/leuko/{spec.json,spec-gen.py,model-ref.js,cost.md,contact_ipad.png}`, `site/js/sections/leuko.js`, `leuko-3d.js`.
 - 3D нива: `blood` (етапи 1, 6), `focus` (2–4, 8), `neut` (5), `node` (7). `LEVELS` в `leuko-3d.js`.
 - Модели (офлайн, `design/tools/sculpt/`): `leuk_cells.py` → `m/org_leuk_cells.txt` (5 левкоцита + бактерия, с ниско-полигонални `*_ml`/`*_nl`/`rod_l` за инстанции); `leuk_focus.py` → `m/org_leuk_focus.txt` (венула в надлъжен срез при z ≤ 0,15, тъкан, срязана в същата равнина, макрофаг `mc`; 1 единица = 2 µm); `leuk_node.py` → `m/org_leuk_node.txt` (възел в срез, 10 фоликула; координатите им са `FOLL` в `leuko-3d.js`).
