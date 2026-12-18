@@ -157,10 +157,12 @@
 | 141 | (sections) | `js/sections/hbcurve.js` | 46 KB |  |
 | 142 | (sections) | `js/sections/hemost-3d.js` | 113 KB |  |
 | 143 | (sections) | `js/sections/hemost.js` | 48 KB |  |
-| 144 | (sections) | `js/sections/bgroups-3d.js` | 89 KB |  |
-| 145 | (sections) | `js/sections/bgroups.js` | 55 KB |  |
-| 146 | (sections) | `js/sections/bp-3d.js` | 63 KB |  |
-| 147 | (sections) | `js/sections/bp.js` | 81 KB |  |
+| 144 | (sections) | `js/sections/leuko-3d.js` | 46 KB |  |
+| 145 | (sections) | `js/sections/leuko.js` | 76 KB |  |
+| 146 | (sections) | `js/sections/bgroups-3d.js` | 89 KB |  |
+| 147 | (sections) | `js/sections/bgroups.js` | 55 KB |  |
+| 148 | (sections) | `js/sections/bp-3d.js` | 63 KB |  |
+| 149 | (sections) | `js/sections/bp.js` | 81 KB |  |
 
 ## Теми
 
@@ -417,7 +419,7 @@
 
 ### 3D модели в site/m/ (зареждат се при нужда през getElementById → m/<id>.txt)
 
-Органи: 85 файла в `site/m/`; белтъци (PDB): 131 файла в `site/m/mol/`. Формат: base64 `<II nv,nf><6f min,size>`, uint16 позиции, uint32 индекси, по желание uint8 RGB.
+Органи: 88 файла в `site/m/`; белтъци (PDB): 131 файла в `site/m/mol/`. Формат: base64 `<II nv,nf><6f min,size>`, uint16 позиции, uint32 индекси, по желание uint8 RGB.
 
 ### Вградени 3D данни
 

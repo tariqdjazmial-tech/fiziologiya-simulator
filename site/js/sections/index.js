@@ -25,7 +25,7 @@ window.PHYS_SECTIONS = [
   "respreg-3d", "respreg", "exercise-3d", "exercise",
   "gfr-3d", "gfr", "tubule-3d", "tubule",
   "volreg-3d", "volreg", "acidbase-3d", "acidbase", "gimot-3d", "gimot", "gisec-3d", "gisec", "absorb-3d", "absorb",
-  "energy-3d", "energy", "thermo-3d", "thermo", "hpaxis-3d", "hpaxis", "glucose-3d", "glucose", "calcium-3d", "calcium", "adrenal-3d", "adrenal", "menst-3d", "menst", "receptor-3d", "receptor", "reflex-3d", "reflex", "ans-3d", "ans", "eeg-3d", "eeg", "cbf-3d", "cbf", "motor-3d", "motor", "senses-3d", "senses", "baro-3d", "baro", "starling-3d", "starling", "hemo-3d", "hemo", "hbcurve-3d", "hbcurve", "hemost-3d", "hemost", "bgroups-3d", "bgroups", "bp-3d", "bp",
+  "energy-3d", "energy", "thermo-3d", "thermo", "hpaxis-3d", "hpaxis", "glucose-3d", "glucose", "calcium-3d", "calcium", "adrenal-3d", "adrenal", "menst-3d", "menst", "receptor-3d", "receptor", "reflex-3d", "reflex", "ans-3d", "ans", "eeg-3d", "eeg", "cbf-3d", "cbf", "motor-3d", "motor", "senses-3d", "senses", "baro-3d", "baro", "starling-3d", "starling", "hemo-3d", "hemo", "hbcurve-3d", "hbcurve", "hemost-3d", "hemost", "leuko-3d", "leuko", "bgroups-3d", "bgroups", "bp-3d", "bp",
 ].concat(window.__SECTIONS_EXTRA || []); // __SECTIONS_EXTRA: само за тест (addInitScript), преди темата да се включи за всички
 (function () {
   "use strict";
