@@ -5,7 +5,9 @@
 ## 1. Сцена и цикъл (index.html)
 | Функция | Договор |
 |---|---|
-| `wrap3D(id,h=420)` | HTML низ: контейнер `#id` с „зареждане…“. Сложи го в `main.innerHTML`. |
+| `wrap3D(id,h=420)` | HTML низ: контейнер `#id` с ЕКГ капака за зареждане (`L3.html()`). Сложи го в `main.innerHTML`. |
+| `L3` | Капакът за зареждане. `mk3DView` го слага и го маха сам, щом сцената е цяла за избрания режим (`ctx.ready`, няма модел в движение, броят геометрии е стабилен 3 кадъра; предпазител 25 s). `L3.track(promise)` — собствено зареждане, което капакът да изчака; `L3.hold(wrap)`/`L3.release(wrap)` — ръчно задържане. Под капака `frame` получава `dt≈0`. |
+| `glbParse(id)` / `mtxt(id)` | GLB / текст на модел от `m/<id>.txt` без синхронна заявка (не ползвай `document.getElementById(id)` за модели). |
 | `mk3DView(sel,init,frame,opt)` | Зарежда three.js и пуска rAF. `init()` → ctx (веднъж); `frame(ctx,dt)` всеки кадър; пауза извън екрана. `opt.mc` = зарежда MarchingCubes, `opt.bg` = не спира извън екрана. Връща `stop` → `window.__cleanups.push(stop)`. |
 | `make3D(wrap,{r,th,phi,target,min,max,fov,hq})` | `{T,scene,cam,ren,cv,flyTo(x,y,z,r,th,phi),render(labels),dispose()}`. Орбита с пръст/щипване. `render([[html,Vector3],…])` рисува HTML етикети. `hq:true` = ACES + 4 светлини. |
 | `LOWGPU` | true на телефон/таблет → по-малко геометрия, pixel ratio ≤1,5 (iPad затваря страницата при тежки сцени). |

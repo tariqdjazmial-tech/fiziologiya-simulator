@@ -105,19 +105,21 @@ float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
     return cache[id];
   }
 
+  const TK = p => (window.L3 ? L3.track(p) : p);
   window.ORG = {
     meta: M,
     material: organMat,
     evict,
     warm: parse,   // само изтегляне и разчитане (кешира се) — за предварително зареждане (preload.js)
     load(id, opt) {
-      return parse(id).then(gl => {
+      // L3.track: капакът за зареждане на 3D прозореца чака органа (виж L3 в index.html)
+      return TK(parse(id).then(gl => {
         const g = gl.scene.clone(true);
         g.traverse(o => { if (o.isMesh) { const old = o.material; const vc = !!o.geometry.attributes.color; o.material = organMat(old, Object.assign({ vc }, (opt || {})[o.name] || {}, opt)); if (vc) o.material.vertexColors = true; o.castShadow = o.receiveShadow = false; } });
         g.userData.org = Object.assign({ id }, M[id]);
         g.userData.dispose = () => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); const mt = o.material; ["map", "normalMap", "roughnessMap", "aoMap"].forEach(k => mt[k] && mt[k].dispose()); mt.dispose(); } });
         return g;
-      });
+      }));
     },
     fit(o, size) {
       const T = THREE, bb = new T.Box3().setFromObject(o), c = bb.getCenter(new T.Vector3()), s = bb.getSize(new T.Vector3()), k = (size || 3) / Math.max(s.x, s.y, s.z);
@@ -137,7 +139,7 @@ float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
     env(G) {
       const T = THREE, ren = G.ren || G.renderer, sc = G.scene;
       ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 0.98;
-      return ld(ROOM).catch(() => null).then(() => {
+      return TK(ld(ROOM).catch(() => null)).then(() => {
         if (T.RoomEnvironment && !sc.environment) { const pm = new T.PMREMGenerator(ren); sc.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture; pm.dispose(); }
         if (!sc.userData.orgLights) { const k = new T.DirectionalLight(0xffffff, 1.6); k.position.set(3, 5, 4); const r = new T.DirectionalLight(0xffe4e4, 0.9); r.position.set(-4, 2, -5); sc.add(k, r); sc.userData.orgLights = [k, r]; }
       });

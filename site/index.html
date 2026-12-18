@@ -213,10 +213,25 @@ details.gl div{font-size:14px;margin-top:5px}
 details.tb summary{cursor:pointer}
 #pop{font-size:14px!important}
 #pop a{display:inline-block;margin-top:6px;color:var(--accent2)}
-.load3{font-size:14px}
+/* ЕКГ капак върху 3D прозореца, докато сцената се зарежда (L3 в ядрото): сива крива + червена следа, която тече по нея.
+   Анимира се само transform (прозорец наляво→надясно, съдържанието обратно), за да върви на композитора и докато
+   главната нишка разчита модел. Капакът взима фона на самия прозорец (background:inherit) и го закрива напълно. */
+.load3{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:inherit;background-color:#161616;color:#E6E6E6;font-size:14px;font-weight:500;letter-spacing:.01em;text-align:center;transition:opacity .28s ease}
+.load3.l3-out{opacity:0;pointer-events:none}
+.l3-ecg{position:relative;width:min(320px,76%);aspect-ratio:240/56;flex:none;overflow:hidden}
+.l3-ecg svg{position:absolute;top:0;left:0;height:100%;display:block;margin:0;overflow:visible}
+.l3-ecg path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.l3-dim{width:100%;opacity:.2}
+.l3-win{position:absolute;top:0;left:0;height:100%;width:45%;overflow:hidden;color:var(--pri);transform:translateX(-100%);animation:l3-win 1.7s linear infinite;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+.l3-win svg{width:222.222%;transform:translateX(45%);animation:l3-cnt 1.7s linear infinite}
+.l3-ecg,.l3-t{animation:l3-in .22s .18s both}
+@keyframes l3-in{from{opacity:0}to{opacity:1}}
+@keyframes l3-win{from{transform:translateX(-100%)}to{transform:translateX(222.222%)}}
+@keyframes l3-cnt{from{transform:translateX(45%)}to{transform:translateX(-100%)}}
+#tab_sim.pz-pre .load3 *{animation:none}
+@media (prefers-reduced-motion:reduce){.load3{transition:none}.l3-ecg,.l3-t{animation:none}.l3-dim{display:none}.l3-win{animation:none;transform:none;width:100%;-webkit-mask-image:none;mask-image:none}.l3-win svg{animation:none;transform:none;width:100%}}
 .credit3d{position:absolute;right:8px;bottom:6px;z-index:3;font-size:11px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:2px 7px;border-radius:5px}
 .credit3d a{color:inherit}
-.load3 svg{display:block;margin:0 auto 6px}
 
 /* ——— навигация в урока ——— */
 .subnav{position:sticky;top:var(--barH);z-index:30;margin:0 -28px 16px;padding:8px 28px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -757,7 +772,7 @@ function viewNeuron3D(main){
     <div class="btns"><button class="b primary" id="stim">Стимул</button><button class="b" id="rep">↻ Повтаряй: изкл.</button><button class="b" id="pause">${SVI.pause}Пауза</button><button class="b" id="myel">Миелин: изкл.</button><button class="b" id="rst">Нулирай</button><a class="b" href="#channels" style="text-decoration:none">Канали отблизо</a></div>
     <div id="w3" style="position:relative;width:100%;height:440px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at center,var(--chip),var(--bg))">
       <canvas id="cN" style="width:100%;height:100%;display:block;touch-action:pan-y"></canvas><div id="lbN" style="position:absolute;inset:0;pointer-events:none"></div>
-      <div id="load3" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)">Зареждане на 3D…</div>
+      ${L3.html().replace('class="load3"','id="load3" class="load3"')}
     </div>
     <div class="legend" style="margin-top:8px"><span style="display:inline-flex;align-items:center;gap:6px">−80 mV <i style="width:160px;height:10px;background:linear-gradient(90deg,#6f7fd8,#d8a294 12.5%,#ff9a8a 33%,#ff4d6d 67%,#c8102e)"></i> +40 mV</span><span>покой ≈ −65 mV = цвят на тъканта</span><span>бял пръстен = сонда</span><span>t = <b id="tsim">0,0</b> ms</span></div>
   </div>
@@ -1209,8 +1224,42 @@ const LOWGPU=(()=>{try{return matchMedia("(pointer:coarse)").matches||Math.min(s
 function vcolor(T,v,out){const cA=new T.Color("#7f8fc9"),cB=new T.Color("#c98a84"),cC=new T.Color("#ff6b6b"),cD=new T.Color("#c8102e");const t=Math.max(0,Math.min(1,(v+90)/120));
   if(t<0.25)out.copy(cA).lerp(cB,t/0.25);else if(t<0.6)out.copy(cB).lerp(cC,(t-0.25)/0.35);else out.copy(cC).lerp(cD,(t-0.6)/0.4);return out}
 /* съобщение в 3D прозореца, когато сцената не може да тръгне — с причината и бутон за повторен опит */
-function show3DError(wrap,err){if(!wrap)return;const msg=String(err&&err.message||err||"");const noGL=/WebGL|context/i.test(msg);
-  const l=$(".load3",wrap)||wrap.appendChild(Object.assign(document.createElement("div"),{className:"load3"}));l.style.cssText="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px;background:var(--chip)";
+/* ===== L3: общ ЕКГ капак за зареждане на 3D прозорец =====
+   mk3DView го слага върху всеки прозорец и вика tick() след всеки нарисуван кадър. Капакът пада чак когато сцената е цяла ЗА ИЗБРАНИЯ
+   РЕЖИМ (Реалистичен/Опростен): ctx.ready не е false, няма модел в движение (busy — MK.loadMesh, ORG.load, zGlb, glbParse, loadScript,
+   GLTFLoader.parse; собствените зареждания на сцена минават през L3.track(promise) или L3.hold/release) и броят геометрии е същият
+   3 кадъра подред. Така опростеният модел не се вижда преди реалистичния. Предпазител: 25 s видимо време → сцената се показва каквато е.
+   Следата се появява след 180 ms (бърза сцена не мига) и после стои поне 700 ms. Не се връща при по-късни зареждания (смяна на етап). */
+const L3=(()=>{const D="M2 34h16c4 0 5-7 9-7s5 7 9 7h8l3 4 5-32 5 40 3-12h10c5 0 7-11 13-11s8 11 13 11h21c4 0 5-7 9-7s5 7 9 7h8l3 4 5-32 5 40 3-12h10c5 0 7-11 13-11s8 11 13 11h17",MIN=700,QUICK=180,MAX=25000;let busy=0;
+  const tr=x=>{try{return typeof window.T==="function"?window.T(x):x}catch(e){return x}};
+  const html=t=>'<div class="load3" role="status"><div class="l3-ecg" aria-hidden="true"><svg class="l3-dim" viewBox="0 0 240 56" preserveAspectRatio="none"><path d="'+D+'"/></svg><div class="l3-win"><svg viewBox="0 0 240 56" preserveAspectRatio="none"><path d="'+D+'"/></svg></div></div><span class="l3-t">'+(t||tr("Зареждане на 3D модела"))+'</span></div>';
+  const el=w=>{for(const c of w.children)if(c.classList.contains("load3"))return c;return null};
+  const show=(w,t)=>{if(!w||!w.children)return null;let l=el(w);if(!l){w.insertAdjacentHTML("beforeend",html(t));l=w.lastElementChild}else if(!l.querySelector(".l3-ecg")||l.classList.contains("l3-err"))l.innerHTML=html(t).replace(/^<div[^>]*>|<\/div>$/g,"");
+    l.classList.remove("l3-out","l3-err");l.removeAttribute("style");clearTimeout(w.__l3rm);w.__l3={t0:performance.now(),ok:0,holds:(w.__l3&&w.__l3.holds)||0,vt:0,tp:0,geo:-2};return l};
+  /* w.__l3 остава до самото избледняване (st.closing), за да стои часовникът на сцената, докато капакът още се вижда */
+  const done=w=>{const st=w&&w.__l3;if(!st||st.closing)return;st.closing=1;const l=el(w);if(!l||l.classList.contains("l3-err")){w.__l3=null;return}const dt=performance.now()-st.t0,wait=dt<QUICK?0:Math.max(0,MIN-dt);
+    const out=()=>{if(w.__l3===st)w.__l3=null;if(dt<QUICK){l.remove();return}l.classList.add("l3-out");w.__l3rm=setTimeout(()=>{if(l.classList.contains("l3-out"))l.remove()},340)};if(wait)w.__l3rm=setTimeout(out,wait);else out()};
+  /* куки върху three.js (щом се зареди): разчитането на GLB и зареждането на текстури също се броят */
+  const gltf=()=>{const T=window.THREE;if(!T)return;const once=()=>{let o=0;busy++;return()=>{if(!o){o=1;busy=Math.max(0,busy-1)}}};
+    const P=T.GLTFLoader&&T.GLTFLoader.prototype;if(P&&!P.__l3){P.__l3=1;const p0=P.parse;P.parse=function(d,pa,ok,er){const f=once();try{return p0.call(this,d,pa,g=>{f();ok&&ok(g)},e=>{f();er&&er(e)})}catch(e){f();throw e}}}
+    const X=T.TextureLoader&&T.TextureLoader.prototype;if(X&&!X.__l3){X.__l3=1;const l0=X.load;X.load=function(u,ok,pg,er){const f=once();try{return l0.call(this,u,t=>{f();ok&&ok(t)},pg,e=>{f();er&&er(e)})}catch(e){f();throw e}}}};
+  const idle=ctx=>busy===0&&!(ctx&&(ctx.ready===false||ctx.ready===0));
+  /* hid=1: прозорецът не се вижда (скрит предварително построен таб, извън екрана) → времето за предпазителя не тече */
+  const tick=(w,ctx,hid)=>{const st=w&&w.__l3;if(!st||st.closing)return;gltf();const now=performance.now();if(hid)st.tp=0;else{if(st.tp)st.vt+=Math.min(1000,now-st.tp);st.tp=now}
+    const G=ctx&&((ctx.G&&ctx.G.ren&&ctx.G)||(ctx.g&&ctx.g.ren&&ctx.g)),n=G&&G.ren.info?G.ren.info.memory.geometries:-1,ok=idle(ctx)&&!st.holds&&n===st.geo;st.geo=n;
+    /* липидите под белтъка се изрязват под капака, не 0,45 s след появата на сцената */
+    if(ok&&!st.ok&&typeof MK!=="undefined"&&MK._ct){clearTimeout(MK._ct);MK._ct=0;try{MK.cullLipids()}catch(e){console.error(e)}}
+    st.ok=ok?st.ok+1:0;if(st.ok>=3||st.vt>MAX){if(st.vt>MAX&&st.ok<3)console.warn("L3: сцената се показва след "+MAX/1000+" s, макар че още зарежда (busy="+busy+")");
+      /* бавните кадри под капака (компилиране на шейдъри) не бива да свалят резолюцията веднага след показването */if(G){G.ren._s=0;G.ren._e=16}done(w)}};
+  /* зареждане, което не свършва за 30 s, спира да се брои (иначе всеки следващ прозорец би чакал предпазителя) */
+  const track=pr=>{if(pr&&pr.then){gltf();busy++;let o=0;const f=()=>{if(!o){o=1;clearTimeout(to);busy=Math.max(0,busy-1)}},to=setTimeout(f,30000);pr.then(f,f)}return pr};
+  /* всяко теглене на модел от m/ (и четенето на тялото му) се брои, независимо коя сцена го е поискала — и собствените fetch на темите */
+  try{const isM=u=>typeof u==="string"&&/(^|\/)m\/[^?#]+$/.test(u.split("?")[0]);if(window.fetch){const f0=window.fetch;window.fetch=function(u){const pr=f0.apply(this,arguments);try{if(isM(typeof u==="string"?u:u&&u.url))track(pr)}catch(e){}return pr}}
+    if(window.Response)["text","arrayBuffer","blob"].forEach(k=>{const r0=Response.prototype[k];if(r0)Response.prototype[k]=function(){const pr=r0.apply(this,arguments);try{if(isM(this.url))track(pr)}catch(e){}return pr}})}catch(e){}
+  return window.L3={html,show,done,tick,track,idle,gltf,hold(w){if(w&&w.__l3)w.__l3.holds++},release(w){if(w&&w.__l3)w.__l3.holds=Math.max(0,w.__l3.holds-1)},
+    touch(root){(root||document).querySelectorAll(".load3").forEach(l=>{const w=l.parentElement;if(w&&w.__l3&&!w.__l3.closing)w.__l3.t0=performance.now()})},get busy(){return busy}}})();
+function show3DError(wrap,err){if(!wrap)return;wrap.__l3=null;clearTimeout(wrap.__l3rm);const msg=String(err&&err.message||err||"");const noGL=/WebGL|context/i.test(msg);
+  const l=$(".load3",wrap)||wrap.appendChild(Object.assign(document.createElement("div"),{className:"load3"}));l.classList.remove("l3-out");l.classList.add("l3-err");l.style.cssText="position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px;background:var(--chip)";
   l.innerHTML=`<b style="color:var(--ink)">${!window.THREE?"3D библиотеката не се зареди — провери интернет връзката.":noGL?"Браузърът не позволи още един 3D изглед (WebGL).":"3D сцената не успя да се изгради."}</b><span class="small">${noGL?"Затвори други раздели с 3D или презареди страницата.":""}</span><button class="b" type="button">Опитай отново</button><span class="small" style="opacity:.7;max-width:46ch">${msg.replace(/[<>&]/g,"").slice(0,160)}</span>`;
   l.querySelector("button").onclick=()=>{try{if(window.__fs)window.__fs.exit();route()}catch(e){location.reload()}}}
 function make3D(wrap,o){
@@ -1265,18 +1314,18 @@ function lipidSlab(T,scene,{w=14,d=8,holes=[],y=0,col=0xc9ced6,slab=0xdfe3ea,ste
   const im=new T.InstancedMesh(new T.SphereGeometry(0.15,8,6),new T.MeshStandardMaterial({color:col,roughness:0.7}),pts.length*2);const m=new T.Matrix4();
   pts.forEach((p,i)=>{m.makeTranslation(p[0],y+0.5,p[1]);im.setMatrixAt(2*i,m);m.makeTranslation(p[0],y-0.5,p[1]);im.setMatrixAt(2*i+1,m)});scene.add(im);return {slab:s,heads:im}}
 function mk3DView(wrapSel,init,frame,opt){ // връща контролер с cleanup
-  const pre=!!window.__pre3d;let wf=0,wt=0,alive=true,raf=0,ctx=null,last=performance.now(),vis=true,near=true,io=null,io2=null;const wrap=$(wrapSel);
+  const pre=!!window.__pre3d;let wf=0,xf=0,wt=0,alive=true,raf=0,ctx=null,last=performance.now(),vis=true,near=true,io=null,io2=null;const wrap=$(wrapSel);L3.show(wrap);
   /* две зони: сцената се строи, щом е до 1200 px от екрана (за да е готова при превъртане), но се рисува само до 200 px от него —
      така две-три 3D сцени една под друга не товарят графичния процесор едновременно */
   if(wrap&&typeof IntersectionObserver!=="undefined"&&!window.__no3dPause){vis=near=false;io=new IntersectionObserver(es=>{near=es[es.length-1].isIntersecting},{rootMargin:"1200px 0px"});io.observe(wrap);
     io2=new IntersectionObserver(es=>{vis=es[es.length-1].isIntersecting},{rootMargin:"200px 0px"});io2.observe(wrap)}
   const stop=()=>{alive=false;cancelAnimationFrame(raf);if(io)io.disconnect();if(io2)io2.disconnect();if(ctx&&ctx.g)ctx.g.dispose()};
   loadThree().then(()=>opt&&opt.mc?loadMC():null).then(()=>{if(!alive)return;
-    const loop=()=>{if(!alive)return;raf=requestAnimationFrame(loop);const now=performance.now();const seen=ctx?vis:near,bg=opt&&opt.bg&&!vis&&!document.hidden&&ctx;if(((((!seen&&!window.__no3dPause&&!(wrap&&wrap.closest&&wrap.closest(".fs-on")))||document.hidden)&&!bg)||window.__navCover)&&(ctx||!pre||document.hidden)){/* предварително построен (скрит) изглед: няколко кадъра, докато моделите пристигнат → шейдърите са компилирани при отваряне */if(pre&&ctx&&!document.hidden&&wf<8&&now-wt>1500){wt=now;wf++;try{frame(ctx,0.016)}catch(e){}}last=now;return}if(!ctx){/* грешка при изграждането не бива да оставя празен (черен) прозорец: спира цикъла и показва причината с бутон „Опитай отново“ */try{ctx=init()}catch(e){console.error(e);alive=false;cancelAnimationFrame(raf);show3DError(wrap,e);return}const l=$(".load3",wrap);if(l)l.remove();if(wrap&&ctx)wrap.__g=ctx.g||ctx.G;last=now;return}const dtr=Math.min(0.05,(now-last)/1000);last=now;/* opt.bg: симулацията продължава и когато 3D изгледът е извън екрана (напр. ЕКГ лентата и оста), само 3D рисуването се пропуска */const G0=bg&&ctx.G,r0=G0&&G0.render;if(r0)G0.render=()=>{};try{frame(ctx,dtr);ferr=0}catch(e){if(++ferr===1)console.error(e);if(ferr>20){alive=false;cancelAnimationFrame(raf);show3DError(wrap,e)}}finally{if(r0)G0.render=r0}};let ferr=0;loop()})
+    const loop=()=>{if(!alive)return;raf=requestAnimationFrame(loop);const now=performance.now();const seen=ctx?vis:near,bg=opt&&opt.bg&&!vis&&!document.hidden&&ctx;if(((((!seen&&!window.__no3dPause&&!(wrap&&wrap.closest&&wrap.closest(".fs-on")))||document.hidden)&&!bg)||window.__navCover)&&(ctx||!pre||document.hidden)){/* предварително построен (скрит) изглед: няколко кадъра, докато моделите пристигнат → шейдърите са компилирани при отваряне */const cov=wrap&&wrap.__l3;if(pre&&ctx&&!document.hidden&&wf<8&&now-wt>1500){wt=now;wf++;try{frame(ctx,cov?0.001:0.016);L3.tick(wrap,ctx,1)}catch(e){}}/* сцена под капак, която не се вижда (скрит таб, извън екрана): щом моделите са дошли, още няколко кадъра, за да падне капакът предварително */else if(cov&&ctx&&!document.hidden&&!window.__navCover&&xf<40&&now-wt>100&&L3.idle(ctx)){wt=now;xf++;try{frame(ctx,0.001);L3.tick(wrap,ctx,1)}catch(e){}}last=now;return}if(!ctx){/* грешка при изграждането не бива да оставя празен (черен) прозорец: спира цикъла и показва причината с бутон „Опитай отново“ */try{ctx=init()}catch(e){console.error(e);alive=false;cancelAnimationFrame(raf);show3DError(wrap,e);return}if(wrap&&ctx)wrap.__g=ctx.g||ctx.G;last=now;return}const dtr=Math.min(0.05,(now-last)/1000);last=now;/* opt.bg: симулацията продължава и когато 3D изгледът е извън екрана (напр. ЕКГ лентата и оста), само 3D рисуването се пропуска */const G0=bg&&ctx.G,r0=G0&&G0.render;if(r0)G0.render=()=>{};/* под капака часовникът на сцената стои (dt≈0): етапът започва от началото, когато сцената се покаже */const cov=wrap&&wrap.__l3;try{frame(ctx,cov&&!(opt&&opt.bg)?0.001:dtr);ferr=0;if(cov)L3.tick(wrap,ctx,!vis)}catch(e){if(++ferr===1)console.error(e);if(ferr>20){alive=false;cancelAnimationFrame(raf);show3DError(wrap,e)}}finally{if(r0)G0.render=r0}};let ferr=0;loop()})
    .catch(err=>{console.error(err);show3DError(wrap,err)});
   return stop;
 }
-function wrap3D(id,h=420){return `<div id="${id}" class="v3d" style="position:relative;width:100%;height:${h}px;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--panel),var(--chip) 78%);box-shadow:inset 0 0 0 1px var(--line)"><div class="load3" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted)"><svg width="64" height="22" viewBox="0 0 64 22" aria-hidden="true"><path d="M1 14h20l3-4 3 4h3l4-12 5 19 3-8h21" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Зареждане на 3D модела</div></div>`}
+function wrap3D(id,h=420){return `<div id="${id}" class="v3d" style="position:relative;width:100%;height:${h}px;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--panel),var(--chip) 78%);box-shadow:inset 0 0 0 1px var(--line)">${L3.html()}</div>`}
 // фиксира височината на текст, който се сменя по време на анимацията, за да не подскача страницата
 function lockMinH(el,gen){if(!el||typeof ResizeObserver==="undefined")return;let w=-1;const run=()=>{const W=el.clientWidth;if(!W||W===w)return;w=W;const old=el.innerHTML;el.style.minHeight="0";let m=0;gen().forEach(h=>{el.innerHTML=h;m=Math.max(m,el.offsetHeight)});el.innerHTML=old;el.style.minHeight=m+"px"};
   const ro=new ResizeObserver(()=>run());ro.observe(el);run();(window.__cleanups=window.__cleanups||[]).push(()=>ro.disconnect())}
@@ -2354,7 +2403,12 @@ function viewXB(main){
 }
 
 /* ================= Сърце: 3D анатомия (HuBMAP / Visible Human) ================= */
-function loadScript(src){return new Promise((res,rej)=>{if([...document.scripts].some(s=>s.src===src)&&window.THREE&&THREE.GLTFLoader)return res();const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function loadScript(src){return L3.track(new Promise((res,rej)=>{if([...document.scripts].some(s=>s.src===src)&&window.THREE&&THREE.GLTFLoader)return res();const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)}))}
+/* Текстът на модел m/<id>.txt БЕЗ синхронна заявка. Преди се четеше с document.getElementById(id), което (виж началото на файла) прави
+   синхронен XMLHttpRequest, ако файлът още не е дошъл: страницата замръзваше за цялото теглене и анимацията за зареждане спираше. */
+function mtxt(id){const H=window.__HB=window.__HB||{};if(H[id])return Promise.resolve(H[id]);const el=document.querySelector("#"+id);if(el){H[id]=el.textContent.trim();el.remove();return Promise.resolve(H[id])}
+  return (window.__mget?window.__mget(id):Promise.resolve(null)).then(t=>{if(t==null)throw new Error("no model "+id);return H[id]=H[id]||String(t).trim()})}
+function glbParse(id){return L3.track(mtxt(id).then(b64=>new Promise((res,rej)=>{const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);new THREE.GLTFLoader().parse(u8.buffer,"",res,rej)})))}
 const GLTF_URL="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
 // група → цвят, роля в деформацията, описание
 const HGRP={
@@ -2417,7 +2471,7 @@ function viewHeart3D(main){
   window.__cleanup=mk3DView("#w3",()=>{const G=make3D($("#w3"),{r:7.6,th:0.3,phi:1.5,target:[0,0.3,0],min:2,max:30,hq:true});const T=G.T,sc=G.scene;G.ren.toneMappingExposure=1.0;G.ren.localClippingEnabled=true;
     const ctx={G,g:G,parts:{},meshes:[],ready:false};const clip=new T.Plane(new T.Vector3(0,0,-1),0);ctx.clip=clip;
     const msg=document.createElement("div");msg.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none";msg.textContent="Зареждане на модела на сърцето…";$("#w3").appendChild(msg);
-    const parse=id=>new Promise((res,rej)=>{window.__HB=window.__HB||{};if(!window.__HB[id]){const el=document.getElementById(id);if(!el)return rej(new Error("no "+id));window.__HB[id]=el.textContent.trim();el.remove()}const bin=atob(window.__HB[id]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);new THREE.GLTFLoader().parse(u8.buffer,"",res,rej)});
+    const parse=glbParse;
     loadScript(GLTF_URL).then(()=>Promise.all([parse("hglb1"),parse("hglb2")])).then(gl=>{msg.remove();
       // печене на трансформациите → Float32 геометрия в общ координатен вид
       const raw=[];gl.forEach(g=>{g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!o.isMesh)return;if(/inferior_vena_cava_b/.test(o.name))return;const grp=(HMAP.find(m=>m[0].test(o.name))||[])[1];if(!grp)return;
@@ -2560,7 +2614,7 @@ function viewHeartReal(main){
     const ctx={G,g:G,ready:false};
     const msg=document.createElement("div");msg.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none";msg.textContent="Зареждане на реалистичния модел…";$("#w3").appendChild(msg);
     ctx.ecgCv=$("#ecgS");
-    const parse=id=>new Promise((res,rej)=>{window.__HB=window.__HB||{};if(!window.__HB[id]){const el=document.getElementById(id);if(!el)return rej(new Error("no "+id));window.__HB[id]=el.textContent.trim();el.remove()}const bin=atob(window.__HB[id]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);new THREE.GLTFLoader().parse(u8.buffer,"",res,rej)});
+    const parse=glbParse;
     loadScript(GLTF_URL).then(()=>loadScript(ROOMENV_URL).catch(()=>null)).then(()=>parse("hglb3")).then(gl=>{if(G.dead)throw {dead:1};msg.remove();
       if(THREE.RoomEnvironment){const pm=new T.PMREMGenerator(G.ren);sc.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture}
       gl.scene.updateMatrixWorld(true);const parts=[];gl.scene.traverse(o=>{if(o.isMesh)parts.push(o)});
@@ -2671,8 +2725,7 @@ function viewHeartReal(main){
 }
 
 /* ================= Общо реалистично сърце (модел + движение + възбуждане) ================= */
-function loadHeartGLB(){return new Promise((res,rej)=>{window.__HB=window.__HB||{};const id="hglb3";if(!window.__HB[id]){const el=document.getElementById(id);if(!el)return rej(new Error("no model"));window.__HB[id]=el.textContent.trim();el.remove()}
-  const bin=atob(window.__HB[id]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);new THREE.GLTFLoader().parse(u8.buffer,"",res,rej)})}
+function loadHeartGLB(){return glbParse("hglb3")}
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 function makeRealHeart(G,opt={}){
   const T=G.T,sc=G.scene;
@@ -4118,7 +4171,7 @@ function stageViewer(parent,cfg,before){
   let cnt=0;
   const stop=mk3DView("#"+cfg.id,()=>{const c=cfg.cam||{};const G=make3D($("#"+cfg.id),{r:c.r||30,th:c.th||0.5,phi:c.phi||1.25,target:c.target||[0,0,0],min:c.min||4,max:c.max||120,hq:true,fov:c.fov||38});G.ren.toneMappingExposure=1.15;
     const ctx={G,g:G,T:G.T,ready:false,vm,st};const msg=document.createElement("div");msg.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none";msg.textContent="Изграждане на молекулите…";$("#"+cfg.id).appendChild(msg);
-    loadMC().then(()=>{if(G.dead)return;setTimeout(()=>{if(G.dead)return;try{cfg.build(G,G.T,ctx);ctx.ready=true}catch(e){console.error(e);msg.textContent="Грешка при изграждане на модела."}msg.remove()},20)}).catch(e=>{console.error(e);msg.textContent="Неуспешно зареждане на библиотеката за 3D повърхности."});
+    loadMC().then(()=>{if(G.dead)return;setTimeout(()=>{if(G.dead)return;try{cfg.build(G,G.T,ctx);ctx.ready=true}catch(e){console.error(e);show3DError($("#"+cfg.id),e)}msg.remove()},20)}).catch(e=>{console.error(e);msg.remove();show3DError($("#"+cfg.id),e)});
     return ctx},
   (ctx,dt)=>{st.t+=dt;if(window.__stgAdv){st.u=Math.min(1,st.u+window.__stgAdv);window.__stgAdv=0}
     if(st.play||st.once){const d=dur.get()*(cfg.stages[st.i].dm||1);if(st.u<1)st.u=Math.min(1,st.u+dt/d);else if(st.once){st.once=0}else{st.hold+=dt;if(st.hold>0.8){go(st.i+1)}}}
@@ -4207,7 +4260,7 @@ MK._tg={};MK._vid=()=>(location.hash||"").replace(/^#/,"").split(/[?&\/]/)[0];
 MK.evict=function(){const v=MK._vid();let n=0;Object.keys(MK._mc).forEach(u=>{if(MK._tg[u]===v)return;const pr=MK._mc[u];delete MK._mc[u];delete MK._tg[u];n++;if(pr&&pr.then)pr.then(g=>{try{if(g&&g.dispose)g.dispose()}catch(e){}},()=>{})});
   try{if(window.ORG&&ORG.evict)ORG.evict()}catch(e){}return n};
 addEventListener("hashchange",()=>{clearTimeout(MK._et);MK._et=setTimeout(()=>{try{MK.evict()}catch(e){console.error(e)}},4000)});
-MK.loadMesh=function(T,url){MK._tg[url]=MK._vid();if(/\/mol\//.test(url))(MK._mcP=MK._mcP||new Set()).add(url);const pr=MK._loadMesh0(T,url);if(pr&&pr.then)pr.then(()=>{MK.cullSoon();setTimeout(MK.cullSoon,1200)},()=>{});return pr};
+MK.loadMesh=function(T,url){MK._tg[url]=MK._vid();if(/\/mol\//.test(url))(MK._mcP=MK._mcP||new Set()).add(url);const pr=MK._loadMesh0(T,url);/* в опростен режим /mol/ не се тегли (обещанието не свършва) → не се брои */if(MK.real||!/\/mol\//.test(url))L3.track(pr);if(pr&&pr.then)pr.then(()=>{MK.cullSoon();setTimeout(MK.cullSoon,1200)},()=>{});return pr};
 MK._loadMesh0=function(T,url){if(/\/mol\//.test(url)){MK.usedView=typeof curView!=="undefined"?curView:location.hash;if(!MK.real)return new Promise(()=>{})}if(MK._mc[url])return MK._mc[url];return MK._mc[url]=fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.text()}).then(b64=>{const bin=atob(b64.trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const dv=new DataView(u8.buffer),nv=dv.getUint32(0,true),nf=dv.getUint32(4,true),mn=[0,1,2].map(k=>dv.getFloat32(8+4*k,true)),sz=[0,1,2].map(k=>dv.getFloat32(20+4*k,true));
   let o=32;const q=new Uint16Array(u8.buffer,o,nv*3);o+=nv*6;o=(o+3)&~3;const idx=new Uint32Array(u8.buffer.slice(o,o+nf*12));const pos=new Float32Array(nv*3);for(let i=0;i<nv*3;i++)pos[i]=mn[i%3]+q[i]/65535*sz[i%3];
@@ -6172,8 +6225,7 @@ function viewLungMech(main){
   window.onresize=()=>{plots();drawPV();statsSp()};
 }
 /* ---- 3D гръден кош: бели дробове (HuBMAP HRA), реалистично сърце, диафрагма, ребра ---- */
-function loadLungGLB(){return new Promise((res,rej)=>{window.__HB=window.__HB||{};const id="lglb1";if(!window.__HB[id]){const el=document.getElementById(id);if(!el)return rej(new Error("no lung model"));window.__HB[id]=el.textContent.trim();el.remove()}
-  const bin=atob(window.__HB[id]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);new THREE.GLTFLoader().parse(u8.buffer,"",res,rej)})}
+function loadLungGLB(){return glbParse("lglb1")}
 const LOBES={RU:{n:"Десен горен дял",c:0xd9798c},RM:{n:"Десен среден дял",c:0xcc6a7e},RL:{n:"Десен долен дял",c:0xd77186},LU:{n:"Ляв горен дял",c:0xdb7d90},LL:{n:"Ляв долен дял",c:0xcf6b80},
   AW:{n:"Трахея и бронхи",c:0xe9d6c9},CA:{n:"Трахеални хрущяли",c:0xf6efe6}};
 function lobeOf(nm){if(/cartilage/.test(nm))return "CA";if(/bronch|trache|carina/.test(nm)&&!/bronchopulmonary/.test(nm))return "AW";
@@ -6420,8 +6472,7 @@ function lungMaterial(T,o={}){const m=new T.MeshPhysicalMaterial({color:0xffffff
 function airwayMaterial(T,cart){const m=new T.MeshPhysicalMaterial({color:LIN(T,cart?0xf3ece0:0xe2b3a8),roughness:cart?0.35:0.45,clearcoat:0.7,clearcoatRoughness:0.25,side:T.DoubleSide});return m}
 /* ---- черен дроб (HuBMAP HRA, Visible Human Male v1.2): капсула, жлъчен мехур, чернодробни съдове ---- */
 let __liverRaw=null;
-function liverRaw(){if(__liverRaw)return __liverRaw;__liverRaw=loadScript(GLTF_URL).then(()=>new Promise((res,rej)=>{window.__HB=window.__HB||{};const id="lvglb";if(!window.__HB[id]){const el=document.getElementById(id);if(!el)return rej(new Error("no liver model"));window.__HB[id]=el.textContent.trim();el.remove()}
-  const bin=atob(window.__HB[id]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);new THREE.GLTFLoader().parse(u8.buffer,"",res,rej)})).then(gl=>{const T=THREE;gl.scene.updateMatrixWorld(true);const raw=[];
+function liverRaw(){if(__liverRaw)return __liverRaw;__liverRaw=loadScript(GLTF_URL).then(()=>glbParse("lvglb")).then(gl=>{const T=THREE;gl.scene.updateMatrixWorld(true);const raw=[];
   gl.scene.traverse(o=>{if(!o.isMesh)return;const at=o.geometry.attributes.position,n=at.count,arr=at.isInterleavedBufferAttribute?at.data.array:at.array;
     const div=!at.normalized?1:arr instanceof Int16Array?32767:arr instanceof Int8Array?127:arr instanceof Uint16Array?65535:arr instanceof Uint8Array?255:1;
     const P=new Float32Array(n*3),v=new T.Vector3();for(let i=0;i<n;i++){v.set(at.getX(i)/div,at.getY(i)/div,at.getZ(i)/div).applyMatrix4(o.matrixWorld);P[3*i]=v.x;P[3*i+1]=v.y;P[3*i+2]=v.z}
@@ -8072,7 +8123,7 @@ function renderBook(mn,v){const B=BOOK[v];
   let cur=null;const teardown=()=>{if(!built)return;if(window.__cleanup){try{window.__cleanup()}catch(e){}window.__cleanup=null}if(window.__cleanups){window.__cleanups.forEach(f=>{try{f()}catch(e){}});window.__cleanups=[]}window.onresize=null;body.innerHTML="";built=false};
   const show=k=>{if(!LTABS.some(t=>t[0]===k))k="th";if(cur==="sim"&&k!=="sim")teardown();cur=k;bar.querySelectorAll("button").forEach(b=>{const on=b.dataset.tab===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
     LTABS.forEach(([t])=>$("#tab_"+t,mn).hidden=t!==k);$(".bt-hint",bar).textContent=HINT[k];
-    if(k==="sim"){clearTimeout(preT);sp.classList.remove("pz-pre");sp.style.width="";build();if(window.onresize)try{window.onresize()}catch(e){}}else if(!built&&!preT&&STAGES_PRE(v))preT=setTimeout(prePause,1200);store.set("tab_"+v,k)};
+    if(k==="sim"){clearTimeout(preT);sp.classList.remove("pz-pre");sp.style.width="";build();L3.touch(sp);if(window.onresize)try{window.onresize()}catch(e){}}else if(!built&&!preT&&STAGES_PRE(v))preT=setTimeout(prePause,1200);store.set("tab_"+v,k)};
   bar.querySelectorAll("button").forEach(b=>b.onclick=()=>{show(b.dataset.tab);const y=bar.getBoundingClientRect().top+window.scrollY-(document.querySelector("header.bar").offsetHeight||56)-8;if(window.scrollY>y)window.scrollTo(0,Math.max(0,y))});
   return show}
 function STAGES_PRE(v){return !window.__noPre3d&&!(navigator.connection&&navigator.connection.saveData)}

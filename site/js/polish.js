@@ -563,7 +563,7 @@ html body aside#nav .nsh svg:last-child{transition:transform .42s var(--mo-in)!i
    const r=c.getBoundingClientRect();if(r.top>H-8&&r.height<H*1.6){c.classList.add("mo-pre");io.observe(c)}});
   m.querySelectorAll("img:not([data-mo])").forEach(i=>{i.dataset.mo=1;if(i.complete&&i.naturalWidth)return;i.classList.add("mo-img");const ok=()=>i.classList.add("mo-ok");i.addEventListener("load",ok,{once:true});i.addEventListener("error",ok,{once:true});setTimeout(ok,4000)})};
  // 3D: когато надписът „Зареждане“ изчезне, сцената изплува, а надписът избледнява
- let pend=0;new MutationObserver(ms=>{let el=false;for(const m of ms){for(const a of m.addedNodes)if(a.nodeType===1){el=true;break}for(const n of m.removedNodes){if(n.nodeType===1&&n.classList&&n.classList.contains("load3")&&m.target.isConnected){
+ let pend=0;new MutationObserver(ms=>{let el=false;for(const m of ms){for(const a of m.addedNodes)if(a.nodeType===1){el=true;break}for(const n of m.removedNodes){if(n.nodeType===1&&n.classList&&n.classList.contains("load3")&&!n.classList.contains("l3-out")&&!n.classList.contains("l3-err")&&!n.querySelector(".l3-ecg")&&m.target.isConnected){
    const w=m.target;const g=n.cloneNode(true);g.classList.add("mo-ghost");g.classList.remove("load3");w.appendChild(g);setTimeout(()=>g.remove(),480);
    w.querySelectorAll("canvas").forEach(c=>{c.classList.remove("mo-3din");void c.offsetWidth;c.classList.add("mo-3din");setTimeout(()=>c.classList.remove("mo-3din"),900)})}}}
   if(el&&!pend)pend=requestAnimationFrame(()=>{pend=0;scan()})}).observe(document.body,{childList:true,subtree:true});

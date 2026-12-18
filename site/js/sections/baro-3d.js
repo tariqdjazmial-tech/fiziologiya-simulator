@@ -810,11 +810,11 @@
   const ARC_Y = 0.7684, ARC_Z = -0.00625, ARC_CX = [[0.726, -0.0047], [0.744, -0.0032], [0.752, -0.0021], [0.76, -0.0012], [0.768, -0.001], [0.78, -0.0009], [0.792, -0.0004], [0.806, 0], [0.822, 0.0004]];
   function arcCx(y) { const C = ARC_CX; if (y <= C[0][0]) return C[0][1]; for (let k = 1; k < C.length; k++) if (y <= C[k][0]) return C[k - 1][1] + (C[k][1] - C[k - 1][1]) * (y - C[k - 1][0]) / (C[k][0] - C[k - 1][0]); return C[C.length - 1][1]; }
   function arcLoad() {
-    try { if (window.__ARC) return Promise.resolve(window.__ARC); if (typeof loadArcBin !== "function") return Promise.reject(new Error("loadArcBin")); if (document.getElementById("arcbin")) return Promise.resolve(loadArcBin()); } catch (e) { return Promise.reject(e); }
+    try { if (window.__ARC) return Promise.resolve(window.__ARC); if (typeof loadArcBin !== "function") return Promise.reject(new Error("loadArcBin")); if (document.querySelector("#arcbin")) return Promise.resolve(loadArcBin()); } catch (e) { return Promise.reject(e); }   // querySelector: getElementById тук прави синхронна заявка за файла
     if (!window.fetch) return Promise.reject(new Error("fetch"));
-    return fetch("m/arcbin.txt").then(r => (r.ok ? r.text() : Promise.reject(new Error("arcbin " + r.status)))).then(s => {
+    return (window.L3 ? L3.track : p => p)(fetch("m/arcbin.txt").then(r => (r.ok ? r.text() : Promise.reject(new Error("arcbin " + r.status))))).then(s => {
       if (window.__ARC) return window.__ARC;
-      if (!document.getElementById("arcbin")) { const el = document.createElement("script"); el.type = "text/plain"; el.id = "arcbin"; el.textContent = s; document.body.appendChild(el); }
+      if (!document.querySelector("#arcbin")) { const el = document.createElement("script"); el.type = "text/plain"; el.id = "arcbin"; el.textContent = s; document.body.appendChild(el); }
       return loadArcBin();
     });
   }
