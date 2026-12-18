@@ -185,7 +185,7 @@
 - `fast_simplification`: с `agg=3` не стигна целта при дебелите тръби; `agg=7` стига.
 - Проверено и непроверено: `design/topics/exercise/cost.md`.
 
-### 18.12.2026 — cbf: „Мозъчен кръвоток и вътречерепно налягане“ (нова тема, раздел XII, в менюто след `eeg`)
+### 18.12.2026 — cbf: „Мозъчен кръвоток и вътречерепно налягане“ (нова тема, раздел XII, в менюто след `eeg`; версия 297, `1797600538-e6c0`)
 - Файлове: `design/topics/cbf/{spec.json,spec-gen.py,model-ref.js,cost.md}`, `site/js/sections/cbf.js`, `cbf-3d.js`. Без `NEED.cbf`: сърцето (етап 7) се тегли чак на етап 7.
 - 3D нива: `brain` (етапи 1, 7), `vessel` (2, 3), `section` (4–6).
 - Модели (офлайн, `design/tools/sculpt/`):
