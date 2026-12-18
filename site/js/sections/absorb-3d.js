@@ -66,8 +66,8 @@
   ];
   const legend = i => LEG[i].map(r => [css(COL[r[0]]), TX[r[1]] ? tr(TX[r[1]]) : r[1], r[2]]);
   //            x    y     z   r    th    phi
-  const foc = [[0, 1.6, 0.5, 26, 0.5, 1.12], [0, 8.4, 0, 47, 0.14, 1.47], [0, 0.5, 6, 36, 0.12, 1.45], [0, 0.5, 6, 36, 0.12, 1.45], [1, 10.2, 0, 56, 0.16, 1.47], [0.5, -4.8, 0, 55.5, 0.2, 1.47], [0, 0.9, 3.4, 29, 0.2, 1.4]];
-  const mobile = [1.25, 1.25, 1.4, 1.4, 1.12, 1, 1.15], mobX = [0, 0.5, 0.2, 0.6, -3, 0.5, 0];   // телефон (портрет): ширината ограничава кадъра
+  const foc = [[0, 1.6, 0.5, 26, 0.5, 1.12], [0, 8.4, 0, 47, 0.14, 1.47], [0, 0.5, 6, 36, 0.12, 1.45], [0, 0.5, 6, 36, 0.12, 1.45], [1, 10.2, 0, 56, 0.16, 1.47], [0.5, -5.4, 0, 63, 0.2, 1.47], [0, 0.9, 3.4, 29, 0.2, 1.4]];
+  const mobile = [1.25, 1.25, 1.4, 1.4, 1.12, 0.8, 1.15], mobX = [0, 0.5, 0.2, 0.6, -3, 0.5, 0];   // телефон (портрет): ширината ограничава кадъра
   const MOCK = () => ({ p: { panc: 100, bile: 100, lact: 100, area: 100, sglt: 100 }, Ra: 0.6, Raa: 0.2, Jf: 0.09, Jly: 0.08, E: 6, G: 1.2, A: 0.6, Fm: 0.5, T: 0.4, S: 1.5, M: 1.2, Lc: 0.5, lumC: 4, lumP: 2, lumF: 2, carbAbs: 50, kcal: 400, carbLost: 1, fecFat: 1, h2: 6, osmW: 2 });
 
   // ---------- общи помощници ----------
@@ -338,6 +338,14 @@
   function buildFat(ctx, T) {
     const g = new T.Group(), low = ctx.low, zf = ZP(low), lv = { g, zf, ph: 0 }, RD = 15, DC = [-12, 27, -3], rnd = RNG(51);
     const drop = new T.Mesh(new T.SphereGeometry(RD, low ? 36 : 56, low ? 24 : 36), S1K.wet(T, 0xf28b68, { rep: 0.1, bumpScale: 0.1, roughness: 0.34, clearcoat: low ? 0.4 : 0.8 })); drop.position.set(DC[0], DC[1], DC[2]); g.add(drop);
+    // реалистичен режим: повърхността е плътно наредени липидни молекули (design/tools/sculpt/lipidtex.py); полюсите на сферата са извън кадъра
+    if (REAL()) new T.TextureLoader().load("m/absorb_fat.webp", t => {
+      if (ctx.dead) { t.dispose(); return; }
+      t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(8, 4); t.anisotropy = 4;
+      const old = drop.material; drop.material = new T.MeshPhysicalMaterial({ map: t, bumpMap: t, bumpScale: 0.22, roughness: 0.42, metalness: 0, clearcoat: low ? 0 : 0.45, clearcoatRoughness: 0.35, envMapIntensity: 0.7 });
+      old.dispose(); drop.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(1, 1, 0).normalize());
+      lv.disp = () => { t.dispose(); };
+    });
     const dir = (th, ph) => [Math.sin(ph) * Math.cos(th), -Math.cos(ph), Math.sin(ph) * Math.sin(th)];   // ph = ъгъл от долния полюс
     const NB = low ? 80 : 130; lv.bs = new Float32Array(NB * 5); lv.NB = NB;
     for (let i = 0; i < NB; i++) { const d = dir(-1.2 + rnd() * 2.6, 0.08 + rnd() * 1.25), r = RD + 0.22; lv.bs.set([DC[0] + d[0] * r, DC[1] + d[1] * r, DC[2] + d[2] * r, Math.atan2(d[0], -d[1]), rnd() * 6.3], i * 5); }
@@ -383,7 +391,7 @@
     // срязаната клетка: мембраната е по-тъмен ръб, цитоплазмата е по-светла; съседите са цели, със заоблени ръбове
     const mid = new T.ExtrudeGeometry(rr(W, HH, 1.1), { depth: 5.5, bevelEnabled: false, curveSegments: 8 }); mid.translate(0, 0, -5.5);
     g.add(new T.Mesh(mid, S1K.wet(T, 0xa9667a, { rep: 0.22, bumpScale: 0.03, roughness: 0.6 })));
-    const cyt = new T.Mesh(new T.ShapeGeometry(rr(W - 0.24, HH - 0.24, 0.9), 8), S1K.wet(T, COL.cellc, { rep: 0.5, bumpScale: 0.012, roughness: 0.75 })); cyt.position.z = 0.012; g.add(cyt);
+    const cyt = new T.Mesh(new T.ShapeGeometry(rr(W - 0.24, HH - 0.24, 0.9), 8), S1K.wet(T, COL.cellc, { rep: 0.5, bumpScale: 0.012, roughness: 0.75 })); cyt.position.z = 0.012; cyt.userData.flat = 1; g.add(cyt);
     const nbM = S1K.wet(T, 0xbf8494, { rep: 0.22, bumpScale: 0.035, roughness: 0.55 });
     [-8.45, 8.45].forEach(x => { const ge = new T.ExtrudeGeometry(rr(W - 0.4, HH - 0.4, 0.9), { depth: 5.4, bevelEnabled: true, bevelSize: 0.4, bevelThickness: 0.4, bevelSegments: low ? 2 : 4, curveSegments: 8 }); ge.translate(x, 0, -5.9); g.add(new T.Mesh(ge, nbM)); });
     // микровъси по върха на трите клетки
@@ -391,6 +399,7 @@
     const mv = new T.InstancedMesh(new T.CylinderGeometry(0.1, 0.11, 1, 6), S1K.wet(T, 0xdba0ad, { rep: 3, bumpScale: 0.01, roughness: 0.5 }), mvn.length / 3), m4 = new T.Matrix4();
     for (let i = 0; i < mvn.length / 3; i++) { m4.makeScale(1, mvn[i * 3 + 2], 1); m4.setPosition(mvn[i * 3], HH + mvn[i * 3 + 2] / 2 - 0.05, mvn[i * 3 + 1]); mv.setMatrixAt(i, m4); } mv.frustumCulled = false; g.add(mv);
     // органели пред среза
+    const f0 = g.children.length;
     const nuc = new T.Mesh(GEO.sph, S1K.wet(T, 0x6f5f96, { rep: 0.6, bumpScale: 0.05, roughness: 0.55 })); nuc.scale.set(2.3, 2.7, 0.9); nuc.position.set(-0.2, -5.6, 0.25); g.add(nuc);
     const nl = new T.Mesh(GEO.sph, S1K.mat(T, 0x4a3f6b, { roughness: 0.6 })); nl.scale.setScalar(0.6); nl.position.set(0.3, -5.1, 1.0); g.add(nl);
     const erM = S1K.wet(T, 0xa9749c, { rep: 1.5, bumpScale: 0.02, roughness: 0.5 }); lv.er = [];
@@ -399,11 +408,12 @@
     for (let k = 0; k < 4; k++) { const a = new T.Mesh(new T.TorusGeometry(2.6 + k * 0.44, 0.17, 6, low ? 14 : 22, 1.25), goM); a.rotation.z = Math.PI / 2 - 0.62; a.scale.set(1, 1, 2.2); a.position.set(-0.2, -3.2, 0.6); g.add(a); }
     const miM = S1K.wet(T, 0xb5536c, { rep: 1.2, bumpScale: 0.04, roughness: 0.5 });
     [[-2.6, 2.6, 0.5], [2.7, 1.2, 0.4], [-2.5, -9.2, -0.6], [2.4, 3.4, -0.3]].forEach(p => { const m = new T.Mesh(GEO.sph, miM); m.scale.set(1.0, 0.42, 0.42); m.rotation.z = p[2]; m.position.set(p[0], p[1], 0.5); g.add(m); });
+    for (let k = f0; k < g.children.length; k++) g.children[k].userData.flat = 1;
     // базална мембрана; капиляр и лактеал, срязани по дължина (вижда се луменът)
     const bm = new T.Mesh(new T.BoxGeometry(26.5, 0.35, 5.5), S1K.mat(T, 0x8a6480, { roughness: 0.8 })); bm.position.set(0, -HH - 0.45, -3.2); g.add(bm);
     const vessel = (x0, x1, y, r, hex) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, x1 - x0, low ? 20 : 32, 1, true, Math.PI / 2, Math.PI), S1K.wet(T, hex, { rep: 0.5, bumpScale: 0.03, roughness: 0.5, side: T.DoubleSide })); m.rotation.z = Math.PI / 2; m.position.set((x0 + x1) / 2, y, -0.3); return m; };
     lv.capY = -15.6; lv.lacY = -18.9;
-    g.add(vessel(-13.2, -2.2, lv.capY, 2.7, 0xc7545c), vessel(0.2, 13.2, lv.lacY, 4.6, COL.lymph));
+    g.add(vessel(-13.2, -2.2, lv.capY, 2.7, 0xc7545c), vessel(0.2, 13.2, lv.lacY, 4.6, COL.lymph)); g.children[g.children.length - 1].userData.flat = g.children[g.children.length - 2].userData.flat = 1;
     GEO.rbc = new T.SphereGeometry(1, low ? 12 : 18, low ? 8 : 12); GEO.rbc.scale(2.3, 1.75, 1.5);                              // еритроцит, сплеснат в тесния капиляр
     lv.rbc = pool(T, GEO.rbc, COL.blood, 4, { roughness: 0.45 });
     lv.ch = pool(T, GEO.sph, COL.fat, 44, { roughness: 0.5 }); lv.fa = pool(T, GEO.rod, COL.fat, 12); g.add(lv.rbc, lv.ch, lv.fa);
@@ -411,12 +421,25 @@
     lv.route = [[-0.2, -3.2, 1.1], [2.5, -6.4, 1.1], [3.4, -9.4, 1.1], [3.5, -11.6, 0.9], [4.4, -13.6, 0.4], [5.6, -16.6, -0.3], [9, -18.4, -0.3], [13, -18.8, -0.3]];
     lv.lab = { mv: new T.Vector3(6.4, 13.6, -2), ser: new T.Vector3(-3.1, 6.6, 0.6), golgi: new T.Vector3(-2.6, -2.2, 0.8), chy: new T.Vector3(3.6, -12.2, 1.2), capil: new T.Vector3(-8.5, -17, 0.4), lact: new T.Vector3(9.6, -21.6, 0.4) };
     lv.anc = { ser: new T.Vector3(-7.8, 6.6, 2.6), golgi: new T.Vector3(-8, -1.4, 2.6), chy: new T.Vector3(9.4, -11.4, 2.6), capil: new T.Vector3(-9.5, -19.9, 1.5) };
+    lv.zr = -0.6;
+    /* Реалистичен режим: срезът е рисунка в стил оцветена електронна микрография (design/tools/sculpt/enterocyte.py);
+       плоските органели от примитиви се скриват, частиците минават пред среза. Зареждането се брои от L3 (TextureLoader). */
+    if (REAL()) new T.TextureLoader().load("m/absorb_cell.webp", t => {
+      if (ctx.dead) { t.dispose(); return; }
+      t.encoding = T.sRGBEncoding; t.anisotropy = 4;
+      g.children.forEach(o => { if (o.userData.flat) o.visible = false; });
+      const pl = new T.Mesh(new T.PlaneGeometry(26.6, 37), new T.MeshPhysicalMaterial({ map: t, alphaTest: 0.5, roughness: 0.62, metalness: 0, clearcoat: low ? 0 : 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.5 }));
+      pl.position.set(0, -5.7, 0.03); g.add(pl);
+      const lp = new T.Mesh(new T.BoxGeometry(26.6, 12.7, 5.5), S1K.mat(T, 0xd9b3b8, { roughness: 0.8 })); lp.position.set(0, -17.85, -2.75); g.add(lp);   // тяло на lamina propria зад среза
+      lv.zr = 0.5; lv.route.forEach(q => { q[2] = Math.max(q[2], 0.55); });
+      lv.disp = () => { t.dispose(); pl.geometry.dispose(); pl.material.dispose(); };
+    });
     return lv;
   }
   function updCell(ctx, lv) {
     const v = ctx.v, t = ctx.t, ch = lv.ch, fa = lv.fa, rbc = lv.rbc, o = TMP, er = lv.er;
     ch.begin(); fa.begin(); rbc.begin();
-    for (let j = 0; j < 2; j++) { const u = fr(t * 0.05 + j / 2); rbc.add(mix(-12, -3.4, u), lv.capY + 0.1 * Math.sin(t + j), -0.6, u < 0.1 ? u / 0.1 : u > 0.9 ? (1 - u) / 0.1 : 1, 0, 0, 0.2 * Math.sin(j * 2 + t * 0.3)); }   // еритроцити в капиляра
+    for (let j = 0; j < 2; j++) { const u = fr(t * 0.05 + j / 2); rbc.add(mix(-12, -3.4, u), lv.capY + 0.1 * Math.sin(t + j), lv.zr, u < 0.1 ? u / 0.1 : u > 0.9 ? (1 - u) / 0.1 : 1, 0, 0, 0.2 * Math.sin(j * 2 + t * 0.3)); }   // еритроцити в капиляра
     const nE = cl(Math.round(v.E * 1.3), 0, er.length);                                              // триглицеридни капки в гладкия ЕР
     for (let j = 0; j < nE; j++) ch.add(er[j][0], er[j][1], er[j][2], 0.32 + 0.05 * Math.sin(t * 1.4 + j));
     const nC = cl(Math.round(v.Jly * 130), 0, 14);                                                   // хиломикрони: Голджи → екзоцитоза → лактеал
@@ -468,7 +491,7 @@
   }
   function dispose(ctx) {
     if (!ctx || ctx.dead) return; ctx.dead = true;
-    const sc = ctx.G.scene; if (ctx.LV && ctx.LV.villus.disp) ctx.LV.villus.disp(); S1K.dispose(sc);
+    const sc = ctx.G.scene; if (ctx.LV) for (const k in ctx.LV) if (ctx.LV[k].disp) ctx.LV[k].disp(); S1K.dispose(sc);
     sc.traverse(o => { if (o.isInstancedMesh && o.dispose) o.dispose(); });
     if (sc.environment && sc.environment.dispose && !(sc.environment.userData && sc.environment.userData.shared)) { try { sc.environment.dispose(); } catch (e) { } } sc.environment = null;
     for (const k in GEO) delete GEO[k];
