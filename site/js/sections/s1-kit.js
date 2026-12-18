@@ -18,7 +18,7 @@
    S1K.ions(T,kind,n,{shell,scale}) → InstancedMesh с .put([{x,y,z,s}]) (като MK.pool, без заделяне на памет в кадъра).
         Форма по вид: Na⁺ малка сфера, K⁺ по-голяма сфера, Cl⁻ сфера с вдлъбнат пояс (анион), Ca²⁺/Mg²⁺ сфера с двоен пръстен (2+).
         shell:true добавя бледа хидратна обвивка (im.shell), която се мести заедно с йоните.
-   S1K.protein(T,url|[url…],{s,ry,pore:{hex|ion,r,y0,y1,x,z},sites:[[x,y,z,hex,r]],fallback:{r,h,n,seg,rad,off,a0,lump}})
+   S1K.protein(T,url|[url…],{s,ry,hex (цвят на тялото; без него — неутрална глина),pore:{hex|ion,r,y0,y1,x,z},sites:[[x,y,z,hex,r]],fallback:{r,h,n,seg,rad,off,a0,lump}})
         → Group; реалната PDB повърхност (MK.loadMesh) в неутрална глина с AO по върховете; пората е оцветена в цвета на йона.
         userData.setGate(u 0..1) (графит → цвят на йона, тапата се свива), userData.setSite(i,a 0..1), userData.ready.
         В режим „Опростен“ (MK.real=false) остава схематичното тяло (същите цветове и същите setGate/setSite).
@@ -186,10 +186,10 @@
     if (v < 0) { for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } ix.needsUpdate = true; geo.computeVertexNormals(); }
     return geo;
   }
-  function paint(T, geo, P) { // AO по върховете (вдлъбнатото е по-тъмно) + цвят на йона около оста на пората
+  function paint(T, geo, P, hex) { // AO по върховете (вдлъбнатото е по-тъмно) + цвят на йона около оста на пората
     if (!geo.attributes.normal) geo.computeVertexNormals();
     geo.computeBoundingBox(); const bb = geo.boundingBox, cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
-    const p = geo.attributes.position, nr = geo.attributes.normal, n = p.count, col = new Float32Array(n * 3), base = lin(T, C.clay), ic = P ? lin(T, P.hex) : null;
+    const p = geo.attributes.position, nr = geo.attributes.normal, n = p.count, col = new Float32Array(n * 3), base = lin(T, hex != null ? hex : C.clay), ic = P ? lin(T, P.hex) : null;
     const R = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2; let top = -1e9;
     for (let i = 0; i < n; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), dx = x - cx, dy = y - cy, dz = z - cz, L = Math.hypot(dx, dy, dz) || 1;
@@ -229,7 +229,7 @@
           q.setXYZ(i, x + nn.getX(i) * d, y + nn.getY(i) * d, z + nn.getZ(i) * d); }
         ge.computeVertexNormals(); }
       ge.translate(Math.cos(a) * of + (P ? P.x : 0), 0, Math.sin(a) * of + (P ? P.z : 0));
-      sch.add(new T.Mesh(paint(T, ge, P), bm));
+      sch.add(new T.Mesh(paint(T, ge, P, o.hex), bm));
     }
     g.add(sch); U.schema = sch;
     // пора: полупрозрачен слой в цвета на йона + врата (графит → цвят на йона)
@@ -262,7 +262,7 @@
         if (U.dead || gs.some(x => !x)) return;   // при грешка в коя да е част остава схематичното тяло; няма скрити клонинги
         let topY = -1e9;
         gs.forEach(g0 => { const ge = g0.clone(); if (s !== 1) ge.scale(s, s, s); if (o.ry) ge.rotateY(o.ry);
-          const me = new T.Mesh(paint(T, outward(ge), P), bm); if (P && ge.userData.poreTop != null) topY = Math.max(topY, ge.userData.poreTop); me.userData.prot = true; g.add(me); U.parts.push(me); });
+          const me = new T.Mesh(paint(T, outward(ge), P, o.hex), bm); if (P && ge.userData.poreTop != null) topY = Math.max(topY, ge.userData.poreTop); me.userData.prot = true; g.add(me); U.parts.push(me); });
         if (P && topY > -1e8) U.setMouth(topY - P.r * 0.5); sch.visible = false; U.body = U.parts[0]; U.ready = true; if (o.onReady) o.onReady(g);
       });
     }

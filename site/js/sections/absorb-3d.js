@@ -21,7 +21,7 @@
   const LOW = () => typeof LOWGPU !== "undefined" && !!LOWGPU;
   const RNG = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const css = h => "#" + ("000000" + h.toString(16)).slice(-6);
-  const COL = { glc: 0xf06595, gal: 0xfcc2d7, na: 0xf76707, k: 0x7950f2, h: 0xe03131, pep: 0xb197fc, fat: 0xff8a65, bile: 0x1c7ed6, prot: 0x9a92a6, lymph: 0xcfd4e6, blood: 0xb3262e, lipid: 0xf0a39b, cellc: 0xdcaab5 };
+  const COL = { glc: 0xf06595, gal: 0xfcc2d7, na: 0xf76707, k: 0x7950f2, h: 0xe03131, pep: 0xb197fc, fat: 0xff8a65, bile: 0x1c7ed6, prot: 0x9a92a6, amy: 0x4c8fd6, maltase: 0x8a63d2, lactase: 0xa3476f, sglt: 0x5477d8, pept1: 0xa3476f, glut: 0x4aa3df, nka: 0xa3476f, lipase: 0x8a63d2,   /* всеки ензим и преносител със свой цвят (без зелено и жълто) */ lymph: 0xcfd4e6, blood: 0xb3262e, lipid: 0xf0a39b, cellc: 0xdcaab5 };
 
   const title = L("От химуса до кръвта и лимфата", "From chyme to blood and lymph");
   const intro = L("Седем етапа: въсите, смилането на нишестето, преносителите в двете мембрани на ентероцита, мицелите и хиломикроните. Плъзгачите долу променят сцената.", "Seven stages: the villi, starch digestion, the carriers in both enterocyte membranes, micelles and chylomicrons. The sliders below change the scene.");
@@ -57,10 +57,10 @@
   };
   const LEG = [
     [["glc", "carbs"], ["pep", "prots"], ["fat", "fats"], ["blood", "blood"], ["lymph", "lymphv"]],
-    [["glc", "glc"], ["gal", "gal"], ["prot", "enz", "box"], ["lipid", "lipid"]],
-    [["na", "Na⁺"], ["glc", "glc"], ["h", "H⁺"], ["pep", "pept"], ["prot", "carrier", "box"], ["lipid", "lipid"]],
-    [["na", "Na⁺"], ["k", "K⁺"], ["glc", "glc"], ["prot", "carrier", "box"], ["lipid", "lipid"]],
-    [["fat", "lipids"], ["bile", "bile"], ["prot", "enz", "box"]],
+    [["glc", "glc"], ["gal", "gal"], ["amy", "amy", "box"], ["maltase", "maltase", "box"], ["lactase", "lactase", "box"], ["lipid", "lipid"]],
+    [["na", "Na⁺"], ["glc", "glc"], ["h", "H⁺"], ["pep", "pept"], ["sglt", "SGLT1", "box"], ["pept1", "PepT1", "box"], ["lipid", "lipid"]],
+    [["na", "Na⁺"], ["k", "K⁺"], ["glc", "glc"], ["glut", "GLUT2", "box"], ["nka", "pump", "box"], ["lipid", "lipid"]],
+    [["fat", "lipids"], ["bile", "bile"], ["lipase", "lip", "box"]],
     [["fat", "chy"], ["cellc", "ent", "box"], ["blood", "capil"], ["lymph", "lymphv"]],
     [["glc", "carbs"], ["pep", "prots"], ["fat", "fats"], ["blood", "blood"], ["lymph", "lymphv"]]
   ];
@@ -237,11 +237,10 @@
   const RS = 1.5;                                                  // хексозите са уголемени 1,5× за четимост
   function buildCarb(ctx, T) {
     const g = new T.Group(), low = ctx.low, lv = { g }, zf = ZP(low);
-    const stalk = S1K.mat(T, COL.prot, { roughness: 0.7 });
-    const enz = (x, site) => { const p = S1K.protein(T, "m/mol/ab_mga_x.txt", { sites: [[1.6, -2.2, 2.6, site, 0.8]], fallback: { r: 3.4, h: 6.6, n: 3, lump: 0.22 } }); p.position.set(x, 8.2, zf - 1.5); g.add(p);
+    const enz = (x, site, hex) => { const stalk = S1K.mat(T, hex, { roughness: 0.7 }), p = S1K.protein(T, "m/mol/ab_mga_x.txt", { hex, sites: [[1.6, -2.2, 2.6, site, 0.8]], fallback: { r: 3.4, h: 6.6, n: 3, lump: 0.22 } }); p.position.set(x, 8.2, zf - 1.5); g.add(p);
       const s = new T.Mesh(new T.CylinderGeometry(0.42, 0.5, 4.4, 10), stalk); s.position.set(x, 3.2, zf - 1.5); g.add(s); return p; };
-    lv.maltase = enz(-8, COL.glc); lv.lactase = enz(9.5, COL.glc);
-    lv.amy = [[-3.4, 17.4, zf - 3.4], [10, 18.6, -3], [-23, 13, -5]].map((p, k) => { const a = S1K.protein(T, "m/mol/ab_amy_x.txt", { ry: k * 1.9, fallback: { r: 3, h: 5.6, n: 3, lump: 0.22 } }); a.position.set(p[0], p[1], p[2]); a.userData.y0 = p[1]; g.add(a); return a; });
+    lv.maltase = enz(-8, COL.glc, COL.maltase); lv.lactase = enz(9.5, COL.glc, COL.lactase);
+    lv.amy = [[-3.4, 17.4, zf - 3.4], [10, 18.6, -3], [-23, 13, -5]].map((p, k) => { const a = S1K.protein(T, "m/mol/ab_amy_x.txt", { hex: COL.amy, ry: k * 1.9, fallback: { r: 3, h: 5.6, n: 3, lump: 0.22 } }); a.position.set(p[0], p[1], p[2]); a.userData.y0 = p[1]; g.add(a); return a; });
     lv.rg = pool(T, GEO.ring, COL.glc, 48); lv.rl = pool(T, GEO.ring, COL.gal, 6); g.add(lv.rg, lv.rl);
     lv.sd = seeds(12, 21); lv.ph = 0; lv.pl = 0;
     lv.C = [-5, 14.4, zf + 0.6]; lv.Ms = [-6.4, 6.2, zf + 1.3]; lv.Ls = [11.1, 6.2, zf + 1.3]; lv.L0 = [23, 19, zf + 1.3]; lv.L1 = [27, 8, zf + 3];
@@ -281,8 +280,8 @@
   // ---------- ниво „апикална мембрана“ (етап 3) ----------
   function buildApical(ctx, T) {
     const g = new T.Group(), low = ctx.low, zf = ZP(low), lv = { g, zf, a: 0, b: 0 };
-    lv.sglt = S1K.protein(T, ["m/mol/sglt_c.txt", "m/mol/sglt_n.txt"], { sites: [[0, 0.8, 2.2, COL.glc, 1.0]], fallback: { r: 2.8, h: 6.6, n: 4, lump: 0.2 } }); lv.sglt.position.set(-8, 0, zf); g.add(lv.sglt);
-    lv.pept = S1K.protein(T, "m/mol/ab_pept_x.txt", { sites: [[0, 0.8, 2.2, COL.pep, 1.0]], fallback: { r: 2.6, h: 6.6, n: 4, lump: 0.2 } }); lv.pept.position.set(8.5, 0, zf); g.add(lv.pept);
+    lv.sglt = S1K.protein(T, ["m/mol/sglt_c.txt", "m/mol/sglt_n.txt"], { hex: COL.sglt, sites: [[0, 0.8, 2.2, COL.glc, 1.0]], fallback: { r: 2.8, h: 6.6, n: 4, lump: 0.2 } }); lv.sglt.position.set(-8, 0, zf); g.add(lv.sglt);
+    lv.pept = S1K.protein(T, "m/mol/ab_pept_x.txt", { hex: COL.pept1, sites: [[0, 0.8, 2.2, COL.pep, 1.0]], fallback: { r: 2.6, h: 6.6, n: 4, lump: 0.2 } }); lv.pept.position.set(8.5, 0, zf); g.add(lv.pept);
     lv.na = pool(T, GEO.sph, COL.na, 26, { roughness: 1 }); lv.h = pool(T, GEO.sph, COL.h, 12, { roughness: 1 }); lv.gl = pool(T, GEO.ring, COL.glc, 34); lv.pe = pool(T, GEO.pep, COL.pep, 18); g.add(lv.na, lv.h, lv.gl, lv.pe);
     lv.sd = seeds(90, 31); const z = zf + 3.4;
     lv.lab = { sglt: new T.Vector3(-12.8, 3.3, zf), na: new T.Vector3(-11.6, 8.8, z), glc: new T.Vector3(-4.2, 9.6, z), pept: new T.Vector3(14.8, 4.6, zf), h: new T.Vector3(5, 8.4, z), dip: new T.Vector3(12, 10.2, z) };
@@ -310,8 +309,8 @@
   function buildBaso(ctx, T) {
     const g = new T.Group(), low = ctx.low, zf = ZP(low), lv = { g, zf, a: 0, b: 0 };
     const flip = new T.Group(); flip.rotation.x = Math.PI; g.add(flip);                                  // извънклетъчната страна на белтъците сочи надолу
-    lv.glut = S1K.protein(T, ["m/mol/glut1_c.txt", "m/mol/glut1_n.txt"], { sites: [[0, 0.4, -2.1, COL.glc, 1.0]], fallback: { r: 2.6, h: 6.4, n: 4, lump: 0.2 } }); lv.glut.position.set(-8, 0, -zf); flip.add(lv.glut);
-    lv.nka = S1K.protein(T, "m/mol/cm_nka_x.txt", { sites: [[0, 0.4, -2.4, COL.na, 1.0]], fallback: { r: 3, h: 9, n: 3, lump: 0.25 } }); lv.nka.position.set(8.5, 0, -zf); flip.add(lv.nka);
+    lv.glut = S1K.protein(T, ["m/mol/glut1_c.txt", "m/mol/glut1_n.txt"], { hex: COL.glut, sites: [[0, 0.4, -2.1, COL.glc, 1.0]], fallback: { r: 2.6, h: 6.4, n: 4, lump: 0.2 } }); lv.glut.position.set(-8, 0, -zf); flip.add(lv.glut);
+    lv.nka = S1K.protein(T, "m/mol/cm_nka_x.txt", { hex: COL.nka, sites: [[0, 0.4, -2.4, COL.na, 1.0]], fallback: { r: 3, h: 9, n: 3, lump: 0.25 } }); lv.nka.position.set(8.5, 0, -zf); flip.add(lv.nka);
     lv.na = pool(T, GEO.sph, COL.na, 24, { roughness: 1 }); lv.k = pool(T, GEO.sph, COL.k, 24, { roughness: 1 }); lv.gl = pool(T, GEO.ring, COL.glc, 30); g.add(lv.na, lv.k, lv.gl);
     lv.sd = seeds(80, 41); const z = zf + 3.6;
     lv.lab = { glut: new T.Vector3(-13.4, 4.6, zf), glc: new T.Vector3(-4.2, -8.6, z), pump: new T.Vector3(15.2, 8.2, zf), na: new T.Vector3(5.2, -8.8, z), k: new T.Vector3(12.6, -6.4, z), cap: new T.Vector3(1.5, -11, zf) };
@@ -349,7 +348,7 @@
     const dir = (th, ph) => [Math.sin(ph) * Math.cos(th), -Math.cos(ph), Math.sin(ph) * Math.sin(th)];   // ph = ъгъл от долния полюс
     const NB = low ? 80 : 130; lv.bs = new Float32Array(NB * 5); lv.NB = NB;
     for (let i = 0; i < NB; i++) { const d = dir(-1.2 + rnd() * 2.6, 0.08 + rnd() * 1.25), r = RD + 0.22; lv.bs.set([DC[0] + d[0] * r, DC[1] + d[1] * r, DC[2] + d[2] * r, Math.atan2(d[0], -d[1]), rnd() * 6.3], i * 5); }
-    lv.lip = [[0.75, 0.62], [-0.35, 0.95]].map((a, k) => { const d = dir(a[0], a[1]), p = S1K.protein(T, "m/mol/ab_lip_x.txt", { ry: k * 2.2, fallback: { r: 3, h: 5.8, n: 3, lump: 0.22 } }); p.position.set(DC[0] + d[0] * (RD + 2.6), DC[1] + d[1] * (RD + 2.6), DC[2] + d[2] * (RD + 2.6)); p.rotation.z = Math.atan2(d[0], -d[1]); g.add(p); return p; });
+    lv.lip = [[0.75, 0.62], [-0.35, 0.95]].map((a, k) => { const d = dir(a[0], a[1]), p = S1K.protein(T, "m/mol/ab_lip_x.txt", { hex: COL.lipase, ry: k * 2.2, fallback: { r: 3, h: 5.8, n: 3, lump: 0.22 } }); p.position.set(DC[0] + d[0] * (RD + 2.6), DC[1] + d[1] * (RD + 2.6), DC[2] + d[2] * (RD + 2.6)); p.rotation.z = Math.atan2(d[0], -d[1]); g.add(p); return p; });
     lv.src = lv.lip.map(p => [p.position.x + 1.8, p.position.y - 2.4, zf + 0.8]);
     const NM = 5; lv.NM = NM; lv.end = []; for (let i = 0; i < NM; i++) lv.end.push([-5 + i * 4.6, 5.2, zf + 0.9 - (i % 2) * 1.6]);
     lv.unit = []; for (let i = 0; i < 12; i++) { const y = 1 - (i + 0.5) / 6, r = Math.sqrt(1 - y * y), a = i * 2.39996; lv.unit.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
