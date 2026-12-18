@@ -1,0 +1,1908 @@
+{
+ "id": "cbf",
+ "title": "Мозъчен кръвоток и вътречерепно налягане",
+ "en_title": "Cerebral blood flow and intracranial pressure",
+ "upgrade": false,
+ "syllabus": {
+  "sec": "XII",
+  "after": "eeg",
+  "t": "Мозъчен кръвоток и вътречерепно налягане"
+ },
+ "sources": [
+  "Guyton & Hall, 14 изд., гл. 62 (Мозъчен кръвоток, ликвор и мозъчна обмяна)",
+  "Guyton & Hall, 14 изд., гл. 18 (Исхемична реакция на ЦНС, реакция на Cushing)",
+  "Marmarou A., Shulman K., Rosende R.M., J Neurosurg 1978 (крива налягане–обем, PVI)",
+  "Ursino M., Lodi C.A., J Appl Physiol 1997 (прост математически модел на ВЧН и ауторегулацията)",
+  "Lassen N.A., Physiol Rev 1959; Paulson, Strandgaard, Edvinsson 1990 (ауторегулация)",
+  "Grubb R.L. et al., Stroke 1974 (PaCO₂ и мозъчен кръвен обем)",
+  "Astrup J., Siesjö B.K., Symon L., Stroke 1981 (прагове на исхемията, полусянка)"
+ ],
+ "subject": {
+  "position": "легнал възрастен",
+  "brain_g": 1400
+ },
+ "state": [
+  {
+   "name": "Vcsf",
+   "unit": "mL",
+   "normal": 150,
+   "range": [
+    80,
+    200
+   ],
+   "desc": "обем на ликвора в черепа и гръбначния канал"
+  },
+  {
+   "name": "Vmass",
+   "unit": "mL",
+   "normal": 0,
+   "range": [
+    0,
+    120
+   ],
+   "desc": "действителен обем на лезията (хематом, тумор, оток)"
+  },
+  {
+   "name": "g",
+   "unit": "×",
+   "normal": 1,
+   "range": [
+    0.55,
+    1.75
+   ],
+   "desc": "проводимост на мозъчните съдове спрямо нормата (r⁴)"
+  },
+  {
+   "name": "dMAP",
+   "unit": "mmHg",
+   "normal": 0,
+   "range": [
+    0,
+    70
+   ],
+   "desc": "покачване на артериалното налягане от рефлекса на Cushing"
+  },
+  {
+   "name": "t",
+   "unit": "min",
+   "normal": 0,
+   "range": [
+    0,
+    100000.0
+   ],
+   "desc": "време"
+  }
+ ],
+ "derived": [
+  {
+   "name": "ICP",
+   "unit": "mmHg",
+   "expr": "P0·10^(ΔV/PVI)",
+   "desc": "вътречерепно налягане"
+  },
+  {
+   "name": "MAPa",
+   "unit": "mmHg",
+   "expr": "MAP + dMAP",
+   "desc": "действително средно артериално налягане"
+  },
+  {
+   "name": "CPP",
+   "unit": "mmHg",
+   "expr": "MAPa − ICP",
+   "desc": "мозъчно перфузионно налягане"
+  },
+  {
+   "name": "CBF",
+   "unit": "mL/(100 g·min)",
+   "expr": "50·g·CPP/83",
+   "desc": "мозъчен кръвоток"
+  },
+  {
+   "name": "r",
+   "unit": "×",
+   "expr": "g^(1/4)",
+   "desc": "радиус на артериолите спрямо нормата"
+  },
+  {
+   "name": "CVR",
+   "unit": "mmHg·100 g·min/mL",
+   "expr": "CPP/CBF",
+   "desc": "мозъчно съдово съпротивление"
+  },
+  {
+   "name": "Vblood",
+   "unit": "mL",
+   "expr": "Va + Vven",
+   "desc": "кръв в черепа"
+  },
+  {
+   "name": "Va",
+   "unit": "mL",
+   "expr": "25·√g",
+   "desc": "артериален (реактивен) кръвен обем"
+  },
+  {
+   "name": "Vven",
+   "unit": "mL",
+   "expr": "45 + 25·e^(−(ICP−10)/15)",
+   "desc": "венозен кръвен обем (притиска се от ВЧН)"
+  },
+  {
+   "name": "dV",
+   "unit": "mL",
+   "expr": "ΔVликвор + Vлезия + ΔVкръв",
+   "desc": "некомпенсиран добавен обем"
+  },
+  {
+   "name": "C",
+   "unit": "mL/mmHg",
+   "expr": "PVI/(ln10·ICP)",
+   "desc": "вътречерепен комплайънс"
+  },
+  {
+   "name": "amp",
+   "unit": "mmHg",
+   "expr": "1/C",
+   "desc": "пулсова амплитуда на ВЧН (1 mL пулсов обем)"
+  },
+  {
+   "name": "qf",
+   "unit": "mL/min",
+   "expr": "0,35",
+   "desc": "образуване на ликвор"
+  },
+  {
+   "name": "qa",
+   "unit": "mL/min",
+   "expr": "(ICP − Pсинус)/Rout",
+   "desc": "всмукване на ликвор"
+  },
+  {
+   "name": "vent",
+   "unit": "×",
+   "expr": "Vcsf/150",
+   "desc": "ликвор спрямо нормата"
+  },
+  {
+   "name": "vfill",
+   "unit": "0–1",
+   "expr": "(Vcsf−80)/70",
+   "desc": "запълване на камерите и цистерните (0 = няма какво повече да се измести)"
+  },
+  {
+   "name": "shift",
+   "unit": "mm",
+   "expr": "0,11·Vmass",
+   "desc": "изместване на средната линия"
+  },
+  {
+   "name": "SaO2",
+   "unit": "%",
+   "expr": "Hill(PaO₂)",
+   "desc": "артериална сатурация"
+  },
+  {
+   "name": "CaO2",
+   "unit": "mL/dL",
+   "expr": "1,34·Hb·SaO₂ + 0,003·PaO₂",
+   "desc": "кислородно съдържание"
+  },
+  {
+   "name": "DO2",
+   "unit": "mL/(100 g·min)",
+   "expr": "CBF·CaO₂/100",
+   "desc": "доставка на кислород"
+  },
+  {
+   "name": "CMRO2",
+   "unit": "mL/(100 g·min)",
+   "expr": "min(3,3; 0,8·DO₂)",
+   "desc": "мозъчна кислородна консумация"
+  },
+  {
+   "name": "OEF",
+   "unit": "%",
+   "expr": "CMRO₂/DO₂",
+   "desc": "екстракция на кислород"
+  },
+  {
+   "name": "SjvO2",
+   "unit": "%",
+   "expr": "SaO₂·(1 − OEF)",
+   "desc": "сатурация в югуларната вена"
+  },
+  {
+   "name": "HR",
+   "unit": "1/min",
+   "expr": "72 + 0,8·(93−MAP)₊ − 0,5·dMAP",
+   "desc": "сърдечна честота (барорефлекс)"
+  },
+  {
+   "name": "lla",
+   "unit": "mmHg",
+   "expr": "ICP + 83·fCO₂·fO₂/1,75",
+   "desc": "долна граница на ауторегулацията (като MAP)"
+  },
+  {
+   "name": "ula",
+   "unit": "mmHg",
+   "expr": "ICP + 83·fCO₂·fO₂/0,55",
+   "desc": "горна граница на ауторегулацията (като MAP)"
+  },
+  {
+   "name": "st",
+   "unit": "0–4",
+   "expr": "CPP<15 → 4; ICP>40 → 3; ICP>20 → 2; лезия или Rout↑ → 1",
+   "desc": "стадий: норма, компенсация, повишено ВЧН, декомпенсация, спрял кръвоток"
+  },
+  {
+   "name": "isch",
+   "unit": "0–3",
+   "expr": "CBF<35 → 1; <20 → 2; <10 → 3",
+   "desc": "олигемия, полусянка, инфаркт"
+  },
+  {
+   "name": "cush",
+   "unit": "0/1",
+   "expr": "dMAP > 5",
+   "desc": "рефлексът на Cushing е включен"
+  }
+ ],
+ "params": [
+  {
+   "name": "MAP",
+   "unit": "mmHg",
+   "normal": 93,
+   "min": 40,
+   "max": 200,
+   "src": "средно артериално налягане (120/80 → 93); без добавката от рефлекса на Cushing"
+  },
+  {
+   "name": "PaCO2",
+   "unit": "mmHg",
+   "normal": 40,
+   "min": 20,
+   "max": 80,
+   "src": "кръвотокът се променя с ≈ 3 % на 1 mmHg между 20 и 80 mmHg (G&H гл. 62)"
+  },
+  {
+   "name": "PaO2",
+   "unit": "mmHg",
+   "normal": 95,
+   "min": 30,
+   "max": 150,
+   "src": "хипоксията разширява мозъчните съдове под ≈ 50 mmHg"
+  },
+  {
+   "name": "Vm",
+   "unit": "mL",
+   "normal": 0,
+   "min": 0,
+   "max": 120,
+   "src": "обем, към който расте лезията (1 mL/min); компенсаторният резерв е ≈ 70 mL ликвор + 25 mL венозна кръв"
+  },
+  {
+   "name": "Rout",
+   "unit": "mmHg·min/mL",
+   "normal": 8,
+   "min": 5,
+   "max": 60,
+   "src": "съпротивление за оттичане на ликвора: норма 6–10, хидроцефалия > 13 (Marmarou; Czosnyka)"
+  }
+ ],
+ "constants": {
+  "P0": 10,
+  "PVI": 25,
+  "If": 0.35,
+  "Rn": 8,
+  "Pss": 7.2,
+  "Vcsf0": 150,
+  "Vcmin": 80,
+  "Va0": 25,
+  "Vv0": 70,
+  "Vvmin": 45,
+  "CPPn": 83,
+  "CBFn": 50,
+  "gmin": 0.55,
+  "gmax": 1.75,
+  "gpas": 1.15,
+  "tg": 0.25,
+  "rate": 1,
+  "evac": 20,
+  "Gc": 3,
+  "tc": 0.5,
+  "cmax": 70,
+  "hb": 15,
+  "P50": 26.8,
+  "nH": 2.7,
+  "CMR": 3.3,
+  "Emax": 0.8
+ },
+ "equations": [
+  {
+   "name": "перфузионно налягане",
+   "expr": "CPP = MAP − ВЧН",
+   "src": "G&H гл. 62",
+   "note": "93 − 10 = 83 mmHg; цел при травма: 60–70 mmHg"
+  },
+  {
+   "name": "кръвоток",
+   "expr": "CBF = CPP / CVR = 50·g·CPP/83",
+   "src": "закон на Ом; Поазьой (g = r⁴)",
+   "note": "ауторегулацията мени g между 0,55 и 1,75"
+  },
+  {
+   "name": "ауторегулация",
+   "expr": "g = fCO₂·fO₂·83/CPP, в границите 0,55–1,75",
+   "src": "Lassen 1959",
+   "note": "плато между MAP ≈ 57 и 161 mmHg при нормално ВЧН"
+  },
+  {
+   "name": "CO₂ реактивност",
+   "expr": "fCO₂ = 1 + 0,03·(PaCO₂ − 40)",
+   "src": "G&H гл. 62",
+   "note": "PaCO₂ 25 → 55 % от кръвотока; 70 → почти двойно"
+  },
+  {
+   "name": "Monro–Kellie",
+   "expr": "Vмозък + Vкръв + Vликвор + Vлезия = const",
+   "src": "Monro 1783; Kellie 1824",
+   "note": "1400 + 95 + 150 mL"
+  },
+  {
+   "name": "крива налягане–обем",
+   "expr": "ВЧН = P₀·10^(ΔV/PVI)",
+   "src": "Marmarou 1978",
+   "note": "PVI = 25 mL; комплайънс C = PVI/(2,3·ВЧН)"
+  },
+  {
+   "name": "равновесие на ликвора",
+   "expr": "ВЧН = Pсинус + If·Rout",
+   "src": "Davson; Marmarou",
+   "note": "7,2 + 0,35·8 = 10 mmHg"
+  },
+  {
+   "name": "кислород",
+   "expr": "OEF = CMRO₂ / (CBF·CaO₂)",
+   "src": "Фик",
+   "note": "3,3 / (50·0,198) = 33 %; SjvO₂ ≈ 65 %"
+  },
+  {
+   "name": "рефлекс на Cushing",
+   "expr": "ΔMAP → 3·(50 − CPP) при ВЧН > 15–30 mmHg, до +70 mmHg",
+   "src": "G&H гл. 18",
+   "note": "исхемия на вазомоторния център"
+  }
+ ],
+ "simplifications": [
+  "Мозъкът е едно отделение с един „среден“ съд; регионалните разлики (сиво 80, бяло 20 mL/100 g) и кръгът на Уилис не се смятат.",
+  "Обемът на мозъчната тъкан е постоянен; отокът се задава като част от обема на лезията. Резервът е 70 mL изместим ликвор и 25 mL венозна кръв.",
+  "Рефлексът на Cushing се включва само при повишено ВЧН; барорефлексът променя само пулса. Дишането не се моделира.",
+  "Привикването на ликворното pH към трайна хипо- или хиперкапния (6–24 часа) не е включено."
+ ],
+ "run": {
+  "dt": 0.02,
+  "t": 30,
+  "steady": false
+ },
+ "presets": [
+  {
+   "key": "norm",
+   "label": "Здрав човек",
+   "en": "Healthy adult",
+   "set": {}
+  },
+  {
+   "key": "haem",
+   "label": "Епидурален хематом",
+   "en": "Epidural haematoma",
+   "set": {
+    "Vm": 110,
+    "eq": 1
+   }
+  },
+  {
+   "key": "hydro",
+   "label": "Хидроцефалия",
+   "en": "Hydrocephalus",
+   "set": {
+    "Rout": 40,
+    "eq": 1
+   }
+  },
+  {
+   "key": "tbi",
+   "label": "Тежка мозъчна травма",
+   "en": "Severe brain injury",
+   "set": {
+    "Vm": 85,
+    "MAP": 80,
+    "auto": 0,
+    "eq": 1
+   }
+  },
+  {
+   "key": "shock",
+   "label": "Артериална хипотония",
+   "en": "Arterial hypotension",
+   "set": {
+    "MAP": 45,
+    "eq": 1
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "норма",
+   "preset": "norm",
+   "expect": {
+    "ICP": [
+     9.5,
+     10.5
+    ],
+    "CPP": [
+     82,
+     84
+    ],
+    "CBF": [
+     49,
+     51
+    ],
+    "OEF": [
+     31,
+     36
+    ],
+    "SjvO2": [
+     62,
+     68
+    ],
+    "C": [
+     1.0,
+     1.15
+    ],
+    "Vblood": [
+     94,
+     96
+    ],
+    "qa": [
+     0.34,
+     0.36
+    ],
+    "st": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "MAP 60: ауторегулацията държи потока",
+   "set": {
+    "MAP": 60
+   },
+   "expect": {
+    "CBF": [
+     48.5,
+     51
+    ],
+    "g": [
+     1.6,
+     1.72
+    ],
+    "st": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "MAP 150: съдовете са свити",
+   "set": {
+    "MAP": 150
+   },
+   "expect": {
+    "CBF": [
+     49,
+     51
+    ],
+    "g": [
+     0.56,
+     0.62
+    ]
+   }
+  },
+  {
+   "name": "MAP 180: пробив на ауторегулацията",
+   "set": {
+    "MAP": 180
+   },
+   "expect": {
+    "CBF": [
+     64,
+     76
+    ],
+    "g": [
+     0.55,
+     0.56
+    ]
+   }
+  },
+  {
+   "name": "хипотония 45 mmHg: под долната граница",
+   "preset": "shock",
+   "expect": {
+    "CBF": [
+     34,
+     39
+    ],
+    "g": [
+     1.74,
+     1.75
+    ],
+    "OEF": [
+     43,
+     48
+    ],
+    "HR": [
+     105,
+     115
+    ],
+    "isch": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "хипервентилация до PaCO₂ 25, първата минута",
+   "set": {
+    "PaCO2": 25
+   },
+   "run": {
+    "t": 1
+   },
+   "expect": {
+    "CBF": [
+     27,
+     30.5
+    ],
+    "ICP": [
+     5.5,
+     7.5
+    ],
+    "SjvO2": [
+     38,
+     44
+    ],
+    "isch": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "хипервентилация, след час: ВЧН се връща",
+   "set": {
+    "PaCO2": 25
+   },
+   "run": {
+    "t": 60
+   },
+   "expect": {
+    "CBF": [
+     27,
+     28.5
+    ],
+    "ICP": [
+     9.5,
+     10.5
+    ]
+   }
+  },
+  {
+   "name": "хиперкапния 70 mmHg, първата минута",
+   "set": {
+    "PaCO2": 70
+   },
+   "run": {
+    "t": 1
+   },
+   "expect": {
+    "CBF": [
+     80,
+     89
+    ],
+    "ICP": [
+     12,
+     15
+    ]
+   }
+  },
+  {
+   "name": "хипоксия PaO₂ 35 mmHg",
+   "set": {
+    "PaO2": 35
+   },
+   "expect": {
+    "CBF": [
+     80,
+     88
+    ],
+    "SaO2": [
+     65,
+     70
+    ]
+   }
+  },
+  {
+   "name": "лезия 60 mL, расте: на 30-ата минута",
+   "set": {
+    "Vm": 60
+   },
+   "run": {
+    "t": 30
+   },
+   "expect": {
+    "Vmass": [
+     29.5,
+     30.5
+    ],
+    "ICP": [
+     15,
+     19
+    ],
+    "CBF": [
+     49,
+     51
+    ]
+   }
+  },
+  {
+   "name": "лезия 60 mL, компенсирана (3 часа)",
+   "set": {
+    "Vm": 60
+   },
+   "run": {
+    "t": 180
+   },
+   "expect": {
+    "ICP": [
+     9.8,
+     10.6
+    ],
+    "Vcsf": [
+     89,
+     92
+    ],
+    "st": [
+     1,
+     1
+    ],
+    "shift": [
+     6,
+     7
+    ]
+   }
+  },
+  {
+   "name": "лезия 90 mL: резервът е изчерпан",
+   "set": {
+    "Vm": 90
+   },
+   "run": {
+    "t": 180
+   },
+   "expect": {
+    "ICP": [
+     20,
+     23.5
+    ],
+    "Vcsf": [
+     80,
+     80.1
+    ],
+    "C": [
+     0.45,
+     0.55
+    ],
+    "CBF": [
+     49,
+     51
+    ],
+    "st": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "лезия 100 mL: стръмната част на кривата",
+   "set": {
+    "Vm": 100
+   },
+   "run": {
+    "t": 180
+   },
+   "expect": {
+    "ICP": [
+     35,
+     41
+    ],
+    "CPP": [
+     52,
+     58
+    ],
+    "CBF": [
+     48,
+     51
+    ],
+    "g": [
+     1.45,
+     1.6
+    ]
+   }
+  },
+  {
+   "name": "епидурален хематом 110 mL: Cushing",
+   "preset": "haem",
+   "run": {
+    "t": 5
+   },
+   "expect": {
+    "ICP": [
+     80,
+     90
+    ],
+    "MAPa": [
+     118,
+     130
+    ],
+    "dMAP": [
+     26,
+     36
+    ],
+    "HR": [
+     52,
+     60
+    ],
+    "CPP": [
+     37,
+     42
+    ],
+    "CBF": [
+     39,
+     44
+    ],
+    "st": [
+     3,
+     3
+    ],
+    "cush": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "хематом + хипервентилация до 28 mmHg",
+   "preset": "haem",
+   "set": {
+    "PaCO2": 28
+   },
+   "run": {
+    "t": 5
+   },
+   "expect": {
+    "ICP": [
+     47,
+     57
+    ],
+    "CBF": [
+     29,
+     35
+    ],
+    "SjvO2": [
+     42,
+     50
+    ]
+   }
+  },
+  {
+   "name": "хематом + сваляне на артериалното налягане",
+   "preset": "haem",
+   "set": {
+    "MAP": 63
+   },
+   "run": {
+    "t": 20
+   },
+   "expect": {
+    "CPP": [
+     29,
+     35
+    ],
+    "CBF": [
+     31,
+     36.5
+    ],
+    "isch": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "лезия 120 mL: кръвотокът спира",
+   "set": {
+    "Vm": 120,
+    "eq": 1
+   },
+   "run": {
+    "t": 5
+   },
+   "expect": {
+    "ICP": [
+     135,
+     155
+    ],
+    "CPP": [
+     14,
+     21
+    ],
+    "CBF": [
+     15,
+     22
+    ],
+    "isch": [
+     2,
+     2
+    ],
+    "dMAP": [
+     69,
+     70
+    ]
+   }
+  },
+  {
+   "name": "хидроцефалия: Rout 40",
+   "preset": "hydro",
+   "run": {
+    "t": 5
+   },
+   "expect": {
+    "ICP": [
+     20.5,
+     21.7
+    ],
+    "Vcsf": [
+     165,
+     173
+    ],
+    "CBF": [
+     49,
+     51
+    ],
+    "st": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "травма без ауторегулация, MAP 80",
+   "preset": "tbi",
+   "run": {
+    "t": 5
+   },
+   "expect": {
+    "ICP": [
+     17,
+     19.5
+    ],
+    "CBF": [
+     41,
+     45
+    ],
+    "g": [
+     1.14,
+     1.16
+    ]
+   }
+  },
+  {
+   "name": "травма без ауторегулация, MAP 110: пасивна хиперемия",
+   "preset": "tbi",
+   "set": {
+    "MAP": 110
+   },
+   "run": {
+    "t": 5
+   },
+   "expect": {
+    "CBF": [
+     60,
+     67
+    ]
+   }
+  }
+ ],
+ "stages": [
+  {
+   "t": "Мозъчен кръвоток: 15 % от дебита",
+   "short": "Кръвоток",
+   "badge": "1",
+   "foc": "brain",
+   "vars": [
+    "CBF",
+    "CPP",
+    "OEF"
+   ],
+   "d": "Мозъкът тежи 1,4 kg, но получава <b>750 mL кръв в минута</b> — 50 mL на 100 g. Кръвта идва по двете вътрешни сънни и двете гръбначни артерии, свързани в кръга на Уилис. Тласка я перфузионното налягане: <b>CPP = MAP − ВЧН</b>.",
+   "visual": "мозък отдолу и отстрани с артериите на основата (кръг на Уилис); частици кръв по артериите, скорост и брой ∝ CBF; цвят на венозните частици по SjvO2",
+   "en": {
+    "t": "Cerebral blood flow: 15 % of output",
+    "short": "Blood flow",
+    "d": "The brain weighs 1.4 kg but receives <b>750 mL of blood per minute</b> — 50 mL per 100 g. Blood arrives through the two internal carotid and two vertebral arteries, joined in the circle of Willis. It is driven by the perfusion pressure: <b>CPP = MAP − ICP</b>."
+   }
+  },
+  {
+   "t": "Ауторегулация: постоянен поток",
+   "short": "Ауторегулация",
+   "badge": "2",
+   "foc": "vessel",
+   "vars": [
+    "g",
+    "r",
+    "CBF",
+    "MAPa",
+    "lla"
+   ],
+   "d": "Когато налягането се качи, гладкият мускул на артериолата се разтяга и отговаря със <b>свиване</b>; когато падне, съдът се <b>разширява</b>. Затова между MAP ≈ 60 и 160 mmHg кръвотокът остава 50 mL/100 g. Под долната граница потокът пада заедно с налягането.",
+   "visual": "мозъчна артериола в надлъжен срез с гладкомускулни клетки; радиусът следва r; еритроцитите в лумена се движат със скорост ∝ CBF/r²",
+   "en": {
+    "t": "Autoregulation: constant flow",
+    "short": "Autoregulation",
+    "d": "When pressure rises, the arteriolar smooth muscle is stretched and answers by <b>constricting</b>; when it falls, the vessel <b>dilates</b>. So between MAP ≈ 60 and 160 mmHg flow stays at 50 mL/100 g. Below the lower limit flow falls together with pressure."
+   }
+  },
+  {
+   "t": "CO₂ и O₂: химичен контрол",
+   "short": "CO₂ и O₂",
+   "badge": "3",
+   "foc": "vessel",
+   "vars": [
+    "fCO2",
+    "fO2",
+    "CBF",
+    "SjvO2"
+   ],
+   "d": "CO₂ минава през стената, образува H⁺ и <b>отпуска</b> гладкия мускул: всеки mmHg над 40 дава ≈ 3 % повече кръвоток. Хипервентилацията прави обратното и свива съдовете. Кислородът действа едва под PaO₂ ≈ 50 mmHg, когато хипоксията разширява артериолите.",
+   "visual": "същата артериола; молекули CO₂ от тъканта към стената, броят им ∝ PaCO2; радиусът следва r; при PaO2 < 50 еритроцитите потъмняват",
+   "en": {
+    "t": "CO₂ and O₂: chemical control",
+    "short": "CO₂ and O₂",
+    "d": "CO₂ crosses the wall, forms H⁺ and <b>relaxes</b> the smooth muscle: each mmHg above 40 gives ≈ 3 % more flow. Hyperventilation does the opposite and constricts the vessels. Oxygen acts only below PaO₂ ≈ 50 mmHg, when hypoxia dilates the arterioles."
+   }
+  },
+  {
+   "t": "Monro–Kellie: затворена кутия",
+   "short": "Monro–Kellie",
+   "badge": "4",
+   "foc": "section",
+   "vars": [
+    "Vmass",
+    "Vcsf",
+    "ICP",
+    "shift"
+   ],
+   "d": "Черепът не се разтяга: мозък 1400 mL, кръв 100 mL и ликвор 150 mL дават постоянен сбор. Растящият хематом първо <b>измества ликвор</b> и венозна кръв, затова ВЧН остава около 10 mmHg. Камерите се свиват, а средната линия се измества.",
+   "visual": "фронтален срез на главата: череп, кора, бяло вещество, странични камери, фалкс, сагитален синус; хематомът расте с Vmass, камерите се свиват с vfill, средната линия се мести с shift",
+   "en": {
+    "t": "Monro–Kellie: a closed box",
+    "short": "Monro–Kellie",
+    "d": "The skull does not stretch: brain 1400 mL, blood 100 mL and CSF 150 mL add up to a constant. A growing haematoma first <b>displaces CSF</b> and venous blood, so ICP stays near 10 mmHg. The ventricles shrink and the midline shifts."
+   }
+  },
+  {
+   "t": "Ликвор: образуване и оттичане",
+   "short": "Ликвор",
+   "badge": "5",
+   "foc": "section",
+   "vars": [
+    "qf",
+    "qa",
+    "Vcsf",
+    "ICP"
+   ],
+   "d": "Хороидните плексуси в камерите образуват <b>0,35 mL ликвор в минута</b> (500 mL на ден). Той излиза в субарахноидното пространство и се всмуква през арахноидните гранулации в сагиталния синус. В равновесие <b>ВЧН = P<sub>синус</sub> + образуване × съпротивление</b>.",
+   "visual": "същият срез; частици ликвор тръгват от хороидните плексуси, обикалят мозъка в субарахноидното пространство и изчезват в сагиталния синус; броят на всмукваните ∝ qa; при голямо Rout камерите се разширяват",
+   "en": {
+    "t": "CSF: formation and drainage",
+    "short": "CSF",
+    "d": "The choroid plexuses in the ventricles form <b>0.35 mL of CSF per minute</b> (500 mL a day). It leaves into the subarachnoid space and is absorbed through the arachnoid granulations into the sagittal sinus. At equilibrium <b>ICP = P<sub>sinus</sub> + formation × resistance</b>."
+   }
+  },
+  {
+   "t": "Декомпенсация: стръмната крива",
+   "short": "Декомпенсация",
+   "badge": "6",
+   "foc": "section",
+   "vars": [
+    "ICP",
+    "C",
+    "CPP",
+    "CBF",
+    "isch"
+   ],
+   "d": "Когато резервът свърши, всеки нов милилитър вдига налягането все повече: кривата налягане–обем е <b>експоненциална</b>. ВЧН притиска съдовете, CPP пада, артериолите се разширяват докрай и добавят още обем. Под CPP ≈ 50 mmHg кръвотокът започва да спада.",
+   "visual": "същият срез; камерите са цепнатини, средната линия е изместена, мозъкът се притиска към фалкса; цветът на тъканта избледнява с isch; пулсациите на среза растат с amp",
+   "en": {
+    "t": "Decompensation: the steep curve",
+    "short": "Decompensation",
+    "d": "When the reserve is used up, each new millilitre raises pressure more and more: the pressure–volume curve is <b>exponential</b>. ICP squeezes the vessels, CPP falls, the arterioles dilate fully and add yet more volume. Below CPP ≈ 50 mmHg flow starts to fall."
+   }
+  },
+  {
+   "t": "Рефлекс на Cushing",
+   "short": "Cushing",
+   "badge": "7",
+   "foc": "brain",
+   "vars": [
+    "dMAP",
+    "MAPa",
+    "HR",
+    "CPP"
+   ],
+   "d": "Исхемията на продълговатия мозък включва мощен симпатиков отговор: артериалното налягане <b>се качва над ВЧН</b> и връща част от перфузията. Барорецепторите отговарят с <b>брадикардия</b>. Хипертония, бавен пулс и неравно дишане са триадата на Cushing — знак за вклиняване.",
+   "visual": "мозък със светещ мозъчен ствол (∝ dMAP) и сърцето от ЕКГ; сърцето бие с честота HR; частиците по артериите се ускоряват с MAPa",
+   "en": {
+    "t": "The Cushing reflex",
+    "short": "Cushing",
+    "d": "Ischaemia of the medulla triggers a powerful sympathetic response: arterial pressure <b>rises above ICP</b> and restores part of the perfusion. The baroreceptors answer with <b>bradycardia</b>. Hypertension, a slow pulse and irregular breathing are Cushing's triad — a sign of herniation."
+   }
+  }
+ ],
+ "visual_map": [
+  {
+   "var": "CBF",
+   "to": "скорост и брой на частиците кръв (етапи 1, 2, 3, 7)"
+  },
+  {
+   "var": "r",
+   "to": "радиус на артериолата и дебелина на гладкия мускул (етапи 2, 3)"
+  },
+  {
+   "var": "PaCO2",
+   "to": "брой молекули CO₂ около артериолата (етап 3)"
+  },
+  {
+   "var": "SjvO2",
+   "to": "цвят на венозните частици (етапи 1, 3)"
+  },
+  {
+   "var": "Vmass",
+   "to": "размер на хематома в среза (етапи 4, 6)"
+  },
+  {
+   "var": "vfill",
+   "to": "ширина на страничните камери (етапи 4, 5, 6)"
+  },
+  {
+   "var": "shift",
+   "to": "изместване на средната линия (етапи 4, 6)"
+  },
+  {
+   "var": "qa",
+   "to": "брой частици ликвор, които влизат в синуса (етап 5)"
+  },
+  {
+   "var": "amp",
+   "to": "размах на пулсациите на мозъка (етап 6)"
+  },
+  {
+   "var": "isch",
+   "to": "избледняване на тъканта (етап 6)"
+  },
+  {
+   "var": "dMAP",
+   "to": "светене на мозъчния ствол (етап 7)"
+  },
+  {
+   "var": "HR",
+   "to": "честота на сърцето (етап 7)"
+  }
+ ],
+ "scene3d": {
+  "levels": [
+   {
+    "key": "brain",
+    "scale": "cm",
+    "object": "мозъкът от m/org_brain + изваяни артерии на основата (кръг на Уилис); на етап 7 и сърцето от ЕКГ; етапи 1, 7"
+   },
+   {
+    "key": "vessel",
+    "scale": "µm",
+    "object": "офлайн скулптура: артериола в надлъжен срез с гладкомускулни клетки и ендотел; етапи 2, 3"
+   },
+   {
+    "key": "section",
+    "scale": "cm",
+    "object": "офлайн нарисуван фронтален срез на главата (хистологичен стил), деформира се в браузъра; етапи 4, 5, 6"
+   }
+  ],
+  "legend": {
+   "arterial": "#e03131",
+   "venous": "#1c7ed6",
+   "csf": "#74c0fc",
+   "co2": "#adb5bd",
+   "haematoma": "#7a1f2b",
+   "muscle": "#c2566b"
+  }
+ },
+ "questions": [
+  {
+   "q": "Колко е нормалният мозъчен кръвоток?",
+   "opts": [
+    "≈ 20 mL/(100 g·min)",
+    "≈ 50 mL/(100 g·min)",
+    "≈ 100 mL/(100 g·min)",
+    "≈ 200 mL/(100 g·min)"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 1,
+   "why": [
+    "При 20 mL/100 g електрическата активност на кората вече спира.",
+    "Вярно: 50 mL на 100 g, общо ≈ 750 mL/min, около 15 % от сърдечния дебит.",
+    "Толкова получава сивото вещество при силна хиперкапния, не мозъкът в покой.",
+    "Това е близо до кръвотока на бъбрека, не на мозъка."
+   ],
+   "expl": "Мозъкът е 2 % от телесната маса, но получава 15 % от дебита и харчи 20 % от кислорода в покой.",
+   "en": {
+    "q": "What is normal cerebral blood flow?",
+    "opts": [
+     "≈ 20 mL/(100 g·min)",
+     "≈ 50 mL/(100 g·min)",
+     "≈ 100 mL/(100 g·min)",
+     "≈ 200 mL/(100 g·min)"
+    ],
+    "why": [
+     "At 20 mL/100 g cortical electrical activity already stops.",
+     "Correct: 50 mL per 100 g, ≈ 750 mL/min in total, about 15 % of cardiac output.",
+     "That is what grey matter gets in marked hypercapnia, not the resting brain.",
+     "That is close to renal blood flow, not cerebral."
+    ],
+    "expl": "The brain is 2 % of body mass but receives 15 % of the output and uses 20 % of resting oxygen."
+   }
+  },
+  {
+   "q": "Пациент има средно артериално налягане 90 mmHg и вътречерепно налягане 30 mmHg. Перфузионното налягане на мозъка е:",
+   "opts": [
+    "120 mmHg",
+    "90 mmHg",
+    "60 mmHg",
+    "30 mmHg"
+   ],
+   "a": 2,
+   "lvl": "A",
+   "stg": 1,
+   "why": [
+    "Наляганията не се събират: ВЧН пречи на притока, не го подпомага.",
+    "Това е артериалното налягане; от него трябва да се извади ВЧН.",
+    "Вярно: CPP = MAP − ВЧН = 90 − 30 = 60 mmHg.",
+    "Това е самото ВЧН, не разликата."
+   ],
+   "expl": "Когато ВЧН е по-високо от венозното налягане, то играе ролята на „изходно“ налягане за мозъчните съдове.",
+   "en": {
+    "q": "A patient has a mean arterial pressure of 90 mmHg and an intracranial pressure of 30 mmHg. Cerebral perfusion pressure is:",
+    "opts": [
+     "120 mmHg",
+     "90 mmHg",
+     "60 mmHg",
+     "30 mmHg"
+    ],
+    "why": [
+     "The pressures are not added: ICP opposes inflow, it does not help it.",
+     "That is arterial pressure; ICP must be subtracted from it.",
+     "Correct: CPP = MAP − ICP = 90 − 30 = 60 mmHg.",
+     "That is ICP itself, not the difference."
+    ],
+    "expl": "When ICP exceeds venous pressure it acts as the 'outflow' pressure for the cerebral vessels."
+   }
+  },
+  {
+   "q": "Средното артериално налягане на здрав човек пада от 100 на 70 mmHg. Какво става с мозъчния кръвоток?",
+   "opts": [
+    "Пада с около 30 %",
+    "Почти не се променя",
+    "Удвоява се",
+    "Спира"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 2,
+   "why": [
+    "Така би било в пасивна тръба; мозъчните артериоли обаче се разширяват.",
+    "Вярно: 70 mmHg е над долната граница на ауторегулацията, съдовете се разширяват и потокът остава ≈ 50 mL/100 g.",
+    "Няма причина потокът да расте при по-ниско налягане.",
+    "Потокът спира едва когато перфузионното налягане се доближи до нула."
+   ],
+   "expl": "Ауторегулацията е миогенна (реакция на разтягане) и метаболитна; работи между ≈ 60 и 160 mmHg.",
+   "en": {
+    "q": "The mean arterial pressure of a healthy person falls from 100 to 70 mmHg. What happens to cerebral blood flow?",
+    "opts": [
+     "It falls by about 30 %",
+     "It hardly changes",
+     "It doubles",
+     "It stops"
+    ],
+    "why": [
+     "That would be true of a passive tube; cerebral arterioles dilate instead.",
+     "Correct: 70 mmHg is above the lower limit of autoregulation, the vessels dilate and flow stays ≈ 50 mL/100 g.",
+     "There is no reason for flow to rise at a lower pressure.",
+     "Flow stops only when perfusion pressure approaches zero."
+    ],
+    "expl": "Autoregulation is myogenic (a response to stretch) and metabolic; it works between ≈ 60 and 160 mmHg."
+   }
+  },
+  {
+   "q": "При дългогодишна хипертония кривата на ауторегулацията е изместена надясно. Какъв е рискът, ако налягането на такъв болен се свали бързо до 100/60?",
+   "opts": [
+    "Мозъчен оток от хиперемия",
+    "Мозъчна исхемия, защото 73 mmHg е под неговата долна граница",
+    "Няма риск: това е нормално налягане",
+    "Повишено ВЧН от разширени вени"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 2,
+   "why": [
+    "Хиперемия настъпва над горната граница, не под долната.",
+    "Вярно: долната му граница може да е 90–100 mmHg; под нея кръвотокът пада заедно с налягането.",
+    "„Нормалното“ за здрав човек налягане е ниско за съдове, свикнали с хипертония.",
+    "Вените не определят кръвотока в този случай."
+   ],
+   "expl": "Стената на артериолите хипертрофира и те не могат да се разширят докрай. Затова налягането се сваля постепенно.",
+   "en": {
+    "q": "In long-standing hypertension the autoregulation curve is shifted to the right. What is the risk if such a patient's pressure is quickly lowered to 100/60?",
+    "opts": [
+     "Brain oedema from hyperaemia",
+     "Cerebral ischaemia, because 73 mmHg is below his lower limit",
+     "No risk: this is a normal pressure",
+     "Raised ICP from dilated veins"
+    ],
+    "why": [
+     "Hyperaemia occurs above the upper limit, not below the lower one.",
+     "Correct: his lower limit may be 90–100 mmHg; below it flow falls with pressure.",
+     "A pressure that is 'normal' for a healthy person is low for vessels adapted to hypertension.",
+     "Veins do not set flow in this case."
+    ],
+    "expl": "The arteriolar wall hypertrophies and cannot dilate fully. That is why pressure is lowered gradually."
+   }
+  },
+  {
+   "q": "Кой е най-силният физиологичен вазодилататор за мозъчните съдове?",
+   "opts": [
+    "Кислородът",
+    "CO₂ (чрез H⁺)",
+    "Адреналинът",
+    "Глюкозата"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 3,
+   "why": [
+    "Кислородът свива слабо; разширява едва липсата му, под PaO₂ ≈ 50 mmHg.",
+    "Вярно: CO₂ минава през кръвно-мозъчната бариера, образува H⁺ и отпуска гладкия мускул; ≈ 3 % кръвоток на 1 mmHg.",
+    "Мозъчните съдове реагират слабо на циркулиращи катехоламини.",
+    "Глюкозата не действа пряко на съдовия тонус."
+   ],
+   "expl": "Затова хиповентилацията вдига ВЧН, а хипервентилацията го сваля.",
+   "en": {
+    "q": "What is the strongest physiological vasodilator of cerebral vessels?",
+    "opts": [
+     "Oxygen",
+     "CO₂ (via H⁺)",
+     "Adrenaline",
+     "Glucose"
+    ],
+    "why": [
+     "Oxygen constricts weakly; only its lack dilates, below PaO₂ ≈ 50 mmHg.",
+     "Correct: CO₂ crosses the blood–brain barrier, forms H⁺ and relaxes smooth muscle; ≈ 3 % of flow per mmHg.",
+     "Cerebral vessels respond weakly to circulating catecholamines.",
+     "Glucose does not act directly on vascular tone."
+    ],
+    "expl": "That is why hypoventilation raises ICP and hyperventilation lowers it."
+   }
+  },
+  {
+   "q": "Болен с повишено ВЧН се хипервентилира до PaCO₂ 28 mmHg. Какво се очаква?",
+   "opts": [
+    "ВЧН и кръвотокът растат",
+    "ВЧН пада, но кръвотокът също намалява",
+    "ВЧН пада, а кръвотокът расте",
+    "Нищо: CO₂ не влияе на мозъчните съдове"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 3,
+   "why": [
+    "Хипокапнията свива съдовете, не ги разширява.",
+    "Вярно: свитите артериоли държат по-малко кръв (ВЧН ↓), но и пропускат по-малко: рискът е исхемия.",
+    "По-малкият радиус не може да даде по-голям поток при същото налягане.",
+    "Мозъчните съдове са най-чувствителните към CO₂ в тялото."
+   ],
+   "expl": "Хипервентилацията е временна мярка: ефектът отслабва за часове, а сатурацията в югуларната вена пада.",
+   "en": {
+    "q": "A patient with raised ICP is hyperventilated to PaCO₂ 28 mmHg. What is expected?",
+    "opts": [
+     "ICP and flow rise",
+     "ICP falls, but flow also decreases",
+     "ICP falls and flow rises",
+     "Nothing: CO₂ does not affect cerebral vessels"
+    ],
+    "why": [
+     "Hypocapnia constricts vessels, it does not dilate them.",
+     "Correct: constricted arterioles hold less blood (ICP ↓) but also let less through: the risk is ischaemia.",
+     "A smaller radius cannot give more flow at the same pressure.",
+     "Cerebral vessels are the most CO₂-sensitive in the body."
+    ],
+    "expl": "Hyperventilation is a temporary measure: the effect wanes within hours and jugular venous saturation falls."
+   }
+  },
+  {
+   "q": "Какво гласи доктрината на Monro–Kellie?",
+   "opts": [
+    "ВЧН е равно на артериалното налягане",
+    "Сборът от обемите на мозъка, кръвта и ликвора в черепа е постоянен",
+    "Ликворът се образува със скорост, пропорционална на ВЧН",
+    "Кръвотокът зависи само от PaCO₂"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 4,
+   "why": [
+    "ВЧН е около 10 mmHg, далеч под артериалното.",
+    "Вярно: черепът е твърда кутия; ако един обем расте, друг трябва да намалее или налягането се качва.",
+    "Образуването е почти постоянно; от ВЧН зависи всмукването.",
+    "Това е само един от факторите и не е съдържанието на доктрината."
+   ],
+   "expl": "Мозък ≈ 1400 mL, кръв ≈ 100 mL, ликвор ≈ 150 mL.",
+   "en": {
+    "q": "What does the Monro–Kellie doctrine state?",
+    "opts": [
+     "ICP equals arterial pressure",
+     "The sum of the volumes of brain, blood and CSF in the skull is constant",
+     "CSF is formed at a rate proportional to ICP",
+     "Flow depends only on PaCO₂"
+    ],
+    "why": [
+     "ICP is about 10 mmHg, far below arterial pressure.",
+     "Correct: the skull is a rigid box; if one volume grows, another must shrink or pressure rises.",
+     "Formation is nearly constant; it is absorption that depends on ICP.",
+     "That is only one factor and not what the doctrine says."
+    ],
+    "expl": "Brain ≈ 1400 mL, blood ≈ 100 mL, CSF ≈ 150 mL."
+   }
+  },
+  {
+   "q": "Бавно растящ менингиом е достигнал 50 mL, а ВЧН е 11 mmHg. Как е възможно?",
+   "opts": [
+    "Черепът се е разширил",
+    "Ликвор и венозна кръв са изместени от черепа",
+    "Мозъчната тъкан се е свила наполовина",
+    "Туморът не заема обем"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 4,
+   "why": [
+    "При възрастен шевовете са сраснали и черепът не се разтяга.",
+    "Вярно: изместват се ≈ 70 mL ликвор (към гръбначния канал и чрез всмукване) и ≈ 25 mL венозна кръв.",
+    "Мозъчната тъкан е почти несвиваема.",
+    "Всяка маса заема обем; въпросът е какво е отстъпило място."
+   ],
+   "expl": "Това е компенсаторният резерв. Когато свърши, ВЧН расте експоненциално.",
+   "en": {
+    "q": "A slowly growing meningioma has reached 50 mL, yet ICP is 11 mmHg. How is that possible?",
+    "opts": [
+     "The skull has expanded",
+     "CSF and venous blood have been displaced from the skull",
+     "Brain tissue has shrunk by half",
+     "The tumour takes up no volume"
+    ],
+    "why": [
+     "In adults the sutures are fused and the skull does not stretch.",
+     "Correct: ≈ 70 mL of CSF (to the spinal canal and by absorption) and ≈ 25 mL of venous blood are displaced.",
+     "Brain tissue is almost incompressible.",
+     "Every mass takes up volume; the question is what gave way."
+    ],
+    "expl": "This is the compensatory reserve. When it is used up, ICP rises exponentially."
+   }
+  },
+  {
+   "q": "Къде се образува и къде се всмуква ликворът?",
+   "opts": [
+    "Образува се в арахноидните гранулации, всмуква се в хороидните плексуси",
+    "Образува се в хороидните плексуси, всмуква се през арахноидните гранулации във венозните синуси",
+    "Образува се в хипофизата, всмуква се в лимфните възли",
+    "Образува се и се всмуква в гръбначния мозък"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 5,
+   "why": [
+    "Обратно е: гранулациите са клапи за оттичане, плексусите секретират.",
+    "Вярно: ≈ 500 mL на ден от плексусите в камерите; оттичане в горния сагитален синус.",
+    "Хипофизата не образува ликвор.",
+    "Гръбначният канал съдържа ликвор, но не е мястото на образуване."
+   ],
+   "expl": "Целият ликвор (≈ 150 mL) се подменя три-четири пъти на ден.",
+   "en": {
+    "q": "Where is CSF formed and where is it absorbed?",
+    "opts": [
+     "Formed in the arachnoid granulations, absorbed in the choroid plexuses",
+     "Formed in the choroid plexuses, absorbed through the arachnoid granulations into the venous sinuses",
+     "Formed in the pituitary, absorbed in lymph nodes",
+     "Formed and absorbed in the spinal cord"
+    ],
+    "why": [
+     "It is the reverse: the granulations are outflow valves, the plexuses secrete.",
+     "Correct: ≈ 500 mL a day from the plexuses in the ventricles; drainage into the superior sagittal sinus.",
+     "The pituitary does not form CSF.",
+     "The spinal canal contains CSF but is not where it is formed."
+    ],
+    "expl": "All the CSF (≈ 150 mL) is replaced three to four times a day."
+   }
+  },
+  {
+   "q": "След субарахноиден кръвоизлив гранулациите са запушени и съпротивлението за оттичане е 4 пъти по-голямо (32 mmHg·min/mL). Образуването е 0,35 mL/min, налягането в синуса 7 mmHg. Към какво ВЧН се стреми?",
+   "opts": [
+    "≈ 10 mmHg",
+    "≈ 18 mmHg",
+    "≈ 40 mmHg",
+    "≈ 80 mmHg"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 5,
+   "why": [
+    "Това е нормата при съпротивление 8.",
+    "Вярно: 7 + 0,35 × 32 ≈ 18 mmHg — комуникираща хидроцефалия.",
+    "За 40 mmHg съпротивлението трябва да е ≈ 95.",
+    "Толкова високо ВЧН идва от обемен процес, не от забавено оттичане."
+   ],
+   "expl": "В равновесие всмукването е равно на образуването: (ВЧН − Pсинус)/R = If.",
+   "en": {
+    "q": "After a subarachnoid haemorrhage the granulations are clogged and outflow resistance is 4 times higher (32 mmHg·min/mL). Formation is 0.35 mL/min, sinus pressure 7 mmHg. What does ICP tend to?",
+    "opts": [
+     "≈ 10 mmHg",
+     "≈ 18 mmHg",
+     "≈ 40 mmHg",
+     "≈ 80 mmHg"
+    ],
+    "why": [
+     "That is the norm at a resistance of 8.",
+     "Correct: 7 + 0.35 × 32 ≈ 18 mmHg — communicating hydrocephalus.",
+     "For 40 mmHg the resistance would have to be ≈ 95.",
+     "ICP that high comes from a mass lesion, not from slowed drainage."
+    ],
+    "expl": "At equilibrium absorption equals formation: (ICP − P sinus)/R = If."
+   }
+  },
+  {
+   "q": "Защо при ВЧН 35 mmHg добавянето на 5 mL обем вдига налягането много повече, отколкото при ВЧН 10 mmHg?",
+   "opts": [
+    "Защото образуването на ликвор се ускорява",
+    "Защото комплайънсът намалява с растящото налягане (експоненциална крива)",
+    "Защото черепът се свива",
+    "Защото артериалното налягане пада"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 6,
+   "why": [
+    "Образуването почти не зависи от налягането.",
+    "Вярно: C = PVI/(2,3·ВЧН); при 35 mmHg комплайънсът е три и половина пъти по-малък.",
+    "Черепът не променя обема си.",
+    "Обикновено е обратно: налягането се качва (Cushing)."
+   ],
+   "expl": "Затова и пулсовата амплитуда на ВЧН расте, когато резервът свършва.",
+   "en": {
+    "q": "Why does adding 5 mL of volume at an ICP of 35 mmHg raise pressure much more than at an ICP of 10 mmHg?",
+    "opts": [
+     "Because CSF formation speeds up",
+     "Because compliance falls as pressure rises (exponential curve)",
+     "Because the skull shrinks",
+     "Because arterial pressure falls"
+    ],
+    "why": [
+     "Formation hardly depends on pressure.",
+     "Correct: C = PVI/(2.3·ICP); at 35 mmHg compliance is three and a half times smaller.",
+     "The skull does not change its volume.",
+     "Usually the opposite: pressure rises (Cushing)."
+    ],
+    "expl": "That is also why the ICP pulse amplitude grows as the reserve runs out."
+   }
+  },
+  {
+   "q": "При болен с травма ВЧН е 40 mmHg, а средното артериално налягане 80 mmHg. Какво е вярно?",
+   "opts": [
+    "CPP е 120 mmHg, кръвотокът е повишен",
+    "CPP е 40 mmHg — под долната граница на ауторегулацията; кръвотокът намалява",
+    "CPP е 80 mmHg, няма проблем",
+    "CPP няма значение, щом сатурацията е 98 %"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Наляганията не се събират.",
+    "Вярно: съдовете вече са максимално разширени и потокът следва налягането; целта е CPP 60–70 mmHg.",
+    "ВЧН трябва да се извади.",
+    "Сатурацията показва оксигенацията на кръвта, не колко кръв стига до мозъка."
+   ],
+   "expl": "CPP се подобрява по два начина: сваля се ВЧН или се поддържа артериалното налягане.",
+   "en": {
+    "q": "In a trauma patient ICP is 40 mmHg and mean arterial pressure 80 mmHg. Which is true?",
+    "opts": [
+     "CPP is 120 mmHg, flow is increased",
+     "CPP is 40 mmHg — below the lower limit of autoregulation; flow decreases",
+     "CPP is 80 mmHg, no problem",
+     "CPP does not matter as long as saturation is 98 %"
+    ],
+    "why": [
+     "The pressures are not added.",
+     "Correct: the vessels are already maximally dilated and flow follows pressure; the target is a CPP of 60–70 mmHg.",
+     "ICP must be subtracted.",
+     "Saturation shows blood oxygenation, not how much blood reaches the brain."
+    ],
+    "expl": "CPP is improved in two ways: lowering ICP or supporting arterial pressure."
+   }
+  },
+  {
+   "q": "Кои три признака образуват триадата на Cushing?",
+   "opts": [
+    "Хипотония, тахикардия, тахипнея",
+    "Хипертония, брадикардия, неравномерно дишане",
+    "Треска, вратна ригидност, фотофобия",
+    "Миоза, птоза, анхидроза"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 7,
+   "why": [
+    "Това е картината на шок, не на повишено ВЧН.",
+    "Вярно: симпатикусът вдига налягането, барорефлексът забавя сърцето, притиснатият ствол нарушава дишането.",
+    "Това е менингеалният синдром.",
+    "Това е синдромът на Horner."
+   ],
+   "expl": "Триадата е късен признак: показва исхемия на мозъчния ствол и заплашващо вклиняване.",
+   "en": {
+    "q": "Which three signs make up Cushing's triad?",
+    "opts": [
+     "Hypotension, tachycardia, tachypnoea",
+     "Hypertension, bradycardia, irregular breathing",
+     "Fever, neck stiffness, photophobia",
+     "Miosis, ptosis, anhidrosis"
+    ],
+    "why": [
+     "That is the picture of shock, not of raised ICP.",
+     "Correct: the sympathetic system raises pressure, the baroreflex slows the heart, the compressed brainstem disturbs breathing.",
+     "That is the meningeal syndrome.",
+     "That is Horner's syndrome."
+    ],
+    "expl": "The triad is a late sign: it shows brainstem ischaemia and impending herniation."
+   }
+  },
+  {
+   "q": "Болен с епидурален хематом има налягане 190/100 mmHg и пулс 46/min. Лекар иска да свали налягането с вазодилататор. Какво ще стане?",
+   "opts": [
+    "Мозъчната перфузия ще се подобри",
+    "Перфузионното налягане ще падне и исхемията ще се задълбочи",
+    "ВЧН ще се нормализира",
+    "Пулсът ще се забави още"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 7,
+   "why": [
+    "Перфузията зависи от разликата MAP − ВЧН; тя ще намалее.",
+    "Вярно: хипертонията е компенсаторна (Cushing); лечението е да се свали ВЧН — евакуация на хематома.",
+    "Вазодилататорът не намалява обема на хематома; може дори да увеличи кръвния обем в черепа.",
+    "При по-ниско налягане барорефлексът би ускорил пулса."
+   ],
+   "expl": "Хипертонията при повишено ВЧН пази мозъка. Лекува се причината, не числото.",
+   "en": {
+    "q": "A patient with an epidural haematoma has a pressure of 190/100 mmHg and a pulse of 46/min. A doctor wants to lower the pressure with a vasodilator. What will happen?",
+    "opts": [
+     "Cerebral perfusion will improve",
+     "Perfusion pressure will fall and ischaemia will deepen",
+     "ICP will normalise",
+     "The pulse will slow further"
+    ],
+    "why": [
+     "Perfusion depends on the difference MAP − ICP; it will decrease.",
+     "Correct: the hypertension is compensatory (Cushing); the treatment is to lower ICP — evacuate the haematoma.",
+     "A vasodilator does not reduce the haematoma volume; it may even increase intracranial blood volume.",
+     "At a lower pressure the baroreflex would speed the pulse up."
+    ],
+    "expl": "Hypertension with raised ICP protects the brain. Treat the cause, not the number."
+   }
+  }
+ ],
+ "experiments": [
+  {
+   "q": "Избери „Здрав човек“ и свали артериалното налягане на 60 mmHg. Мозъчният кръвоток става:",
+   "opts": [
+    "≈ 32 mL/100 g",
+    "≈ 50 mL/100 g",
+    "≈ 75 mL/100 g"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "MAP": 60
+    }
+   },
+   "expl": "Перфузионното налягане е ≈ 50 mmHg — точно над долната граница. Артериолите се разширяват (проводимост × 1,68) и потокът остава 50.",
+   "en": {
+    "q": "Choose 'Healthy adult' and lower arterial pressure to 60 mmHg. Cerebral blood flow becomes:",
+    "opts": [
+     "≈ 32 mL/100 g",
+     "≈ 50 mL/100 g",
+     "≈ 75 mL/100 g"
+    ],
+    "expl": "Perfusion pressure is ≈ 50 mmHg — just above the lower limit. The arterioles dilate (conductance × 1.68) and flow stays at 50."
+   }
+  },
+  {
+   "q": "„Здрав човек“, PaCO₂ = 25 mmHg (хипервентилация). Какво става с кръвотока и с ВЧН в първата минута?",
+   "opts": [
+    "Кръвоток ≈ 28, ВЧН ≈ 6,5 mmHg",
+    "Кръвоток ≈ 50, ВЧН ≈ 10 mmHg",
+    "Кръвоток ≈ 80, ВЧН ≈ 15 mmHg"
+   ],
+   "a": 0,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "PaCO2": 25
+    }
+   },
+   "expl": "Хипокапнията свива артериолите: кръвотокът пада до 55 %, а кръвният обем в черепа намалява с ≈ 6 mL, затова ВЧН спада. За около 20 минути ликворът запълва мястото и ВЧН се връща.",
+   "en": {
+    "q": "'Healthy adult', PaCO₂ = 25 mmHg (hyperventilation). What happens to flow and to ICP in the first minute?",
+    "opts": [
+     "Flow ≈ 28, ICP ≈ 6.5 mmHg",
+     "Flow ≈ 50, ICP ≈ 10 mmHg",
+     "Flow ≈ 80, ICP ≈ 15 mmHg"
+    ],
+    "expl": "Hypocapnia constricts the arterioles: flow falls to 55 % and intracranial blood volume decreases by ≈ 6 mL, so ICP drops. Within about 20 minutes CSF fills the space and ICP returns."
+   }
+  },
+  {
+   "q": "„Здрав човек“, обем на лезията 60 mL. Изчакай да порасне (един час моделно време). Към какво се връща ВЧН?",
+   "opts": [
+    "≈ 10 mmHg",
+    "≈ 30 mmHg",
+    "≈ 60 mmHg"
+   ],
+   "a": 0,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "Vm": 60
+    }
+   },
+   "expl": "Докато хематомът расте, ВЧН е леко повишено (≈ 17 mmHg), защото ликворът се оттича срещу съпротивление. После 60 mL ликвор са изместени и налягането е отново ≈ 10. Камерите са тесни, средната линия е изместена с ≈ 7 mm.",
+   "en": {
+    "q": "'Healthy adult', lesion volume 60 mL. Wait for it to grow (one hour of model time). What does ICP return to?",
+    "opts": [
+     "≈ 10 mmHg",
+     "≈ 30 mmHg",
+     "≈ 60 mmHg"
+    ],
+    "expl": "While the haematoma grows ICP is slightly raised (≈ 17 mmHg), because CSF drains against a resistance. Then 60 mL of CSF have been displaced and pressure is ≈ 10 again. The ventricles are narrow and the midline is shifted by ≈ 7 mm."
+   }
+  },
+  {
+   "q": "Избери „Епидурален хематом“ (110 mL). Какво показват артериалното налягане и пулсът?",
+   "opts": [
+    "Налягане ↓, пулс ↑",
+    "Налягане ↑ (≈ 125), пулс ↓ (≈ 56)",
+    "Без промяна"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "haem"
+   },
+   "expl": "ВЧН е ≈ 85 mmHg. Без рефлекса перфузионното налягане би било 8 mmHg; рефлексът на Cushing вдига артериалното с ≈ 30 mmHg и държи CPP ≈ 40. Барорефлексът забавя сърцето.",
+   "en": {
+    "q": "Choose 'Epidural haematoma' (110 mL). What do arterial pressure and pulse show?",
+    "opts": [
+     "Pressure ↓, pulse ↑",
+     "Pressure ↑ (≈ 125), pulse ↓ (≈ 56)",
+     "No change"
+    ],
+    "expl": "ICP is ≈ 85 mmHg. Without the reflex perfusion pressure would be 8 mmHg; the Cushing reflex raises arterial pressure by ≈ 30 mmHg and keeps CPP ≈ 40. The baroreflex slows the heart."
+   }
+  },
+  {
+   "q": "„Епидурален хематом“ и хипервентилация до PaCO₂ 28 mmHg. ВЧН пада от 85 на ≈ 52 mmHg. А кръвотокът?",
+   "opts": [
+    "Расте до ≈ 55",
+    "Остава ≈ 42",
+    "Пада до ≈ 32 mL/100 g"
+   ],
+   "a": 2,
+   "set": {
+    "pre": "haem",
+    "sl": {
+     "PaCO2": 28
+    }
+   },
+   "expl": "Свитите артериоли освобождават място, но и пропускат по-малко кръв. Екстракцията на кислород расте над 50 %, сатурацията в югуларната вена пада под 50 %. Хипервентилацията печели време до операцията, не лекува.",
+   "en": {
+    "q": "'Epidural haematoma' and hyperventilation to PaCO₂ 28 mmHg. ICP falls from 85 to ≈ 52 mmHg. And flow?",
+    "opts": [
+     "It rises to ≈ 55",
+     "It stays ≈ 42",
+     "It falls to ≈ 32 mL/100 g"
+    ],
+    "expl": "Constricted arterioles free up space but also let less blood through. Oxygen extraction rises above 50 % and jugular venous saturation falls below 50 %. Hyperventilation buys time until surgery; it does not cure."
+   }
+  },
+  {
+   "q": "Избери „Хидроцефалия“ (съпротивление 40). Колко е ВЧН?",
+   "opts": [
+    "≈ 10 mmHg",
+    "≈ 21 mmHg",
+    "≈ 60 mmHg"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "hydro"
+   },
+   "expl": "ВЧН = 7,2 + 0,35 × 40 ≈ 21 mmHg. Ликворът се задържа, камерите се разширяват. Кръвотокът още е нормален: перфузионното налягане е 72 mmHg.",
+   "en": {
+    "q": "Choose 'Hydrocephalus' (resistance 40). What is ICP?",
+    "opts": [
+     "≈ 10 mmHg",
+     "≈ 21 mmHg",
+     "≈ 60 mmHg"
+    ],
+    "expl": "ICP = 7.2 + 0.35 × 40 ≈ 21 mmHg. CSF is retained and the ventricles widen. Flow is still normal: perfusion pressure is 72 mmHg."
+   }
+  }
+ ],
+ "terms": [
+  {
+   "t": "Мозъчно перфузионно налягане",
+   "re": "перфузионно[а-я]* налягане|CPP",
+   "d": "CPP = средно артериално налягане − вътречерепно налягане. Норма ≈ 80 mmHg; под 50 mmHg кръвотокът пада.",
+   "en": {
+    "t": "Cerebral perfusion pressure",
+    "d": "CPP = mean arterial pressure − intracranial pressure. Normal ≈ 80 mmHg; below 50 mmHg flow falls."
+   }
+  },
+  {
+   "t": "Ауторегулация",
+   "re": "ауторегулаци[а-я]*",
+   "d": "Способността на мозъчните артериоли да държат кръвотока постоянен при промяна на налягането между ≈ 60 и 160 mmHg, като менят радиуса си.",
+   "en": {
+    "t": "Autoregulation",
+    "d": "The ability of cerebral arterioles to keep flow constant as pressure changes between ≈ 60 and 160 mmHg by changing their radius."
+   }
+  },
+  {
+   "t": "Вътречерепно налягане",
+   "re": "вътречерепно[а-я]* налягане|ВЧН",
+   "d": "Налягането в черепната кухина, мерено в ликвора. Норма 7–15 mmHg в легнало положение; над 20–22 mmHg се лекува.",
+   "en": {
+    "t": "Intracranial pressure",
+    "d": "The pressure inside the cranial cavity, measured in the CSF. Normal 7–15 mmHg lying down; above 20–22 mmHg it is treated."
+   }
+  },
+  {
+   "t": "Доктрина на Monro–Kellie",
+   "re": "Monro–Kellie",
+   "d": "Черепът е твърда кутия: сборът от обемите на мозъка, кръвта и ликвора е постоянен. Нов обем измества друг или вдига налягането.",
+   "en": {
+    "t": "Monro–Kellie doctrine",
+    "d": "The skull is a rigid box: the sum of the volumes of brain, blood and CSF is constant. A new volume displaces another or raises pressure."
+   }
+  },
+  {
+   "t": "Вътречерепен комплайънс",
+   "re": "комплайънс[а-я]*",
+   "d": "Обемът, нужен за покачване на ВЧН с 1 mmHg (ΔV/ΔP). Намалява с растящото налягане: кривата налягане–обем е експоненциална.",
+   "en": {
+    "t": "Intracranial compliance",
+    "d": "The volume needed to raise ICP by 1 mmHg (ΔV/ΔP). It falls as pressure rises: the pressure–volume curve is exponential."
+   }
+  },
+  {
+   "t": "Ликвор",
+   "re": "ликвор[а-я]*",
+   "d": "Гръбначномозъчна течност: ≈ 150 mL, образуват се ≈ 500 mL на ден. Носи мозъка (той „тежи“ 50 g в нея), буферира обема и изнася отпадни продукти.",
+   "en": {
+    "t": "Cerebrospinal fluid",
+    "d": "CSF: ≈ 150 mL, about 500 mL formed a day. It buoys the brain (which 'weighs' 50 g in it), buffers volume and carries away waste."
+   }
+  },
+  {
+   "t": "Хороиден плексус",
+   "re": "хороид[а-я]* плексус[а-я]*",
+   "d": "Гъсто кръвоснабден ресничест епител в камерите, който секретира ликвора чрез активен транспорт на Na⁺, Cl⁻ и HCO₃⁻.",
+   "en": {
+    "t": "Choroid plexus",
+    "d": "A richly perfused villous epithelium in the ventricles that secretes CSF by active transport of Na⁺, Cl⁻ and HCO₃⁻."
+   }
+  },
+  {
+   "t": "Арахноидни гранулации",
+   "re": "арахноидн[а-я]* гранулаци[а-я]*",
+   "d": "Издатини на паяжиновидната обвивка във венозните синуси. Работят като еднопосочни клапи: пропускат ликвор, когато налягането му е над венозното.",
+   "en": {
+    "t": "Arachnoid granulations",
+    "d": "Protrusions of the arachnoid into the venous sinuses. They work as one-way valves: they let CSF through when its pressure exceeds venous pressure."
+   }
+  },
+  {
+   "t": "Хидроцефалия",
+   "re": "хидроцефали[а-я]*",
+   "d": "Натрупване на ликвор с разширени камери: запушен път (обструктивна) или нарушено всмукване (комуникираща).",
+   "en": {
+    "t": "Hydrocephalus",
+    "d": "Accumulation of CSF with dilated ventricles: a blocked pathway (obstructive) or impaired absorption (communicating)."
+   }
+  },
+  {
+   "t": "Рефлекс на Cushing",
+   "re": "рефлекс[а-я]* на Cushing|Cushing",
+   "d": "Отговор на исхемия на мозъчния ствол при високо ВЧН: симпатикова хипертония, рефлекторна брадикардия и неравномерно дишане.",
+   "en": {
+    "t": "Cushing reflex",
+    "d": "The response to brainstem ischaemia at high ICP: sympathetic hypertension, reflex bradycardia and irregular breathing."
+   }
+  },
+  {
+   "t": "Вклиняване",
+   "re": "вклиняване[а-я]*|херниаци[а-я]*",
+   "d": "Изместване на мозъчна тъкан през отвор: под фалкса, през тенториума (ункус) или през големия тилен отвор (тонзили). Притиска ствола.",
+   "en": {
+    "t": "Herniation",
+    "d": "Displacement of brain tissue through an opening: under the falx, through the tentorium (uncus) or through the foramen magnum (tonsils). It compresses the brainstem."
+   }
+  },
+  {
+   "t": "Кръг на Уилис",
+   "re": "кръг[а-я]* на Уилис",
+   "d": "Артериален пръстен на основата на мозъка, който свързва двете сънни и базиларната система и позволява заобиколен кръвоток.",
+   "en": {
+    "t": "Circle of Willis",
+    "d": "An arterial ring at the base of the brain linking the two carotid systems and the basilar system and allowing collateral flow."
+   }
+  },
+  {
+   "t": "Исхемична полусянка",
+   "re": "полусянка[а-я]*|пенумбра[а-я]*",
+   "d": "Тъкан с кръвоток 10–20 mL/100 g: невроните мълчат, но са живи и могат да се спасят, ако потокът се върне навреме.",
+   "en": {
+    "t": "Ischaemic penumbra",
+    "d": "Tissue with a flow of 10–20 mL/100 g: neurons are silent but alive and can be saved if flow returns in time."
+   }
+  },
+  {
+   "t": "Екстракция на кислород",
+   "re": "екстракци[а-я]* на кислород|OEF",
+   "d": "Делът от доставения кислород, който мозъкът взема: ≈ 35 % в норма. Расте, когато кръвотокът пада; сатурацията в югуларната вена тогава спада.",
+   "en": {
+    "t": "Oxygen extraction fraction",
+    "d": "The share of delivered oxygen the brain takes up: ≈ 35 % normally. It rises when flow falls; jugular venous saturation then drops."
+   }
+  }
+ ]
+}
