@@ -1,6 +1,7 @@
 // Проверка на ЕДНА тема в браузъра — общ инструмент за агентите „Проверка на кода“ и „Дизайн“.
 // Употреба (от корена на репото):
 //   SP=<папка за резултати> NODE_PATH=$(npm root -g) node design/tools/qa/t_section.js <id> [--sections a-3d,a] [--lang bg|en] [--dev ipad,phone]
+//   [--models simple] опростен режим на моделите · [--pre "Текст"] избира пресета (или натиска бутона), чийто надпис започва така · [--tag x] добавка към имената на снимките
 // --sections: файлове от site/js/sections/ за зареждане (по подразбиране "<id>-3d,<id>", ако съществуват; "-" = нищо — за стара тема)
 // Сам вдига статичен сървър върху site/. three.js: от SP/three/package, ако го има, иначе от CDN.
 // Внимание: frameMs е под софтуерен WebGL (swiftshader) — сравнявай теми помежду си, не с истинския iPad.
@@ -12,7 +13,7 @@ const ROOT = path.resolve(__dirname, "../../../site"), SP = process.env.SP || "/
 fs.mkdirSync(OUT, { recursive: true });
 const exists = n => fs.existsSync(path.join(ROOT, "js/sections", n + ".js"));
 let secs = opt("--sections"); secs = secs === "-" ? [] : secs ? secs.split(",") : [id + "-3d", id].filter(exists);
-const lang = opt("--lang") || "bg";
+const lang = opt("--lang") || "bg", models = opt("--models") || "", pre = opt("--pre") || "", tag = opt("--tag") || "";
 const DEV = { ipad: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, desk: { viewport: { width: 1280, height: 900 } } };
 const devs = (opt("--dev") || "ipad,phone").split(",");
 const TH = path.join(SP, "three/package");
@@ -25,18 +26,19 @@ srv.listen(0, async () => {
     const ctx = await b.newContext(DEV[dn] || DEV.ipad), p = await ctx.newPage(), errs = [];
     p.on("pageerror", e => errs.push("PAGE: " + e.message.slice(0, 200))); p.on("console", m => { if (m.type() === "error") errs.push(m.text().slice(0, 200)); });
     if (fs.existsSync(TH)) await p.route(/three(\.min)?\.js$|three@0\.128\.0\/examples/, r => { const u = r.request().url(); const f = u.includes("examples") ? TH + "/examples" + u.split("/examples")[1] : TH + "/build/three.min.js"; fs.existsSync(f) ? r.fulfill({ path: f, contentType: "application/javascript" }) : r.continue(); });
-    await p.addInitScript(([s, l]) => { window.__SECTIONS_EXTRA = s; if (l === "en") window.__HARVEST = 1; localStorage.setItem("fizsim_lang", JSON.stringify(l)); localStorage.setItem("fizsim_auth_seen", "1");
+    await p.addInitScript(([s, l, m]) => { window.__SECTIONS_EXTRA = s; if (l === "en") window.__HARVEST = 1; if (m) localStorage.setItem("fizsim_models", m); localStorage.setItem("fizsim_lang", JSON.stringify(l)); localStorage.setItem("fizsim_auth_seen", "1");
       try { Object.defineProperty(window, "__introPick", { get: () => "none", set: () => {} }); } catch (e) {}
       let c; Object.defineProperty(window, "PHYS_CFG", { configurable: true, get: () => c, set: v => { c = Object.assign({}, v, { testOpen: true }); } }); window.PHYS_CFG = window.PHYS_CFG || {};
-      const gc = HTMLCanvasElement.prototype.getContext; window.__gl = 0; HTMLCanvasElement.prototype.getContext = function (t, ...r) { const x = gc.call(this, t, ...r); if (x && /webgl/.test(t) && !this.__c) { this.__c = 1; window.__gl++; } return x; }; }, [secs, lang]);
+      const gc = HTMLCanvasElement.prototype.getContext; window.__gl = 0; HTMLCanvasElement.prototype.getContext = function (t, ...r) { const x = gc.call(this, t, ...r); if (x && /webgl/.test(t) && !this.__c) { this.__c = 1; window.__gl++; } return x; }; }, [secs, lang, models]);
     await p.goto(`http://localhost:${port}/index.html#${id}`, { waitUntil: "load", timeout: 120000 });
     await p.evaluate(() => window.__sectionsReady).catch(() => {});
     await p.waitForTimeout(2500);
     await p.evaluate(() => { const o = document.getElementById("hxo"); if (o) o.remove(); const t = document.querySelector("[role=tab][data-tab=sim]"); if (t) t.click(); });
     await p.waitForTimeout(6000);
+    if (pre) { await p.evaluate(t => { const o = [...document.querySelectorAll("#main select option")].find(b => b.textContent.trim().startsWith(t)); if (o) { const sel = o.parentElement; sel.value = o.value; sel.dispatchEvent(new Event("change", { bubbles: true })); return; } const x = [...document.querySelectorAll("#main button")].find(b => b.textContent.trim().startsWith(t)); if (x) x.click(); }, pre); await p.waitForTimeout(800); }
     // време за кадър (rAF) за 3 s
     const frameMs = await p.evaluate(() => new Promise(res => { const d = []; let l = performance.now(), t0 = l; const f = n => { d.push(n - l); l = n; if (n - t0 < 3000) requestAnimationFrame(f); else { d.sort((x, y) => x - y); res({ median: +d[d.length >> 1].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), n: d.length }); } }; requestAnimationFrame(f); }));
-    await p.screenshot({ path: path.join(OUT, dn + "_page.png"), fullPage: false });
+    await p.screenshot({ path: path.join(OUT, dn + tag + "_page.png"), fullPage: false });
     // етапи: всеки stageViewer на страницата (window.__stg[id].go(i))
     const viewers = await p.evaluate(() => Object.keys(window.__stg || {}).filter(k => document.getElementById(k)));
     const stages = [];
@@ -45,8 +47,9 @@ srv.listen(0, async () => {
         const r = await p.evaluate(([v, i]) => { const S = window.__stg[v]; S.go(i); const w = document.getElementById(v); w.scrollIntoView({ block: "center" }); const card = w.closest(".stage-card"); const b = card && card.querySelector("[data-k=txt] b"); return { at: S.st.i, cap: b ? b.textContent : "" }; }, [v, i]);
         const cap = r.cap; if (r.at !== i) break; // go() завърта по модул N → етапите свършиха
         await p.waitForTimeout(2600);
-        const f = path.join(OUT, `${dn}_${v}_s${i + 1}.png`); await p.locator("#" + v).screenshot({ path: f }).catch(() => {});
-        stages.push({ viewer: v, i: i + 1, caption: cap, shot: path.basename(f) });
+        const ms = await p.evaluate(() => new Promise(res => { const d = []; let l = performance.now(); const f = n => { d.push(n - l); l = n; if (d.length < 11) requestAnimationFrame(f); else { d.sort((x, y) => x - y); res(Math.round(d[5])); } }; requestAnimationFrame(f); }));
+        const f = path.join(OUT, `${dn}${tag}_${v}_s${i + 1}.png`); await p.locator("#" + v).screenshot({ path: f }).catch(() => {});
+        stages.push({ viewer: v, i: i + 1, caption: cap, shot: path.basename(f), ms });
       }
     }
     const miss = lang === "en" ? await p.evaluate(() => [...(window.__miss || [])].slice(0, 80)) : [];
@@ -54,6 +57,6 @@ srv.listen(0, async () => {
     await ctx.close();
   }
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(rep, null, 1));
-  for (const [dn, r] of Object.entries(rep.devices)) console.log(`${dn}: грешки ${r.errors.length}, кадър медиана ${r.frameMs.median} ms (p95 ${r.frameMs.p95}), WebGL ${r.webgl}, етапи ${r.stages.length}${lang === "en" ? ", непреведени " + r.miss.length : ""}`);
+  for (const [dn, r] of Object.entries(rep.devices)) console.log(`${dn}: грешки ${r.errors.length}, кадър медиана ${r.frameMs.median} ms (p95 ${r.frameMs.p95}), WebGL ${r.webgl}, етапи ${r.stages.length} [${r.stages.map(x => x.ms).join(" ")} ms]${lang === "en" ? ", непреведени " + r.miss.length : ""}`);
   console.log("→ " + OUT); await b.close(); srv.close();
 });
