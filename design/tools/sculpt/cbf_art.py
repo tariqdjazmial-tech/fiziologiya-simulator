@@ -104,3 +104,44 @@ json.dump({'R': R.tolist(), 'bc': bc.tolist(), 'tris': int(len(Fi))}, open(os.pa
 bn = np.asarray(trimesh.Trimesh(Bf, b.faces, process=False).vertex_normals)
 PP = np.r_[Bf, P]; NN = np.r_[bn, Nn]; CC = np.r_[np.tile([200, 176, 184, 255], (len(Bf), 1)), (C * 255).astype(np.uint8)]; FF = np.r_[np.asarray(b.faces), Fi + len(Bf)]
 glbw.write_glb(os.path.join(out, 'cbf_check.glb'), PP.astype(np.float32), NN, CC.astype(np.uint8), FF.astype(np.uint16), 'cbf_check')
+
+# ---------- оси на главните артерии за частиците (в cm, рамка на мозъка, център = центъра на мозъка) ----------
+from scipy.sparse.csgraph import dijkstra as dij
+CEN = (Bf.min(0) + Bf.max(0)) / 2
+Q = np.asarray(m.vertices); QN = np.asarray(m.vertex_normals); FQ = np.asarray(m.faces)
+eq = np.vstack([FQ[:, [0, 1]], FQ[:, [1, 2]], FQ[:, [2, 0]]]); wq = np.linalg.norm(Q[eq[:, 0]] - Q[eq[:, 1]], axis=1)
+GQ = coo_matrix((np.r_[wq, wq], (np.r_[eq[:, 0], eq[:, 1]], np.r_[eq[:, 1], eq[:, 0]])), shape=(len(Q), len(Q))).tocsr()
+kq = cKDTree(Q)
+def axis_pt(i):
+    p0, n0 = Q[i], QN[i]; ii = np.array(kq.query_ball_point(p0, 0.012)); dv = Q[ii] - p0; dl = np.linalg.norm(dv, axis=1) + 1e-9
+    ok = ((dv @ -n0) / dl > 0.85) & ((QN[ii] @ n0) < -0.3) & (dl > 0.0005)
+    return p0 - n0 * (dl[ok].min() / 2 if ok.any() else 0.0008)
+cx = CEN[0]; lowv = np.where(Q[:, 1] < YCUT + 0.004)[0]
+ends = {}
+for side, sel in (('L', Q[lowv, 0] < cx), ('R', Q[lowv, 0] >= cx)):
+    v = lowv[sel]; zs = Q[v, 2]; zm = np.median(zs)
+    ends['ica' + side] = v[np.argmin(np.abs(Q[v, 0] - Q[v, 0].mean()) + np.abs(Q[v, 2] - Q[v, 2].mean()))]
+post = np.where((np.abs(Q[:, 0] - cx) < 0.02) & (Q[:, 1] > YCUT + 0.01) & (Q[:, 1] < CEN[1] - 0.03))[0]
+pz = post[Q[post, 2] < np.median(Q[post, 2])]
+ends['vaL'] = ends['vaR'] = pz[np.argmin(Q[pz, 1])]; print('начало на базиларната/гръбначните', ((Q[ends['vaL']] - CEN) * 100).round(1))
+band = np.where(np.abs(Q[:, 1] - (CEN[1] - 0.005)) < 0.015)[0]
+tg = {}
+tg['mcaL'] = band[np.argmin(Q[band, 0])]; tg['mcaR'] = band[np.argmax(Q[band, 0])]
+mid = np.where(np.abs(Q[:, 0] - cx) < 0.012)[0]; front = mid[Q[mid, 2] > CEN[2]]
+tg['aca'] = front[np.argmax(Q[front, 1] + 0.5 * Q[front, 2])]
+for side, sel in (('L', Q[:, 0] < cx - 0.01), ('R', Q[:, 0] > cx + 0.01)):
+    v = np.where(sel & (Q[:, 1] < CEN[1] + 0.03))[0]; tg['pca' + side] = v[np.argmin(Q[v, 2])]
+routes = [('icaL', 'mcaL'), ('icaR', 'mcaR'), ('icaL', 'aca'), ('icaR', 'aca'), ('vaL', 'pcaL'), ('vaR', 'pcaR')]
+paths = []
+for a_, b_ in routes:
+    d_, pr = dij(GQ, indices=ends[a_], return_predecessors=True); k = tg[b_]; pl = []
+    if not np.isfinite(d_[k]): print('няма път', a_, b_); continue
+    while k >= 0 and k != ends[a_]: pl.append(k); k = pr[k]
+    pl.append(ends[a_]); pl = pl[::-1]
+    A_ = np.array([axis_pt(i) for i in pl]); A_ = ndi_s(A_) if False else A_
+    for _ in range(6): A_[1:-1] = (A_[:-2] + A_[1:-1] * 2 + A_[2:]) / 4
+    sl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A_, axis=0), axis=1))]; ss = np.arange(0, sl[-1], 0.003)
+    R_ = np.stack([np.interp(ss, sl, A_[:, j]) for j in range(3)], 1)
+    paths.append([[round(float(x), 2) for x in (p - CEN) * 100] for p in R_])
+    print(a_, '→', b_, 'дължина см', round(sl[-1] * 100, 1), 'точки', len(R_))
+json.dump({'R': R.tolist(), 'cen': (CEN * 100).round(3).tolist(), 'size': ((Bf.max(0) - Bf.min(0)) * 100).round(2).tolist(), 'paths': paths}, open(os.path.join(out, 'cbf_paths.json'), 'w'), separators=(',', ':'))
