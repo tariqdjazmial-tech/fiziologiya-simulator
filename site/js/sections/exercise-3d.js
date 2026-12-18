@@ -304,8 +304,8 @@
     };
     const P = a => V3(T, a[0], a[1], a[2]), O = (a, x, y, z) => V3(T, a[0] + x, a[1] + y, a[2] + z);
     lv.lab = { trachea: [O(top, 1.0, 0.5, 0), P(top)], rl: [O(hR, -sL * 1.5, 1.55, 0.6), O(hR, -sL * 1.0, 0.7, 1.0)], ll: [O(hL, sL * 1.5, 1.55, 0.6), O(hL, sL * 1.0, 0.7, 1.0)],
-      aorta: [O(ao, sL * 0.95, 0.55, 0.3), P(ao)], lv: [O(lvp, sL * 1.0, -0.35, 0.5), P(lvp)], rv: [O(rvp, -sL * 1.05, -0.45, 0.5), P(rvp)],
-      lungs: [O(hR, -sL * 1.4, 1.6, 0.6), O(hR, -sL * 1.0, 0.7, 1.0)], heart: [O(apex, sL * 0.9, -0.5, 0.5), P(lvp)], tomus: [O(lv.pts.ao[4], sL * 1.0, 0.25, 0.9), P(lv.pts.ao[4])] };
+      aorta: [O(ao, sL * 0.95, 0.55, 0.3), P(ao)], lv: [O(lvp, sL * 1.0, -0.8, 0.5), P(lvp)], rv: [O(rvp, -sL * 1.05, -0.45, 0.5), P(rvp)],
+      lungs: [O(hR, -sL * 1.4, 1.6, 0.6), O(hR, -sL * 1.0, 0.7, 1.0)], heart: [O(apex, sL * 0.9, -0.5, 0.5), P(lvp)], tomus: [O(lv.pts.ao[4], sL * 1.0, 0.5, 0.9), P(lv.pts.ao[4])] };
     lv.ready = true; return true;
   }
   function stream(im, pts, n, sd, off, t, sp, sc) { const o = TMP; for (let j = 0; j < n; j++) { const a = ((off + j) % (sd.length / 4)) * 4, u = fr(t * sp * (0.8 + 0.4 * sd[a + 1]) + sd[a]); path(o, pts, u);

@@ -411,6 +411,8 @@ const gl=[
     ]
   };
   L("Физиология на натоварването — PhysioNova", "Exercise physiology — PhysioNova");
+  L("Физиология на натоварването: VO₂max, сърдечен дебит, лактатен праг — PhysioNova", "Exercise physiology: VO₂max, cardiac output, lactate threshold — PhysioNova");
+  L('3D бели дробове: <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP HRA</a>, CC BY 4.0', '3D lungs: <a href="https://humanatlas.io/3d-reference-library" target="_blank" rel="noopener">HuBMAP HRA</a>, CC BY 4.0');
   if (typeof zSection === "function") zSection(ID, { sec: "V", after: "respreg", t: L("Физиология на натоварването: VO₂max, сърдечен дебит, лактатен праг", "Exercise physiology: VO₂max, cardiac output, lactate threshold") });
   zRegister(ID, { name: L("Натоварване", "Exercise"), view, book, tests, exp: EXP, gl, en: EN });
 })();
