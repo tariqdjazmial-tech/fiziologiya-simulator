@@ -1,0 +1,1764 @@
+{
+ "id": "exercise",
+ "title": "Физиология на натоварването",
+ "en_title": "Exercise physiology",
+ "upgrade": false,
+ "syllabus": {
+  "sec": "V",
+  "after": "respreg",
+  "t": "Физиология на натоварването: VO₂max, сърдечен дебит, лактатен праг"
+ },
+ "sources": [
+  "Guyton & Hall, 14 изд., гл. 85 (Спортна физиология)",
+  "Guyton & Hall, 14 изд., гл. 21 (Мускулен кръвоток и сърдечен дебит при работа) и гл. 42 (Дишане при работа)",
+  "Wasserman K. et al., Principles of Exercise Testing and Interpretation, 5 изд.",
+  "ACSM's Guidelines for Exercise Testing and Prescription (уравнение за велоергометър)",
+  "West J.B., High Altitude Medicine and Physiology"
+ ],
+ "subject": {
+  "mass_kg": 70,
+  "ergometer": "велоергометър"
+ },
+ "state": [
+  {
+   "name": "vo2",
+   "unit": "L/min",
+   "normal": 0.245,
+   "range": [
+    0.2,
+    6
+   ],
+   "desc": "кислородна консумация"
+  },
+  {
+   "name": "la",
+   "unit": "mmol/L",
+   "normal": 1,
+   "range": [
+    0.8,
+    18
+   ],
+   "desc": "лактат в кръвта"
+  },
+  {
+   "name": "pcr",
+   "unit": "%",
+   "normal": 100,
+   "range": [
+    20,
+    100
+   ],
+   "desc": "креатинфосфат в мускула спрямо покой"
+  },
+  {
+   "name": "def",
+   "unit": "L",
+   "normal": 0,
+   "range": [
+    0,
+    6
+   ],
+   "desc": "кислороден дефицит (дълг)"
+  },
+  {
+   "name": "sup",
+   "unit": "L",
+   "normal": 0,
+   "range": [
+    0,
+    1.5
+   ],
+   "desc": "изразходван анаеробен резерв (O₂-еквивалент)"
+  },
+  {
+   "name": "ex",
+   "unit": "0/1",
+   "normal": 0,
+   "range": [
+    0,
+    1
+   ],
+   "desc": "отказ (изтощение)"
+  },
+  {
+   "name": "rest",
+   "unit": "0/1",
+   "normal": 0,
+   "range": [
+    0,
+    1
+   ],
+   "desc": "почивка по команда"
+  },
+  {
+   "name": "ramp",
+   "unit": "0/1",
+   "normal": 0,
+   "range": [
+    0,
+    1
+   ],
+   "desc": "върви стъпаловиден тест"
+  },
+  {
+   "name": "Wr",
+   "unit": "W",
+   "normal": 0,
+   "range": [
+    0,
+    600
+   ],
+   "desc": "мощност на стъпаловидния тест"
+  },
+  {
+   "name": "Wpk",
+   "unit": "W",
+   "normal": 0,
+   "range": [
+    0,
+    600
+   ],
+   "desc": "достигната върхова мощност"
+  },
+  {
+   "name": "vpk",
+   "unit": "L/min",
+   "normal": 0.245,
+   "range": [
+    0.2,
+    6
+   ],
+   "desc": "достигната върхова VO₂"
+  },
+  {
+   "name": "tw",
+   "unit": "s",
+   "normal": 0,
+   "range": [
+    0,
+    100000.0
+   ],
+   "desc": "време под товар"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "normal": 0,
+   "range": [
+    0,
+    100000.0
+   ],
+   "desc": "време"
+  }
+ ],
+ "derived": [
+  {
+   "name": "W",
+   "unit": "W",
+   "expr": "ex или rest → 0; ramp → Wr; иначе p.W",
+   "desc": "действаща мощност"
+  },
+  {
+   "name": "dem",
+   "unit": "L/min",
+   "expr": "3,5·M·(1+min(1,W/25))/1000 + 0,0108·W",
+   "desc": "кислородна потребност"
+  },
+  {
+   "name": "VO2max",
+   "unit": "L/min",
+   "expr": "COmax·CaO₂·Emax/100",
+   "desc": "максимална кислородна консумация (Фик)"
+  },
+  {
+   "name": "vo2maxkg",
+   "unit": "mL/(kg·min)",
+   "expr": "1000·VO2max/M",
+   "desc": "VO₂max на килограм"
+  },
+  {
+   "name": "pct",
+   "unit": "%",
+   "expr": "100·vo2/VO2max",
+   "desc": "относителна интензивност"
+  },
+  {
+   "name": "CO",
+   "unit": "L/min",
+   "expr": "COr + (COmax−COr)·xn",
+   "desc": "сърдечен дебит"
+  },
+  {
+   "name": "HR",
+   "unit": "1/min",
+   "expr": "1000·CO/SV",
+   "desc": "сърдечна честота"
+  },
+  {
+   "name": "SV",
+   "unit": "mL",
+   "expr": "SVr + (sv−SVr)·min(1,xn/0,45)^0,7",
+   "desc": "ударен обем"
+  },
+  {
+   "name": "avd",
+   "unit": "mL/dL",
+   "expr": "100·vo2/CO",
+   "desc": "артерио-венозна разлика по O₂"
+  },
+  {
+   "name": "ext",
+   "unit": "%",
+   "expr": "100·avd/CaO₂",
+   "desc": "екстракция на O₂"
+  },
+  {
+   "name": "SaO2",
+   "unit": "%",
+   "expr": "Хил: P50 26,8 mmHg, n 2,7",
+   "desc": "артериална сатурация"
+  },
+  {
+   "name": "SvO2",
+   "unit": "%",
+   "expr": "100·CvO₂/(1,34·Hb)",
+   "desc": "смесена венозна сатурация"
+  },
+  {
+   "name": "CaO2",
+   "unit": "mL/dL",
+   "expr": "1,34·Hb·SaO₂ + 0,003·PaO₂",
+   "desc": "кислород в артериалната кръв"
+  },
+  {
+   "name": "Qm",
+   "unit": "L/min",
+   "expr": "CO − мозък − сърце − кожа − вътрешни органи",
+   "desc": "кръвоток през мускулите"
+  },
+  {
+   "name": "Qvisc",
+   "unit": "L/min",
+   "expr": "2,6·(1−0,7·xn)",
+   "desc": "кръвоток през червата, черния дроб и бъбреците"
+  },
+  {
+   "name": "pQm",
+   "unit": "%",
+   "expr": "100·Qm/CO",
+   "desc": "дял на мускулите от дебита"
+  },
+  {
+   "name": "VE",
+   "unit": "L/min",
+   "expr": "(1,5 + 24·vo2 + 24·max(0,vo2−LT))·хипоксичен множител",
+   "desc": "минутна вентилация"
+  },
+  {
+   "name": "PaCO2",
+   "unit": "mmHg",
+   "expr": "40 − alt/400 − 8·xl^1,5",
+   "desc": "артериално PCO₂"
+  },
+  {
+   "name": "pH",
+   "unit": "",
+   "expr": "7,40 − 0,016·(la−1)",
+   "desc": "артериално pH"
+  },
+  {
+   "name": "RER",
+   "unit": "",
+   "expr": "0,80 + 0,15·x + 0,2·xl",
+   "desc": "дихателно обменно отношение VCO₂/VO₂"
+  },
+  {
+   "name": "SBP",
+   "unit": "mmHg",
+   "expr": "120 + 80·xn",
+   "desc": "систолно налягане"
+  },
+  {
+   "name": "TPR",
+   "unit": "mmHg·min/L",
+   "expr": "(MAP−2)/CO",
+   "desc": "общо периферно съпротивление"
+  },
+  {
+   "name": "WLT",
+   "unit": "W",
+   "expr": "(LT − 2·VO₂покой)/0,0108",
+   "desc": "мощност на лактатния праг"
+  },
+  {
+   "name": "anaer",
+   "unit": "%",
+   "expr": "100·(1 − sup/AC)",
+   "desc": "останал анаеробен резерв"
+  }
+ ],
+ "params": [
+  {
+   "name": "W",
+   "unit": "W",
+   "normal": 0,
+   "min": 0,
+   "max": 450,
+   "src": "мощност на велоергометъра; 100 W ≈ бързо ходене нагоре, 250 W ≈ максимум за нетрениран"
+  },
+  {
+   "name": "sv",
+   "unit": "mL",
+   "normal": 110,
+   "min": 40,
+   "max": 180,
+   "src": "максимален ударен обем: нетрениран 100–120, издръжливост 150–200, сърдечна недостатъчност 50–70 (G&H гл. 85)"
+  },
+  {
+   "name": "hb",
+   "unit": "g/dL",
+   "normal": 15,
+   "min": 6,
+   "max": 18,
+   "src": "хемоглобин; 1 g свързва 1,34 mL O₂"
+  },
+  {
+   "name": "alt",
+   "unit": "m",
+   "normal": 0,
+   "min": 0,
+   "max": 5500,
+   "src": "надморска височина; PB = 760·e^(−h/7000)"
+  },
+  {
+   "name": "lt",
+   "unit": "% от VO₂max",
+   "normal": 55,
+   "min": 40,
+   "max": 85,
+   "src": "лактатен праг: нетрениран 50–60 %, издръжливост 75–85 % (Wasserman)"
+  }
+ ],
+ "constants": {
+  "M": 70,
+  "vo2r": 0.0035,
+  "kW": 0.0108,
+  "tau": 38,
+  "tauPcr": 30,
+  "tauLaUp": 80,
+  "tauLaDn": 480,
+  "AC": 1.5,
+  "kH": 0.08,
+  "ramp_W_per_min": 25,
+  "P50": 26.8,
+  "nH": 2.7,
+  "kE": 0.12,
+  "age": 25
+ },
+ "equations": [
+  {
+   "name": "Фик",
+   "expr": "VO₂ = CO × (CaO₂ − CvO₂)",
+   "src": "G&H гл. 20",
+   "note": "в покой 5 L/min × 5 mL/dL = 250 mL/min; при максимум 21 × 15 ≈ 3100"
+  },
+  {
+   "name": "потребност",
+   "expr": "VO₂ = 7·M + 10,8·W (mL/min)",
+   "src": "ACSM",
+   "note": "≈ 22 % механична ефективност"
+  },
+  {
+   "name": "максимална честота",
+   "expr": "HRmax = 208 − 0,7·възраст",
+   "src": "Tanaka 2001",
+   "note": "25 г.: 190/min"
+  },
+  {
+   "name": "дебит",
+   "expr": "CO = COпокой + (COmax − COпокой)·xn; COmax = HRmax·SVmax",
+   "src": "G&H гл. 21, 85",
+   "note": "≈ 5,6 L/min на L/min VO₂"
+  },
+  {
+   "name": "VO₂max",
+   "expr": "COmax × CaO₂ × Emax",
+   "src": "G&H гл. 85",
+   "note": "Emax 0,75 (нетрениран) … 0,875 (трениран)"
+  },
+  {
+   "name": "кинетика",
+   "expr": "dVO₂/dt = (цел − VO₂)/τ, τ ≈ 38 s",
+   "src": "Wasserman",
+   "note": "стабилно състояние за ≈ 3 min под прага"
+  },
+  {
+   "name": "лактат",
+   "expr": "La = 1 + x/xLT (до прага) + 9·((x−xLT)/(1−xLT))²",
+   "src": "Wasserman; G&H гл. 85",
+   "note": "≈ 2 mmol/L на прага, ≈ 11 при VO₂max"
+  },
+  {
+   "name": "вентилация",
+   "expr": "VE = 1,5 + 24·VO₂ + 24·(VO₂ − LT)₊",
+   "src": "G&H гл. 42; Wasserman",
+   "note": "над прага расте по-бързо от VO₂"
+  },
+  {
+   "name": "въздух на височина",
+   "expr": "PiO₂ = 0,2093·(PB − 47); PAO₂ = PiO₂ − PaCO₂/0,85",
+   "src": "West",
+   "note": "4000 m: PiO₂ ≈ 80 mmHg, SaO₂ ≈ 77 %"
+  }
+ ],
+ "simplifications": [
+  "Един „среден“ човек от 70 kg на велоергометър; ударният обем, прагът и хемоглобинът се задават направо, без да се моделира адаптацията във времето.",
+  "Отказът настъпва, когато се изразходва анаеробен резерв от 1,5 L O₂-еквивалент; над прага той се троши с 8 % от излишъка, над VO₂max — с целия недостиг.",
+  "Температурата, загубата на течности и изчерпването на гликогена не са включени; затова продължителната работа под прага е неограничена."
+ ],
+ "run": {
+  "dt": 0.5,
+  "t": 600,
+  "steady": false
+ },
+ "presets": [
+  {
+   "key": "untr",
+   "label": "Нетрениран млад човек",
+   "en": "Untrained young adult",
+   "set": {}
+  },
+  {
+   "key": "athl",
+   "label": "Трениран за издръжливост",
+   "en": "Endurance-trained",
+   "set": {
+    "sv": 150,
+    "lt": 78
+   }
+  },
+  {
+   "key": "hf",
+   "label": "Сърдечна недостатъчност",
+   "en": "Heart failure",
+   "set": {
+    "sv": 55,
+    "lt": 45,
+    "age": 60
+   }
+  },
+  {
+   "key": "anem",
+   "label": "Анемия (Hb 8 g/dL)",
+   "en": "Anaemia (Hb 8 g/dL)",
+   "set": {
+    "hb": 8
+   }
+  },
+  {
+   "key": "alt",
+   "label": "Надморска височина 4000 m",
+   "en": "Altitude 4000 m",
+   "set": {
+    "alt": 4000
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "покой",
+   "preset": "untr",
+   "expect": {
+    "vo2": [
+     0.23,
+     0.26
+    ],
+    "CO": [
+     4.8,
+     5.2
+    ],
+    "HR": [
+     65,
+     76
+    ],
+    "avd": [
+     4.5,
+     5.3
+    ],
+    "SvO2": [
+     72,
+     77
+    ],
+    "VE": [
+     6.5,
+     8.5
+    ],
+    "pQm": [
+     18,
+     22
+    ],
+    "la": [
+     0.9,
+     1.3
+    ]
+   }
+  },
+  {
+   "name": "100 W, под прага: стабилно състояние",
+   "set": {
+    "W": 100
+   },
+   "expect": {
+    "vo2": [
+     1.5,
+     1.65
+    ],
+    "CO": [
+     11.5,
+     13.2
+    ],
+    "HR": [
+     105,
+     120
+    ],
+    "SV": [
+     105,
+     111
+    ],
+    "la": [
+     1.6,
+     2.2
+    ],
+    "VE": [
+     35,
+     44
+    ],
+    "PaCO2": [
+     39,
+     40.5
+    ]
+   }
+  },
+  {
+   "name": "200 W, над прага: лактат, ацидоза, хипервентилация",
+   "set": {
+    "W": 200
+   },
+   "expect": {
+    "pct": [
+     82,
+     90
+    ],
+    "la": [
+     6,
+     11
+    ],
+    "pH": [
+     7.24,
+     7.33
+    ],
+    "PaCO2": [
+     34,
+     38
+    ],
+    "RER": [
+     1.0,
+     1.1
+    ]
+   }
+  },
+  {
+   "name": "250 W, 5 min: VO₂max на нетрениран",
+   "set": {
+    "W": 250
+   },
+   "run": {
+    "t": 300
+   },
+   "expect": {
+    "vo2maxkg": [
+     42,
+     46
+    ],
+    "vo2": [
+     3.0,
+     3.12
+    ],
+    "HR": [
+     186,
+     191
+    ],
+    "CO": [
+     20,
+     21.5
+    ],
+    "avd": [
+     14.2,
+     15.3
+    ],
+    "pQm": [
+     82,
+     87
+    ],
+    "Qvisc": [
+     0.6,
+     1.0
+    ],
+    "SBP": [
+     195,
+     201
+    ],
+    "TPR": [
+     5,
+     6
+    ]
+   }
+  },
+  {
+   "name": "300 W: отказ за по-малко от 2,5 min",
+   "set": {
+    "W": 300
+   },
+   "run": {
+    "t": 150
+   },
+   "expect": {
+    "ex": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "първата минута при 150 W: дефицит и креатинфосфат",
+   "set": {
+    "W": 150
+   },
+   "run": {
+    "t": 60
+   },
+   "expect": {
+    "vo2": [
+     1.6,
+     1.85
+    ],
+    "pcr": [
+     58,
+     68
+    ],
+    "def": [
+     0.8,
+     1.05
+    ]
+   }
+  },
+  {
+   "name": "спортист в покой: брадикардия",
+   "preset": "athl",
+   "expect": {
+    "HR": [
+     48,
+     56
+    ],
+    "SV": [
+     92,
+     100
+    ],
+    "CO": [
+     4.8,
+     5.2
+    ]
+   }
+  },
+  {
+   "name": "спортист, 300 W: още под прага",
+   "preset": "athl",
+   "set": {
+    "W": 300
+   },
+   "expect": {
+    "pct": [
+     72,
+     82
+    ],
+    "la": [
+     1.6,
+     2.4
+    ],
+    "HR": [
+     145,
+     158
+    ],
+    "vo2maxkg": [
+     66,
+     74
+    ]
+   }
+  },
+  {
+   "name": "сърдечна недостатъчност, 50 W: близо до максимума",
+   "preset": "hf",
+   "set": {
+    "W": 50
+   },
+   "expect": {
+    "vo2maxkg": [
+     16,
+     20
+    ],
+    "pct": [
+     78,
+     86
+    ],
+    "la": [
+     5.5,
+     9
+    ]
+   }
+  },
+  {
+   "name": "анемия, 100 W: висок дебит, малка a-v разлика",
+   "preset": "anem",
+   "set": {
+    "W": 100
+   },
+   "expect": {
+    "vo2maxkg": [
+     22,
+     26
+    ],
+    "CO": [
+     19,
+     20.5
+    ],
+    "avd": [
+     7.4,
+     8.4
+    ],
+    "pct": [
+     90,
+     97
+    ]
+   }
+  },
+  {
+   "name": "4000 m, покой: хипоксемия и хипервентилация",
+   "preset": "alt",
+   "expect": {
+    "SaO2": [
+     74,
+     81
+    ],
+    "VE": [
+     9,
+     11.5
+    ],
+    "PaCO2": [
+     29,
+     31
+    ]
+   }
+  },
+  {
+   "name": "4000 m, 150 W: VO₂max е с ≈ 20 % по-ниска",
+   "preset": "alt",
+   "set": {
+    "W": 150
+   },
+   "expect": {
+    "vo2maxkg": [
+     34,
+     38
+    ],
+    "pct": [
+     80,
+     88
+    ]
+   }
+  },
+  {
+   "name": "стъпаловиден тест до отказ и 7 min възстановяване",
+   "set": {
+    "ramp0": 1
+   },
+   "run": {
+    "t": 1200
+   },
+   "expect": {
+    "ex": [
+     1,
+     1
+    ],
+    "Wpk": [
+     285,
+     320
+    ],
+    "vpk": [
+     3.0,
+     3.12
+    ],
+    "la": [
+     6.5,
+     9
+    ]
+   }
+  }
+ ],
+ "stages": [
+  {
+   "t": "Мускулът: АТФ от три източника",
+   "short": "Мускул",
+   "badge": "1",
+   "foc": "muscle",
+   "vars": [
+    "pcr",
+    "vo2",
+    "dem",
+    "def"
+   ],
+   "d": "Влакното се съкращава и харчи АТФ. В първите секунди го възстановява <b>креатинфосфатът</b>, после гликолизата, а след 1–2 минути почти всичко идва от митохондриите. Докато VO₂ догонва потребността, се трупа <b>кислороден дефицит</b>.",
+   "visual": "сноп мускулни влакна с капиляр; влакната се скъсяват в ритъма на въртенето (∝ W); зрънцата креатинфосфат във влакното намаляват с pcr; митохондриите светят ∝ vo2/VO2max",
+   "en": {
+    "t": "Muscle: ATP from three sources",
+    "short": "Muscle",
+    "d": "The fibre contracts and spends ATP. In the first seconds <b>phosphocreatine</b> restores it, then glycolysis, and after 1–2 minutes almost everything comes from the mitochondria. While VO₂ catches up with demand, an <b>oxygen deficit</b> builds up."
+   }
+  },
+  {
+   "t": "Бели дробове: вентилацията расте",
+   "short": "Дишане",
+   "badge": "2",
+   "foc": "lungs",
+   "vars": [
+    "VE",
+    "VT",
+    "fb",
+    "SaO2",
+    "PaCO2"
+   ],
+   "d": "Дихателният обем и честотата растат и минутната вентилация минава 100 L/min. До прага тя следва VO₂ и PaCO₂ остава 40 mmHg. Артериалната кръв остава наситена: при здрав човек на морско равнище белите дробове не ограничават VO₂max.",
+   "visual": "белите дробове (атлас HRA) дишат с честота fb и амплитуда ∝ VT; поток частици O₂ в трахеята ∝ VE",
+   "en": {
+    "t": "Lungs: ventilation rises",
+    "short": "Breathing",
+    "d": "Tidal volume and rate increase and minute ventilation passes 100 L/min. Up to the threshold it follows VO₂ and PaCO₂ stays at 40 mmHg. Arterial blood stays saturated: in a healthy person at sea level the lungs do not limit VO₂max."
+   }
+  },
+  {
+   "t": "Сърце: дебит = честота × ударен обем",
+   "short": "Сърце",
+   "badge": "3",
+   "foc": "heart",
+   "vars": [
+    "CO",
+    "HR",
+    "SV"
+   ],
+   "d": "Сърдечният дебит расте линейно с VO₂: около 6 L/min на всеки литър кислород. Ударният обем стига плато при ≈ 45 % от VO₂max; нататък расте само честотата, до 208 − 0,7 × възрастта.",
+   "visual": "сърцето (моделът от ЕКГ) бие с честота HR; свиването е по-дълбоко при по-голям SV; частиците в аортата са ∝ CO",
+   "en": {
+    "t": "Heart: output = rate × stroke volume",
+    "short": "Heart",
+    "d": "Cardiac output rises linearly with VO₂: about 6 L/min for every litre of oxygen. Stroke volume plateaus at ≈ 45 % of VO₂max; beyond that only the rate rises, up to 208 − 0.7 × age."
+   }
+  },
+  {
+   "t": "Кръвта се пренасочва към мускулите",
+   "short": "Кръвоток",
+   "badge": "4",
+   "foc": "tree",
+   "vars": [
+    "Qm",
+    "Qvisc",
+    "Qskin",
+    "Qbrain",
+    "TPR",
+    "MAP"
+   ],
+   "d": "Метаболитите разширяват артериолите на работещия мускул, а симпатикусът свива съдовете на червата и бъбреците. Мускулите получават до 85 % от дебита вместо 20 %. Общото съпротивление пада три пъти, затова средното налягане расте малко.",
+   "visual": "аорта с четири клона: мускули, вътрешни органи, кожа, мозък; радиусът на всяка артериола и гъстотата на частиците следват кръвотока ѝ",
+   "en": {
+    "t": "Blood is redirected to the muscles",
+    "short": "Blood flow",
+    "d": "Metabolites dilate the arterioles of working muscle, while sympathetic nerves constrict the vessels of the gut and kidneys. Muscles receive up to 85 % of the output instead of 20 %. Total resistance falls three-fold, so mean pressure rises only a little."
+   }
+  },
+  {
+   "t": "Екстракция: повече O₂ от всеки литър",
+   "short": "Екстракция",
+   "badge": "5",
+   "foc": "capillary",
+   "vars": [
+    "avd",
+    "SvO2",
+    "ext",
+    "CaO2"
+   ],
+   "d": "В капиляра хемоглобинът отдава повече кислород: PO₂ в мускула е ниско, а топлината, CO₂ и H⁺ изместват кривата надясно (ефект на Бор). Артерио-венозната разлика расте от 5 до 15 mL/dL и венозната кръв потъмнява.",
+   "visual": "капиляр по дължината на влакното: еритроцитите потъмняват от артериалния към венозния край според SvO2; частиците O₂, които напускат капиляра, са ∝ ext",
+   "en": {
+    "t": "Extraction: more O₂ from every litre",
+    "short": "Extraction",
+    "d": "In the capillary haemoglobin gives up more oxygen: muscle PO₂ is low, and heat, CO₂ and H⁺ shift the curve to the right (Bohr effect). The arteriovenous difference rises from 5 to 15 mL/dL and venous blood darkens."
+   }
+  },
+  {
+   "t": "Лактатен праг",
+   "short": "Праг",
+   "badge": "6",
+   "foc": "muscle",
+   "vars": [
+    "la",
+    "pH",
+    "VE",
+    "RER",
+    "anaer"
+   ],
+   "d": "Над прага гликолизата дава повече пируват, отколкото митохондриите поемат, и лактатът в кръвта расте стръмно. H⁺ се буферира от бикарбоната: отделя се допълнителен CO₂ и вентилацията расте по-бързо от VO₂. Работата вече не е устойчива.",
+   "visual": "от влакната към капиляра излизат частици лактат, броят им е ∝ la; под прага почти няма",
+   "en": {
+    "t": "The lactate threshold",
+    "short": "Threshold",
+    "d": "Above the threshold glycolysis yields more pyruvate than the mitochondria take up, and blood lactate rises steeply. H⁺ is buffered by bicarbonate: extra CO₂ is released and ventilation rises faster than VO₂. The work is no longer sustainable."
+   }
+  },
+  {
+   "t": "VO₂max: границата на веригата",
+   "short": "VO₂max",
+   "badge": "7",
+   "foc": "organs",
+   "vars": [
+    "VO2max",
+    "CO",
+    "CaO2",
+    "ext",
+    "pct"
+   ],
+   "d": "VO₂max = максимален дебит × максимална артерио-венозна разлика (уравнение на Фик). При здрав човек ограничава сърцето. Тренировката увеличава ударния обем, а анемията и височината намаляват кислорода в артериалната кръв.",
+   "visual": "сърцето и белите дробове заедно; честотите им следват HR и fb; под сцената са множителите от уравнението на Фик",
+   "en": {
+    "t": "VO₂max: the limit of the chain",
+    "short": "VO₂max",
+    "d": "VO₂max = maximal output × maximal arteriovenous difference (the Fick equation). In a healthy person the heart is the limit. Training raises stroke volume, while anaemia and altitude lower the oxygen in arterial blood."
+   }
+  }
+ ],
+ "visual_map": [
+  {
+   "var": "W",
+   "to": "ритъм и размах на съкращенията на влакната (етапи 1, 5, 6)"
+  },
+  {
+   "var": "pcr",
+   "to": "брой зрънца креатинфосфат във влакното (етап 1)"
+  },
+  {
+   "var": "vo2/VO2max",
+   "to": "светене на митохондриите; поток на O₂ от капиляра към влакното (етапи 1, 5)"
+  },
+  {
+   "var": "VT, fb",
+   "to": "амплитуда и честота на дишането на белите дробове (етапи 2, 7)"
+  },
+  {
+   "var": "VE",
+   "to": "гъстота на частиците O₂ в трахеята (етап 2)"
+  },
+  {
+   "var": "HR, SV",
+   "to": "честота и дълбочина на свиването на сърцето (етапи 3, 7)"
+  },
+  {
+   "var": "CO",
+   "to": "гъстота на частиците в аортата (етапи 3, 4)"
+  },
+  {
+   "var": "Qm, Qvisc, Qskin, Qbrain",
+   "to": "радиус на артериолата и гъстота на частиците във всеки клон (етап 4)"
+  },
+  {
+   "var": "SvO2",
+   "to": "цвят на еритроцитите във венозния край на капиляра (етап 5)"
+  },
+  {
+   "var": "ext",
+   "to": "брой частици O₂, които напускат капиляра (етап 5)"
+  },
+  {
+   "var": "la",
+   "to": "брой частици лактат от влакното към капиляра (етап 6)"
+  }
+ ],
+ "scene3d": {
+  "levels": [
+   {
+    "key": "organs",
+    "scale": "cm",
+    "object": "бели дробове от атласа HRA (RealLungs) + сърцето от ЕКГ (makeRealHeart); етапи 2, 3, 7"
+   },
+   {
+    "key": "tree",
+    "scale": "схема",
+    "object": "процедурно: аорта с четири артериоли с гладкомускулни пръстени и капилярни легла; етап 4"
+   },
+   {
+    "key": "muscle",
+    "scale": "µm",
+    "object": "процедурно: сноп набраздени влакна, капиляр с еритроцити, митохондрии; етапи 1, 5, 6"
+   }
+  ],
+  "legend": {
+   "o2": "#ff6b6b",
+   "lactate": "#9c36b5",
+   "pcr": "#74c0fc",
+   "arterial": "#c92a2a",
+   "venous": "#7a2540",
+   "muscle": "#a8434f",
+   "mito": "#e8590c"
+  }
+ },
+ "questions": [
+  {
+   "q": "Кое уравнение свързва VO₂ със сърдечния дебит?",
+   "opts": [
+    "Поазьой",
+    "Фик",
+    "Лаплас",
+    "Хендерсон–Хаселбалх"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 7,
+   "why": [
+    "Поазьой описва потока през тръба според радиуса и налягането.",
+    "Вярно: VO₂ = дебит × артерио-венозна разлика по O₂.",
+    "Лаплас свързва напрежението в стената с налягането и радиуса.",
+    "Това уравнение дава pH от бикарбоната и PCO₂."
+   ],
+   "expl": "Принципът на Фик: кислородът, който тялото поема, е равен на кръвния поток по разликата в съдържанието между артериалната и венозната кръв.",
+   "en": {
+    "q": "Which equation links VO₂ to cardiac output?",
+    "opts": [
+     "Poiseuille",
+     "Fick",
+     "Laplace",
+     "Henderson–Hasselbalch"
+    ],
+    "why": [
+     "Poiseuille describes flow through a tube from radius and pressure.",
+     "Correct: VO₂ = output × arteriovenous O₂ difference.",
+     "Laplace links wall tension to pressure and radius.",
+     "That equation gives pH from bicarbonate and PCO₂."
+    ],
+    "expl": "The Fick principle: the oxygen the body takes up equals blood flow times the difference in content between arterial and venous blood."
+   }
+  },
+  {
+   "q": "Кой източник възстановява АТФ в първите секунди на работа?",
+   "opts": [
+    "Окисление на мастни киселини",
+    "Креатинфосфат",
+    "Глюконеогенеза",
+    "Кетонни тела"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 1,
+   "why": [
+    "Мастното окисление е бавно и се включва след минути.",
+    "Вярно: креатинкиназата прехвърля фосфат върху АДФ мигновено; запасът стига за 8–10 s максимална работа.",
+    "Глюконеогенезата е чернодробен процес и не захранва директно мускула.",
+    "Кетонните тела имат значение при гладуване, не при старта."
+   ],
+   "expl": "Системата фосфаген (АТФ + креатинфосфат) е най-бърза, но най-малка: 8–10 секунди (G&H гл. 85).",
+   "en": {
+    "q": "Which source restores ATP in the first seconds of work?",
+    "opts": [
+     "Fatty acid oxidation",
+     "Phosphocreatine",
+     "Gluconeogenesis",
+     "Ketone bodies"
+    ],
+    "why": [
+     "Fat oxidation is slow and joins after minutes.",
+     "Correct: creatine kinase transfers phosphate to ADP instantly; the store lasts 8–10 s of maximal work.",
+     "Gluconeogenesis is a hepatic process and does not feed muscle directly.",
+     "Ketone bodies matter in fasting, not at the start."
+    ],
+    "expl": "The phosphagen system (ATP + phosphocreatine) is the fastest but the smallest: 8–10 seconds (G&H ch. 85)."
+   }
+  },
+  {
+   "q": "Колко е сърдечният дебит на нетрениран млад мъж при максимална работа?",
+   "opts": [
+    "≈ 8 L/min",
+    "≈ 12 L/min",
+    "≈ 20–22 L/min",
+    "≈ 40 L/min"
+   ],
+   "a": 2,
+   "lvl": "R",
+   "stg": 3,
+   "why": [
+    "Това е под двойно спрямо покой: лека работа.",
+    "Това съответства на умерена работа, около 100 W.",
+    "Вярно: 190 удара × 110 mL ≈ 21 L/min, четири пъти над покой.",
+    "Толкова достигат само елитни състезатели по издръжливост."
+   ],
+   "expl": "Guyton & Hall: нетрениран ≈ 23 L/min, маратонец ≈ 30 L/min и повече.",
+   "en": {
+    "q": "What is the cardiac output of an untrained young man at maximal work?",
+    "opts": [
+     "≈ 8 L/min",
+     "≈ 12 L/min",
+     "≈ 20–22 L/min",
+     "≈ 40 L/min"
+    ],
+    "why": [
+     "That is less than double the resting value: light work.",
+     "That corresponds to moderate work, about 100 W.",
+     "Correct: 190 beats × 110 mL ≈ 21 L/min, four times rest.",
+     "Only elite endurance athletes reach that much."
+    ],
+    "expl": "Guyton & Hall: untrained ≈ 23 L/min, marathon runner ≈ 30 L/min or more."
+   }
+  },
+  {
+   "q": "Какъв дял от сърдечния дебит получават скелетните мускули при максимална работа?",
+   "opts": [
+    "≈ 20 %",
+    "≈ 40 %",
+    "≈ 60 %",
+    "≈ 85 %"
+   ],
+   "a": 3,
+   "lvl": "R",
+   "stg": 4,
+   "why": [
+    "Толкова е в покой.",
+    "Това е лека работа.",
+    "Това е умерена работа.",
+    "Вярно: локалната вазодилатация и свиването на съдовете в коремните органи пренасочват почти целия прираст."
+   ],
+   "expl": "В покой мускулите получават ≈ 1 L/min (20 %), при максимум ≈ 18 L/min (85 %).",
+   "en": {
+    "q": "What share of cardiac output do skeletal muscles receive at maximal work?",
+    "opts": [
+     "≈ 20 %",
+     "≈ 40 %",
+     "≈ 60 %",
+     "≈ 85 %"
+    ],
+    "why": [
+     "That is the resting share.",
+     "That is light work.",
+     "That is moderate work.",
+     "Correct: local vasodilation and constriction of the abdominal vessels redirect almost the whole increase."
+    ],
+    "expl": "At rest muscles receive ≈ 1 L/min (20 %), at maximum ≈ 18 L/min (85 %)."
+   }
+  },
+  {
+   "q": "Защо ударният обем спира да расте над ≈ 45 % от VO₂max?",
+   "opts": [
+    "Симпатикусът се изключва",
+    "Камерата вече се пълни и изпразва почти максимално, а диастолата се скъсява",
+    "Венозното връщане спада",
+    "Аортната клапа се стеснява"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 3,
+   "why": [
+    "Симпатиковият тонус расте до самия максимум.",
+    "Вярно: теледиастолният обем е на плато, фракцията на изтласкване е висока, а при висока честота времето за пълнене намалява.",
+    "Мускулната помпа и венокон­стрикцията увеличават венозното връщане.",
+    "Клапата не се променя при работа."
+   ],
+   "expl": "Затова от средна интензивност нагоре дебитът расте само чрез честотата; при трениран сърцето е по-голямо и платото е по-високо.",
+   "en": {
+    "q": "Why does stroke volume stop rising above ≈ 45 % of VO₂max?",
+    "opts": [
+     "Sympathetic drive switches off",
+     "The ventricle already fills and empties almost maximally, and diastole shortens",
+     "Venous return falls",
+     "The aortic valve narrows"
+    ],
+    "why": [
+     "Sympathetic tone rises right up to the maximum.",
+     "Correct: end-diastolic volume is at a plateau, ejection fraction is high, and at high rates filling time shrinks.",
+     "The muscle pump and venoconstriction increase venous return.",
+     "The valve does not change during work."
+    ],
+    "expl": "So from moderate intensity upwards output rises only through rate; in a trained person the heart is larger and the plateau is higher."
+   }
+  },
+  {
+   "q": "Защо средното артериално налягане расте малко, въпреки че дебитът се учетворява?",
+   "opts": [
+    "Защото кръвният обем намалява",
+    "Защото общото периферно съпротивление пада около три пъти",
+    "Защото барорефлексът се изключва",
+    "Защото вискозитетът на кръвта намалява"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 4,
+   "why": [
+    "Плазменият обем намалява малко и това не обяснява ефекта.",
+    "Вярно: вазодилатацията в мускулите надделява над вазоконстрикцията другаде; MAP = CO × TPR.",
+    "Барорефлексът работи, но около по-висока зададена стойност.",
+    "Вискозитетът дори леко расте поради хемоконцентрацията."
+   ],
+   "expl": "Систолното налягане расте до ≈ 200 mmHg, диастолното почти не се променя.",
+   "en": {
+    "q": "Why does mean arterial pressure rise only a little although output quadruples?",
+    "opts": [
+     "Because blood volume falls",
+     "Because total peripheral resistance falls about three-fold",
+     "Because the baroreflex switches off",
+     "Because blood viscosity falls"
+    ],
+    "why": [
+     "Plasma volume falls slightly and that does not explain the effect.",
+     "Correct: vasodilation in muscle outweighs vasoconstriction elsewhere; MAP = CO × TPR.",
+     "The baroreflex works, but around a higher set point.",
+     "Viscosity even rises slightly because of haemoconcentration."
+    ],
+    "expl": "Systolic pressure rises to ≈ 200 mmHg, diastolic hardly changes."
+   }
+  },
+  {
+   "q": "Какво става с PaCO₂ при умерена работа под лактатния праг?",
+   "opts": [
+    "Расте пропорционално на VCO₂",
+    "Остава ≈ 40 mmHg",
+    "Пада до 25 mmHg",
+    "Колебае се с всяко вдишване с 10 mmHg"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 2,
+   "why": [
+    "Вентилацията расте заедно с VCO₂, така че CO₂ не се натрупва.",
+    "Вярно: вентилацията се нагажда точно към метаболизма; затова стимулът не може да е самото PaCO₂.",
+    "Хипокапния има чак над прага, при дихателната компенсация.",
+    "Колебанията са малки, 2–3 mmHg."
+   ],
+   "expl": "Изокапничната хиперпнея се обяснява с централна команда и аферентация от мускулите и ставите (G&H гл. 42).",
+   "en": {
+    "q": "What happens to PaCO₂ during moderate work below the lactate threshold?",
+    "opts": [
+     "It rises in proportion to VCO₂",
+     "It stays ≈ 40 mmHg",
+     "It falls to 25 mmHg",
+     "It swings 10 mmHg with every breath"
+    ],
+    "why": [
+     "Ventilation rises together with VCO₂, so CO₂ does not accumulate.",
+     "Correct: ventilation matches metabolism exactly; so the stimulus cannot be PaCO₂ itself.",
+     "Hypocapnia appears only above the threshold, with respiratory compensation.",
+     "The swings are small, 2–3 mmHg."
+    ],
+    "expl": "Isocapnic hyperpnoea is explained by central command and afferents from muscles and joints (G&H ch. 42)."
+   }
+  },
+  {
+   "q": "Защо вентилацията расте по-бързо от VO₂ над лактатния праг?",
+   "opts": [
+    "Защото PaO₂ пада",
+    "Защото H⁺ от млечната киселина се буферира от HCO₃⁻ и се отделя допълнителен CO₂",
+    "Защото мъртвото пространство се удвоява",
+    "Защото дифузията в алвеолите спира"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 6,
+   "why": [
+    "При здрав човек PaO₂ остава почти нормално.",
+    "Вярно: допълнителният CO₂ и самият H⁺ стимулират хеморецепторите; това е вентилаторният праг.",
+    "Мъртвото пространство спрямо дихателния обем дори намалява.",
+    "Дифузията има голям резерв."
+   ],
+   "expl": "По този излом (VE/VO₂ расте) прагът се определя неинвазивно при кардиопулмонален тест.",
+   "en": {
+    "q": "Why does ventilation rise faster than VO₂ above the lactate threshold?",
+    "opts": [
+     "Because PaO₂ falls",
+     "Because H⁺ from lactic acid is buffered by HCO₃⁻ and extra CO₂ is released",
+     "Because dead space doubles",
+     "Because alveolar diffusion stops"
+    ],
+    "why": [
+     "In a healthy person PaO₂ stays almost normal.",
+     "Correct: the extra CO₂ and H⁺ itself stimulate the chemoreceptors; this is the ventilatory threshold.",
+     "Dead space relative to tidal volume even decreases.",
+     "Diffusion has a large reserve."
+    ],
+    "expl": "This break (VE/VO₂ rises) lets the threshold be found non-invasively in cardiopulmonary exercise testing."
+   }
+  },
+  {
+   "q": "Кое обяснява по-голямата екстракция на O₂ в работещия мускул?",
+   "opts": [
+    "Изместване на кривата на Hb наляво",
+    "Ниско тъканно PO₂ и изместване на кривата надясно (H⁺, CO₂, температура)",
+    "По-висок хематокрит в капилярите",
+    "По-висок афинитет на миоглобина към CO₂"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 5,
+   "why": [
+    "Изместване наляво би задържало кислорода върху хемоглобина.",
+    "Вярно: стръмната част на кривата и ефектът на Бор разтоварват хемоглобина; помагат и повече отворени капиляри.",
+    "Хематокритът не се променя съществено.",
+    "Миоглобинът свързва O₂, не CO₂."
+   ],
+   "expl": "Артерио-венозната разлика расте от ≈ 5 до ≈ 15 mL/dL; при тренирани стига 17.",
+   "en": {
+    "q": "What explains the greater O₂ extraction in working muscle?",
+    "opts": [
+     "A leftward shift of the Hb curve",
+     "Low tissue PO₂ and a rightward shift of the curve (H⁺, CO₂, temperature)",
+     "A higher haematocrit in capillaries",
+     "A higher affinity of myoglobin for CO₂"
+    ],
+    "why": [
+     "A leftward shift would keep oxygen on haemoglobin.",
+     "Correct: the steep part of the curve and the Bohr effect unload haemoglobin; more open capillaries help too.",
+     "Haematocrit does not change substantially.",
+     "Myoglobin binds O₂, not CO₂."
+    ],
+    "expl": "The arteriovenous difference rises from ≈ 5 to ≈ 15 mL/dL; in trained people it reaches 17."
+   }
+  },
+  {
+   "q": "Какво е кислородният дефицит в началото на работата?",
+   "opts": [
+    "Кислородът, който остава във венозната кръв",
+    "Разликата между потребността и реално поетия O₂, докато VO₂ достигне стабилно ниво",
+    "Спадът на PaO₂ в първата минута",
+    "Кислородът, свързан с миоглобина"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 1,
+   "why": [
+    "Това е венозният резерв, а не дефицитът.",
+    "Вярно: покрива се от креатинфосфата, гликолизата и запасите O₂; връща се след работата като EPOC.",
+    "PaO₂ не спада в началото.",
+    "Той е само малка част от покритието на дефицита."
+   ],
+   "expl": "VO₂ расте експоненциално с времеконстанта ≈ 30–40 s; при тренирани е по-бързо.",
+   "en": {
+    "q": "What is the oxygen deficit at the start of work?",
+    "opts": [
+     "The oxygen that remains in venous blood",
+     "The difference between demand and the O₂ actually taken up until VO₂ reaches a steady level",
+     "The fall in PaO₂ during the first minute",
+     "The oxygen bound to myoglobin"
+    ],
+    "why": [
+     "That is the venous reserve, not the deficit.",
+     "Correct: it is covered by phosphocreatine, glycolysis and O₂ stores; it is repaid after work as EPOC.",
+     "PaO₂ does not fall at the start.",
+     "That is only a small part of what covers the deficit."
+    ],
+    "expl": "VO₂ rises exponentially with a time constant of ≈ 30–40 s; faster in trained people."
+   }
+  },
+  {
+   "q": "Пациент с Hb 8 g/dL върти 100 W. Спрямо здрав човек при същата мощност:",
+   "opts": [
+    "VO₂ е наполовина",
+    "Дебитът е по-висок, а артерио-венозната разлика е по-малка",
+    "Дебитът е същият, а SaO₂ е по-ниска",
+    "Вентилацията е по-ниска"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 7,
+   "why": [
+    "Потребността от O₂ зависи от мощността, не от хемоглобина.",
+    "Вярно: всеки литър кръв носи по-малко O₂, затова за същата VO₂ трябва повече литри; резервът се изчерпва рано.",
+    "Сатурацията е нормална; намалено е съдържанието.",
+    "Вентилацията е по-висока, защото работата е над прага му."
+   ],
+   "expl": "VO₂max пада почти пропорционално на хемоглобина; 100 W са ≈ 94 % от максимума му.",
+   "en": {
+    "q": "A patient with Hb 8 g/dL cycles at 100 W. Compared with a healthy person at the same power:",
+    "opts": [
+     "VO₂ is halved",
+     "Output is higher and the arteriovenous difference is smaller",
+     "Output is the same and SaO₂ is lower",
+     "Ventilation is lower"
+    ],
+    "why": [
+     "O₂ demand depends on power, not on haemoglobin.",
+     "Correct: each litre of blood carries less O₂, so the same VO₂ needs more litres; the reserve runs out early.",
+     "Saturation is normal; content is reduced.",
+     "Ventilation is higher because the work is above his threshold."
+    ],
+    "expl": "VO₂max falls almost in proportion to haemoglobin; 100 W is ≈ 94 % of his maximum."
+   }
+  },
+  {
+   "q": "Две лица имат еднаква VO₂max. Първото поддържа 80 % от нея цял час, второто едва 55 %. Каква е разликата?",
+   "opts": [
+    "Първото има повече хемоглобин",
+    "Първото има по-висок лактатен праг: повече митохондрии и капиляри в мускула",
+    "Второто има по-ниска максимална честота",
+    "Първото има по-голям жизнен капацитет"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Хемоглобинът определя VO₂max, а тя е еднаква.",
+    "Вярно: устойчивата мощност се определя от прага, а той зависи от окислителния капацитет на мускула.",
+    "Максималната честота влияе върху VO₂max, която е еднаква.",
+    "Белите дробове не ограничават издръжливостта при здрави."
+   ],
+   "expl": "Тренировката за издръжливост вдига прага от 50–60 % до 75–85 % от VO₂max.",
+   "en": {
+    "q": "Two people have the same VO₂max. The first sustains 80 % of it for an hour, the second barely 55 %. What differs?",
+    "opts": [
+     "The first has more haemoglobin",
+     "The first has a higher lactate threshold: more mitochondria and capillaries in muscle",
+     "The second has a lower maximal heart rate",
+     "The first has a larger vital capacity"
+    ],
+    "why": [
+     "Haemoglobin sets VO₂max, which is the same.",
+     "Correct: sustainable power is set by the threshold, which depends on the oxidative capacity of muscle.",
+     "Maximal rate affects VO₂max, which is the same.",
+     "The lungs do not limit endurance in healthy people."
+    ],
+    "expl": "Endurance training raises the threshold from 50–60 % to 75–85 % of VO₂max."
+   }
+  },
+  {
+   "q": "Алпинист на 4000 m има SaO₂ 77 % в покой. Какво става с неговата VO₂max?",
+   "opts": [
+    "Не се променя, защото дебитът компенсира",
+    "Пада с около 20 %, защото артериалната кръв носи по-малко O₂",
+    "Расте, защото вентилацията е по-голяма",
+    "Пада наполовина заради алкалозата"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 7,
+   "why": [
+    "Максималният дебит не расте; той вече е на границата си.",
+    "Вярно: CaO₂ пада, а максималният дебит и екстракцията не могат да наваксат.",
+    "По-голямата вентилация само частично повишава PAO₂.",
+    "Алкалозата дори леко помага за насищането."
+   ],
+   "expl": "Ориентир: над 1500 m VO₂max пада с ≈ 1 % на всеки 100 m.",
+   "en": {
+    "q": "A climber at 4000 m has SaO₂ 77 % at rest. What happens to his VO₂max?",
+    "opts": [
+     "It does not change because output compensates",
+     "It falls by about 20 % because arterial blood carries less O₂",
+     "It rises because ventilation is greater",
+     "It halves because of alkalosis"
+    ],
+    "why": [
+     "Maximal output does not rise; it is already at its limit.",
+     "Correct: CaO₂ falls, and maximal output and extraction cannot make up for it.",
+     "Greater ventilation raises PAO₂ only partly.",
+     "Alkalosis even helps saturation slightly."
+    ],
+    "expl": "Rule of thumb: above 1500 m VO₂max falls ≈ 1 % for every 100 m."
+   }
+  },
+  {
+   "q": "Спортист за издръжливост има пулс 50/min в покой. Защо?",
+   "opts": [
+    "Синусовият възел е болен",
+    "Ударният му обем е голям, така че нормалният дебит се постига с по-малко удари",
+    "Дебитът му в покой е наполовина",
+    "Има хипотиреоидизъм"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 3,
+   "why": [
+    "Това е физиологична, не патологична брадикардия.",
+    "Вярно: 5 L/min ÷ 100 mL = 50 удара; повишен е и вагусовият тонус.",
+    "Дебитът в покой е същият, ≈ 5 L/min.",
+    "Няма данни за това; обяснението е сърдечната адаптация."
+   ],
+   "expl": "„Спортно сърце“: ексцентрична хипертрофия, по-голям теледиастолен обем.",
+   "en": {
+    "q": "An endurance athlete has a resting pulse of 50/min. Why?",
+    "opts": [
+     "The sinus node is diseased",
+     "His stroke volume is large, so normal output is reached with fewer beats",
+     "His resting output is halved",
+     "He has hypothyroidism"
+    ],
+    "why": [
+     "This is physiological, not pathological bradycardia.",
+     "Correct: 5 L/min ÷ 100 mL = 50 beats; vagal tone is raised too.",
+     "Resting output is the same, ≈ 5 L/min.",
+     "Nothing suggests that; the explanation is cardiac adaptation."
+    ],
+    "expl": "'Athlete's heart': eccentric hypertrophy, larger end-diastolic volume."
+   }
+  }
+ ],
+ "experiments": [
+  {
+   "q": "Избери „Нетрениран млад човек“ и задай 100 W. След 3 минути пулсът е:",
+   "opts": [
+    "≈ 75/min",
+    "≈ 115/min",
+    "≈ 190/min"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "untr",
+    "sl": {
+     "W": 100
+    }
+   },
+   "expl": "100 W са около половината от максимума му: дебит ≈ 12 L/min, ударен обем на платото 110 mL, пулс ≈ 113.",
+   "en": {
+    "q": "Choose 'Untrained young adult' and set 100 W. After 3 minutes the heart rate is:",
+    "opts": [
+     "≈ 75/min",
+     "≈ 115/min",
+     "≈ 190/min"
+    ],
+    "expl": "100 W is about half of his maximum: output ≈ 12 L/min, stroke volume on the 110 mL plateau, heart rate ≈ 113."
+   }
+  },
+  {
+   "q": "Задай 200 W на нетренирания и изчакай 5 минути. Какво става с лактата?",
+   "opts": [
+    "Остава под 2 mmol/L",
+    "Расте над 6 mmol/L",
+    "Пада под нивото в покой"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "untr",
+    "sl": {
+     "W": 200
+    }
+   },
+   "expl": "200 W са 86 % от VO₂max, а прагът му е на 55 %. Лактатът расте, pH и PaCO₂ падат, вентилацията минава 85 L/min.",
+   "en": {
+    "q": "Set 200 W for the untrained person and wait 5 minutes. What happens to lactate?",
+    "opts": [
+     "It stays below 2 mmol/L",
+     "It rises above 6 mmol/L",
+     "It falls below the resting level"
+    ],
+    "expl": "200 W is 86 % of VO₂max, and his threshold is at 55 %. Lactate rises, pH and PaCO₂ fall, ventilation passes 85 L/min."
+   }
+  },
+  {
+   "q": "Избери „Трениран за издръжливост“ и задай същите 200 W. Лактатът е:",
+   "opts": [
+    "Над 6 mmol/L, както при нетренирания",
+    "Под 2 mmol/L: той е под прага си",
+    "Нула"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "athl",
+    "sl": {
+     "W": 200
+    }
+   },
+   "expl": "За него 200 W са 54 % от VO₂max при праг 78 %. Пулсът е ≈ 115 вместо 168.",
+   "en": {
+    "q": "Choose 'Endurance-trained' and set the same 200 W. Lactate is:",
+    "opts": [
+     "Above 6 mmol/L, as in the untrained person",
+     "Below 2 mmol/L: he is under his threshold",
+     "Zero"
+    ],
+    "expl": "For him 200 W is 54 % of VO₂max with a threshold at 78 %. Heart rate is ≈ 115 instead of 168."
+   }
+  },
+  {
+   "q": "Избери „Анемия“ и задай 100 W. Сравни сърдечния дебит със здравия при 100 W (≈ 12 L/min).",
+   "opts": [
+    "По-нисък",
+    "Същият",
+    "Много по-висок, ≈ 20 L/min"
+   ],
+   "a": 2,
+   "set": {
+    "pre": "anem",
+    "sl": {
+     "W": 100
+    }
+   },
+   "expl": "Всеки литър кръв носи наполовина кислород, затова за същата VO₂ трябват повече литри. 100 W са почти максимумът му.",
+   "en": {
+    "q": "Choose 'Anaemia' and set 100 W. Compare cardiac output with the healthy person at 100 W (≈ 12 L/min).",
+    "opts": [
+     "Lower",
+     "The same",
+     "Much higher, ≈ 20 L/min"
+    ],
+    "expl": "Each litre of blood carries half the oxygen, so the same VO₂ needs more litres. 100 W is almost his maximum."
+   }
+  },
+  {
+   "q": "Избери „Надморска височина 4000 m“ и остави 0 W. Каква е артериалната сатурация в покой?",
+   "opts": [
+    "≈ 97 %",
+    "≈ 77 %",
+    "≈ 50 %"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "alt"
+   },
+   "expl": "PiO₂ е ≈ 80 mmHg вместо 150. Въпреки хипервентилацията PaO₂ е ≈ 42 mmHg, на стръмната част на кривата.",
+   "en": {
+    "q": "Choose 'Altitude 4000 m' and leave 0 W. What is arterial saturation at rest?",
+    "opts": [
+     "≈ 97 %",
+     "≈ 77 %",
+     "≈ 50 %"
+    ],
+    "expl": "PiO₂ is ≈ 80 mmHg instead of 150. Despite hyperventilation PaO₂ is ≈ 42 mmHg, on the steep part of the curve."
+   }
+  }
+ ],
+ "terms": [
+  {
+   "t": "VO₂max",
+   "re": "VO₂max",
+   "d": "Най-голямата кислородна консумация, която човек достига при работа с големи мускулни групи. Нетрениран млад мъж ≈ 45 mL/(kg·min), елитен състезател по издръжливост 70–85.",
+   "en": {
+    "t": "VO₂max",
+    "d": "The highest oxygen uptake a person reaches during work with large muscle groups. Untrained young man ≈ 45 mL/(kg·min), elite endurance athlete 70–85."
+   }
+  },
+  {
+   "t": "Принцип на Фик",
+   "re": "принцип[а-я]* на Фик|уравнение[а-я]* на Фик",
+   "d": "VO₂ = сърдечен дебит × артерио-венозна разлика по O₂. Служи и за измерване на дебита.",
+   "en": {
+    "t": "Fick principle",
+    "d": "VO₂ = cardiac output × arteriovenous O₂ difference. Also used to measure cardiac output."
+   }
+  },
+  {
+   "t": "Артерио-венозна разлика",
+   "re": "артерио-венозна[а-я]* разлика",
+   "d": "Разликата в съдържанието на O₂ между артериалната и смесената венозна кръв: ≈ 5 mL/dL в покой, ≈ 15 при максимална работа.",
+   "en": {
+    "t": "Arteriovenous difference",
+    "d": "The difference in O₂ content between arterial and mixed venous blood: ≈ 5 mL/dL at rest, ≈ 15 at maximal work."
+   }
+  },
+  {
+   "t": "Лактатен праг",
+   "re": "лактатни[а-я]* праг|лактатен праг",
+   "d": "Интензивността, над която лактатът в кръвта започва да расте стръмно: 50–60 % от VO₂max при нетренирани, 75–85 % при тренирани.",
+   "en": {
+    "t": "Lactate threshold",
+    "d": "The intensity above which blood lactate starts to rise steeply: 50–60 % of VO₂max in untrained, 75–85 % in trained people."
+   }
+  },
+  {
+   "t": "Вентилаторен праг",
+   "re": "вентилаторни[а-я]* праг",
+   "d": "Интензивността, над която вентилацията расте по-бързо от VO₂, защото буферирането на H⁺ отделя допълнителен CO₂. Съвпада приблизително с лактатния праг.",
+   "en": {
+    "t": "Ventilatory threshold",
+    "d": "The intensity above which ventilation rises faster than VO₂ because buffering of H⁺ releases extra CO₂. It roughly coincides with the lactate threshold."
+   }
+  },
+  {
+   "t": "Кислороден дефицит",
+   "re": "кислород[а-я]* дефицит",
+   "d": "Разликата между потребността от O₂ и реално поетия O₂ в началото на работата. Покрива се от креатинфосфата и гликолизата.",
+   "en": {
+    "t": "Oxygen deficit",
+    "d": "The difference between O₂ demand and the O₂ actually taken up at the start of work. It is covered by phosphocreatine and glycolysis."
+   }
+  },
+  {
+   "t": "EPOC",
+   "re": "EPOC",
+   "d": "Повишената кислородна консумация след работа (кислороден дълг): възстановява креатинфосфата, окислява лактата, покрива по-високата температура и катехоламините.",
+   "en": {
+    "t": "EPOC",
+    "d": "Excess post-exercise oxygen consumption (oxygen debt): it restores phosphocreatine, oxidises lactate and covers the higher temperature and catecholamines."
+   }
+  },
+  {
+   "t": "Креатинфосфат",
+   "re": "креатинфосфат[а-я]*",
+   "d": "Макроергичен запас в мускула. Креатинкиназата пренася фосфата му върху АДФ за части от секундата; стига за 8–10 s максимална работа.",
+   "en": {
+    "t": "Phosphocreatine",
+    "d": "A high-energy store in muscle. Creatine kinase transfers its phosphate to ADP within fractions of a second; it lasts 8–10 s of maximal work."
+   }
+  },
+  {
+   "t": "Ударен обем",
+   "re": "ударни[а-я]* обем|ударен обем",
+   "d": "Кръвта, изтласкана от камерата за един удар: ≈ 70 mL в покой, 110–120 при работа у нетрениран, до 200 у трениран.",
+   "en": {
+    "t": "Stroke volume",
+    "d": "The blood ejected by the ventricle in one beat: ≈ 70 mL at rest, 110–120 during work in the untrained, up to 200 in the trained."
+   }
+  },
+  {
+   "t": "Функционална хиперемия",
+   "re": "функционална[а-я]* хиперемия",
+   "d": "Увеличеният кръвоток в работещ орган под действие на местни метаболити (аденозин, K⁺, CO₂, H⁺, NO, ниско PO₂).",
+   "en": {
+    "t": "Functional hyperaemia",
+    "d": "The increased blood flow in a working organ caused by local metabolites (adenosine, K⁺, CO₂, H⁺, NO, low PO₂)."
+   }
+  },
+  {
+   "t": "Дихателно обменно отношение",
+   "re": "дихателно[а-я]* обменно отношение|RER",
+   "d": "VCO₂/VO₂, измерено в издишания въздух: 0,7 при мазнини, 1,0 при въглехидрати, над 1,0 при буфериране на млечна киселина.",
+   "en": {
+    "t": "Respiratory exchange ratio",
+    "d": "VCO₂/VO₂ measured in expired air: 0.7 for fat, 1.0 for carbohydrate, above 1.0 when lactic acid is buffered."
+   }
+  },
+  {
+   "t": "MET",
+   "re": "MET",
+   "d": "Метаболитен еквивалент: 3,5 mL O₂/(kg·min), приблизително разходът в покой. Бързото ходене е ≈ 4 MET, бягането ≈ 10.",
+   "en": {
+    "t": "MET",
+    "d": "Metabolic equivalent: 3.5 mL O₂/(kg·min), roughly the resting expenditure. Brisk walking is ≈ 4 MET, running ≈ 10."
+   }
+  },
+  {
+   "t": "Ефект на Бор",
+   "re": "ефект[а-я]* на Бор",
+   "d": "Намаленият афинитет на хемоглобина към O₂ при по-ниско pH и по-високо PCO₂; улеснява разтоварването в работещия мускул.",
+   "en": {
+    "t": "Bohr effect",
+    "d": "The reduced affinity of haemoglobin for O₂ at lower pH and higher PCO₂; it eases unloading in working muscle."
+   }
+  },
+  {
+   "t": "Спортно сърце",
+   "re": "спортно[а-я]* сърце",
+   "d": "Физиологично уголемено сърце на трениран за издръжливост: по-голям теледиастолен и ударен обем, брадикардия в покой.",
+   "en": {
+    "t": "Athlete's heart",
+    "d": "The physiologically enlarged heart of an endurance-trained person: larger end-diastolic and stroke volume, bradycardia at rest."
+   }
+  }
+ ]
+}

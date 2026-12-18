@@ -1,7 +1,7 @@
 // Проверка на ЕДНА тема в браузъра — общ инструмент за агентите „Проверка на кода“ и „Дизайн“.
 // Употреба (от корена на репото):
 //   SP=<папка за резултати> NODE_PATH=$(npm root -g) node design/tools/qa/t_section.js <id> [--sections a-3d,a] [--lang bg|en] [--dev ipad,phone]
-//   [--models simple] опростен режим на моделите · [--pre "Текст"] избира пресета (или натиска бутона), чийто надпис започва така · [--tag x] добавка към имената на снимките
+//   [--models simple] опростен режим на моделите · [--sl "0=200"] плъзгач №0 = 200 · [--wait ms] · [--pre "Текст"] избира пресета (или натиска бутона), чийто надпис започва така · [--tag x] добавка към имената на снимките
 // --sections: файлове от site/js/sections/ за зареждане (по подразбиране "<id>-3d,<id>", ако съществуват; "-" = нищо — за стара тема)
 // Сам вдига статичен сървър върху site/. three.js: от SP/three/package, ако го има, иначе от CDN.
 // Внимание: frameMs е под софтуерен WebGL (swiftshader) — сравнявай теми помежду си, не с истинския iPad.
@@ -14,6 +14,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const exists = n => fs.existsSync(path.join(ROOT, "js/sections", n + ".js"));
 let secs = opt("--sections"); secs = secs === "-" ? [] : secs ? secs.split(",") : [id + "-3d", id].filter(exists);
 const lang = opt("--lang") || "bg", models = opt("--models") || "", pre = opt("--pre") || "", tag = opt("--tag") || "";
+const sl = opt("--sl") || "", waitMs = +(opt("--wait") || 0);   // --sl "0=200,2=8": плъзгач по пореден номер = стойност; --wait ms: изчакване след това
 const DEV = { ipad: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, desk: { viewport: { width: 1280, height: 900 } } };
 const devs = (opt("--dev") || "ipad,phone").split(",");
 const TH = path.join(SP, "three/package");
@@ -36,6 +37,8 @@ srv.listen(0, async () => {
     await p.evaluate(() => { const o = document.getElementById("hxo"); if (o) o.remove(); const t = document.querySelector("[role=tab][data-tab=sim]"); if (t) t.click(); });
     await p.waitForTimeout(6000);
     if (pre) { await p.evaluate(t => { const o = [...document.querySelectorAll("#main select option")].find(b => b.textContent.trim().startsWith(t)); if (o) { const sel = o.parentElement; sel.value = o.value; sel.dispatchEvent(new Event("change", { bubbles: true })); return; } const x = [...document.querySelectorAll("#main button")].find(b => b.textContent.trim().startsWith(t)); if (x) x.click(); }, pre); await p.waitForTimeout(800); }
+    if (sl) { await p.evaluate(t => { const inp = [...document.querySelectorAll("#main .zsl input[type=range]")]; t.split(",").forEach(x => { const [i, v] = x.split("="), e = inp[+i]; if (e) { e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); } }); }, sl); }
+    if (waitMs) await p.waitForTimeout(waitMs);
     // време за кадър (rAF) за 3 s
     const frameMs = await p.evaluate(() => new Promise(res => { const d = []; let l = performance.now(), t0 = l; const f = n => { d.push(n - l); l = n; if (n - t0 < 3000) requestAnimationFrame(f); else { d.sort((x, y) => x - y); res({ median: +d[d.length >> 1].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), n: d.length }); } }; requestAnimationFrame(f); }));
     await p.screenshot({ path: path.join(OUT, dn + tag + "_page.png"), fullPage: false });
