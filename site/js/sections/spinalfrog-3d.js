@@ -113,7 +113,7 @@
       if (window.ORG && ORG.warm) loadLM().then(m => {
         if (G.dead || !m) return; build(m.userData, real ? m : null);
         if (real && ORG.credit) ORG.credit(wrap, ["spinalfrog"]);
-      }).catch(e => { console.warn("spinalfrog-3d", e && e.message); });
+      }).catch(e => { console.warn("spinalfrog-3d", e && e.message); if (!G.dead && typeof show3DError === "function") show3DError(wrap, e); });   // иначе капакът за зареждане чака предпазителя и остава празен прозорец
       window.__sfctx = ctx;
       CTX = ctx;
       return ctx;

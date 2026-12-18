@@ -102,6 +102,7 @@ float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
       const bin = atob(b64.trim()), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return new Promise((res, rej) => new THREE.GLTFLoader().parse(u8.buffer, "", res, rej));
     });
+    { const pr = cache[id]; pr.catch(() => { if (cache[id] === pr) delete cache[id]; }); }   // неуспешно теглене не се помни: „Опитай отново“ тегли пак
     return cache[id];
   }
 

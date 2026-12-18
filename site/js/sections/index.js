@@ -67,7 +67,7 @@ window.PHYS_SECTIONS = [
     window.SEC3D[id] = { __lazy: true, mount(wrap, getState) {
       let stop = null, dead = false; const pre = window.__pre3d;      // предварителното (скрито) построяване важи и за забавеното mount
       // докато <id>-3d.js се тегли: празен 3D прозорец с ЕКГ капака (L3), за да не стои празно място и страницата да не подскача
-      let ph = null; try { const el = typeof wrap === "string" ? document.querySelector(wrap) : wrap; if (el && el.appendChild && window.L3 && !el.querySelector(".v3d")) { ph = document.createElement("div"); ph.className = "v3d l3-ph"; ph.style.cssText = "position:relative;width:100%;height:min(460px,60vh);border-radius:6px;overflow:hidden"; el.appendChild(ph); L3.show(ph); } } catch (e) { ph = null; }
+      let ph = null; try { const el = typeof wrap === "string" ? document.querySelector(wrap) : wrap; if (el && el.appendChild && window.L3 && !el.matches(".v3d") && !el.querySelector(".v3d,.load3")) {   /* wrap3D вече носи капака */ ph = document.createElement("div"); ph.className = "v3d l3-ph"; ph.style.cssText = "position:relative;width:100%;height:min(460px,60vh);border-radius:6px;overflow:hidden"; el.appendChild(ph); L3.show(ph); } } catch (e) { ph = null; }
       const unph = () => { if (ph) { ph.remove(); ph = null; } };
       need(id).then(() => {
         unph(); const real = window.SEC3D[id]; if (dead || !real || real.__lazy) return;

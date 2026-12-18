@@ -6,7 +6,7 @@ Document.prototype.getElementById=function(i){var e=g.call(this,i);if(e||L.index
 var P={},NEED={cardio:["hglb1","hglb2","hglb3","lvglb"],ecg:["hglb3"],coronary:["hglb3"],cardap:["hglb3"],heart3d:["hglb1","hglb2","hglb3"],shock:["hglb3"],hemo:["hglb3"],baro:["hglb3"],hemost:["hglb3"],bp:["hglb3"],lungmech:["lglb1"],gasx:["lglb1"],respreg:["lglb1"],volreg:["lglb1"],acidbase:["lglb1"],hbcurve:["lglb1"],gisec:["lvglb"],erythro:["lvglb"],gimot:["lvglb"],energy:["lvglb"],glucose:["lvglb"]};
 /* едно теглене на модел, споделено с preload.js (window.__mget), за да не се тегли два пъти */
 function grab(i){if(C[i]!=null&&C[i]!==false)return Promise.resolve(C[i]);if(P[i])return P[i];
- return P[i]=fetch("m/"+i+".txt").then(function(r){return r.ok?r.text():null}).then(function(t){if(t!=null&&C[i]==null)C[i]=t;return t}).catch(function(){P[i]=null;return null})}
+ return P[i]=fetch("m/"+i+".txt").then(function(r){return r.ok?r.text():null}).then(function(t){if(t==null)P[i]=null;else if(C[i]==null)C[i]=t;return t}).catch(function(){P[i]=null;return null})}
 window.__mget=grab;
 /* моделите на отворената тема — веднага и успоредно; останалите — едно по едно, след тях, и само при бърза връзка */
 addEventListener("load",function(){var c=navigator.connection,slow=!!(c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||"")));
@@ -136,7 +136,7 @@ section.book{max-width:var(--col);margin-inline:auto}
 #main>.booktabs{max-width:min(100%,var(--col))}
 #main:has(>.booktabs>button.on[data-tab=th])>.pager{max-width:var(--col);margin-inline:auto}
 /* легнал таблет: фигурата не става по-висока от половин екран, за да се вижда заедно с текста си */
-@media (min-width:701px) and (max-height:860px){.bfig svg,.bfig img{max-height:52vh}}
+@media (min-width:701px) and (min-height:600px) and (max-height:860px){.bfig svg,.bfig img{max-height:52vh}}
 .booktabs button:first-of-type{margin-left:auto}.booktabs button:last-of-type{margin-right:auto}
 .btxt p{margin:0 0 10px;line-height:1.58}.btxt ul{margin:0 0 10px;padding-left:20px}.btxt li{line-height:1.55;margin:3px 0}
 .bfig{margin:0}.bfig svg{width:100%;height:auto;display:block;overflow:visible}.bfig svg text{font-family:inherit}
@@ -1246,7 +1246,7 @@ const L3=(()=>{const D="M2 34h16c4 0 5-7 9-7s5 7 9 7h8l3 4 5-32 5 40 3-12h10c5 0
   const idle=ctx=>busy===0&&!(ctx&&(ctx.ready===false||ctx.ready===0));
   /* hid=1: прозорецът не се вижда (скрит предварително построен таб, извън екрана) → времето за предпазителя не тече */
   const tick=(w,ctx,hid)=>{const st=w&&w.__l3;if(!st||st.closing)return;gltf();const now=performance.now();if(hid)st.tp=0;else{if(st.tp)st.vt+=Math.min(1000,now-st.tp);st.tp=now}
-    const G=ctx&&((ctx.G&&ctx.G.ren&&ctx.G)||(ctx.g&&ctx.g.ren&&ctx.g)),n=G&&G.ren.info?G.ren.info.memory.geometries:-1,ok=idle(ctx)&&!st.holds&&n===st.geo;st.geo=n;
+    const G=ctx&&((ctx.G&&ctx.G.ren&&ctx.G)||(ctx.g&&ctx.g.ren&&ctx.g)),I=G&&G.ren.info,n=I?I.memory.geometries:-1,fr=I?I.render.frame:-1,same=hid&&fr===st.fr,ok=idle(ctx)&&!st.holds&&(same||n===st.geo);if(!same){st.geo=n;st.fr=fr}
     /* липидите под белтъка се изрязват под капака, не 0,45 s след появата на сцената */
     if(ok&&!st.ok&&typeof MK!=="undefined"&&MK._ct){clearTimeout(MK._ct);MK._ct=0;try{MK.cullLipids()}catch(e){console.error(e)}}
     st.ok=ok?st.ok+1:0;if(st.ok>=3||st.vt>MAX){if(st.vt>MAX&&st.ok<3)console.warn("L3: сцената се показва след "+MAX/1000+" s, макар че още зарежда (busy="+busy+")");
@@ -6476,7 +6476,7 @@ function liverRaw(){if(__liverRaw)return __liverRaw;__liverRaw=loadScript(GLTF_U
   gl.scene.traverse(o=>{if(!o.isMesh)return;const at=o.geometry.attributes.position,n=at.count,arr=at.isInterleavedBufferAttribute?at.data.array:at.array;
     const div=!at.normalized?1:arr instanceof Int16Array?32767:arr instanceof Int8Array?127:arr instanceof Uint16Array?65535:arr instanceof Uint8Array?255:1;
     const P=new Float32Array(n*3),v=new T.Vector3();for(let i=0;i<n;i++){v.set(at.getX(i)/div,at.getY(i)/div,at.getZ(i)/div).applyMatrix4(o.matrixWorld);P[3*i]=v.x;P[3*i+1]=v.y;P[3*i+2]=v.z}
-    raw.push({nm:o.name,P,idx:o.geometry.index?o.geometry.index.array.slice():null})});return raw});return __liverRaw}
+    raw.push({nm:o.name,P,idx:o.geometry.index?o.geometry.index.array.slice():null})});return raw});__liverRaw.catch(()=>{__liverRaw=null});return __liverRaw}
 function liverMaterial(T,o={}){const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:0.4,metalness:0,clearcoat:0.8,clearcoatRoughness:0.15,side:T.DoubleSide,transparent:!!o.tr,opacity:o.tr?o.op:1,depthWrite:!o.tr});
   m.userData.u={uSc:{value:o.sc||1}};
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,m.userData.u);
