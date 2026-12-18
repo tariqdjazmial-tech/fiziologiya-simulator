@@ -41,6 +41,7 @@
     { badge: "7", short: L("Баланс", "Balance"), t: L("Баланс: кръв, лимфа или колон", "Balance: blood, lymph or colon"),
       d: L("Захарите и аминокиселините влизат в капилярите и отиват в порталната вена, мазнините — в лактеала. Невсмуканото продължава по лумена към колона. Там бактериите го ферментират до H₂, а задържаната вода дава диария: виж числата под сцената.", "Sugars and amino acids enter the capillaries and go to the portal vein; fat enters the lacteal. What is not absorbed moves along the lumen to the colon. There bacteria ferment it to H₂ and the retained water causes diarrhoea: see the numbers below the scene.") }
   ];
+  const REAL = () => typeof MK === "undefined" || MK.real !== false;
   const LEVELS = ["villus", "carb", "apical", "baso", "fat", "cell", "villus"];
   const TX = {
     villus: L("въс", "villus"), cap: L("капиляри", "capillaries"), lact: L("лактеал", "lacteal"), chyme: L("химус", "chyme"), colon: L("към колона", "to the colon"), portal: L("към порталната вена", "to the portal vein"), lymph: L("към лимфата", "to the lymph"),
@@ -65,7 +66,7 @@
   ];
   const legend = i => LEG[i].map(r => [css(COL[r[0]]), TX[r[1]] ? tr(TX[r[1]]) : r[1], r[2]]);
   //            x    y     z   r    th    phi
-  const foc = [[0, 2.2, 0.5, 25, 0.34, 1.24], [0, 8.4, 0, 47, 0.14, 1.47], [0, 0.5, 6, 36, 0.12, 1.45], [0, 0.5, 6, 36, 0.12, 1.45], [1, 10.2, 0, 56, 0.16, 1.47], [0.5, -4.8, 0, 55.5, 0.2, 1.47], [0, 1.8, 3.4, 19.5, 0.1, 1.42]];
+  const foc = [[0, 1.6, 0.5, 26, 0.5, 1.12], [0, 8.4, 0, 47, 0.14, 1.47], [0, 0.5, 6, 36, 0.12, 1.45], [0, 0.5, 6, 36, 0.12, 1.45], [1, 10.2, 0, 56, 0.16, 1.47], [0.5, -4.8, 0, 55.5, 0.2, 1.47], [0, 0.9, 3.4, 29, 0.2, 1.4]];
   const mobile = [1.25, 1.25, 1.4, 1.4, 1.12, 1, 1.15], mobX = [0, 0.5, 0.2, 0.6, -3, 0.5, 0];   // телефон (портрет): ширината ограничава кадъра
   const MOCK = () => ({ p: { panc: 100, bile: 100, lact: 100, area: 100, sglt: 100 }, Ra: 0.6, Raa: 0.2, Jf: 0.09, Jly: 0.08, E: 6, G: 1.2, A: 0.6, Fm: 0.5, T: 0.4, S: 1.5, M: 1.2, Lc: 0.5, lumC: 4, lumP: 2, lumF: 2, carbAbs: 50, kcal: 400, carbLost: 1, fecFat: 1, h2: 6, osmW: 2 });
 
@@ -97,7 +98,8 @@
 
   // ---------- ниво „въси“ ----------
   function buildVillus(ctx, T) {
-    const g = new T.Group(), low = ctx.low, H = 6, R0 = 0.85, CZ = 3.4, rnd = RNG(11), lv = { g, H, CZ, sy: -1 };
+    const g = new T.Group(), low = ctx.low, H = 6, R0 = 0.85, CZ = 3.4, rnd = RNG(11), lv = { g, H, CZ, sy: -1, XW: 12, y0: { cap: 2, lact: 4.2, acap: 2.4, alact: 4.6 } }, zs = CZ + 0.1;
+    const simple = () => {   // опростен режим (и резерва, ако моделът не се зареди): въси от примитиви
     const prof = (r0, h, n) => { const a = [], cap = r0 * 1.05 / h; for (let i = 0; i <= n; i++) { const t = i / n; let r = r0 * (1 + 0.34 * Math.exp(-t * 9)) * (0.95 + 0.05 * Math.sin(t * 7 + 1)); if (t > 1 - cap) r *= Math.sqrt(Math.max(0, 1 - Math.pow((t - 1 + cap) / cap, 2))); a.push(new T.Vector2(Math.max(0.002, r), t * h)); } return a; };
     const P = prof(R0, H, low ? 20 : 28), tis = S1K.wet(T, 0xc4636f, { rep: 1.3, bumpScale: 0.035, roughness: 0.52 });
     // лигавица и подлигавица: предната стена е равнината на среза (z = CZ)
@@ -133,33 +135,90 @@
       for (let i = 0; i < nv; i++) { const s = pos[i * 5 + 2]; e.set(pos[i * 5 + 3], i * 1.3, pos[i * 5 + 4]); q.setFromEuler(e); pv.set(pos[i * 5], 0, pos[i * 5 + 1]); sv.set(s * w, s * sy, s * w); m4.compose(pv, q, sv); vil.setMatrixAt(i, m4); }
       vil.instanceMatrix.needsUpdate = true; cut.scale.set(1, sy, 1);
     };
+    lv.sy = -1;
+    };
     // химус в лумена и всмукани частици в срязаната въс
     const NL = low ? 36 : 60;
     lv.pc = pool(T, GEO.ring, COL.glc, NL + 18); lv.pp = pool(T, GEO.pep, COL.pep, NL + 12); lv.pf = pool(T, GEO.sph, COL.fat, NL + 12);
     lv.sd = seeds(NL * 3, 5); lv.NL = NL; g.add(lv.pc, lv.pp, lv.pf);
-    const bar = S1K.scale(T, 5, tr(TX.mm), { size: 0.5, th: 0.05 }); bar.position.set(-8.6, -4.3, CZ + 0.4); g.add(bar);
+    const bar = S1K.scale(T, 5, tr(TX.mm), { size: 0.5, th: 0.05 }); bar.position.set(-8.6, -4.3, CZ + 0.4); g.add(bar); lv.bar = bar;
     lv.pA = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]; lv.pB = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
     lv.lab = { villus: new T.Vector3(-3.4, 6.3, 1.8), cap: new T.Vector3(-0.5, 2, CZ + 0.2), lact: new T.Vector3(0, 4.2, CZ + 0.3), chyme: new T.Vector3(5.5, 8.4, 0), colon: new T.Vector3(8.6, 7.6, 2), portal: new T.Vector3(-5.2, -2.2, zs), lymph: new T.Vector3(5.2, -2.85, zs) };
     lv.anc = { cap: new T.Vector3(-2.3, 2.4, CZ + 0.6), lact: new T.Vector3(2.0, 4.6, CZ + 0.6), portal: new T.Vector3(-5.6, -3.5, zs + 0.4), lymph: new T.Vector3(5.6, -4.0, zs + 0.4) };
+    if (REAL() && window.ORG && ORG.load) villiReal(ctx, T, lv, simple); else simple();
     return lv;
+  }
+  /* Реалистичен режим: лигавицата е изваяна офлайн (design/tools/sculpt/villi.py): обемно поле → мрежа с цвят по върхове и
+     изпечено засенчване; срезовете са хистологични текстури (епител с ядрен ред, капиляри, лактеал, слоеве).
+     VJ (mm): c = срезове [u0, u1, y0, y1, равнина]; lac/cap = оси на лактеалите и капилярните примки в срязаните въси. */
+  const VJ = {"c":{"f":[-0.95,0.961,-0.47,0.93,0.2965],"l":[-0.56,0.371,-0.47,0.93,-0.9255],"r":[-0.56,0.371,-0.47,0.93,0.9255]},"box":[-0.929,0.929,-0.456,-0.539,0.3],"yve":-0.298,"yly":-0.338,"lac":[[[-0.709,0.647],[-0.687,0.506],[-0.673,0.366],[-0.671,0.225],[-0.678,0.084],[-0.684,-0.057],[-0.684,-0.197],[-0.684,-0.338],[-0.684,-0.338]],[[-0.43,0.625],[-0.428,0.488],[-0.42,0.35],[-0.407,0.212],[-0.395,0.075],[-0.392,-0.063],[-0.392,-0.2],[-0.392,-0.338],[-0.392,-0.338]],[[-0.105,0.526],[-0.108,0.403],[-0.117,0.28],[-0.132,0.156],[-0.143,0.033],[-0.144,-0.091],[-0.144,-0.214],[-0.144,-0.338],[-0.144,-0.338]],[[0.076,0.685],[0.086,0.539],[0.099,0.393],[0.107,0.247],[0.106,0.101],[0.1,-0.046],[0.1,-0.192],[0.1,-0.338],[0.1,-0.338]],[[0.4,0.547],[0.399,0.42],[0.394,0.294],[0.395,0.168],[0.403,0.041],[0.407,-0.085],[0.407,-0.212],[0.407,-0.338],[0.407,-0.338]],[[0.602,0.482],[0.614,0.365],[0.633,0.248],[0.65,0.131],[0.656,0.013],[0.656,-0.104],[0.656,-0.221],[0.656,-0.338],[0.656,-0.338]]],"cap":[[[-0.737,-0.298],[-0.74,-0.182],[-0.742,-0.066],[-0.738,0.05],[-0.727,0.166],[-0.72,0.282],[-0.722,0.398],[-0.734,0.514],[-0.755,0.63],[-0.766,0.689],[-0.747,0.712],[-0.722,0.721],[-0.704,0.717],[-0.676,0.698],[-0.655,0.669],[-0.637,0.553],[-0.625,0.437],[-0.621,0.321],[-0.625,0.205],[-0.632,0.089],[-0.635,-0.027],[-0.632,-0.143],[-0.628,-0.259],[-0.63,-0.298]],[[-0.447,-0.298],[-0.444,-0.185],[-0.441,-0.071],[-0.441,0.042],[-0.448,0.156],[-0.46,0.269],[-0.473,0.383],[-0.482,0.496],[-0.486,0.609],[-0.474,0.667],[-0.456,0.691],[-0.429,0.7],[-0.41,0.696],[-0.39,0.676],[-0.375,0.647],[-0.372,0.534],[-0.367,0.42],[-0.358,0.307],[-0.348,0.194],[-0.341,0.08],[-0.341,-0.033],[-0.343,-0.147],[-0.345,-0.26],[-0.337,-0.298]],[[-0.216,-0.298],[-0.214,-0.198],[-0.213,-0.098],[-0.212,0.002],[-0.205,0.102],[-0.194,0.202],[-0.183,0.301],[-0.177,0.401],[-0.176,0.501],[-0.177,0.558],[-0.148,0.585],[-0.105,0.595],[-0.076,0.59],[-0.04,0.568],[-0.036,0.535],[-0.035,0.435],[-0.039,0.335],[-0.048,0.235],[-0.058,0.135],[-0.066,0.035],[-0.066,-0.065],[-0.066,-0.165],[-0.065,-0.265],[-0.073,-0.298]],[[0.045,-0.298],[0.046,-0.178],[0.05,-0.059],[0.059,0.06],[0.065,0.18],[0.059,0.299],[0.046,0.419],[0.031,0.538],[0.023,0.658],[0.034,0.717],[0.046,0.739],[0.075,0.747],[0.096,0.743],[0.115,0.725],[0.119,0.698],[0.129,0.578],[0.145,0.459],[0.158,0.339],[0.162,0.22],[0.155,0.1],[0.145,-0.019],[0.144,-0.139],[0.147,-0.258],[0.155,-0.298]],[[0.355,-0.298],[0.355,-0.195],[0.354,-0.093],[0.353,0.01],[0.344,0.112],[0.339,0.215],[0.339,0.318],[0.342,0.42],[0.344,0.523],[0.345,0.579],[0.363,0.605],[0.397,0.614],[0.421,0.61],[0.45,0.589],[0.452,0.557],[0.452,0.454],[0.449,0.352],[0.447,0.249],[0.45,0.147],[0.458,0.044],[0.463,-0.059],[0.463,-0.161],[0.464,-0.264],[0.459,-0.298]],[[0.605,-0.298],[0.604,-0.203],[0.605,-0.108],[0.607,-0.013],[0.609,0.082],[0.602,0.177],[0.589,0.272],[0.574,0.367],[0.561,0.462],[0.555,0.511],[0.57,0.532],[0.598,0.539],[0.618,0.536],[0.642,0.519],[0.644,0.493],[0.656,0.398],[0.673,0.303],[0.691,0.208],[0.704,0.114],[0.706,0.018],[0.703,-0.076],[0.699,-0.171],[0.697,-0.266],[0.707,-0.298]]],"vil":[[-0.675,0.7712,0.0791],[-0.4038,0.7499,0.0795],[-0.1329,0.6446,0.0731],[0.097,0.7969,0.0667],[0.4081,0.6642,0.0723],[0.6444,0.5893,0.0623]]};
+  function villiReal(ctx, T, lv, simple) {
+    const g = lv.g, K = 10, CZ = lv.CZ, ZO = CZ - VJ.box[4] * K, zf = CZ + 0.12;   // mm → единици на сцената (0,5 mm = 5); срезът застава при z = CZ
+    ctx.ready = false;   // ЕКГ капакът чака модела и текстурите
+    if (!ORG.meta.absorb_villi) ORG.meta.absorb_villi = { f: "org_absorb_villi", n: "Intestinal villi", a: "PhysioNova", u: "" };
+    const tex = k => new Promise((res, rej) => new T.TextureLoader().load("m/absorb_cut_" + k + ".webp", res, undefined, rej));
+    Promise.all([ORG.load("absorb_villi", { tint: [1, 0.95, 0.96], clearcoat: ctx.low ? 0 : 0.6, dark: 0.12 }), tex("f"), tex("l"), tex("r")]).then(([o, tf, tl, tr2]) => {
+      const tx = [tf, tl, tr2];
+      if (ctx.dead) { o.userData.dispose(); tx.forEach(t => t.dispose()); return; }
+      const R = new T.Group(); R.scale.setScalar(K); R.position.z = ZO; g.add(R); R.add(o);
+      let mesh = null; o.traverse(m => { if (m.isMesh) mesh = m; });
+      mesh.geometry = mesh.geometry.clone(); mesh.frustumCulled = false;
+      const pa = mesh.geometry.attributes.position, base = pa.array.slice(), caps = [];
+      ["f", "l", "r"].forEach((k, n) => {   // срез = правоъгълник с прозрачност извън тъканта; ред върхове при y = 0, за да се скъсяват само въсите
+        const t = tx[n], c = VJ.c[k], geo = new T.BufferGeometry(), P = new Float32Array(18), UV = new Float32Array(12), ys = [c[2], 0, c[3]], e = 0.004;
+        t.encoding = T.sRGBEncoding; t.anisotropy = 4;
+        for (let r = 0; r < 3; r++) for (let q = 0; q < 2; q++) { const u = q ? c[1] : c[0], a = (r * 2 + q) * 3, b = (r * 2 + q) * 2;
+          if (k === "f") { P[a] = u; P[a + 2] = c[4] + e; } else { P[a] = c[4] + (k === "r" ? e : -e); P[a + 2] = u; }
+          P[a + 1] = ys[r]; UV[b] = q; UV[b + 1] = (ys[r] - c[2]) / (c[3] - c[2]); }
+        geo.setAttribute("position", new T.BufferAttribute(P, 3)); geo.setAttribute("uv", new T.BufferAttribute(UV, 2)); geo.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4]); geo.computeVertexNormals();
+        const m = new T.Mesh(geo, new T.MeshPhysicalMaterial({ map: t, alphaTest: 0.5, side: T.DoubleSide, roughness: 0.62, metalness: 0, clearcoat: ctx.low ? 0 : 0.28, clearcoatRoughness: 0.4, envMapIntensity: 0.55 }));
+        m.frustumCulled = false; R.add(m); caps.push(m);
+      });
+      lv.setArea = sy => { // атрофия: въсите (y > 0) се скъсяват; криптите и дълбоките слоеве остават
+        const a = pa.array; for (let i = 1; i < a.length; i += 3) a[i] = base[i] > 0 ? base[i] * sy : base[i]; pa.needsUpdate = true;
+        caps.forEach(m => { const q = m.geometry.attributes.position; q.array[13] = q.array[16] = VJ.c.f[3] * sy; q.needsUpdate = true; });
+      };
+      // пътища на всмуканото по среза: епител → капиляр → венула (наляво, към порталната вена); епител → лактеал → лимфен съд (надясно)
+      const X = x => x * K, rt = { b: [], f: [] };
+      VJ.cap.forEach(p => { const h = p.length >> 1; [0.4, 0.75].forEach(q => [0, 1].forEach(sd => {
+        const limb = sd ? p.slice(h).reverse() : p.slice(0, h), k0 = Math.round(q * (limb.length - 1)), pts = [[X(limb[k0][0] + (sd ? 0.05 : -0.05)), X(limb[k0][1]), zf]];
+        for (let j = k0; j >= 0; j--) pts.push([X(limb[j][0]), X(limb[j][1]), zf]);
+        for (let x = X(limb[0][0]) - 1.5; x > X(VJ.box[0]); x -= 1.5) pts.push([x, X(VJ.yve), zf]);
+        pts.push([X(VJ.box[0]), X(VJ.yve), zf]); rt.b.push(pts); })); });
+      VJ.lac.forEach((p, vi) => [0.2, 0.5].forEach((q, n) => {
+        const k0 = Math.round(q * (p.length - 1)), sg = (vi + n) % 2 ? 1 : -1, pts = [[X(p[k0][0] + sg * (VJ.vil[vi][2] + 0.03)), X(p[k0][1]), zf]];
+        for (let j = k0; j < p.length; j++) pts.push([X(p[j][0]), X(p[j][1]), zf]);
+        for (let x = X(p[p.length - 1][0]) + 1.5; x < X(VJ.box[1]); x += 1.5) pts.push([x, X(VJ.yly), zf]);
+        pts.push([X(VJ.box[1]), X(VJ.yly), zf]); rt.f.push(pts); }));
+      lv.routes = rt; lv.H = 7.3; lv.XW = 9.3; lv.sy = -1;
+      // етикети: средната срязана въс
+      const c = 3, cp = VJ.cap[c][4], lp = VJ.lac[c][1], lb = lv.lab, an = lv.anc;
+      lb.cap.set(X(cp[0]), X(cp[1]), zf); an.cap.set(X(cp[0]) - 2.6, X(cp[1]) + 0.9, zf + 0.5); lb.lact.set(X(lp[0]), X(lp[1]), zf); an.lact.set(X(lp[0]) + 2.6, X(lp[1]) + 0.8, zf + 0.5);
+      lv.y0 = { cap: lb.cap.y, lact: lb.lact.y, acap: an.cap.y, alact: an.lact.y };
+      lb.portal.set(-5.6, X(VJ.yve), zf); an.portal.set(-6, -6.1, zf + 0.4); lb.lymph.set(3.2, X(VJ.yly), zf); an.lymph.set(2.6, -6.1, zf + 0.4);
+      lb.villus.set(-7, 0, 0.5); lv.bar.position.set(-8.4, -6.5, CZ + 0.4);
+      lv.disp = () => { o.userData.dispose(); mesh.geometry.dispose(); caps.forEach(m => { m.geometry.dispose(); m.material.dispose(); }); tx.forEach(t => t.dispose()); };
+    }).catch(e => { if (!ctx.dead) { console.warn("absorb: въсите не се заредиха, опростен модел", e); simple(); } }).then(() => { ctx.ready = true; });
   }
   function updVillus(ctx, lv, i) {
     const v = ctx.v, t = ctx.t, sy = 0.2 + 0.8 * v.area, top = lv.H * sy, sd = lv.sd, NL = lv.NL, CZ = lv.CZ, o = TMP, A = lv.pA, B = lv.pB;
-    if (Math.abs(sy - lv.sy) > 0.002) { lv.sy = sy; lv.setArea(sy); }
+    if (lv.setArea && Math.abs(sy - lv.sy) > 0.002) { lv.sy = sy; lv.setArea(sy); }
+    const XW = lv.XW, RT = lv.routes;
     const kinds = [[lv.pc, cl(Math.round(v.lumC * 2.4), 0, NL), 0.3, 0], [lv.pp, cl(Math.round(v.lumP * 4), 0, NL), 0.42, 1], [lv.pf, cl(Math.round(v.lumF * 4), 0, NL), 0.2, 2]];
     for (const K of kinds) {
       const im = K[0], off = K[3] * NL * 4; im.begin();
-      for (let j = 0; j < K[1]; j++) { const a = off + j * 4, x = fr(sd[a] + t * 0.035 * (0.6 + sd[a + 3] * 0.8)) * 24 - 12; im.add(x, top + 0.45 + sd[a + 1] * 2.5 + 0.12 * Math.sin(t * 1.3 + j), -4.6 + sd[a + 2] * (CZ + 3.6), K[2], t * 0.4 + j, j * 1.7, 0.6 * j); }
+      for (let j = 0; j < K[1]; j++) { const a = off + j * 4, x = fr(sd[a] + t * 0.035 * (0.6 + sd[a + 3] * 0.8)) * 2 * XW - XW; im.add(x, top + 0.45 + sd[a + 1] * 2.5 + 0.12 * Math.sin(t * 1.3 + j), -4.6 + sd[a + 2] * (CZ + 3.6), K[2], t * 0.4 + j, j * 1.7, 0.6 * j); }
       if (i === 6) { // всмуканото: захари и аминокиселини → капиляр → венула; мазнини → лактеал → лимфен съд
         const fat = K[3] === 2, n = K[3] === 0 ? cl(Math.round(v.Ra * 14), 0, 16) : K[3] === 1 ? cl(Math.round(v.Raa * 40), 0, 10) : cl(Math.round(v.Jly * 95), 0, 10), z = CZ + 0.45, sc = K[2] * 0.75;
-        for (let j = 0; j < n; j++) { const u = fr(t * 0.11 + j / Math.max(1, n) + K[3] * 0.31), sg = (j + K[3]) % 2 ? 1 : -1, ys = (lv.rung[j % 4] + 0.1) * sy;
+        for (let j = 0; j < n; j++) { const u = fr(t * 0.11 + j / Math.max(1, n) + K[3] * 0.31), sg = (j + K[3]) % 2 ? 1 : -1, ys = lv.rung ? (lv.rung[j % 4] + 0.1) * sy : 0;
+          if (RT) { const pts = fat ? RT.f[(j * 5 + 1) % RT.f.length] : RT.b[(j * 7 + K[3] * 3) % RT.b.length]; path(o, pts, u); if (o[1] > 0) o[1] *= sy; im.add(o[0], o[1], o[2], sc * 1.7 * (u > 0.93 ? (1 - u) / 0.07 : Math.min(1, u / 0.05)), t + j, j, 0); continue; }
           if (fat) { B[0][0] = sg * 0.95; B[0][1] = ys; B[1][0] = 0; B[1][1] = ys; B[2][0] = 0; B[2][1] = -2.75; B[3][0] = 9; B[3][1] = -2.85; path(o, B, u); }
           else { A[0][0] = sg * 0.95; A[0][1] = ys; A[1][0] = sg * 0.48; A[1][1] = ys; A[2][0] = -0.48; A[2][1] = ys; A[3][0] = -0.47; A[3][1] = -2.1; A[4][0] = -9; A[4][1] = -2.2; path(o, A, u); }
           im.add(o[0], o[1], z, sc * (u > 0.93 ? (1 - u) / 0.07 : Math.min(1, u / 0.05)), t + j, j, 0); }
       }
       im.end();
     }
-    const lb = lv.lab; lb.villus.y = top + 0.5; lb.chyme.y = top + 2.6; lb.colon.y = top + 1.5; lb.cap.y = 2 * sy; lb.lact.y = 4.2 * sy; lv.anc.cap.y = 2.4 * sy; lv.anc.lact.y = 4.6 * sy;
+    const lb = lv.lab; lb.villus.y = top + 0.5; lb.chyme.y = top + 2.6; lb.colon.y = top + 1.5; lb.cap.y = lv.y0.cap * sy; lb.lact.y = lv.y0.lact * sy; lv.anc.cap.y = lv.y0.acap * sy; lv.anc.lact.y = lv.y0.alact * sy;
     ctx.labels.length = 0;
     if (i === 0) ctx.lead.set([[tr(TX.villus), lb.villus, lb.villus], [tr(TX.cap), lb.cap, lv.anc.cap], [tr(TX.lact), lb.lact, lv.anc.lact], [tr(TX.chyme), lb.chyme, lb.chyme]]).forEach(x => ctx.labels.push(x));
     else ctx.lead.set([[tr(TX.portal), lb.portal, lv.anc.portal], [tr(TX.lymph), lb.lymph, lv.anc.lymph], [tr(TX.cap), lb.cap, lv.anc.cap], [tr(TX.lact), lb.lact, lv.anc.lact], [tr(TX.colon), lb.colon, lb.colon]]).forEach(x => ctx.labels.push(x));
@@ -409,7 +468,7 @@
   }
   function dispose(ctx) {
     if (!ctx || ctx.dead) return; ctx.dead = true;
-    const sc = ctx.G.scene; S1K.dispose(sc);
+    const sc = ctx.G.scene; if (ctx.LV && ctx.LV.villus.disp) ctx.LV.villus.disp(); S1K.dispose(sc);
     sc.traverse(o => { if (o.isInstancedMesh && o.dispose) o.dispose(); });
     if (sc.environment && sc.environment.dispose && !(sc.environment.userData && sc.environment.userData.shared)) { try { sc.environment.dispose(); } catch (e) { } } sc.environment = null;
     for (const k in GEO) delete GEO[k];
