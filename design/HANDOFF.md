@@ -204,3 +204,13 @@
 - GPi/GPe: `gp` се дели в браузъра по лице (`sub()` с `gpd > 0.087`); `Material.clone()` не копира `onBeforeCompile`, затова `sub()` го копира сам.
 - Гънките на малкия мозък са в шейдъра (`folia()`): дъги около входа на средното краче.
 - Проверено и непроверено: `design/topics/motor/cost.md`.
+
+### 18.12.2026 — surfact: „Сърфактант и закон на Лаплас“ (нова тема, раздел V, в менюто след `lungmech`)
+- Файлове: `design/topics/surfact/{spec.json,spec-gen.py,model-ref.js,cost.md,contact_ipad.png}`, `site/js/sections/surfact.js`, `surfact-3d.js`.
+- 3D нива: `acinus` (етапи 1, 6, 7), `pair` (2, 5), `wall` (3), `film` (4). `LEVELS` в `surfact-3d.js`.
+- Модели (офлайн, `design/tools/sculpt/`):
+  - `surf_alv.py` → `m/org_surf_acinus.txt`: „Alveoli Model“ (odesypt, CC BY 4.0). Алфата на цвета по върховете = (номер на торбичката + 1)·64 + тегло·63; `prepSac()` в браузъра я изнася в атрибут `aSW`, а `patchSac()` свива всяка торбичка към центъра ѝ (`SAC`) в шейдъра.
+  - `surf_alv1.py` → `m/org_surf_alv.txt` (вътрешен радиус 1, отвор долу, прозорец отпред); `surf_wall.py` → `m/org_surf_wall.txt` (части sept, t2, nuc, hypo; 1 единица = 2 µm).
+  - PDB: 1SSZ, 1SPF (само MODEL 1) → `m/mol/surf_spb.txt`, `surf_spc.txt`. `pdbsurf.py` вече работи и с малки пептиди (без мембранен пояс → оста y).
+- `design/tools/qa/mview.js` има `--tint r,g,b` (за модели с цветове по върховете).
+- Проверено и непроверено: `design/topics/surfact/cost.md`.

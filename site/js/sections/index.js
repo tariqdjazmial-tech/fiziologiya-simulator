@@ -20,7 +20,7 @@ window.PHYS_SECTIONS = [
   "ecg-3d", "ecg", "ecg-read",
   "coronary-3d", "coronary",
   "shock-3d", "shock",
-  "lungmech-3d", "lungmech",
+  "lungmech-3d", "lungmech", "surfact-3d", "surfact",
   "gasx-3d", "gasx",
   "respreg-3d", "respreg", "exercise-3d", "exercise",
   "gfr-3d", "gfr", "tubule-3d", "tubule",

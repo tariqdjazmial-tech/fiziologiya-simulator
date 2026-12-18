@@ -7,11 +7,11 @@
 // Оценявай снимките по design/reference/realism/RUBRIC.md (еталон: good_ecg_heart.png).
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
 const a = process.argv.slice(2), flag = k => a.includes(k), opt = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d);
-const items = a.filter((x, i) => !x.startsWith("--") && !(i && /^--(w|h|skip)$/.test(a[i - 1])));
+const items = a.filter((x, i) => !x.startsWith("--") && !(i && /^--(w|h|skip|tint)$/.test(a[i - 1])));
 if (!items.length) { console.error("нужен е id или id=файл.glb"); process.exit(2); }
 const ROOT = path.resolve(__dirname, "../../../site"), SP = process.env.SP || "/tmp/qa", OUT = path.join(SP, "mview"), TH = path.join(SP, "three/package");
 fs.mkdirSync(OUT, { recursive: true });
-const W = +opt("--w", 900), H = +opt("--h", 700), RAW = flag("--raw"), SKIP = opt("--skip", "");   // --skip: регулярен израз за имена на мрежи, които се махат (под, фон)
+const W = +opt("--w", 900), H = +opt("--h", 700), RAW = flag("--raw"), SKIP = opt("--skip", ""), TINT = opt("--tint", "");   // --tint 1,1,1 = вершинните цветове без розовия тон   // --skip: регулярен израз за имена на мрежи, които се махат (под, фон)
 const ext = {}; items.forEach(x => { const [id, f] = x.split("="); if (f) ext[id] = path.resolve(f); });
 const MIME = { ".js": "text/javascript; charset=utf-8", ".html": "text/html; charset=utf-8", ".css": "text/css", ".png": "image/png", ".woff2": "font/woff2" };
 const srv = http.createServer((q, r) => {
@@ -31,7 +31,7 @@ srv.listen(0, async () => {
   await p.waitForTimeout(1500);
   for (const x of items) {
     const id = x.split("=")[0];
-    const info = await p.evaluate(async ([id, isExt, RAW, W, H, SKIP]) => {
+    const info = await p.evaluate(async ([id, isExt, RAW, W, H, SKIP, TS]) => { const tint = TS ? TS.split(",").map(Number) : null;
       const T = THREE; document.body.innerHTML = ""; document.body.style.cssText = "margin:0;background:#15171c";
       const ren = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); ren.setSize(W, H); document.body.appendChild(ren.domElement);
       const scene = new T.Scene(); scene.background = new T.Color(0x15171c);
@@ -39,13 +39,13 @@ srv.listen(0, async () => {
       await ORG.env({ ren, scene });
       if (isExt) ORG.meta[id] = { f: "__tmp_" + id, n: id, a: "", u: "" };
       let o;
-      if (RAW) { const gl = await ORG.warm(id); o = gl.scene.clone(true); } else o = await ORG.load(id);
+      if (RAW) { const gl = await ORG.warm(id); o = gl.scene.clone(true); } else o = await ORG.load(id, tint ? { tint } : undefined);
       if (SKIP) { const rx = new RegExp(SKIP), del = []; o.traverse(m => { if (m.isMesh && rx.test(m.name)) del.push(m); }); del.forEach(m => m.parent.remove(m)); }
       ORG.fit(o, 3); scene.add(o);
       const names = []; let tris = 0; o.traverse(m => { if (m.isMesh) { const g = m.geometry; const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; tris += n; names.push(m.name + ":" + Math.round(n) + (m.material.map ? "+map" : "") + (m.material.normalMap ? "+nrm" : "") + (g.attributes.color ? "+vc" : "")); } });
       window.__mv = { ren, scene, cam, o };
       return { tris: Math.round(tris), names: names.slice(0, 40), n: names.length };
-    }, [id, !!ext[id], RAW, W, H, SKIP]);
+    }, [id, !!ext[id], RAW, W, H, SKIP, TINT]);
     console.log(id, JSON.stringify(info));
     for (const [tag, dir] of [["a", [1.5, 0.8, 2.6]], ["b", [-2.4, 1.6, 1.0]]]) {
       await p.evaluate(d => { const { ren, scene, cam, o } = window.__mv; cam.position.set(d[0], d[1], d[2]); ORG.frame(cam, o, 0.82); ren.render(scene, cam); }, dir);

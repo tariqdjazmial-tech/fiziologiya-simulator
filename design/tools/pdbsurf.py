@@ -53,6 +53,7 @@ for i in range(1500):
         sc = (H[m].mean() - H[~m].mean() if (~m).any() else 0) * np.sqrt(m.sum())
         if sc > best[0]: best = (sc, n, c)
 _, nrm, c0 = best
+if nrm is None: nrm, c0 = np.array([0, 1.0, 0]), 0.0   # малки пептиди (под 30 Å): няма пояс
 d = (X - ctr) @ nrm - c0
 if ((d > 15).sum() > (d < -15).sum()) != FLIP: nrm, c0 = -nrm, -c0   # масивната страна → цитоплазма (−y)
 if os.environ.get("CENTER") == "1": c0 = 0.0   # разтворим белтък (без мембрана): центърът на масата е в началото
