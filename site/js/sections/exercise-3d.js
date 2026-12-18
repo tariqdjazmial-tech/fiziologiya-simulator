@@ -127,6 +127,11 @@
     const mLong = new T.MeshStandardMaterial({ color: 0xffffff, map: tLong, roughness: real ? 0.62 : 0.9, metalness: 0, envMapIntensity: real ? 0.4 : 0.15 });
     const mCross = new T.MeshStandardMaterial({ color: 0xffffff, map: tCross, roughness: 0.7, metalness: 0, envMapIntensity: 0.3 });
     if (real) tSurf.userData = {}; else tSurf.dispose();
+    /* Реалистичен режим: надлъжният срез и повърхността на влакното са рисувани офлайн (design/tools/sculpt/fibre.py) —
+       саркомери с разместени миофибрили, митохондрии при Z-линиите, ядра под сарколемата. Зареждането се брои от L3. */
+    if (real) { const ld = new T.TextureLoader(), prep = (t, rx, ry) => { t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; };
+      ld.load("m/exercise_fibre.webp", t => { if (ctx.dead) { t.dispose(); return; } const old = mLong.map; mLong.map = prep(t, nS / 64, 1); mLong.needsUpdate = true; old.dispose(); lv.painted = true; });
+      ld.load("m/exercise_fsurf.webp", t => { if (ctx.dead) { t.dispose(); return; } const old = mSurf.map; mSurf.map = mSurf.bumpMap = prep(t, 3, nS / 32); mSurf.needsUpdate = true; old.dispose(); }); }
     const cyl = (th0, thL) => { const ge = new T.CylinderGeometry(RF, RF, LF, low ? 28 : 44, 1, true, th0, thL); ge.rotateZ(Math.PI / 2); return ge; };
     // срязаното влакно: задната половина + равнината на среза
     const half = new T.Mesh(cyl(Math.PI / 2, Math.PI), mSurf); fib.add(half);
@@ -138,7 +143,7 @@
     const gN = new T.SphereGeometry(1, low ? 10 : 16, low ? 8 : 12); gN.scale(0.62, 0.16, 0.3);
     const nuc = pool(T, gN, COL.nuc, 16, { roughness: 0.5, envMapIntensity: 0.35 }); nuc.begin();
     for (let i = 0; i < 16; i++) { const top = i % 2 ? 1 : -1, x = -15 + (i % 8) * 4.1 + r() * 1.6;
-      if (i < 8) nuc.add(x, top * (RF - 0.2), 0.06, 1, 0, 0, 0);                                    // срязаното влакно: по ръба на среза
+      if (i < 8) { if (!real) nuc.add(x, top * (RF - 0.2), 0.06, 1, 0, 0, 0); }                    // срязаното влакно: по ръба на среза (в реалистичния режим ядрата са в рисунката)
       else { const a = r() * 0.5, ny = -top * Math.sin(a), nz = Math.cos(a); nuc.add(x + 2, top * 4.72 + ny * RF, -2.5 + nz * RF, 1, Math.atan2(nz, ny) , 0, 0); } }
     nuc.end(); fib.add(nuc);
     // митохондрии: редове между миофибрилите, при I-ивиците, и купчинки под сарколемата
@@ -196,36 +201,48 @@
   // ---------- ниво „съдово дърво“ (схема) ----------
   const ROWS = [{ k: "Qbrain", y: 5.4, h: 1.5, q0: 0.75, t: "brain" }, { k: "Qskin", y: 2.1, h: 1.5, q0: 0.4, t: "skin" }, { k: "Qvisc", y: -1.3, h: 1.8, q0: 2.6, t: "visc" }, { k: "Qm", y: -5.1, h: 2.5, q0: 1.0, t: "mus" }];
   const AX = -8, VX = 8, X1 = -3.4, X2 = 3.4, YB = -8.2;
+  // капилярите на скулптурата (capbed.json): [дял от полувисочината, dz]; частиците вървят по същата формула
+  const CBH = 1.9, CB = [[-0.957, 0.131], [-0.702, -0.417], [-0.571, 0.409], [-0.355, -0.363], [-0.192, -0.041], [0, -0.226], [0.174, -0.063], [0.361, -0.142], [0.561, 0.214], [0.758, 0.254], [0.863, 0.152]];
   function buildTree(ctx, T) {
-    const g = new T.Group(), low = ctx.low, real = ctx.real, lv = { g, rows: [], ph: 0 };
+    const g = new T.Group(), low = ctx.low, real = ctx.real, lv = { g, rows: [], ph: 0 }, bed = real && window.ORG && !!ORG.load;
     const wet = (hex, o) => real ? S1K.wet(T, hex, Object.assign({ rep: 0.3, bumpScale: 0.025 }, o || {})) : S1K.mat(T, hex, Object.assign({ roughness: 0.85, envMapIntensity: 0.15 }, o || {}));
     const mA = wet(0xb3262e), mV = wet(0x2b62b8), mC = wet(COL.cap, { roughness: 0.5 }), mS = wet(COL.sm, { roughness: 0.55 });
-    g.add(tube(T, [[AX + 3.2, YB - 1.2, 0], [AX + 0.9, YB - 0.4, 0], [AX, YB + 1.4, 0], [AX, 0, 0], [AX, 6.2, 0]], 0.62, mA, 60, 16));
-    g.add(tube(T, [[VX - 3.2, YB - 1.2, 0], [VX - 0.9, YB - 0.4, 0], [VX, YB + 1.4, 0], [VX, 0, 0], [VX, 6.2, 0]], 0.72, mV, 60, 16));
-    [[AX, mA, 0.62], [VX, mV, 0.72]].forEach(a => { const s = new T.Mesh(new T.SphereGeometry(a[2], 16, 12), a[1]); s.position.set(a[0], 6.2, 0); g.add(s); });
+    if (!bed) { g.add(tube(T, [[AX + 3.2, YB - 1.2, 0], [AX + 0.9, YB - 0.4, 0], [AX, YB + 1.4, 0], [AX, 0, 0], [AX, 6.2, 0]], 0.62, mA, 60, 16));
+      g.add(tube(T, [[VX - 3.2, YB - 1.2, 0], [VX - 0.9, YB - 0.4, 0], [VX, YB + 1.4, 0], [VX, 0, 0], [VX, 6.2, 0]], 0.72, mV, 60, 16));
+      [[AX, mA, 0.62], [VX, mV, 0.72]].forEach(a => { const s = new T.Mesh(new T.SphereGeometry(a[2], 16, 12), a[1]); s.position.set(a[0], 6.2, 0); g.add(s); }); }
+    const BR = bed ? 1.3 : 0;                                   // в реалистичния режим клонът на ствола е част от скулптурата; динамичната артериола започва след него
     const gA = new T.CylinderGeometry(1, 1, 1, low ? 14 : 22, 1, true); gA.rotateZ(Math.PI / 2);
     const gRing = new T.TorusGeometry(1, 0.2, low ? 8 : 12, low ? 18 : 28); gRing.rotateY(Math.PI / 2);
     ROWS.forEach((R, ri) => {
       const row = { R, k: 1, rings: [], caps: [] };
-      row.art = new T.Mesh(gA, mA); row.art.position.set((AX + X1) / 2, R.y, 0); row.art.scale.set(X1 - AX, 0.3, 0.3); g.add(row.art);
+      row.art = new T.Mesh(gA, mA); row.art.position.set((AX + BR + X1) / 2, R.y, 0); row.art.scale.set(X1 - AX - BR, 0.3, 0.3); g.add(row.art);
       const tp = new T.Mesh(new T.ConeGeometry(1, 1, low ? 14 : 22, 1, true), mA); tp.geometry.rotateZ(-Math.PI / 2); tp.position.set(X1 + 0.35, R.y, 0); row.taper = tp; g.add(tp);
       for (let j = 0; j < 6; j++) { const m = new T.Mesh(gRing, mS); m.position.set(AX + 1.5 + j * 0.56, R.y, 0); row.rings.push(m); g.add(m); }
       const nc = low ? 7 : 11, rr = RNG(40 + ri * 7);
-      for (let j = 0; j < nc; j++) { const f = (j / (nc - 1) * 2 - 1) * (0.86 + 0.14 * rr()), dy = f * R.h, dz = (rr() - 0.5) * 1.5 * (1 - Math.abs(f) * 0.4), w1 = (rr() - 0.5) * 0.36, w2 = (rr() - 0.5) * 0.36;
+      if (bed) { row.caps = CB.map(c => [c[0] * R.h, c[1]]); }
+      else for (let j = 0; j < nc; j++) { const f = (j / (nc - 1) * 2 - 1) * (0.86 + 0.14 * rr()), dy = f * R.h, dz = (rr() - 0.5) * 1.5 * (1 - Math.abs(f) * 0.4), w1 = (rr() - 0.5) * 0.36, w2 = (rr() - 0.5) * 0.36;
         g.add(tube(T, [[X1 + 0.5, R.y, 0], [X1 + 1.3, R.y + dy * 0.62, dz * 0.6], [X1 + 2.6, R.y + dy * 0.96 + w1, dz * 1.1], [0.4, R.y + dy + w2, dz * 1.2], [X2 - 2.6, R.y + dy * 0.96 - w1, dz * 1.1], [X2 - 1.3, R.y + dy * 0.62, dz * 0.6], [X2 - 0.5, R.y, 0]], 0.06, mC, 36, 6)); row.caps.push([dy, dz]); }
-      for (let j = 0; j < nc - 1; j += 2) { const a0 = row.caps[j], a1 = row.caps[j + 1], x = -1.6 + rr() * 3.2;                       // напречни връзки
+      if (!bed) for (let j = 0; j < nc - 1; j += 2) { const a0 = row.caps[j], a1 = row.caps[j + 1], x = -1.6 + rr() * 3.2;              // напречни връзки
         g.add(tube(T, [[x - 0.3, R.y + a0[0] * 0.98, a0[1] * 1.15], [x, R.y + (a0[0] + a1[0]) / 2, (a0[1] + a1[1]) * 0.58], [x + 0.3, R.y + a1[0] * 0.98, a1[1] * 1.15]], 0.045, mC, 10, 5)); }
-      const ven = new T.Mesh(gA, mV); ven.position.set((X2 + VX) / 2, R.y, 0); ven.scale.set(VX - X2, 0.36, 0.36); g.add(ven);
+      const ven = new T.Mesh(gA, mV); ven.position.set((X2 + VX - BR) / 2, R.y, 0); ven.scale.set(VX - X2 - BR, 0.36, 0.36); g.add(ven);
       const tv = new T.Mesh(new T.ConeGeometry(0.36, 0.9, low ? 14 : 22, 1, true), mV); tv.geometry.rotateZ(Math.PI / 2); tv.position.set(X2 - 0.05, R.y, 0); g.add(tv);
       lv.rows.push(row);
     });
+    // реалистичен режим: капилярното легло е офлайн скулптура (design/tools/sculpt/capbed.py), едно за четирите органа, мащаб по y
+    // и стволовете (аорта, вена) с плавните разклонения (trunk.py)
+    if (bed) { ORG.meta.exercise_capbed = { f: "org_exercise_capbed", n: "Capillary bed", a: "PhysioNova", u: "" }; ORG.meta.exercise_trunk = { f: "org_exercise_trunk", n: "Aorta and vena cava", a: "PhysioNova", u: "" };
+      const oo = { clearcoat: low ? 0 : 0.55, dark: 0.04 }; lv.rnd = true;
+      Promise.all(ROWS.map(() => ORG.load("exercise_capbed", oo)).concat([ORG.load("exercise_trunk", oo)])).then(os => {
+        if (ctx.dead) { os.forEach(o => o.userData.dispose()); return; }
+        os.forEach((o, i) => { if (i < 4) { o.position.set(0, ROWS[i].y, 0); o.scale.set(1, ROWS[i].h / CBH, 1); } g.add(o); });
+      }).catch(e => console.error(e)); }
     lv.NPt = low ? 120 : 200; const gS = new T.SphereGeometry(1, low ? 8 : 12, low ? 6 : 8);
     lv.pa = pool(T, gS, COL.art, lv.NPt, { roughness: 0.4, emissive: lin(T, COL.art), emissiveIntensity: 0.55 }); lv.pv = pool(T, gS, COL.ven, lv.NPt, { roughness: 0.4, emissive: lin(T, 0x4dabf7), emissiveIntensity: 0.5 });
     [lv.pa, lv.pv].forEach(p => { p.material.depthTest = false; p.material.transparent = true; p.renderOrder = 8; g.add(p); });
     lv.sd = seeds(lv.NPt, 377);
     const P = (x, y, z) => V3(T, x, y, z);
     lv.lab = ROWS.map(R => [P(5.7, R.y + 1.05, 0.4), P(5.7, R.y + 1.05, 0.4), R.t]);
-    lv.lab.push([P(AX - 0.2, 7.9, 0), P(AX, 6.6, 0), "aorta"], [P(AX + 3.1, ROWS[3].y - 1.75, 0.8), P(AX + 2.9, ROWS[3].y - 0.5, 0.3), "arteriole"]);
+    lv.lab.push(bed ? [P(AX - 0.5, 7.2, 0), P(AX + 0.1, 4.6, 0.5), "aorta"] : [P(AX - 0.2, 7.9, 0), P(AX, 6.6, 0), "aorta"], [P(AX + 3.1, ROWS[3].y - 1.75, 0.8), P(AX + 2.9, ROWS[3].y - 0.5, 0.3), "arteriole"]);
     return lv;
   }
   function updTree(ctx, lv, dt) {
@@ -242,6 +259,10 @@
         else if (d < up + (X2 - AX)) { const f = (d - up - (X1 - AX)) / (X2 - X1), b = Math.sin(Math.PI * f); x = X1 + f * (X2 - X1); y = R.y + cp[0] * Math.pow(b, 0.55); z = cp[1] * 1.2 * Math.pow(b, 0.8); art = f < 0.5; }
         else if (d < up + 16) { x = X2 + (d - up - (X2 - AX)); y = R.y + wob * 0.4; art = false; }
         else { x = VX + wob * 0.55; y = R.y - (d - up - 16); art = false; }
+        if (lv.rnd) { const c = 1.2, da = d - up, dv = d - up - 16;                                                                     // частиците следват извивката на скулптурата
+          if (da > -c && da < c) { const t = (da + c) / (2 * c), q = 1 - t; x = AX + c * t * t + wob * 0.25; y = R.y - c * q * q + wob * 0.2; }
+          else if (dv > -c && dv < c) { const t = (dv + c) / (2 * c), q = 1 - t; x = VX - c * q * q + wob * 0.25; y = R.y - c * t * t + wob * 0.2; }
+          else if (y < YB + 1.5 && (d < up || d > up + 16)) { const b = 1 - (y - YB) / 1.5; x += (d < up ? 0.45 : -0.45) * b * b; } }
         (art ? lv.pa : lv.pv).add(x, y, z, 0.12, 0, 0, 0); }
       used += n;
     }
