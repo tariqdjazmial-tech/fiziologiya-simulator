@@ -174,7 +174,7 @@
 - `S1K.protein(T, id, {hex})`: цвят на тялото; без `hex` остава неутралната глина (другите теми не са пипани).
 - В `absorb-3d.js` цветовете са в `COL` (amy, maltase, lactase, sglt, pept1, glut, nka, lipase); легендата на етапи 2–5 изброява белтъците по име.
 
-### 18.12.2026 — exercise: „Физиология на натоварването“ (нова тема, в менюто след `respreg`)
+### 18.12.2026 — exercise: „Физиология на натоварването“ (нова тема, в менюто след `respreg`; версия 296, `1797597067-4f74`)
 - Файлове: `design/topics/exercise/{spec.json,model-ref.js,cost.md}`, `site/js/sections/exercise.js`, `exercise-3d.js`; `NEED.exercise` в index.html (сърце + бели дробове).
 - 3D нива: `muscle` (етапи 1, 5, 6), `organs` (2, 3, 7: `RealHeart` + `RealLungs`), `tree` (4).
 - Офлайн скулптури (реалистичен режим; опростеният ползва старите примитиви):
