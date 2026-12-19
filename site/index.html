@@ -4261,7 +4261,15 @@ MK.evict=function(){const v=MK._vid();let n=0;Object.keys(MK._mc).forEach(u=>{if
   try{if(window.ORG&&ORG.evict)ORG.evict()}catch(e){}return n};
 addEventListener("hashchange",()=>{clearTimeout(MK._et);MK._et=setTimeout(()=>{try{MK.evict()}catch(e){console.error(e)}},4000)});
 MK.loadMesh=function(T,url){MK._tg[url]=MK._vid();if(/\/mol\//.test(url))(MK._mcP=MK._mcP||new Set()).add(url);const pr=MK._loadMesh0(T,url);/* в опростен режим /mol/ не се тегли (обещанието не свършва) → не се брои */if(MK.real||!/\/mol\//.test(url))L3.track(pr);if(pr&&pr.then)pr.then(()=>{MK.cullSoon();setTimeout(MK.cullSoon,1200)},()=>{});return pr};
-MK._loadMesh0=function(T,url){if(/\/mol\//.test(url)){MK.usedView=typeof curView!=="undefined"?curView:location.hash;if(!MK.real)return new Promise(()=>{})}if(MK._mc[url])return MK._mc[url];return MK._mc[url]=fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.text()}).then(b64=>{const bin=atob(b64.trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+/* пакет: няколко малки модела в един файл (по-малко файлове и заявки); ключът е името без папка и разширение */
+MK.PACK={};MK._pk={};
+MK.packAdd=function(f,keys){keys.forEach(k=>MK.PACK["m/mol/"+k+".txt"]="m/mol/"+f+".txt")};
+MK.packAdd("p_hb",["hbR_a1","hbR_a2","hbR_b1","hbR_b2","hbT_a1","hbT_a2","hbT_b1","hbT_b2"]);
+MK.packAdd("p_hpaxis",["hpaxis_nis","hpaxis_pen","hpaxis_tr","hpaxis_trhr","hpaxis_tshr"]);
+MK._pack=function(u){return MK._pk[u]||(MK._pk[u]=fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))};
+MK._loadMesh0=function(T,url){if(/\/mol\//.test(url)){MK.usedView=typeof curView!=="undefined"?curView:location.hash;if(!MK.real)return new Promise(()=>{})}if(MK._mc[url])return MK._mc[url];
+ const pk=MK.PACK[url],src=pk?MK._pack(pk).then(o=>{const k=url.replace(/^.*\//,"").replace(/\.txt$/,"");if(!o[k])throw new Error(url);return o[k]}):fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.text()});
+ return MK._mc[url]=src.then(b64=>{const bin=atob(b64.trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const dv=new DataView(u8.buffer),nv=dv.getUint32(0,true),nf=dv.getUint32(4,true),mn=[0,1,2].map(k=>dv.getFloat32(8+4*k,true)),sz=[0,1,2].map(k=>dv.getFloat32(20+4*k,true));
   let o=32;const q=new Uint16Array(u8.buffer,o,nv*3);o+=nv*6;o=(o+3)&~3;const idx=new Uint32Array(u8.buffer.slice(o,o+nf*12));const pos=new Float32Array(nv*3);for(let i=0;i<nv*3;i++)pos[i]=mn[i%3]+q[i]/65535*sz[i%3];
   const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(pos,3));g.setIndex(new T.BufferAttribute(idx,1));const co=o+nf*12;
