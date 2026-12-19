@@ -25,6 +25,12 @@ for spec in filter(None, _os.environ.get("MORPH", "").split(",")):
         if l.startswith("#") or not l.strip(): continue
         i, dx, dy, dz = l.split(); V[int(i)] += w * np.array([float(dx), float(dy), float(dz)])
 J = lambda n: V[sk["joints"][n]].mean(0)
+# женски вариант (без морф-цели): HIPS — по-широк таз, WAIST — по-тясна талия (покойна поза, дециметри; само торс и крака, |x| < 2,3)
+if _os.environ.get("HIPS") or _os.environ.get("WAIST"):
+    _hp, _wa = float(_os.environ.get("HIPS", "0")), float(_os.environ.get("WAIST", "0"))
+    _bump = lambda y, c, h: np.clip(1 - ((y - c) / h) ** 2, 0, 1) ** 2
+    _m = np.abs(V[:, 0]) < 2.3
+    V[_m, 0] *= 1 + _hp * _bump(V[_m, 1], 0.2, 2.0) - _wa * _bump(V[_m, 1], 2.7, 0.9)
 # мъжки торс: гърдите се прибират към гръдната стена
 if _os.environ.get("FLATCHEST"):
     for bn in ("breast.L", "breast.R"):
@@ -141,6 +147,7 @@ tris = np.concatenate([quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]]).astype(np.uint
 
 # оцветяване по области
 COAT, SKIN, HAIR, PANTS, SHOE = (236, 238, 241), (198, 140, 112), (38, 27, 19), (34, 38, 48), (18, 18, 20)
+TOPC = (78, 86, 108)   # горнище: приглушено синьо-сиво
 hv, hd = GR["head"] @ (TL["head"] - H["head"]), GR["head"] @ H["head"] + GT["head"]
 up = hv / np.linalg.norm(hv); fwd = GR["head"] @ np.array([0, 0, 1.0])
 eyes = (GR["eye.L"] @ H["eye.L"] + GT["eye.L"] + GR["eye.R"] @ H["eye.R"] + GT["eye.R"]) / 2
@@ -161,7 +168,10 @@ for k, o in enumerate(used):
     elif b.startswith(("foot", "toe")): c = SHOE
     elif b.startswith(("lowerleg",)): c = PANTS
     elif b.startswith(("upperleg",)): c = PANTS if PATIENT else (COAT if (V[o][1] > -2.2) else PANTS)
-    elif PATIENT: c = PANTS if b.startswith(("pelvis", "root")) or (V[o][1] < 0.35 and abs(V[o][0]) < 1.9) else SKIN
+    elif PATIENT:
+        c = PANTS if b.startswith(("pelvis", "root")) or (V[o][1] < 0.35 and abs(V[o][0]) < 1.9) else SKIN
+        # TOP=1: затворено горнище без ръкави (торс от талията до ключиците; раменете и ръцете остават кожа)
+        if c == SKIN and _os.environ.get("TOP") and not b.startswith(("upperarm", "lowerarm", "shoulder")) and V[o][1] < 5.0 and abs(V[o][0]) < 1.75: c = TOPC
     else:
         c = COAT
         # кожата на шията над яката: по оста на шията, близо до нея

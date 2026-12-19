@@ -1,0 +1,1740 @@
+{
+ "id": "absorb",
+ "title": "Смилане и всмукване: ентероцитът",
+ "en_title": "Digestion and absorption: the enterocyte",
+ "upgrade": false,
+ "syllabus": {
+  "sec": "VIII",
+  "after": "gisec",
+  "t": "Смилане и всмукване: ентероцитът"
+ },
+ "sources": [
+  "Guyton & Hall, 14 изд., гл. 66",
+  "Boron & Boulpaep, 3 изд., гл. 45",
+  "DiMagno, Go & Summerskill, NEJM 1973 (липаза < 10 % → стеаторея)",
+  "Bond & Levitt 1976 (водороден тест, лактоза)"
+ ],
+ "meal": {
+  "starch_g": 80,
+  "lactose_g": 20,
+  "protein_g": 30,
+  "fat_g": 30,
+  "kcal": 790
+ },
+ "state": [
+  {
+   "name": "gS",
+   "unit": "g",
+   "normal": 80,
+   "range": [
+    0,
+    80
+   ],
+   "desc": "нишесте в стомаха"
+  },
+  {
+   "name": "gL",
+   "unit": "g",
+   "normal": 20,
+   "range": [
+    0,
+    20
+   ],
+   "desc": "лактоза в стомаха"
+  },
+  {
+   "name": "gP",
+   "unit": "g",
+   "normal": 30,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "белтък в стомаха"
+  },
+  {
+   "name": "gF",
+   "unit": "g",
+   "normal": 30,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "мазнини в стомаха"
+  },
+  {
+   "name": "S",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    10
+   ],
+   "desc": "нишесте в лумена"
+  },
+  {
+   "name": "M",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    10
+   ],
+   "desc": "малтоза, малтотриоза и декстрини в лумена"
+  },
+  {
+   "name": "Lc",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    20
+   ],
+   "desc": "лактоза в лумена"
+  },
+  {
+   "name": "G",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    60
+   ],
+   "desc": "глюкоза и галактоза в лумена"
+  },
+  {
+   "name": "Gabs",
+   "unit": "g",
+   "normal": 98,
+   "range": [
+    0,
+    100
+   ],
+   "desc": "всмукани хексози (портална кръв), сборно"
+  },
+  {
+   "name": "P",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "несмлян белтък в лумена"
+  },
+  {
+   "name": "A",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    10
+   ],
+   "desc": "пептиди и аминокиселини в лумена"
+  },
+  {
+   "name": "Aabs",
+   "unit": "g",
+   "normal": 29,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "всмукани аминокиселини (портална кръв), сборно"
+  },
+  {
+   "name": "T",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "триглицериди в лумена"
+  },
+  {
+   "name": "Fm",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "мастни киселини и 2-моноглицериди (в мицели)"
+  },
+  {
+   "name": "E",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    15
+   ],
+   "desc": "липиди в ентероцитите (реестерификация, хиломикрони)"
+  },
+  {
+   "name": "Ly",
+   "unit": "g",
+   "normal": 28,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "мазнини, предадени на лимфата, сборно"
+  },
+  {
+   "name": "Il",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "невсмукани въглехидрати в дисталния илеум"
+  },
+  {
+   "name": "Cf",
+   "unit": "g",
+   "normal": 0,
+   "range": [
+    0,
+    60
+   ],
+   "desc": "неферментирали въглехидрати в колона"
+  },
+  {
+   "name": "Cc",
+   "unit": "g",
+   "normal": 1.6,
+   "range": [
+    0,
+    100
+   ],
+   "desc": "въглехидрати, стигнали до колона, сборно"
+  },
+  {
+   "name": "Pc",
+   "unit": "g",
+   "normal": 1,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "белтък, стигнал до колона, сборно"
+  },
+  {
+   "name": "Fc",
+   "unit": "g",
+   "normal": 0.8,
+   "range": [
+    0,
+    30
+   ],
+   "desc": "мазнини, стигнали до колона (фекални мазнини), сборно"
+  },
+  {
+   "name": "h2pk",
+   "unit": "ppm",
+   "normal": 10,
+   "range": [
+    5,
+    70
+   ],
+   "desc": "най-високият H₂ в издишания въздух досега"
+  },
+  {
+   "name": "t",
+   "unit": "min",
+   "normal": 0,
+   "range": [
+    0,
+    480
+   ],
+   "desc": "време след хранене"
+  }
+ ],
+ "derived": [
+  {
+   "name": "carbAbs",
+   "unit": "%",
+   "expr": "100·Gabs/(S0+L0)",
+   "desc": "всмукани въглехидрати"
+  },
+  {
+   "name": "protAbs",
+   "unit": "%",
+   "expr": "100·Aabs/P0",
+   "desc": "всмукан белтък"
+  },
+  {
+   "name": "fatAbs",
+   "unit": "%",
+   "expr": "100·(E+Ly)/F0",
+   "desc": "всмукани мазнини"
+  },
+  {
+   "name": "Ra",
+   "unit": "g/min",
+   "expr": "Vg·area·sglt·G/(Kg+G)",
+   "desc": "поток на хексози през SGLT1 към порталната кръв"
+  },
+  {
+   "name": "Raa",
+   "unit": "g/min",
+   "expr": "kaa·area·A",
+   "desc": "поток на пептиди и аминокиселини"
+  },
+  {
+   "name": "Jf",
+   "unit": "g/min",
+   "expr": "kup·area·mic·Fm",
+   "desc": "поемане на липолизни продукти от мицелите"
+  },
+  {
+   "name": "Jly",
+   "unit": "g/min",
+   "expr": "kchy·E",
+   "desc": "хиломикрони към лимфата"
+  },
+  {
+   "name": "h2",
+   "unit": "ppm",
+   "expr": "5 + cH2·ferm",
+   "desc": "H₂ в издишания въздух"
+  },
+  {
+   "name": "dH2",
+   "unit": "ppm",
+   "expr": "h2pk − 5",
+   "desc": "най-голямо покачване на H₂ (≥ 20 ppm = положителен тест)"
+  },
+  {
+   "name": "osmW",
+   "unit": "mL",
+   "expr": "17·Cf",
+   "desc": "вода, задържана осмотично в колона"
+  },
+  {
+   "name": "fecFat",
+   "unit": "%",
+   "expr": "100·Fc/F0",
+   "desc": "фекални мазнини като дял от приетите (> 7 % = стеаторея)"
+  },
+  {
+   "name": "carbLost",
+   "unit": "%",
+   "expr": "100·(Cc+Il)/(S0+L0)",
+   "desc": "невсмукани въглехидрати"
+  },
+  {
+   "name": "protLost",
+   "unit": "%",
+   "expr": "100·Pc/P0",
+   "desc": "невсмукан белтък"
+  },
+  {
+   "name": "kcal",
+   "unit": "kcal",
+   "expr": "4·(Gabs+Aabs)+9·(E+Ly)",
+   "desc": "всмукана енергия"
+  },
+  {
+   "name": "emp",
+   "unit": "%",
+   "expr": "100·(1 − стомах/хранене)",
+   "desc": "изпразване на стомаха"
+  },
+  {
+   "name": "lumC",
+   "unit": "g",
+   "expr": "S+M+G+Lc+Il",
+   "desc": "въглехидрати в лумена"
+  },
+  {
+   "name": "lumP",
+   "unit": "g",
+   "expr": "P+A",
+   "desc": "белтък и пептиди в лумена"
+  },
+  {
+   "name": "lumF",
+   "unit": "g",
+   "expr": "T+Fm",
+   "desc": "мазнини в лумена"
+  }
+ ],
+ "params": [
+  {
+   "name": "panc",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 100,
+   "src": "панкреасни ензими (амилаза, протеази, липаза) спрямо нормата; G&H гл. 65–66"
+  },
+  {
+   "name": "bile",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 100,
+   "src": "жлъчни соли в дуоденума спрямо нормата; G&H гл. 65–66"
+  },
+  {
+   "name": "lact",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 100,
+   "src": "активност на лактазата на четковидната граница; при хиполактазия 5–10 %"
+  },
+  {
+   "name": "area",
+   "unit": "%",
+   "normal": 100,
+   "min": 10,
+   "max": 100,
+   "src": "всмукателна повърхност (височина на въсите); G&H гл. 66"
+  },
+  {
+   "name": "sglt",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 100,
+   "src": "активност на SGLT1 (флоризин, глюкозо-галактозна малабсорбция); Boron гл. 45"
+  }
+ ],
+ "constants": {
+  "S0": 80,
+  "L0": 20,
+  "P0": 30,
+  "F0": 30,
+  "ke": 0.0116,
+  "kef": 0.0087,
+  "ktr": 0.003,
+  "kam": 0.4,
+  "kbb": 0.4,
+  "Vl": 0.5,
+  "Kl": 1.5,
+  "Vg": 2.5,
+  "Kg": 1.2,
+  "kpr": 0.15,
+  "kaa": 0.25,
+  "klip": 0.25,
+  "kup": 0.2,
+  "m0": 0.0125,
+  "kchy": 0.012,
+  "kil": 0.012,
+  "Vf": 0.08,
+  "Kf": 2,
+  "cH2": 800,
+  "wOsm": 17
+ },
+ "equations": [
+  {
+   "name": "изпразване на стомаха",
+   "expr": "dg/dt = −ke·g (мазнини: kef)",
+   "src": "G&H гл. 64",
+   "note": "t½ ≈ 60 min; мазнините 80 min"
+  },
+  {
+   "name": "нишесте",
+   "expr": "dS/dt = ke·gS − kam·(0,3+0,7·panc)·S − ktr·S",
+   "src": "G&H гл. 66",
+   "note": "слюнчената амилаза и гликоамилазата покриват ≈30 %"
+  },
+  {
+   "name": "олигозахариди",
+   "expr": "dM/dt = vS − kbb·area·M − ktr·M",
+   "src": "Boron гл. 45",
+   "note": "малтаза-гликоамилаза, захараза-изомалтаза"
+  },
+  {
+   "name": "лактоза",
+   "expr": "dLc/dt = ke·gL − Vl·lact·area·Lc/(Kl+Lc) − ktr·Lc",
+   "src": "Boron гл. 45",
+   "note": "лактазата е с най-нисък капацитет"
+  },
+  {
+   "name": "SGLT1",
+   "expr": "Ra = Vg·area·sglt·G/(Kg+G)",
+   "src": "Boron гл. 45",
+   "note": "2 Na⁺ : 1 глюкоза или галактоза; насищаем"
+  },
+  {
+   "name": "белтък",
+   "expr": "dP/dt = ke·gP − kpr·(0,05+0,95·panc)·P − ktr·P;  Raa = kaa·area·A",
+   "src": "G&H гл. 66",
+   "note": "пепсинът дава едри полипептиди"
+  },
+  {
+   "name": "липолиза",
+   "expr": "dT/dt = kef·gF − klip·(0,012+0,988·panc)·(0,5+0,5·bile)·T − ktr·T",
+   "src": "DiMagno 1973",
+   "note": "стеаторея чак при липаза < 10 %"
+  },
+  {
+   "name": "мицеларно поемане",
+   "expr": "Jf = kup·area·(m0+(1−m0)·bile)·Fm",
+   "src": "G&H гл. 66",
+   "note": "с мицели ≈97 %, без жлъчни соли 40–50 %"
+  },
+  {
+   "name": "хиломикрони",
+   "expr": "dE/dt = Jf − kchy·E;  Jly = kchy·E",
+   "src": "Boron гл. 45",
+   "note": "връх в лимфата 2–4 h след хранене"
+  },
+  {
+   "name": "колон",
+   "expr": "dIl/dt = ktr·(S+M+G+Lc) − kil·Il;  dCf/dt = kil·Il − Vf·Cf/(Kf+Cf);  H₂ = 5 + cH2·ферментация",
+   "src": "Bond & Levitt 1976",
+   "note": "покачване ≥ 20 ppm = малабсорбция на въглехидрат"
+  }
+ ],
+ "simplifications": [
+  "Тънкото черво е един добре размесен компартмент; пасажът към колона е от първи ред със закъснение в илеума.",
+  "Въглехидратите са в глюкозни еквиваленти; фруктозата (GLUT5) не е в храненето.",
+  "Водата и електролитите не се смятат отделно: показва се само осмотично задържаната вода в колона."
+ ],
+ "run": {
+  "dt": 0.25,
+  "t": 480,
+  "steady": false
+ },
+ "presets": [
+  {
+   "key": "norm",
+   "label": "Здрав човек",
+   "en": "Healthy person",
+   "set": {}
+  },
+  {
+   "key": "panc",
+   "label": "Панкреасна недостатъчност",
+   "en": "Pancreatic insufficiency",
+   "set": {
+    "panc": 5
+   }
+  },
+  {
+   "key": "chol",
+   "label": "Холестаза (без жлъчка)",
+   "en": "Cholestasis (no bile)",
+   "set": {
+    "bile": 0
+   }
+  },
+  {
+   "key": "lact",
+   "label": "Лактазна недостатъчност",
+   "en": "Lactase deficiency",
+   "set": {
+    "lact": 5
+   }
+  },
+  {
+   "key": "celiac",
+   "label": "Целиакия (атрофия на въсите)",
+   "en": "Coeliac disease (villous atrophy)",
+   "set": {
+    "area": 20
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "здрав, 8 h: всичко се всмуква",
+   "preset": "norm",
+   "expect": {
+    "carbAbs": [
+     96,
+     99.5
+    ],
+    "protAbs": [
+     94,
+     98
+    ],
+    "fatAbs": [
+     94,
+     98
+    ],
+    "fecFat": [
+     1,
+     5
+    ],
+    "dH2": [
+     0,
+     12
+    ],
+    "kcal": [
+     740,
+     790
+    ],
+    "emp": [
+     99,
+     100
+    ],
+    "osmW": [
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "name": "здрав, 15 min: връх на глюкозния поток",
+   "preset": "norm",
+   "run": {
+    "t": 15
+   },
+   "expect": {
+    "Ra": [
+     0.85,
+     1.1
+    ]
+   }
+  },
+  {
+   "name": "здрав, 105 min: връх на хиломикроните (по-късно от глюкозата)",
+   "preset": "norm",
+   "run": {
+    "t": 105
+   },
+   "expect": {
+    "Jly": [
+     0.095,
+     0.12
+    ],
+    "Ra": [
+     0.2,
+     0.45
+    ]
+   }
+  },
+  {
+   "name": "панкреасна недостатъчност 5 %: стеаторея, въглехидратите са запазени",
+   "preset": "panc",
+   "expect": {
+    "fecFat": [
+     12,
+     22
+    ],
+    "fatAbs": [
+     74,
+     85
+    ],
+    "carbAbs": [
+     95,
+     99
+    ],
+    "protAbs": [
+     75,
+     87
+    ]
+   }
+  },
+  {
+   "name": "липаза 20 %: още няма стеаторея (резерв)",
+   "set": {
+    "panc": 20
+   },
+   "expect": {
+    "fecFat": [
+     4,
+     7
+    ]
+   }
+  },
+  {
+   "name": "липаза 10 %: начало на стеаторея",
+   "set": {
+    "panc": 10
+   },
+   "expect": {
+    "fecFat": [
+     8,
+     14
+    ]
+   }
+  },
+  {
+   "name": "без жлъчни соли: всмукват се 35–50 % от мазнините",
+   "preset": "chol",
+   "expect": {
+    "fatAbs": [
+     33,
+     50
+    ],
+    "fecFat": [
+     40,
+     55
+    ],
+    "carbAbs": [
+     96,
+     99.5
+    ],
+    "protAbs": [
+     94,
+     98
+    ]
+   }
+  },
+  {
+   "name": "лактазна недостатъчност: положителен водороден тест, мазнините са нормални",
+   "preset": "lact",
+   "expect": {
+    "dH2": [
+     20,
+     30
+    ],
+    "carbLost": [
+     8,
+     14
+    ],
+    "fatAbs": [
+     94,
+     98
+    ]
+   }
+  },
+  {
+   "name": "лактазна недостатъчност, 4 h: H₂ и вода в колона",
+   "preset": "lact",
+   "run": {
+    "t": 255
+   },
+   "expect": {
+    "h2": [
+     22,
+     30
+    ],
+    "osmW": [
+     10,
+     25
+    ]
+   }
+  },
+  {
+   "name": "целиакия: страдат и трите, фекалните мазнини > 7 %",
+   "preset": "celiac",
+   "expect": {
+    "carbAbs": [
+     85,
+     93
+    ],
+    "fecFat": [
+     7,
+     11
+    ],
+    "dH2": [
+     20,
+     45
+    ],
+    "protAbs": [
+     88,
+     95
+    ]
+   }
+  },
+  {
+   "name": "половин повърхност: почти нормално (резерв)",
+   "set": {
+    "area": 50
+   },
+   "expect": {
+    "carbAbs": [
+     95,
+     99
+    ],
+    "fatAbs": [
+     92,
+     97
+    ]
+   }
+  },
+  {
+   "name": "блокиран SGLT1: хексозите не се всмукват, осмотична диария",
+   "set": {
+    "sglt": 0
+   },
+   "expect": {
+    "carbAbs": [
+     0,
+     1
+    ],
+    "osmW": [
+     350,
+     700
+    ],
+    "dH2": [
+     45,
+     70
+    ],
+    "fatAbs": [
+     94,
+     98
+    ]
+   }
+  }
+ ],
+ "stages": [
+  {
+   "t": "Въси: повърхност ≈ 250 m²",
+   "short": "Въси",
+   "badge": "1",
+   "foc": "villus",
+   "vars": [
+    "area",
+    "emp",
+    "lumC",
+    "lumP",
+    "lumF"
+   ],
+   "d": "Лигавицата на йеюнума е нагъната във <b>въси</b>, а всеки ентероцит носи микровъси. Химусът тече над тях. Във всяка въс има капилярна мрежа и лимфен съд. При атрофия (целиакия) въсите се скъсяват и повърхността намалява.",
+   "visual": "поле от въси; височината им ∝ area; частиците химус над тях ∝ lumC, lumP, lumF; една въс е срязана: капиляри и лактеал",
+   "en": {
+    "t": "Villi: a surface of ≈ 250 m²",
+    "short": "Villi",
+    "d": "The jejunal mucosa is folded into <b>villi</b>, and every enterocyte carries microvilli. Chyme flows over them. Each villus holds a capillary network and a lymph vessel. In atrophy (coeliac disease) the villi shorten and the surface shrinks."
+   }
+  },
+  {
+   "t": "Нишесте → малтоза → глюкоза",
+   "short": "Въглехидрати",
+   "badge": "2",
+   "foc": "carb",
+   "vars": [
+    "panc",
+    "lact",
+    "S",
+    "M",
+    "Lc",
+    "G"
+   ],
+   "d": "<b>α-амилазата</b> на панкреаса реже нишестето до малтоза и декстрини. Ензимите на четковидната граница (малтаза, захараза-изомалтаза, <b>лактаза</b>) ги разцепват до глюкоза и галактоза точно над мембраната. Без лактаза лактозата остава цяла.",
+   "visual": "верига от глюкозни звена; амилазата (брой ∝ panc) я реже на двойки; мембранните ензими разцепват двойките; при ниска lact лактозата отминава неразцепена",
+   "en": {
+    "t": "Starch → maltose → glucose",
+    "short": "Carbohydrate",
+    "d": "Pancreatic <b>α-amylase</b> cuts starch into maltose and dextrins. The brush-border enzymes (maltase, sucrase-isomaltase, <b>lactase</b>) split them into glucose and galactose right above the membrane. Without lactase, lactose stays intact."
+   }
+  },
+  {
+   "t": "SGLT1: 2 Na⁺ теглят глюкозата",
+   "short": "SGLT1",
+   "badge": "3",
+   "foc": "apical",
+   "vars": [
+    "Ra",
+    "sglt",
+    "Raa",
+    "G",
+    "A"
+   ],
+   "d": "Апикалната мембрана. <b>SGLT1</b> свързва 2 Na⁺ и една глюкоза (или галактоза) и ги внася заедно: градиентът на Na⁺ тегли захарта срещу нейния градиент. До него <b>PepT1</b> внася ди- и трипептиди с H⁺. Водата следва разтворените вещества.",
+   "visual": "SGLT1 (PDB) в мембраната: 2 Na⁺ и глюкоза минават заедно, честота ∝ Ra; при sglt = 0 мястото е тъмно и глюкозата се трупа отвън; PepT1 внася пептид + H⁺, честота ∝ Raa",
+   "en": {
+    "t": "SGLT1: 2 Na⁺ pull glucose in",
+    "short": "SGLT1",
+    "d": "The apical membrane. <b>SGLT1</b> binds 2 Na⁺ and one glucose (or galactose) and carries them in together: the Na⁺ gradient pulls the sugar against its own gradient. Next to it <b>PepT1</b> brings in di- and tripeptides with H⁺. Water follows the solutes."
+   }
+  },
+  {
+   "t": "Изход към кръвта: GLUT2 и помпата",
+   "short": "Към кръвта",
+   "badge": "4",
+   "foc": "baso",
+   "vars": [
+    "Ra",
+    "Raa"
+   ],
+   "d": "Базолатералната мембрана. Глюкозата излиза по градиента си през <b>GLUT2</b> към капиляра и порталната вена. <b>Na⁺/K⁺-ATP-азата</b> изхвърля 3 Na⁺ срещу 2 K⁺ и поддържа ниския вътреклетъчен Na⁺, който задвижва SGLT1.",
+   "visual": "GLUT2 пропуска глюкоза надолу към интерстициума (∝ Ra); помпата изнася 3 Na⁺ и внася 2 K⁺ на цикъл",
+   "en": {
+    "t": "Exit to blood: GLUT2 and the pump",
+    "short": "To blood",
+    "d": "The basolateral membrane. Glucose leaves down its gradient through <b>GLUT2</b> towards the capillary and the portal vein. The <b>Na⁺/K⁺-ATPase</b> expels 3 Na⁺ for 2 K⁺ and keeps intracellular Na⁺ low, which drives SGLT1."
+   }
+  },
+  {
+   "t": "Мазнини: жлъчка, липаза, мицели",
+   "short": "Мазнини",
+   "badge": "5",
+   "foc": "fat",
+   "vars": [
+    "bile",
+    "panc",
+    "T",
+    "Fm",
+    "Jf"
+   ],
+   "d": "<b>Жлъчните соли</b> покриват мастната капка и я раздробяват. Панкреасната <b>липаза</b> с колипаза отцепва две мастни киселини и остава 2-моноглицерид. Продуктите влизат в <b>мицели</b>, които ги пренасят през водния слой до мембраната; там те дифундират в клетката.",
+   "visual": "мастна капка, покрита с жлъчни соли (∝ bile); липаза по повърхността (∝ panc) отцепва мастни киселини; мицели (брой ∝ bile·Fm) се носят към мембраната и се разтоварват (∝ Jf)",
+   "en": {
+    "t": "Fat: bile, lipase, micelles",
+    "short": "Fat",
+    "d": "<b>Bile salts</b> coat the fat droplet and break it up. Pancreatic <b>lipase</b> with colipase splits off two fatty acids, leaving a 2-monoglyceride. The products enter <b>micelles</b>, which ferry them across the water layer to the membrane; there they diffuse into the cell."
+   }
+  },
+  {
+   "t": "Хиломикрони: към лимфата",
+   "short": "Хиломикрони",
+   "badge": "6",
+   "foc": "cell",
+   "vars": [
+    "E",
+    "Jly",
+    "Jf"
+   ],
+   "d": "В гладкия ЕР мастните киселини и моноглицеридът отново стават триглицериди. Апаратът на Голджи ги опакова с ApoB-48 в <b>хиломикрони</b>. Те излизат с екзоцитоза, твърде едри са за капиляра и влизат в лимфния съд (лактеал).",
+   "visual": "срязан ентероцит: капки в ЕР (∝ E), везикули от Голджи към базолатералната страна, хиломикрони влизат в лактеала (∝ Jly), капилярът остава без тях",
+   "en": {
+    "t": "Chylomicrons: off to the lymph",
+    "short": "Chylomicrons",
+    "d": "In the smooth ER the fatty acids and the monoglyceride become triglycerides again. The Golgi apparatus packs them with ApoB-48 into <b>chylomicrons</b>. They leave by exocytosis, are too large for the capillary and enter the lymph vessel (lacteal)."
+   }
+  },
+  {
+   "t": "Баланс: кръв, лимфа или колон",
+   "short": "Баланс",
+   "badge": "7",
+   "foc": "villus",
+   "vars": [
+    "Ra",
+    "Raa",
+    "Jly",
+    "carbLost",
+    "fecFat",
+    "h2",
+    "osmW"
+   ],
+   "d": "Захарите и аминокиселините отиват в порталната кръв, мазнините — в лимфата. Невсмуканото продължава към колона: бактериите го ферментират до газ (H₂) и къси мастни киселини, а осмотично задържаната вода дава диария. Невсмуканите мазнини излизат с изпражненията.",
+   "visual": "въс в разрез: розови и виолетови частици влизат в капилярите (∝ Ra, Raa), коралови в лактеала (∝ Jly); невсмуканите се носят по лумена към колона (∝ загубите)",
+   "en": {
+    "t": "Balance: blood, lymph or colon",
+    "short": "Balance",
+    "d": "Sugars and amino acids go to the portal blood, fat to the lymph. What is not absorbed moves on to the colon: bacteria ferment it to gas (H₂) and short-chain fatty acids, and the water held back osmotically causes diarrhoea. Unabsorbed fat leaves in the stool."
+   }
+  }
+ ],
+ "visual_map": [
+  {
+   "var": "area",
+   "to": "височина на въсите (етапи 1, 7)"
+  },
+  {
+   "var": "panc",
+   "to": "брой молекули амилаза (етап 2) и липаза (етап 5)"
+  },
+  {
+   "var": "lact",
+   "to": "активна (оцветено място) или неактивна лактаза; дял на неразцепената лактоза (етап 2)"
+  },
+  {
+   "var": "Ra",
+   "to": "честота на цикъла на SGLT1 и на преминаването през GLUT2 (етапи 3, 4); частици към капилярите (етап 7)"
+  },
+  {
+   "var": "sglt",
+   "to": "светене на мястото за свързване в SGLT1 (етап 3)"
+  },
+  {
+   "var": "Raa",
+   "to": "честота на PepT1 (етап 3); виолетови частици към капилярите (етап 7)"
+  },
+  {
+   "var": "bile",
+   "to": "покритие на капката с жлъчни соли и брой мицели (етап 5)"
+  },
+  {
+   "var": "Jf",
+   "to": "скорост на разтоварване на мицелите в мембраната (етап 5)"
+  },
+  {
+   "var": "E",
+   "to": "брой мастни капки в гладкия ЕР (етап 6)"
+  },
+  {
+   "var": "Jly",
+   "to": "хиломикрони към лактеала (етапи 6, 7)"
+  },
+  {
+   "var": "carbLost, fecFat",
+   "to": "частици, които продължават по лумена към колона (етап 7)"
+  }
+ ],
+ "scene3d": {
+  "levels": [
+   {
+    "key": "villus",
+    "scale": "≈ 1 mm",
+    "object": "процедурно: поле от въси с влажна лигавица; една въс в разрез с капиляри и лактеал"
+   },
+   {
+    "key": "apical",
+    "scale": "nm (1 единица = 1 nm)",
+    "object": "S1K.membrane + SGLT1 (m/mol/sglt_c, sglt_n), PepT1 (схема), ензими на четковидната граница (схема), амилаза, липаза, мастна капка, мицели"
+   },
+   {
+    "key": "baso",
+    "scale": "nm",
+    "object": "S1K.membrane + GLUT2 (m/mol/glut1_c, glut1_n) + Na⁺/K⁺-ATP-аза (m/mol/cm_nka_x)"
+   },
+   {
+    "key": "cell",
+    "scale": "≈ 25 µm",
+    "object": "процедурно: срязан ентероцит с микровъси, ядро, гладък ЕР, Голджи, хиломикрони, капиляр и лактеал"
+   }
+  ],
+  "legend": {
+   "glc": "#f06595",
+   "na": "#f76707",
+   "k": "#7950f2",
+   "h": "#e03131",
+   "pep": "#b197fc",
+   "fat": "#ff8a65",
+   "bile": "#1c7ed6",
+   "prot": "#9a92a6",
+   "lymph": "#cfd4e6"
+  }
+ },
+ "questions": [
+  {
+   "q": "Коя структура увеличава най-много всмукателната повърхност на тънкото черво?",
+   "opts": [
+    "Гънките на Керкринг",
+    "Въсите",
+    "Микровъсите",
+    "Хаустрите"
+   ],
+   "a": 2,
+   "lvl": "R",
+   "stg": 1,
+   "why": [
+    "Гънките увеличават повърхността около 3 пъти.",
+    "Въсите я увеличават около 10 пъти.",
+    "Вярно: микровъсите дават още около 20 пъти; общо ≈1000 пъти, ≈250 m².",
+    "Хаустрите са в колона и не служат за всмукване на хранителни вещества."
+   ],
+   "expl": "Гънки ×3, въси ×10, микровъси ×20: общо около 1000 пъти спрямо гладка тръба (G&H гл. 66).",
+   "en": {
+    "q": "Which structure enlarges the absorptive surface of the small intestine the most?",
+    "opts": [
+     "The folds of Kerckring",
+     "The villi",
+     "The microvilli",
+     "The haustra"
+    ],
+    "why": [
+     "The folds enlarge the surface about 3-fold.",
+     "The villi enlarge it about 10-fold.",
+     "Correct: the microvilli add about 20-fold more; in total ≈1000-fold, ≈250 m².",
+     "Haustra belong to the colon and do not serve nutrient absorption."
+    ],
+    "expl": "Folds ×3, villi ×10, microvilli ×20: about 1000-fold compared with a smooth tube (G&H ch. 66)."
+   }
+  },
+  {
+   "q": "Какви са крайните продукти на панкреасната α-амилаза върху нишестето?",
+   "opts": [
+    "Свободна глюкоза",
+    "Малтоза, малтотриоза и α-гранични декстрини",
+    "Фруктоза и глюкоза",
+    "Лактоза"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 2,
+   "why": [
+    "Амилазата не отцепва единични глюкозни звена; това правят ензимите на четковидната граница.",
+    "Вярно: амилазата реже само вътрешни α-1,4 връзки.",
+    "Това са продуктите на захаразата върху захарозата.",
+    "Лактозата е млечната захар и не е продукт на нишестето."
+   ],
+   "expl": "α-Амилазата е ендоензим за α-1,4 връзки: не реже крайните връзки и α-1,6 разклоненията. Глюкозата се получава чак на четковидната граница.",
+   "en": {
+    "q": "What are the end products of pancreatic α-amylase acting on starch?",
+    "opts": [
+     "Free glucose",
+     "Maltose, maltotriose and α-limit dextrins",
+     "Fructose and glucose",
+     "Lactose"
+    ],
+    "why": [
+     "Amylase does not release single glucose units; the brush-border enzymes do.",
+     "Correct: amylase cuts only internal α-1,4 bonds.",
+     "These are the products of sucrase acting on sucrose.",
+     "Lactose is milk sugar and is not a product of starch."
+    ],
+    "expl": "α-Amylase is an endoenzyme for α-1,4 bonds: it does not cut terminal bonds or α-1,6 branch points. Glucose appears only at the brush border."
+   }
+  },
+  {
+   "q": "Защо оралните рехидратиращи разтвори съдържат едновременно глюкоза и Na⁺?",
+   "opts": [
+    "Глюкозата подобрява вкуса",
+    "SGLT1 внася Na⁺ и глюкоза заедно, а водата ги следва",
+    "Глюкозата блокира холерния токсин",
+    "Na⁺ се всмуква само в колона"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 3,
+   "why": [
+    "Вкусът няма отношение към механизма.",
+    "Вярно: котранспортът работи и при секреторна диария и тегли вода осмотично.",
+    "Токсинът продължава да действа; разтворът го заобикаля, не го блокира.",
+    "Na⁺ се всмуква главно в тънкото черво."
+   ],
+   "expl": "При холера секрецията на Cl⁻ е усилена, но SGLT1 е запазен. Всеки цикъл внася 2 Na⁺ и глюкоза, а водата следва осмотичния градиент.",
+   "en": {
+    "q": "Why do oral rehydration solutions contain both glucose and Na⁺?",
+    "opts": [
+     "Glucose improves the taste",
+     "SGLT1 carries Na⁺ and glucose in together and water follows",
+     "Glucose blocks cholera toxin",
+     "Na⁺ is absorbed only in the colon"
+    ],
+    "why": [
+     "Taste has nothing to do with the mechanism.",
+     "Correct: cotransport still works in secretory diarrhoea and draws water osmotically.",
+     "The toxin keeps acting; the solution bypasses it, it does not block it.",
+     "Na⁺ is absorbed mainly in the small intestine."
+    ],
+    "expl": "In cholera Cl⁻ secretion is increased, but SGLT1 is intact. Each cycle brings in 2 Na⁺ and one glucose, and water follows the osmotic gradient."
+   }
+  },
+  {
+   "q": "Дете с вродена липса на SGLT1 получава тежка диария от мляко и от глюкоза. Коя захар понася?",
+   "opts": [
+    "Галактоза",
+    "Фруктоза",
+    "Лактоза",
+    "Малтоза"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 3,
+   "why": [
+    "Галактозата ползва същия SGLT1.",
+    "Вярно: фруктозата влиза с GLUT5, без Na⁺.",
+    "Лактозата се разцепва до глюкоза и галактоза, които не се всмукват.",
+    "Малтозата дава две глюкози, които също искат SGLT1."
+   ],
+   "expl": "Глюкозо-галактозна малабсорбция: глюкозата и галактозата остават в лумена и дават осмотична диария. Фруктозата минава с улеснена дифузия през GLUT5.",
+   "en": {
+    "q": "A child born without SGLT1 gets severe diarrhoea from milk and from glucose. Which sugar is tolerated?",
+    "opts": [
+     "Galactose",
+     "Fructose",
+     "Lactose",
+     "Maltose"
+    ],
+    "why": [
+     "Galactose uses the same SGLT1.",
+     "Correct: fructose enters via GLUT5, without Na⁺.",
+     "Lactose is split into glucose and galactose, neither of which is absorbed.",
+     "Maltose yields two glucoses, which also need SGLT1."
+    ],
+    "expl": "Glucose–galactose malabsorption: glucose and galactose stay in the lumen and cause osmotic diarrhoea. Fructose crosses by facilitated diffusion through GLUT5."
+   }
+  },
+  {
+   "q": "Как глюкозата напуска ентероцита към кръвта?",
+   "opts": [
+    "С SGLT1",
+    "С улеснена дифузия през GLUT2",
+    "С екзоцитоза",
+    "С Na⁺/K⁺-ATP-азата"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 4,
+   "why": [
+    "SGLT1 е на апикалната мембрана и внася глюкозата.",
+    "Вярно: GLUT2 е на базолатералната мембрана и пренася по градиента.",
+    "С екзоцитоза излизат хиломикроните, не глюкозата.",
+    "Помпата пренася Na⁺ и K⁺, не глюкоза."
+   ],
+   "expl": "Вътре концентрацията на глюкозата е по-висока, отколкото в интерстициума, затова тя излиза по градиента си през GLUT2 и отива в порталната вена.",
+   "en": {
+    "q": "How does glucose leave the enterocyte for the blood?",
+    "opts": [
+     "Via SGLT1",
+     "By facilitated diffusion through GLUT2",
+     "By exocytosis",
+     "Via the Na⁺/K⁺-ATPase"
+    ],
+    "why": [
+     "SGLT1 sits in the apical membrane and brings glucose in.",
+     "Correct: GLUT2 sits in the basolateral membrane and carries it down the gradient.",
+     "Chylomicrons leave by exocytosis, not glucose.",
+     "The pump carries Na⁺ and K⁺, not glucose."
+    ],
+    "expl": "Glucose is more concentrated inside than in the interstitium, so it leaves down its gradient through GLUT2 and goes to the portal vein."
+   }
+  },
+  {
+   "q": "Отровиш ли Na⁺/K⁺-ATP-азата с уабаин, всмукването на глюкоза постепенно спира. Защо?",
+   "opts": [
+    "GLUT2 се затваря",
+    "Вътреклетъчният Na⁺ расте и градиентът, който движи SGLT1, изчезва",
+    "Глюкозата се разгражда в лумена",
+    "Мембраната става непропусклива за вода"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 4,
+   "why": [
+    "GLUT2 не зависи пряко от помпата.",
+    "Вярно: SGLT1 е вторично-активен транспорт и живее от градиента на Na⁺.",
+    "Уабаинът не действа върху глюкозата в лумена.",
+    "Пропускливостта за вода не е причината."
+   ],
+   "expl": "Енергията за SGLT1 идва от ниския вътреклетъчен Na⁺, поддържан от базолатералната помпа (3 Na⁺ навън, 2 K⁺ навътре, 1 ATP).",
+   "en": {
+    "q": "If you poison the Na⁺/K⁺-ATPase with ouabain, glucose absorption gradually stops. Why?",
+    "opts": [
+     "GLUT2 closes",
+     "Intracellular Na⁺ rises and the gradient that drives SGLT1 disappears",
+     "Glucose is broken down in the lumen",
+     "The membrane becomes impermeable to water"
+    ],
+    "why": [
+     "GLUT2 does not depend directly on the pump.",
+     "Correct: SGLT1 is secondary active transport and lives on the Na⁺ gradient.",
+     "Ouabain does not act on glucose in the lumen.",
+     "Water permeability is not the reason."
+    ],
+    "expl": "The energy for SGLT1 comes from the low intracellular Na⁺ kept by the basolateral pump (3 Na⁺ out, 2 K⁺ in, 1 ATP)."
+   }
+  },
+  {
+   "q": "В какъв вид се всмуква по-голямата част от белтъка?",
+   "opts": [
+    "Като цели белтъци с ендоцитоза",
+    "Като ди- и трипептиди през PepT1 (с H⁺) и като свободни аминокиселини (с Na⁺)",
+    "Само като свободни аминокиселини",
+    "Като полипептиди през GLUT5"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 3,
+   "why": [
+    "Цели белтъци минават в значимо количество само при новороденото.",
+    "Вярно: PepT1 е с голям капацитет; пептидите се доразграждат в цитозола.",
+    "Малките пептиди се всмукват дори по-бързо от свободните аминокиселини.",
+    "GLUT5 пренася фруктоза."
+   ],
+   "expl": "PepT1 е H⁺-зависим котранспортер с широка специфичност. Вътре цитозолните пептидази дават аминокиселини, които излизат базолатерално към порталната кръв.",
+   "en": {
+    "q": "In what form is most protein absorbed?",
+    "opts": [
+     "As whole proteins by endocytosis",
+     "As di- and tripeptides via PepT1 (with H⁺) and as free amino acids (with Na⁺)",
+     "Only as free amino acids",
+     "As polypeptides via GLUT5"
+    ],
+    "why": [
+     "Whole proteins cross in significant amounts only in the newborn.",
+     "Correct: PepT1 has a large capacity; peptides are split further in the cytosol.",
+     "Small peptides are absorbed even faster than free amino acids.",
+     "GLUT5 carries fructose."
+    ],
+    "expl": "PepT1 is an H⁺-dependent cotransporter with broad specificity. Inside, cytosolic peptidases yield amino acids, which leave basolaterally for the portal blood."
+   }
+  },
+  {
+   "q": "Кой ензим пуска каскадата на панкреасните протеази в дуоденума?",
+   "opts": [
+    "Пепсинът",
+    "Ентерокиназата (ентеропептидазата) на четковидната граница",
+    "Липазата",
+    "Секретинът"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 2,
+   "why": [
+    "Пепсинът работи в стомаха и се инактивира при неутрално pH.",
+    "Вярно: тя превръща трипсиногена в трипсин, а трипсинът активира останалите.",
+    "Липазата разгражда триглицериди.",
+    "Секретинът е хормон, който стимулира секрецията на бикарбонат."
+   ],
+   "expl": "Протеазите се отделят като неактивни зимогени. Ентерокиназата активира трипсиногена, а трипсинът активира химотрипсиногена, проеластазата и прокарбоксипептидазите.",
+   "en": {
+    "q": "Which enzyme starts the cascade of pancreatic proteases in the duodenum?",
+    "opts": [
+     "Pepsin",
+     "Enterokinase (enteropeptidase) of the brush border",
+     "Lipase",
+     "Secretin"
+    ],
+    "why": [
+     "Pepsin works in the stomach and is inactivated at neutral pH.",
+     "Correct: it converts trypsinogen to trypsin, and trypsin activates the rest.",
+     "Lipase breaks down triglycerides.",
+     "Secretin is a hormone that stimulates bicarbonate secretion."
+    ],
+    "expl": "The proteases are secreted as inactive zymogens. Enterokinase activates trypsinogen, and trypsin activates chymotrypsinogen, proelastase and the procarboxypeptidases."
+   }
+  },
+  {
+   "q": "Каква е ролята на мицелите при всмукването на мазнини?",
+   "opts": [
+    "Влизат цели в ентероцита",
+    "Пренасят мастните киселини и моноглицеридите през неподвижния воден слой до мембраната",
+    "Разграждат триглицеридите",
+    "Пренасят мазнините в порталната кръв"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 5,
+   "why": [
+    "Мицелата остава в лумена; жлъчните соли се връщат за нов товар.",
+    "Вярно: така концентрацията на липидите до мембраната расте стотици пъти.",
+    "Разграждането е работа на липазата.",
+    "Към кръвта и лимфата мазнините отиват като хиломикрони."
+   ],
+   "expl": "Липолизните продукти са почти неразтворими във вода. Мицелите ги доставят до микровъсите, където дифундират през мембраната; с мицели се всмукват ≈97 %, без тях 40–50 %.",
+   "en": {
+    "q": "What is the role of micelles in fat absorption?",
+    "opts": [
+     "They enter the enterocyte whole",
+     "They ferry fatty acids and monoglycerides across the unstirred water layer to the membrane",
+     "They break down triglycerides",
+     "They carry fat into the portal blood"
+    ],
+    "why": [
+     "The micelle stays in the lumen; the bile salts return for a new load.",
+     "Correct: this raises the lipid concentration at the membrane hundreds of times.",
+     "Breakdown is the job of lipase.",
+     "Fat travels to lymph and blood as chylomicrons."
+    ],
+    "expl": "Lipolysis products are almost insoluble in water. Micelles deliver them to the microvilli, where they diffuse across the membrane; with micelles ≈97 % is absorbed, without them 40–50 %."
+   }
+  },
+  {
+   "q": "Мъж с хроничен панкреатит има обемни мазни изпражнения, фекални мазнини 25 g/ден и нормален D-ксилозен тест. Кое е вярно?",
+   "opts": [
+    "Лигавицата е увредена",
+    "Липазата е под ≈10 % от нормата, а лигавицата е здрава",
+    "Липсват жлъчни соли",
+    "Има лактазна недостатъчност"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 5,
+   "why": [
+    "При увредена лигавица D-ксилозата не би се всмукала.",
+    "Вярно: панкреасът има голям резерв; стеаторея се появява чак под ≈10 %.",
+    "Нищо в казуса не сочи холестаза (няма жълтеница, ахолични изпражнения).",
+    "Лактазната недостатъчност не дава стеаторея."
+   ],
+   "expl": "D-ксилозата се всмуква без смилане: нормален тест значи здрава лигавица, т.е. проблемът е в смилането. Лечението е с ензими с храната.",
+   "en": {
+    "q": "A man with chronic pancreatitis has bulky fatty stools, faecal fat 25 g/day and a normal D-xylose test. Which is true?",
+    "opts": [
+     "The mucosa is damaged",
+     "Lipase is below ≈10 % of normal and the mucosa is healthy",
+     "Bile salts are missing",
+     "He has lactase deficiency"
+    ],
+    "why": [
+     "With a damaged mucosa D-xylose would not be absorbed.",
+     "Correct: the pancreas has a large reserve; steatorrhoea appears only below ≈10 %.",
+     "Nothing in the case points to cholestasis (no jaundice, no pale stools).",
+     "Lactase deficiency does not cause steatorrhoea."
+    ],
+    "expl": "D-xylose is absorbed without digestion: a normal test means a healthy mucosa, so the problem lies in digestion. Treatment is enzymes taken with food."
+   }
+  },
+  {
+   "q": "Жена на 22 г. има подуване и водниста диария 2–3 часа след мляко. H₂ в издишания въздух се покачва с 35 ppm. Какъв е механизмът?",
+   "opts": [
+    "Секреторна диария от токсин",
+    "Неразцепената лактоза задържа вода осмотично, а бактериите в колона я ферментират",
+    "Липса на жлъчни соли",
+    "Алергия към млечния белтък"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 7,
+   "why": [
+    "Секреторната диария не зависи от храната и не дава H₂.",
+    "Вярно: осмотична диария плюс газ от ферментацията.",
+    "Това би дало стеаторея, не положителен водороден тест.",
+    "Алергията е имунна реакция към казеин или суроватъчни белтъци, не към лактозата."
+   ],
+   "expl": "Покачване ≥ 20 ppm означава, че въглехидратът е стигнал до бактериите. Диарията спира на гладно и при диета без лактоза (осмотична).",
+   "en": {
+    "q": "A 22-year-old woman has bloating and watery diarrhoea 2–3 hours after milk. Breath H₂ rises by 35 ppm. What is the mechanism?",
+    "opts": [
+     "Secretory diarrhoea from a toxin",
+     "Undigested lactose holds water osmotically and colonic bacteria ferment it",
+     "Lack of bile salts",
+     "Allergy to milk protein"
+    ],
+    "why": [
+     "Secretory diarrhoea does not depend on food and produces no H₂.",
+     "Correct: osmotic diarrhoea plus gas from fermentation.",
+     "That would cause steatorrhoea, not a positive hydrogen test.",
+     "Allergy is an immune reaction to casein or whey proteins, not to lactose."
+    ],
+    "expl": "A rise ≥ 20 ppm means the carbohydrate has reached the bacteria. The diarrhoea stops on fasting and on a lactose-free diet (osmotic)."
+   }
+  },
+  {
+   "q": "При абеталипопротеинемия липсва ApoB. Какво се вижда в ентероцитите след мазно хранене?",
+   "opts": [
+    "Нищо: мазнините не влизат в клетката",
+    "Клетките са пълни с мастни капки, защото хиломикрони не се образуват",
+    "Мазнините отиват в порталната кръв",
+    "Липсват микровъси"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Влизането (дифузия от мицелите) е запазено.",
+    "Вярно: реестерификацията работи, но без ApoB-48 няма опаковане и износ.",
+    "Дълговерижните мазнини не могат да излязат по този път.",
+    "Четковидната граница е нормална."
+   ],
+   "expl": "Без ApoB-48 триглицеридите се трупат в ентероцита. Следва стеаторея и недостиг на мастноразтворими витамини (особено E).",
+   "en": {
+    "q": "In abetalipoproteinaemia ApoB is missing. What do enterocytes show after a fatty meal?",
+    "opts": [
+     "Nothing: fat does not enter the cell",
+     "Cells packed with fat droplets, because chylomicrons cannot be formed",
+     "Fat goes to the portal blood",
+     "Microvilli are missing"
+    ],
+    "why": [
+     "Entry (diffusion from micelles) is intact.",
+     "Correct: re-esterification works, but without ApoB-48 there is no packing and no export.",
+     "Long-chain fat cannot leave by that route.",
+     "The brush border is normal."
+    ],
+    "expl": "Without ApoB-48 triglycerides pile up in the enterocyte. Steatorrhoea and a lack of fat-soluble vitamins (especially E) follow."
+   }
+  },
+  {
+   "q": "Болен с камък в общия жлъчен проток е с удължено протромбиново време. Защо?",
+   "opts": [
+    "Недостиг на витамин B12",
+    "Без жлъчни соли не се всмуква мастноразтворимият витамин K",
+    "Недостиг на желязо",
+    "Излишък на витамин C"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 5,
+   "why": [
+    "B12 се всмуква в илеума с вътрешния фактор, без мицели.",
+    "Вярно: витамините A, D, E и K се всмукват с мицелите.",
+    "Желязото се всмуква в дуоденума без жлъчка и не влияе на протромбиновото време.",
+    "Витамин C е водоразтворим и не участва в коагулацията."
+   ],
+   "expl": "Витамин K е нужен за факторите II, VII, IX и X. При холестаза протромбиновото време се коригира с парентерален витамин K.",
+   "en": {
+    "q": "A patient with a stone in the common bile duct has a prolonged prothrombin time. Why?",
+    "opts": [
+     "Vitamin B12 deficiency",
+     "Without bile salts the fat-soluble vitamin K is not absorbed",
+     "Iron deficiency",
+     "Excess vitamin C"
+    ],
+    "why": [
+     "B12 is absorbed in the ileum with intrinsic factor, without micelles.",
+     "Correct: vitamins A, D, E and K are absorbed with the micelles.",
+     "Iron is absorbed in the duodenum without bile and does not affect the prothrombin time.",
+     "Vitamin C is water-soluble and takes no part in coagulation."
+    ],
+    "expl": "Vitamin K is needed for factors II, VII, IX and X. In cholestasis the prothrombin time is corrected with parenteral vitamin K."
+   }
+  },
+  {
+   "q": "Защо при нелекувана целиакия често има и непоносимост към мляко?",
+   "opts": [
+    "Глутенът инхибира лактазата пряко",
+    "Атрофията на въсите премахва зрелите ентероцити, които носят лактазата",
+    "Панкреасът спира да отделя лактаза",
+    "Жлъчните соли се изчерпват"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 1,
+   "why": [
+    "Няма такова пряко действие.",
+    "Вярно: вторичен лактазен дефицит; минава при диета без глутен.",
+    "Лактазата е ензим на четковидната граница, не на панкреаса.",
+    "Жлъчните соли не разграждат лактоза."
+   ],
+   "expl": "Лактазата е на върха на въсите и е с най-малък резерв от дизахаридазите, затова страда първа при увреждане на лигавицата.",
+   "en": {
+    "q": "Why does untreated coeliac disease often come with milk intolerance?",
+    "opts": [
+     "Gluten inhibits lactase directly",
+     "Villous atrophy removes the mature enterocytes that carry lactase",
+     "The pancreas stops secreting lactase",
+     "Bile salts run out"
+    ],
+    "why": [
+     "There is no such direct action.",
+     "Correct: secondary lactase deficiency; it resolves on a gluten-free diet.",
+     "Lactase is a brush-border enzyme, not a pancreatic one.",
+     "Bile salts do not break down lactose."
+    ],
+    "expl": "Lactase sits at the villus tip and has the smallest reserve of the disaccharidases, so it is the first to suffer when the mucosa is damaged."
+   }
+  }
+ ],
+ "experiments": [
+  {
+   "q": "Избери „Панкреасна недостатъчност“ и изчакай 8 часа. Кое страда най-много?",
+   "opts": [
+    "Въглехидратите",
+    "Мазнините",
+    "И трите еднакво"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "panc"
+   },
+   "expl": "Мазнините зависят почти изцяло от панкреасната липаза. За нишестето помагат слюнчената амилаза и ензимите на четковидната граница, за белтъка — пепсинът.",
+   "en": {
+    "q": "Choose 'Pancreatic insufficiency' and wait 8 hours. What suffers most?",
+    "opts": [
+     "Carbohydrate",
+     "Fat",
+     "All three equally"
+    ],
+    "expl": "Fat depends almost entirely on pancreatic lipase. Starch is helped by salivary amylase and the brush-border enzymes, protein by pepsin."
+   }
+  },
+  {
+   "q": "Намали панкреасните ензими до 20 %. Има ли стеаторея (фекални мазнини над 7 %)?",
+   "opts": [
+    "Да, тежка",
+    "Не: резервът е голям",
+    "Мазнините изобщо не се всмукват"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "panc": 20
+    }
+   },
+   "expl": "Панкреасът отделя ензими с голям излишък. Стеаторея се появява чак когато липазата падне под около 10 % от нормата.",
+   "en": {
+    "q": "Lower pancreatic enzymes to 20 %. Is there steatorrhoea (faecal fat above 7 %)?",
+    "opts": [
+     "Yes, severe",
+     "No: the reserve is large",
+     "Fat is not absorbed at all"
+    ],
+    "expl": "The pancreas secretes enzymes in large excess. Steatorrhoea appears only when lipase falls below about 10 % of normal."
+   }
+  },
+  {
+   "q": "Избери „Холестаза“. Каква част от мазнините се всмуква без жлъчни соли?",
+   "opts": [
+    "≈97 %",
+    "≈40 %",
+    "0 %"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "chol"
+   },
+   "expl": "Липазата още работи, но без мицели продуктите трудно стигат до мембраната: всмукват се 40–50 %, останалото излиза с изпражненията.",
+   "en": {
+    "q": "Choose 'Cholestasis'. What share of fat is absorbed without bile salts?",
+    "opts": [
+     "≈97 %",
+     "≈40 %",
+     "0 %"
+    ],
+    "expl": "Lipase still works, but without micelles the products hardly reach the membrane: 40–50 % is absorbed and the rest leaves in the stool."
+   }
+  },
+  {
+   "q": "Избери „Лактазна недостатъчност“. Кога се покачва H₂ в издишания въздух?",
+   "opts": [
+    "Веднага след млякото",
+    "След 2–4 часа, когато лактозата стигне колона",
+    "Не се покачва"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "lact"
+   },
+   "expl": "H₂ се образува само от бактериите в колона. Закъснението е времето за пасаж през тънкото черво.",
+   "en": {
+    "q": "Choose 'Lactase deficiency'. When does breath H₂ rise?",
+    "opts": [
+     "Right after the milk",
+     "After 2–4 hours, when lactose reaches the colon",
+     "It does not rise"
+    ],
+    "expl": "H₂ is made only by colonic bacteria. The delay is the transit time through the small intestine."
+   }
+  },
+  {
+   "q": "Блокирай SGLT1 (0 %). Какво става с водата в колона?",
+   "opts": [
+    "Намалява",
+    "Рязко расте: осмотична диария",
+    "Не се променя"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "sglt": 0
+    }
+   },
+   "expl": "Глюкозата и галактозата остават в лумена и задържат вода. Мазнините и белтъкът се всмукват нормално, защото ползват други пътища.",
+   "en": {
+    "q": "Block SGLT1 (0 %). What happens to the water in the colon?",
+    "opts": [
+     "It falls",
+     "It rises sharply: osmotic diarrhoea",
+     "It does not change"
+    ],
+    "expl": "Glucose and galactose stay in the lumen and hold water. Fat and protein are absorbed normally because they use other routes."
+   }
+  }
+ ],
+ "terms": [
+  {
+   "t": "Ентероцит",
+   "re": "ентероцит[а-я]*",
+   "d": "Всмукателната клетка на тънкото черво: цилиндрична, с четковидна граница към лумена; живее 3–5 дни.",
+   "en": {
+    "t": "Enterocyte",
+    "d": "The absorptive cell of the small intestine: columnar, with a brush border facing the lumen; it lives 3–5 days."
+   }
+  },
+  {
+   "t": "Четковидна граница",
+   "re": "четковидн[а-я]* границ[а-я]*",
+   "d": "Плътно наредените микровъси на ентероцита; в мембраната им са дизахаридазите, пептидазите и преносителите.",
+   "en": {
+    "t": "Brush border",
+    "d": "The densely packed microvilli of the enterocyte; their membrane carries the disaccharidases, peptidases and transporters."
+   }
+  },
+  {
+   "t": "α-Амилаза",
+   "re": "амилаз[а-я]*",
+   "d": "Ензим на слюнката и панкреаса, който реже вътрешните α-1,4 връзки на нишестето до малтоза, малтотриоза и декстрини.",
+   "en": {
+    "t": "α-Amylase",
+    "d": "Enzyme of saliva and pancreas that cuts the internal α-1,4 bonds of starch into maltose, maltotriose and dextrins."
+   }
+  },
+  {
+   "t": "Лактаза",
+   "re": "лактаз[а-я]*",
+   "d": "Дизахаридаза на четковидната граница, която разцепва лактозата до глюкоза и галактоза; при повечето възрастни активността ѝ спада.",
+   "en": {
+    "t": "Lactase",
+    "d": "Brush-border disaccharidase that splits lactose into glucose and galactose; its activity declines in most adults."
+   }
+  },
+  {
+   "t": "SGLT1",
+   "re": "\\bSGLT1\\b",
+   "d": "Na⁺-глюкозен котранспортер на апикалната мембрана: 2 Na⁺ и 1 глюкоза или галактоза на цикъл (вторично-активен транспорт).",
+   "en": {
+    "t": "SGLT1",
+    "d": "Na⁺–glucose cotransporter of the apical membrane: 2 Na⁺ and 1 glucose or galactose per cycle (secondary active transport)."
+   }
+  },
+  {
+   "t": "GLUT2",
+   "re": "\\bGLUT2\\b",
+   "d": "Преносител за улеснена дифузия на глюкоза, галактоза и фруктоза през базолатералната мембрана към кръвта.",
+   "en": {
+    "t": "GLUT2",
+    "d": "Carrier for facilitated diffusion of glucose, galactose and fructose across the basolateral membrane to the blood."
+   }
+  },
+  {
+   "t": "PepT1",
+   "re": "\\bPepT1\\b",
+   "d": "H⁺-зависим котранспортер за ди- и трипептиди на апикалната мембрана; пренася и β-лактамни антибиотици.",
+   "en": {
+    "t": "PepT1",
+    "d": "H⁺-dependent cotransporter for di- and tripeptides in the apical membrane; it also carries β-lactam antibiotics."
+   }
+  },
+  {
+   "t": "Ентерокиназа",
+   "re": "ентерокиназ[а-я]*|ентеропептидаз[а-я]*",
+   "d": "Ензим на четковидната граница в дуоденума, който превръща трипсиногена в трипсин и така пуска панкреасните протеази.",
+   "en": {
+    "t": "Enterokinase",
+    "d": "Brush-border enzyme of the duodenum that converts trypsinogen to trypsin and so starts the pancreatic proteases."
+   }
+  },
+  {
+   "t": "Мицела",
+   "re": "мицел[а-я]*",
+   "d": "Агрегат от жлъчни соли с мастни киселини, моноглицериди и холестерол (4–6 nm), който пренася липидите през водния слой до микровъсите.",
+   "en": {
+    "t": "Micelle",
+    "d": "Aggregate of bile salts with fatty acids, monoglycerides and cholesterol (4–6 nm) that ferries lipids across the water layer to the microvilli."
+   }
+  },
+  {
+   "t": "Хиломикрон",
+   "re": "хиломикрон[а-я]*",
+   "d": "Липопротеин (0,1–1 µm) с триглицеридно ядро и ApoB-48, който изнася всмуканите мазнини от ентероцита в лимфата.",
+   "en": {
+    "t": "Chylomicron",
+    "d": "Lipoprotein (0.1–1 µm) with a triglyceride core and ApoB-48 that exports absorbed fat from the enterocyte into the lymph."
+   }
+  },
+  {
+   "t": "Лактеал",
+   "re": "лактеал[а-я]*",
+   "d": "Централният лимфен капиляр на въста; поема хиломикроните и ги отвежда през гръдния проток към венозната кръв.",
+   "en": {
+    "t": "Lacteal",
+    "d": "The central lymph capillary of the villus; it takes up chylomicrons and drains them via the thoracic duct into venous blood."
+   }
+  },
+  {
+   "t": "Стеаторея",
+   "re": "стеатореята|стеаторея",
+   "d": "Фекални мазнини над 7 g/ден (над 7 % от приетите): обемни, мазни, зловонни изпражнения.",
+   "en": {
+    "t": "Steatorrhoea",
+    "d": "Faecal fat above 7 g/day (above 7 % of intake): bulky, greasy, foul-smelling stools."
+   }
+  },
+  {
+   "t": "Осмотична диария",
+   "re": "осмотичн[а-я]* диари[а-я]*",
+   "d": "Диария от невсмукани разтворени вещества, които задържат вода в лумена; спира на гладно.",
+   "en": {
+    "t": "Osmotic diarrhoea",
+    "d": "Diarrhoea caused by unabsorbed solutes that hold water in the lumen; it stops on fasting."
+   }
+  },
+  {
+   "t": "Водороден дихателен тест",
+   "re": "водороден[а-я ]* тест",
+   "d": "Измерване на H₂ в издишания въздух след въглехидрат; покачване ≥ 20 ppm значи, че той е стигнал до бактериите в колона.",
+   "en": {
+    "t": "Hydrogen breath test",
+    "d": "Measurement of breath H₂ after a carbohydrate load; a rise ≥ 20 ppm means it has reached the colonic bacteria."
+   }
+  }
+ ]
+}

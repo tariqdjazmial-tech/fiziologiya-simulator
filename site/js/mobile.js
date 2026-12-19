@@ -11,6 +11,7 @@ const st=document.createElement("style");st.id="mobileCss";st.textContent=`
   html body #main .card .card{padding:12px!important}
   html body #main p,html body #main li{line-height:1.6}
   html body #main h2{font-size:26px!important;line-height:1.15!important}
+  html body #main:has(>.booktabs>button.on[data-tab=sim])>h2{font-size:19px!important;line-height:1.2!important}
   html body #main h3{font-size:19px!important;line-height:1.25!important}
   html body #main .btns{gap:6px!important}
   html body #main .btns .b{padding:9px 13px!important;font-size:13.5px!important}
@@ -27,6 +28,17 @@ const st=document.createElement("style");st.id="mobileCss";st.textContent=`
   html body .credit3d{top:46px!important;bottom:auto!important;right:6px!important;left:auto!important;max-width:58%;font-size:9.5px!important;line-height:1.3;pointer-events:none;opacity:.85}
   html body .credit3d a{pointer-events:auto}
   html body .mdl-sw.out{position:static!important;margin:8px 0 0 auto;width:max-content;box-shadow:none;background:#fff}
+}
+/* таблет с докосване (iPad) и телефон (12.2026): замъгляването под големите карти се смяташе наново на всеки кадър
+   от скрола и правеше появата на картите бавна и накъсана. Картите са плътни (95 % бяло), за да не прозират дъгите
+   на фона без замъгляване. Селекторът е по-специфичен от стъкления фон в chrome.js (html:root body:not(#nb) #main .card),
+   иначе фонът оставаше 70 %. Лентите и бутоните остават стъклени. При мишка или тракпад (hover) нищо не се променя. */
+@media (hover:none) and (pointer:coarse){
+  html:root body:not(#nb) #main .card,html:root body:not(#nb) #main section.card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:color-mix(in srgb,var(--panel,#fff) 95%,transparent)!important}
+  /* лентата Теория / Симулация / Тест / Речник: при 84 % през нея прозираше текстът отдолу. Остава матирана, но 96 % плътна.
+     Един клас повече от правилото в glass.js (html:root body:not(#nb) .booktabs), което се зарежда по-късно.
+     Цветът е --chip: --bg в стъклената тема е transparent (за да се вижда фонът), т.е. смес с него дава прозрачна лента. */
+  html:root body:not(#nb) nav.subnav.booktabs{background:color-mix(in srgb,var(--chip,#F1F2F4) 96%,transparent)!important}
 }`;
 document.head.appendChild(st);
 /* 2D платната на телефон: най-много 2× (при 3× пикселите са 2,25 пъти повече, а разлика не се вижда) */

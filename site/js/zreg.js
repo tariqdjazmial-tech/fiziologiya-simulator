@@ -20,6 +20,6 @@ window.zRegister=function(id,o){
   if(o.gl&&o.gl.length){o.gl.forEach(n=>{if(!GL.some(g=>g.t===n.t))GL.push(n)});
     GL.forEach((g,i)=>{g.id=i;g.rx=new RegExp(g.re,"gi")});
     GL_ORDER.length=0;[...GL].sort((a,b)=>b.t.split(/\s+/).length-a.t.split(/\s+/).length).forEach(g=>GL_ORDER.push(g))}
-  if(location.hash.slice(1)===id){try{route()}catch(e){console.error(e)}}
+  if(location.hash.slice(1)===id){try{window.dispatchEvent(new HashChangeEvent("hashchange"))}catch(e){try{route()}catch(e2){console.error(e2)}}}   /* като истинска навигация: route() + after() от shell.js (body.lp, долната лента, цвета на раздела) — при пряко отваряне на късно регистрирана тема първо се рисува началната страница */
 };
 })();

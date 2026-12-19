@@ -14,8 +14,7 @@ const SET=[
   ui:'"Wix Madefor Text"',h:'"Wix Madefor Display"',r:'"Wix Madefor Text"',
   css:"family=Wix+Madefor+Display:wght@600;700;800&family=Wix+Madefor+Text:wght@400;500;600;700"},
  {k:"piaz",n:"Piazzolla + Commissioner",d:"Huerta Tipográfica / Kostas Bartsokas · редакционен",
-  ui:'"Commissioner"',h:'"Piazzolla"',r:'"Piazzolla"',
-  css:"family=Piazzolla:opsz,wght@8..30,400;8..30,600;8..30,700&family=Commissioner:wght@400;500;600;700"},
+  ui:'"Commissioner"',h:'"Piazzolla"',r:'"Piazzolla"'}, /* шрифтовете на сайта: локални файлове (fonts/, @font-face в index.html), без Google Fonts */
  {k:"geo",n:"Geologica + Source Sans 3",d:"Monokrom (кирилица по рождение) · технологичен",
   ui:'"Source Sans 3"',h:'"Geologica"',r:'"Source Sans 3"',
   css:"family=Geologica:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700"},
@@ -23,16 +22,20 @@ const SET=[
   ui:'"Ysabeau Office"',h:'"Vollkorn"',r:'"Ysabeau Office"',
   css:"family=Vollkorn:wght@500;600;700&family=Ysabeau+Office:wght@400;500;600;700"}
 ];
-function on(){const c=window.PHYS_CFG||{};return !!c.testOpen||/[?&]fonts\b/.test(location.search)}
+/* бутонът „Аа“ е инструмент за разработка: показва се само с ?dev=1 (или ?fonts), не при testOpen — иначе стои върху текста */
+function on(){return /[?&](dev=1|fonts)\b/.test(location.search)}
 const DEF="piaz";let cur=DEF;try{cur=localStorage.getItem("physio_fonttest2")||DEF}catch(e){}
 const q=new URLSearchParams(location.search).get("font");if(q)cur=q;
 const st=document.createElement("style");st.id="ft-style";
 const lk=document.createElement("link");lk.rel="stylesheet";lk.id="ft-link";
 function apply(k){const s=SET.find(x=>x.k===k)||SET[0];cur=s.k;try{if(on())localStorage.setItem("physio_fonttest2",cur)}catch(e){}
   if(!s.ui){st.textContent="";lk.removeAttribute("href")}
-  else{lk.href="https://fonts.googleapis.com/css2?"+s.css+"&display=swap";
+  else{if(s.css)lk.href="https://fonts.googleapis.com/css2?"+s.css+"&display=swap";else lk.removeAttribute("href"); /* другите двойки са само за ?dev=1 и идват от Google */
     const B="html:root body:not(#ft0)";
-    st.textContent=`${B},${B} :is(p,li,td,th,span,div,a,label,b,strong,em,i,small,button,input,select,textarea,summary,figcaption,.lead,.note,.small,.tag){font-family:${s.ui},system-ui,sans-serif!important}
+    /* b, strong, em, i, small, sub, sup и термините (.term) наследяват шрифта на абзаца: преди получаваха шрифта на интерфейса
+       и в сериф абзац стояха като чужд текст. Термините се отличават само с подчертаването си. */
+    st.textContent=`${B},${B} :is(p,li,td,th,span,div,a,label,button,input,select,textarea,summary,figcaption,.lead,.note,.small,.tag){font-family:${s.ui},system-ui,sans-serif!important}
+${B} :is(b,strong,em,i,small,sub,sup,.term){font-family:inherit!important}
 ${B}:not(#ft1) :is(h1,h2,h3,h4,.lp-h h2,.lp-h h1){font-family:${s.h},Georgia,serif!important;letter-spacing:-.01em!important}
 ${B}:not(#ft1) :is(.book .btxt,.book .btxt p,.book .btxt li,.book .btxt b,.lead,.keyp li){font-family:${s.r},Georgia,serif!important}
 ${B}:not(#ft1) :is(.stat .v,.stats .v,.lp-stats b,td){font-variant-numeric:tabular-nums lining-nums}

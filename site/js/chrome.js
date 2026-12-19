@@ -194,7 +194,10 @@ const tc=()=>{document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m
 const fb=document.createElement("div");fb.id="lm-bg-fallback";
 const cv=document.createElement("canvas");cv.id="lm-bg";cv.setAttribute("aria-hidden","true");
 function mountBg(){if(!document.body)return setTimeout(mountBg,30);document.body.prepend(cv);document.body.prepend(fb);startGL()}
-const U={mx:.5,my:.35,scroll:0,calm:0};
+/* calm: 0 на началната страница (body.lp), 1 във всяка тема и страница с текст (там тапетът е замъглен и избелен).
+   Преди го задаваше GSAP; когато CDN-ът не се зареди, оставаше 0 и графитната и червената дъга стояха зад заглавията. */
+const calmT=()=>document.body&&document.body.classList.contains("lp")?0:1;
+const U={mx:.5,my:.35,scroll:0,calm:/^#?(home)?$/.test(location.hash)?0:1};
 function startGL(){
   const gl=cv.getContext("webgl",{antialias:false,alpha:false,premultipliedAlpha:false,powerPreference:"low-power"});if(!gl){cv.remove();return}
   const VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
@@ -228,9 +231,13 @@ void main(){
   col=mix(col,c3,s3);
   col+=vec3(1.,.84,.86)*exp(-pow(d3/.009,2.))*.55;
   col+=(hash(gl_FragCoord.xy)-.5)*.012;
-  /* в уроците: почти равномерен сребрист фон */
-  vec3 flt=mix(vec3(.885,.89,.90),vec3(.955,.958,.962),uv.y);
-  col=mix(col,flt,uCalm*.85);
+  /* в темите тапетът остава, но замъглен и избелен (17.12.2026, по желание на потребителя): същите две дъги, с ръб,
+     размит на ≈0,6 от височината, в светло стоманено и светло розово. Най-тъмната точка е избрана така, че сивият текст
+     (#5E5E63) върху нея да има контраст ≥4,5:1; графитът и наситеното червено остават само на началната страница. */
+  vec3 flt=mix(vec3(.905,.91,.92),vec3(.962,.965,.969),uv.y);
+  flt=mix(flt,vec3(.842,.852,.878),(1.-smoothstep(-.34,.30,d2))*.95);
+  flt=mix(flt,vec3(.964,.824,.842),(1.-smoothstep(-.34,.30,d3))*.95);
+  col=mix(col,flt,uCalm);
   gl_FragColor=vec4(col,1.);
 }`;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));return null}return o};
@@ -246,10 +253,15 @@ void main(){
   /* плавно движение около 30 кадъра/s; при „намалено движение“ фонът стои */
   /* телефон: в уроците фонът е почти равномерен — рисува се само при промяна (скрол, размер, преход), без време;
      на началната страница тече, но спира, докато пръстът превърта — така скролът и бутоните остават плавни */
-  const PHONE=(()=>{try{return matchMedia("(max-width:700px)").matches||/iPhone|Android.+Mobile/i.test(navigator.userAgent)}catch(e){return false}})();
-  let touching=false,sig="",tFrozen=0;if(PHONE){addEventListener("touchstart",()=>touching=true,{passive:true});addEventListener("touchend",()=>setTimeout(()=>touching=false,250),{passive:true});addEventListener("touchcancel",()=>touching=false,{passive:true})}
-  function draw(now){if(PHONE&&vis){const calm=U.calm>0.5;if(!calm&&!touching)tFrozen=(now-t0)/1000;const k=[cv.width,cv.height,U.calm.toFixed(3),U.scroll.toFixed(3),U.mx.toFixed(3),U.my.toFixed(3),calm?0:tFrozen.toFixed(2)].join();
-      if(k===sig||now-last<(calm?66:40)){requestAnimationFrame(draw);return}sig=k;last=now;gl.uniform2f(uRes,cv.width,cv.height);gl.uniform1f(uTime,RM?0:tFrozen);gl.uniform1f(uScroll,U.scroll);gl.uniform2f(uMouse,U.mx,U.my);gl.uniform1f(uCalm,U.calm);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw);return}
+  /* 12.2026: същото пестене и на таблет с докосване (iPad). Safari и Edge на iPad се представят като Mac,
+     затова се гледа и входът (без мишка, груб указател) и броят точки на допир. Иначе на iPad фонът се
+     прерисуваше 30 пъти в секунда и в урока, а замъгляването на картите и лентите се смяташе наново на всеки кадър. */
+  const PHONE=(()=>{try{return matchMedia("(max-width:700px)").matches||/iPhone|iPad|Android/i.test(navigator.userAgent)||matchMedia("(hover:none) and (pointer:coarse)").matches||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))}catch(e){return false}})();
+  let touching=false,sig="",tFrozen=0,scF=0,mxF=U.mx,myF=U.my;if(PHONE){addEventListener("touchstart",()=>touching=true,{passive:true});addEventListener("touchend",()=>setTimeout(()=>touching=false,250),{passive:true});addEventListener("touchcancel",()=>touching=false,{passive:true})}
+  /* в урока (calm) тапетът е замъглен: на устройства с допир скролът и пръстът не го прерисуват, за да стои неподвижен и евтин */
+  function draw(now){if(window.__navCover){requestAnimationFrame(draw);return}{const ct=calmT();if(U.calm!==ct){U.calm=RM?ct:U.calm+(ct-U.calm)*.1;if(Math.abs(ct-U.calm)<.004)U.calm=ct}}if(PHONE&&vis){const calm=U.calm>0.5;if(!calm&&!touching)tFrozen=(now-t0)/1000;if(!calm){scF=U.scroll;mxF=U.mx;myF=U.my}
+      const k=[cv.width,cv.height,U.calm.toFixed(3),scF.toFixed(3),mxF.toFixed(3),myF.toFixed(3),calm?0:tFrozen.toFixed(2)].join();
+      if(k===sig||now-last<(calm?66:40)){requestAnimationFrame(draw);return}sig=k;last=now;gl.uniform2f(uRes,cv.width,cv.height);gl.uniform1f(uTime,RM?0:tFrozen);gl.uniform1f(uScroll,scF);gl.uniform2f(uMouse,mxF,myF);gl.uniform1f(uCalm,U.calm);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw);return}
     if(vis&&now-last>=33){last=now;gl.uniform2f(uRes,cv.width,cv.height);gl.uniform1f(uTime,RM?0:(now-t0)/1000);gl.uniform1f(uScroll,U.scroll);gl.uniform2f(uMouse,U.mx,U.my);gl.uniform1f(uCalm,U.calm);gl.drawArrays(gl.TRIANGLES,0,3)}
     requestAnimationFrame(draw)}
   requestAnimationFrame(draw);
@@ -265,7 +277,6 @@ function initMotion(){const gsap=window.gsap;gsap.registerPlugin(window.ScrollTr
   const gcST=()=>{try{ST.getAll().forEach(t=>{const el=t.trigger||(t.vars&&t.vars.trigger);if(el&&el.nodeType===1&&!el.isConnected)t.kill()})}catch(e){}};addEventListener("hashchange",()=>setTimeout(gcST,400));
   /* курсорът и скролът местят отблясъците по метала плавно, с инерция */
   const qx=gsap.quickTo(U,"mx",{duration:3.5,ease:"power2.out"}),qy=gsap.quickTo(U,"my",{duration:3.5,ease:"power2.out"});
-  const calmNow=()=>gsap.to(U,{calm:document.body.classList.contains("lp")?0:1,duration:1.2,ease:"power2.out"});calmNow();addEventListener("hashchange",()=>setTimeout(calmNow,60));
   addEventListener("pointermove",e=>{qx(e.clientX/innerWidth);qy(1-e.clientY/innerHeight)},{passive:true});
   const qs=gsap.quickTo(U,"scroll",{duration:2.5,ease:"power2.out"});
   addEventListener("scroll",()=>qs(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)),{passive:true});
@@ -282,8 +293,8 @@ function initMotion(){const gsap=window.gsap;gsap.registerPlugin(window.ScrollTr
       const h=sec.querySelector(".lp-h,.lp-qa-side");if(h)gsap.from(h,{y:36,opacity:0,duration:1.25,ease:EASE,clearProps:"transform,opacity",scrollTrigger:{trigger:h,start:"top 88%",once:true}});
       const items=sec.querySelectorAll(".lp-card,.lp-feat>li,.steps>li,.lp-gal>a,.lp-plan,.lp-qa-main>*");
       if(items.length)ST.batch(items,{start:"top 92%",once:true,onEnter:b=>gsap.from(b,{y:48,opacity:0,duration:1.25,ease:EASE,stagger:.07,clearProps:"transform,opacity"})})});
-    /* вътрешни страници: картите и блоковете се появяват меко */
-    main.querySelectorAll(".card:not([data-gs]),.sec:not([data-gs])").forEach(c=>{c.dataset.gs=1;gsap.from(c,{y:24,opacity:0,duration:1,ease:EASE,clearProps:"transform,opacity",scrollTrigger:{trigger:c,start:"top 94%",once:true}})});
+    /* вътрешни страници: появата на картите е само в polish.js („Плавно зареждане“) — един механизъм.
+       Тук преди имаше втора поява с GSAP+ScrollTrigger (1 s), която премигваше и закъсняваше (12.2026). */
     /* карти: лек наклон към курсора и метален отблясък, който го следва */
     main.querySelectorAll(".lp-card:not([data-tilt]),.lp-feat>li:not([data-tilt]),.lp-plan:not([data-tilt])").forEach(c=>{c.dataset.tilt=1;
       const rx=gsap.quickTo(c,"rotationX",{duration:.8,ease:"power3.out"}),ry=gsap.quickTo(c,"rotationY",{duration:.8,ease:"power3.out"});gsap.set(c,{transformPerspective:900});
@@ -296,6 +307,6 @@ function initMotion(){const gsap=window.gsap;gsap.registerPlugin(window.ScrollTr
 }
 })();
 /* телефон: таблиците се превъртат в собствената си рамка, надписите в 3D са по-компактни */
-(function(){const st=document.createElement("style");st.textContent=`@media (max-width:700px){#main table.t{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:13px}#main table.t th,#main table.t td{padding:7px 8px}}
+(function(){const st=document.createElement("style");st.textContent=`@media (max-width:700px){#main table.t{display:block;max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch;font-size:13px}#main table.t th,#main table.t td{padding:7px 8px}}
 #main .book table.t{margin:6px 0 16px}
 @media (max-width:560px){.cap-l{font-size:12px!important;padding:4px 8px!important;max-width:60%!important}.cap-r{font-size:11px!important;padding:4px 7px!important;max-width:38%!important}}`;document.head.appendChild(st)})();

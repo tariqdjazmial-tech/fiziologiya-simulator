@@ -1,0 +1,1818 @@
+{
+ "id": "motor",
+ "title": "Двигателен контрол: базални ганглии и малък мозък",
+ "en_title": "Motor control: basal ganglia and cerebellum",
+ "upgrade": false,
+ "syllabus": {
+  "sec": "XII",
+  "after": "cbf",
+  "t": "Двигателен контрол: базални ганглии и малък мозък"
+ },
+ "sources": [
+  "Guyton & Hall, 14 изд., гл. 56 (Кортикален и стволов контрол на движенията)",
+  "Guyton & Hall, 14 изд., гл. 57 (Малкият мозък и базалните ганглии)",
+  "Albin R.L., Young A.B., Penney J.B., Trends Neurosci 1989; DeLong M.R., Trends Neurosci 1990 (модел на прекия и непрекия път)",
+  "Wichmann T., Bergman H., DeLong M.R., J Neurophysiol 1994 (честоти в GPe, STN, GPi при MPTP паркинсонизъм)",
+  "Turner R.S., Desmurget M., Curr Opin Neurobiol 2010 (базалните ганглии и енергичността на движението)",
+  "Miall R.C., Weir D.J., Wolpert D.M., Stein J.F., J Mot Behav 1993 (малкият мозък като предиктор на Смит)",
+  "Flash T., Hogan N., J Neurosci 1985 (траектория с минимален тласък)",
+  "Benabid A.L. et al., Lancet Neurol 2009 (дълбока мозъчна стимулация на STN)"
+ ],
+ "subject": {
+  "task": "посягане в лакътя между 40° и 110° на всеки 3 s"
+ },
+ "state": [
+  {
+   "name": "D1",
+   "unit": "Hz",
+   "normal": 1,
+   "range": [
+    0,
+    20
+   ],
+   "desc": "D1 неврони на стриатума (пряк път)"
+  },
+  {
+   "name": "D2",
+   "unit": "Hz",
+   "normal": 1,
+   "range": [
+    0,
+    6
+   ],
+   "desc": "D2 неврони на стриатума (непряк път)"
+  },
+  {
+   "name": "GPe",
+   "unit": "Hz",
+   "normal": 65,
+   "range": [
+    0,
+    100
+   ],
+   "desc": "външен сегмент на бледото кълбо"
+  },
+  {
+   "name": "STN",
+   "unit": "Hz",
+   "normal": 20,
+   "range": [
+    0,
+    60
+   ],
+   "desc": "субталамично ядро"
+  },
+  {
+   "name": "GPi",
+   "unit": "Hz",
+   "normal": 76,
+   "range": [
+    0,
+    130
+   ],
+   "desc": "вътрешен сегмент на бледото кълбо (изход, заедно с SNr)"
+  },
+  {
+   "name": "Th",
+   "unit": "Hz",
+   "normal": 30,
+   "range": [
+    0,
+    100
+   ],
+   "desc": "вентролатерален таламус (VA/VL)"
+  },
+  {
+   "name": "M1",
+   "unit": "Hz",
+   "normal": 23,
+   "range": [
+    0,
+    60
+   ],
+   "desc": "пирамидни неврони на моторната кора"
+  },
+  {
+   "name": "PC",
+   "unit": "Hz",
+   "normal": 50,
+   "range": [
+    0,
+    120
+   ],
+   "desc": "прости импулси на клетките на Пуркиние"
+  },
+  {
+   "name": "CF",
+   "unit": "Hz",
+   "normal": 1,
+   "range": [
+    0,
+    10
+   ],
+   "desc": "сложни импулси (катерещи влакна от долната олива)"
+  },
+  {
+   "name": "DN",
+   "unit": "Hz",
+   "normal": 40,
+   "range": [
+    0,
+    100
+   ],
+   "desc": "зъбчато ядро на малкия мозък"
+  },
+  {
+   "name": "th",
+   "unit": "°",
+   "normal": 30,
+   "range": [
+    0,
+    145
+   ],
+   "desc": "ъгъл на сгъване в лакътя"
+  },
+  {
+   "name": "om",
+   "unit": "°/s",
+   "normal": 0,
+   "range": [
+    -600,
+    600
+   ],
+   "desc": "ъглова скорост"
+  },
+  {
+   "name": "ref",
+   "unit": "°",
+   "normal": 30,
+   "range": [
+    0,
+    145
+   ],
+   "desc": "планирана траектория (минимален тласък)"
+  },
+  {
+   "name": "C",
+   "unit": "0–1",
+   "normal": 0,
+   "range": [
+    0,
+    1
+   ],
+   "desc": "кортикална команда за движение"
+  },
+  {
+   "name": "PV",
+   "unit": "°/s",
+   "normal": 292,
+   "range": [
+    0,
+    600
+   ],
+   "desc": "максимална скорост при последното посягане"
+  },
+  {
+   "name": "MT",
+   "unit": "s",
+   "normal": 0.35,
+   "range": [
+    0,
+    3
+   ],
+   "desc": "време до 5° от целта"
+  },
+  {
+   "name": "OS",
+   "unit": "°",
+   "normal": 0,
+   "range": [
+    0,
+    40
+   ],
+   "desc": "прескачане на целта"
+  },
+  {
+   "name": "TR",
+   "unit": "°",
+   "normal": 0,
+   "range": [
+    0,
+    20
+   ],
+   "desc": "амплитуда на трептенето при задържане"
+  },
+  {
+   "name": "t",
+   "unit": "s",
+   "normal": 0,
+   "range": [
+    0,
+    100000.0
+   ],
+   "desc": "време"
+  }
+ ],
+ "derived": [
+  {
+   "name": "V",
+   "unit": "×",
+   "expr": "Th(движение) / Th(движение, норма)",
+   "desc": "енергичност на движението"
+  },
+  {
+   "name": "MTp",
+   "unit": "s",
+   "expr": "0,45 / V",
+   "desc": "планирано време на движението"
+  },
+  {
+   "name": "beta",
+   "unit": "×",
+   "expr": "1 + 5·(1 − d)^1,5·(1 − 0,8·DBS)",
+   "desc": "мощност на бета ритъма (13–30 Hz) в STN спрямо нормата"
+  },
+  {
+   "name": "rig",
+   "unit": "×",
+   "expr": "1 + 3·(1 − d)·(1 − 0,6·DBS)",
+   "desc": "ригидност (съпротивление при пасивно движение)"
+  },
+  {
+   "name": "H",
+   "unit": "0–1",
+   "expr": "(Th в покой − 30)/30",
+   "desc": "хиперкинезия (хорея, дискинезия)"
+  },
+  {
+   "name": "dx",
+   "unit": "0–3",
+   "expr": "H > 0,15 → 2; V < 0,75 → 1; CB < 50 % → 3",
+   "desc": "картина: норма, хипокинезия, хиперкинезия, атаксия"
+  },
+  {
+   "name": "GPiR",
+   "unit": "Hz",
+   "expr": "GPi при C = 0",
+   "desc": "GPi в покой"
+  },
+  {
+   "name": "ThR",
+   "unit": "Hz",
+   "expr": "Th при C = 0",
+   "desc": "таламус в покой"
+  },
+  {
+   "name": "err",
+   "unit": "°",
+   "expr": "|th − ref|",
+   "desc": "отклонение от плана"
+  }
+ ],
+ "params": [
+  {
+   "name": "DA",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 200,
+   "src": "допамин в стриатума спрямо нормата; компенсацията държи функцията до ≈ 30 % (d = 1 − (1 − DA)²)"
+  },
+  {
+   "name": "iSPN",
+   "unit": "%",
+   "normal": 100,
+   "min": 20,
+   "max": 100,
+   "src": "оцелели D2 неврони на непрекия път; при болест на Хънтингтън умират първи"
+  },
+  {
+   "name": "DBS",
+   "unit": "Hz",
+   "normal": 0,
+   "min": 0,
+   "max": 185,
+   "src": "дълбока мозъчна стимулация на STN: действа над ≈ 100 Hz (клинично 130–185 Hz)"
+  },
+  {
+   "name": "CB",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 100,
+   "src": "функция на малкия мозък: предсказание и упреждаваща команда"
+  },
+  {
+   "name": "delay",
+   "unit": "ms",
+   "normal": 100,
+   "min": 40,
+   "max": 150,
+   "src": "закъснение на проприоцептивната и зрителната обратна връзка (дълъг транскортикален път)"
+  }
+ ],
+ "constants": {
+  "Tc": 3,
+  "thA": 40,
+  "thB": 110,
+  "MT0": 0.45,
+  "I": 0.065,
+  "B0": 0.25,
+  "K0": 0.5,
+  "Kp": 2,
+  "Kd": 0.35,
+  "ff0": 0.5,
+  "tau": 0.015,
+  "ge0": 65,
+  "stn0": 20,
+  "gpi0": 76,
+  "th0": 30,
+  "wD2": 14,
+  "wSG": 0.3,
+  "wGS": 0.47,
+  "wD1": 2.6,
+  "wEI": 0.8,
+  "wSI": 1.6,
+  "wGT": 0.8,
+  "hyper": 4,
+  "thC": 25
+ },
+ "equations": [
+  {
+   "name": "пряк път",
+   "expr": "D1 = 1 + 11·C·d/(0,3 + 0,7·d)",
+   "src": "Albin 1989; DeLong 1990",
+   "note": "допаминът чрез D1 рецептори засилва прекия път"
+  },
+  {
+   "name": "непряк път",
+   "expr": "D2 = n·(1 + 0,3·C)·(1 + 1,5·(1 − d))",
+   "src": "Albin 1989",
+   "note": "допаминът чрез D2 рецептори задържа непрекия път; n — оцелели неврони"
+  },
+  {
+   "name": "GPe ↔ STN",
+   "expr": "GPe = 65 − 14·(D2 − 1) + 0,3·ΔSTN; STN = 20 + 4·C − 0,47·ΔGPe",
+   "src": "Wichmann 1994",
+   "note": "при MPTP: GPe 65 → 51, STN 20 → 26 Hz"
+  },
+  {
+   "name": "изход",
+   "expr": "GPi = 76 − 2,6·(D1 − 1) − 0,8·ΔGPe + 1,6·ΔSTN·(1 − 0,6·DBS)",
+   "src": "Wichmann 1994",
+   "note": "при MPTP: 76 → 99 Hz"
+  },
+  {
+   "name": "таламус",
+   "expr": "Th = 30 + 25·C − 0,8·(GPi − 76)",
+   "src": "G&H гл. 57",
+   "note": "GPi задържа VA/VL таламуса"
+  },
+  {
+   "name": "енергичност",
+   "expr": "V = Th(C = 1)/69,5; MT = 0,45 s / V",
+   "src": "Turner & Desmurget 2010",
+   "note": "при Паркинсон движенията са бавни и малки (брадикинезия)"
+  },
+  {
+   "name": "траектория",
+   "expr": "θref = θ0 + Δθ·(10u³ − 15u⁴ + 6u⁵), u = t/MT",
+   "src": "Flash & Hogan 1985",
+   "note": "максимална скорост 1,875·Δθ/MT ≈ 290 °/s"
+  },
+  {
+   "name": "ръка",
+   "expr": "I·θ'' = τff + Kp·(θref − θ̂) + Kd·(ω_ref − ω̂) − B·ω",
+   "src": "G&H гл. 57",
+   "note": "I = 0,065 kg·m², Kp = 2 N·m/rad, Kd = 0,35 N·m·s/rad"
+  },
+  {
+   "name": "предиктор на Смит",
+   "expr": "θ̂ = θ(t − Δ) + CB·[θ(t) − θ(t − Δ)]",
+   "src": "Miall 1993",
+   "note": "малкият мозък предсказва сегашното състояние; без него обратната връзка закъснява с Δ"
+  }
+ ],
+ "simplifications": [
+  "Базалните ганглии са един канал със средни честоти (класическият модел на Albin–DeLong); фокусираният избор между съседни програми не се смята.",
+  "SNr е обединена с GPi. Мостовите и оливните ядра не са отделни променливи: катерещите влакна следват грешката, а мъхестите — командата.",
+  "Ръката е една става (лакът) с инерция и вискозитет; мускулите не са отделни. Тремор в покой (5 Hz) и хорея са външни моменти с амплитуда от модела.",
+  "Учене (дългосрочна депресия в синапсите на клетките на Пуркиние) не променя усилването по време на симулацията."
+ ],
+ "run": {
+  "dt": 0.01,
+  "t": 8.5,
+  "steady": false
+ },
+ "presets": [
+  {
+   "key": "norm",
+   "label": "Здрав човек",
+   "en": "Healthy adult",
+   "set": {}
+  },
+  {
+   "key": "pd",
+   "label": "Болест на Паркинсон",
+   "en": "Parkinson's disease",
+   "set": {
+    "DA": 15
+   }
+  },
+  {
+   "key": "dbs",
+   "label": "Паркинсон + DBS",
+   "en": "Parkinson's + DBS",
+   "set": {
+    "DA": 15,
+    "DBS": 130
+   }
+  },
+  {
+   "key": "hd",
+   "label": "Болест на Хънтингтън",
+   "en": "Huntington's disease",
+   "set": {
+    "iSPN": 35
+   }
+  },
+  {
+   "key": "cbl",
+   "label": "Увреда на малкия мозък",
+   "en": "Cerebellar lesion",
+   "set": {
+    "CB": 0
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "норма в покой",
+   "preset": "norm",
+   "expect": {
+    "GPi": [
+     75,
+     77
+    ],
+    "GPe": [
+     64,
+     66
+    ],
+    "STN": [
+     19,
+     21
+    ],
+    "Th": [
+     29,
+     31
+    ],
+    "M1": [
+     22,
+     24
+    ],
+    "V": [
+     0.99,
+     1.01
+    ],
+    "dx": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "норма: посягане",
+   "preset": "norm",
+   "expect": {
+    "PV": [
+     270,
+     310
+    ],
+    "MT": [
+     0.3,
+     0.42
+    ],
+    "OS": [
+     0,
+     1
+    ],
+    "TR": [
+     0,
+     0.3
+    ],
+    "beta": [
+     0.99,
+     1.01
+    ]
+   }
+  },
+  {
+   "name": "норма: средата на движението",
+   "preset": "norm",
+   "run": {
+    "t": 3.2
+   },
+   "expect": {
+    "GPi": [
+     55,
+     61
+    ],
+    "Th": [
+     66,
+     72
+    ],
+    "D1": [
+     11,
+     13
+    ],
+    "PC": [
+     75,
+     90
+    ]
+   }
+  },
+  {
+   "name": "Паркинсон: честоти (MPTP)",
+   "preset": "pd",
+   "expect": {
+    "GPi": [
+     94,
+     99
+    ],
+    "GPe": [
+     49,
+     54
+    ],
+    "STN": [
+     25,
+     28
+    ],
+    "Th": [
+     11,
+     16
+    ],
+    "D2": [
+     1.9,
+     2.3
+    ]
+   }
+  },
+  {
+   "name": "Паркинсон: брадикинезия и тремор",
+   "preset": "pd",
+   "expect": {
+    "V": [
+     0.5,
+     0.6
+    ],
+    "PV": [
+     120,
+     190
+    ],
+    "MT": [
+     0.9,
+     1.5
+    ],
+    "TR": [
+     3,
+     5.5
+    ],
+    "beta": [
+     3.6,
+     4.5
+    ],
+    "rig": [
+     2.8,
+     3.4
+    ],
+    "dx": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "допамин 50 %: още без симптоми",
+   "set": {
+    "DA": 50
+   },
+   "expect": {
+    "V": [
+     0.82,
+     0.9
+    ],
+    "TR": [
+     0,
+     0.3
+    ],
+    "dx": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "допамин 30 %: симптоми",
+   "set": {
+    "DA": 30
+   },
+   "expect": {
+    "V": [
+     0.68,
+     0.76
+    ],
+    "GPi": [
+     88,
+     92
+    ],
+    "dx": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "Паркинсон + L-DOPA (допамин 60 %)",
+   "set": {
+    "DA": 60
+   },
+   "expect": {
+    "V": [
+     0.88,
+     0.94
+    ],
+    "TR": [
+     0,
+     0.3
+    ],
+    "GPi": [
+     79,
+     82
+    ]
+   }
+  },
+  {
+   "name": "Паркинсон + DBS 130 Hz",
+   "preset": "dbs",
+   "expect": {
+    "GPi": [
+     69,
+     74
+    ],
+    "V": [
+     0.88,
+     0.95
+    ],
+    "TR": [
+     0.5,
+     1.5
+    ],
+    "beta": [
+     1.4,
+     1.9
+    ],
+    "dx": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "DBS на 90 Hz: слаб ефект",
+   "set": {
+    "DA": 15,
+    "DBS": 90
+   },
+   "expect": {
+    "GPi": [
+     84,
+     89
+    ],
+    "V": [
+     0.65,
+     0.72
+    ]
+   }
+  },
+  {
+   "name": "предозиране на L-DOPA: дискинезия",
+   "set": {
+    "DA": 200
+   },
+   "expect": {
+    "H": [
+     0.15,
+     0.25
+    ],
+    "GPi": [
+     67,
+     71
+    ],
+    "dx": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "Хънтингтън: загуба на непрекия път",
+   "preset": "hd",
+   "expect": {
+    "GPe": [
+     71,
+     75
+    ],
+    "STN": [
+     15,
+     18
+    ],
+    "GPi": [
+     62,
+     66
+    ],
+    "Th": [
+     38,
+     42
+    ],
+    "H": [
+     0.3,
+     0.36
+    ],
+    "dx": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "увреда на малкия мозък: прескачане",
+   "preset": "cbl",
+   "expect": {
+    "OS": [
+     12,
+     18
+    ],
+    "V": [
+     0.99,
+     1.01
+    ],
+    "GPi": [
+     75,
+     77
+    ],
+    "dx": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "name": "без малкия мозък, закъснение 60 ms",
+   "set": {
+    "CB": 0,
+    "delay": 60
+   },
+   "expect": {
+    "OS": [
+     3,
+     6
+    ]
+   }
+  },
+  {
+   "name": "без малкия мозък, закъснение 150 ms",
+   "set": {
+    "CB": 0,
+    "delay": 150
+   },
+   "expect": {
+    "OS": [
+     30,
+     40
+    ],
+    "TR": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "name": "здрав, закъснение 150 ms: предсказанието го компенсира",
+   "set": {
+    "delay": 150
+   },
+   "expect": {
+    "OS": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "name": "малък мозък 50 %",
+   "set": {
+    "CB": 50
+   },
+   "expect": {
+    "OS": [
+     4,
+     7
+    ]
+   }
+  }
+ ],
+ "stages": [
+  {
+   "t": "Двигателна кора и пирамиден път",
+   "short": "Кора",
+   "badge": "1",
+   "foc": "cortex",
+   "vars": [
+    "M1",
+    "Th"
+   ],
+   "d": "Прецентралната гънка (<b>M1</b>) светва при всяко посягане. Аксоните на пирамидните неврони слизат през <b>вътрешната капсула</b>, мозъчното стъбло и пирамидите на продълговатия мозък към гръбначния мозък. Честотата им следва входа от таламуса.",
+   "visual": "мозък отстрани, полупрозрачна кора; прецентралната гънка свети ∝ M1; импулси по пирамидния път надолу, честота ∝ M1",
+   "en": {
+    "t": "Motor cortex and pyramidal tract",
+    "short": "Cortex",
+    "d": "The precentral gyrus (<b>M1</b>) lights up with every reach. Axons of the pyramidal neurons descend through the <b>internal capsule</b>, the brainstem and the medullary pyramids to the spinal cord. Their rate follows the input from the thalamus."
+   }
+  },
+  {
+   "t": "Базалните ганглии",
+   "short": "Ядра",
+   "badge": "2",
+   "foc": "bg",
+   "vars": [
+    "GPi",
+    "Th"
+   ],
+   "d": "Опашатото ядро и путаменът (<b>стриатум</b>) приемат входа от кората. Изходът е <b>GPi</b> (с SNr): в покой той задържа таламуса с ≈ 76 импулса/s. Светенето на всяко ядро е честотата му; синьо = ГАМК, червено = глутамат.",
+   "visual": "дълбоките ядра отпред-отгоре: опашато ядро, путамен, бледо кълбо, таламус, STN, черно вещество; светене ∝ честота, цвят по медиатора",
+   "en": {
+    "t": "The basal ganglia",
+    "short": "Nuclei",
+    "d": "The caudate and putamen (<b>striatum</b>) receive the input from the cortex. The output is <b>GPi</b> (with SNr): at rest it holds the thalamus back at ≈ 76 spikes/s. Each nucleus glows with its rate; blue = GABA, red = glutamate."
+   }
+  },
+  {
+   "t": "Пряк път: разрешава движението",
+   "short": "Пряк път",
+   "badge": "3",
+   "foc": "direct",
+   "vars": [
+    "D1",
+    "GPi",
+    "Th"
+   ],
+   "d": "Кората възбужда <b>D1 невроните</b> на стриатума. Те задържат GPi: честотата му пада от 76 на ≈ 58 Hz. Таламусът се освобождава (30 → 70 Hz) и усилва кората — движението тръгва. Това е <b>разтормозване</b>: задържане на задържащия.",
+   "visual": "импулси кора → путамен (червени), путамен → GPi (сини), GPi → таламус (сини, редеят), таламус → кора (червени, сгъстяват се); светене на ядрата ∝ честота",
+   "en": {
+    "t": "Direct pathway: permits movement",
+    "short": "Direct",
+    "d": "The cortex excites the <b>D1 neurons</b> of the striatum. They inhibit GPi: its rate falls from 76 to ≈ 58 Hz. The thalamus is released (30 → 70 Hz) and drives the cortex — the movement starts. This is <b>disinhibition</b>: inhibiting the inhibitor."
+   }
+  },
+  {
+   "t": "Непряк път и STN: спирачка",
+   "short": "Непряк път",
+   "badge": "4",
+   "foc": "indirect",
+   "vars": [
+    "D2",
+    "GPe",
+    "STN",
+    "GPi"
+   ],
+   "d": "<b>D2 невроните</b> задържат GPe. Така субталамичното ядро (<b>STN</b>) се освобождава и възбужда GPi — таламусът е потиснат. Пряката връзка кора → STN спира неподходящите движения. При Паркинсон STN бие в <b>бета ритъм</b> (13–30 Hz).",
+   "visual": "импулси путамен → GPe (сини), GPe → STN (сини), STN → GPi (червени), кора → STN (хипердиректен); STN трепти ∝ бета мощност",
+   "en": {
+    "t": "Indirect pathway and STN: the brake",
+    "short": "Indirect",
+    "d": "<b>D2 neurons</b> inhibit GPe. The subthalamic nucleus (<b>STN</b>) is then released and excites GPi — the thalamus is suppressed. The direct cortex → STN link stops unwanted movements. In Parkinson's the STN fires in a <b>beta rhythm</b> (13–30 Hz)."
+   }
+  },
+  {
+   "t": "Допамин от черното вещество",
+   "short": "Допамин",
+   "badge": "5",
+   "foc": "sn",
+   "vars": [
+    "DA",
+    "D1",
+    "D2"
+   ],
+   "d": "Невроните на <b>компактната част на черното вещество</b> (SNc) отделят допамин в стриатума. Чрез <b>D1</b> рецептори той възбужда прекия път, чрез <b>D2</b> задържа непрекия — и двата ефекта улесняват движението. Симптомите на Паркинсон идват след загуба на ≈ 70 % от допамина.",
+   "visual": "черното вещество в средния мозък; виолетови частици допамин по нигростриарния път към путамена, брой ∝ DA; пигментът избледнява при загуба",
+   "en": {
+    "t": "Dopamine from the substantia nigra",
+    "short": "Dopamine",
+    "d": "Neurons of the <b>substantia nigra pars compacta</b> (SNc) release dopamine in the striatum. Through <b>D1</b> receptors it excites the direct pathway, through <b>D2</b> it inhibits the indirect one — both effects ease movement. Parkinson's symptoms appear after ≈ 70 % of the dopamine is lost."
+   }
+  },
+  {
+   "t": "Малкият мозък сравнява и коригира",
+   "short": "Малък мозък",
+   "badge": "6",
+   "foc": "cbl",
+   "vars": [
+    "DN",
+    "CF"
+   ],
+   "d": "Копие на командата от кората идва през моста (<b>мъхести влакна</b>), а сигналът за грешка — от долната олива (<b>катерещи влакна</b>). Малкият мозък предсказва последствията на движението и през <b>зъбчатото ядро</b> и таламуса коригира кората, преди обратната връзка да закъснее.",
+   "visual": "малък мозък, мост и продълговат мозък отзад-отстрани; импулси по средната дръжка (мъхести, ∝ M1), от оливата (катерещи, ∝ CF) и по горната дръжка към таламуса (∝ DN)",
+   "en": {
+    "t": "The cerebellum compares and corrects",
+    "short": "Cerebellum",
+    "d": "A copy of the cortical command arrives through the pons (<b>mossy fibres</b>), the error signal from the inferior olive (<b>climbing fibres</b>). The cerebellum predicts the consequences of the movement and corrects the cortex through the <b>dentate nucleus</b> and thalamus, before feedback arrives too late."
+   }
+  },
+  {
+   "t": "Клетка на Пуркиние",
+   "short": "Пуркиние",
+   "badge": "7",
+   "foc": "purk",
+   "vars": [
+    "PC",
+    "CF"
+   ],
+   "d": "Хиляди <b>паралелни влакна</b> носят контекста; едно <b>катерещо влакно</b> обвива дендритите. Простите импулси (50–90 Hz) следват скоростта; сложните (≈ 1 Hz) идват при грешка и отслабват синапсите на паралелните влакна (<b>дългосрочна депресия</b>): така малкият мозък се учи.",
+   "visual": "истинска морфология на клетка на Пуркиние; паралелни влакна напречно през дървото с импулси; катерещо влакно по дендритите, светва ∝ CF; аксонът светва ∝ PC",
+   "en": {
+    "t": "The Purkinje cell",
+    "short": "Purkinje",
+    "d": "Thousands of <b>parallel fibres</b> carry the context; one <b>climbing fibre</b> wraps the dendrites. Simple spikes (50–90 Hz) follow velocity; complex spikes (≈ 1 Hz) come with an error and weaken the parallel-fibre synapses (<b>long-term depression</b>): this is how the cerebellum learns."
+   }
+  },
+  {
+   "t": "Посягане: енергичност и точност",
+   "short": "Посягане",
+   "badge": "8",
+   "foc": "arm",
+   "vars": [
+    "th",
+    "PV",
+    "OS",
+    "TR"
+   ],
+   "d": "Ръката посяга между 40° и 110° в лакътя. <b>Базалните ганглии</b> задават енергичността: при Паркинсон движението е бавно, с тремор в покой ≈ 5 Hz. <b>Малкият мозък</b> задава точността: без него ръката прескача целта и трепти около нея (интенционен тремор).",
+   "visual": "кости на ръката (раменна, лакътна, лъчева, китка) с ъгъл в лакътя = th; полупрозрачна цел; следа от пръстите; тремор и хорея от модела",
+   "en": {
+    "t": "Reaching: vigour and accuracy",
+    "short": "Reaching",
+    "d": "The arm reaches between 40° and 110° at the elbow. The <b>basal ganglia</b> set the vigour: in Parkinson's the movement is slow, with a ≈ 5 Hz rest tremor. The <b>cerebellum</b> sets the accuracy: without it the hand overshoots the target and oscillates around it (intention tremor)."
+   }
+  }
+ ],
+ "visual_map": [
+  {
+   "var": "M1",
+   "to": "светене на прецентралната гънка; честота на импулсите по пирамидния път (етап 1)"
+  },
+  {
+   "var": "D1",
+   "to": "светене на путамена и импулси към GPi по прекия път (етапи 2, 3, 5)"
+  },
+  {
+   "var": "D2",
+   "to": "импулси путамен → GPe (етапи 4, 5)"
+  },
+  {
+   "var": "GPe",
+   "to": "светене на GPe; импулси GPe → STN (етапи 2, 4)"
+  },
+  {
+   "var": "STN",
+   "to": "светене на STN; импулси STN → GPi (етапи 2, 4)"
+  },
+  {
+   "var": "GPi",
+   "to": "светене на GPi; импулси GPi → таламус (етапи 2, 3, 4)"
+  },
+  {
+   "var": "Th",
+   "to": "светене на таламуса; импулси таламус → кора (етапи 1–4)"
+  },
+  {
+   "var": "beta",
+   "to": "трептене на светенето на STN и GPi в забавен бета ритъм (етапи 4, 5)"
+  },
+  {
+   "var": "DA",
+   "to": "брой частици допамин SNc → путамен; тъмнина на пигмента (етап 5)"
+  },
+  {
+   "var": "DN",
+   "to": "импулси по горната малкомозъчна дръжка към таламуса (етап 6)"
+  },
+  {
+   "var": "CF",
+   "to": "импулси от долната олива; светване на катерещото влакно (етапи 6, 7)"
+  },
+  {
+   "var": "PC",
+   "to": "импулси по аксона на клетката на Пуркиние (етап 7)"
+  },
+  {
+   "var": "th",
+   "to": "ъгъл в лакътя (етап 8)"
+  },
+  {
+   "var": "ref",
+   "to": "полупрозрачна „планирана“ ръка (етап 8)"
+  }
+ ],
+ "scene3d": {
+  "levels": [
+   {
+    "key": "brain",
+    "scale": "cm",
+    "object": "мозък от анатомичния атлас Z-Anatomy (BodyParts3D, CC BY-SA): гънки на кората, вътрешна капсула, мозъчно стъбло, малък мозък; етапи 1, 6"
+   },
+   {
+    "key": "bg",
+    "scale": "cm",
+    "object": "дълбоките ядра от атласа (опашато ядро, путамен, бледо кълбо, таламус) + изваяни STN и черно вещество в средния мозък; етапи 2–5"
+   },
+   {
+    "key": "purk",
+    "scale": "µm",
+    "object": "клетка на Пуркиние (истинска морфология, Sketchfab CC BY) с изваяни паралелни и катерещо влакно; етап 7"
+   },
+   {
+    "key": "arm",
+    "scale": "cm",
+    "object": "кости на ръката от атласа, ставата в лакътя следва th; етап 8"
+   }
+  ],
+  "legend": {
+   "glutamate": "#e03131",
+   "gaba": "#1c7ed6",
+   "dopamine": "#be4bdb",
+   "target": "#74c0fc"
+  }
+ },
+ "questions": [
+  {
+   "q": "Кое е изходното ядро на базалните ганглии към таламуса?",
+   "opts": [
+    "Путаменът",
+    "Вътрешният сегмент на бледото кълбо (GPi) и SNr",
+    "Субталамичното ядро",
+    "Опашатото ядро"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 2,
+   "why": [
+    "Путаменът е входът: приема влакна от кората.",
+    "Вярно: GPi и ретикуларната част на черното вещество задържат таламуса и стволовите центрове с ГАМК.",
+    "STN е част от непрекия път; изпраща глутамат към GPi.",
+    "Опашатото ядро също е вход (стриатум)."
+   ],
+   "expl": "Входът е стриатумът, изходът — GPi/SNr. И двата са задържащи (ГАМК).",
+   "en": {
+    "q": "Which nucleus is the output of the basal ganglia to the thalamus?",
+    "opts": [
+     "The putamen",
+     "The internal globus pallidus (GPi) and SNr",
+     "The subthalamic nucleus",
+     "The caudate nucleus"
+    ],
+    "why": [
+     "The putamen is the input: it receives fibres from the cortex.",
+     "Correct: GPi and the substantia nigra pars reticulata hold back the thalamus and brainstem centres with GABA.",
+     "STN belongs to the indirect pathway; it sends glutamate to GPi.",
+     "The caudate is also an input (striatum)."
+    ],
+    "expl": "The input is the striatum, the output GPi/SNr. Both are inhibitory (GABA)."
+   }
+  },
+  {
+   "q": "Как прекият път улеснява движението?",
+   "opts": [
+    "Възбужда GPi, а той възбужда таламуса",
+    "Задържа GPi и така освобождава таламуса",
+    "Възбужда STN",
+    "Задържа кората"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 3,
+   "why": [
+    "GPi е задържащ; възбуденият GPi потиска таламуса.",
+    "Вярно: стриатум ⊣ GPi ⊣ таламус — две задържащи връзки дават освобождаване (разтормозване).",
+    "STN е в непрекия път и спира движението.",
+    "Таламусът и кората се усилват, не се задържат."
+   ],
+   "expl": "Двойното задържане действа като включване — затова прекият път е „газта“.",
+   "en": {
+    "q": "How does the direct pathway facilitate movement?",
+    "opts": [
+     "It excites GPi, which excites the thalamus",
+     "It inhibits GPi and so releases the thalamus",
+     "It excites STN",
+     "It inhibits the cortex"
+    ],
+    "why": [
+     "GPi is inhibitory; an excited GPi suppresses the thalamus.",
+     "Correct: striatum ⊣ GPi ⊣ thalamus — two inhibitory links give release (disinhibition).",
+     "STN is in the indirect pathway and stops movement.",
+     "The thalamus and cortex are boosted, not inhibited."
+    ],
+    "expl": "Double inhibition works as a switch-on — that is why the direct pathway is the 'accelerator'."
+   }
+  },
+  {
+   "q": "Кой медиатор отделя субталамичното ядро към GPi?",
+   "opts": [
+    "ГАМК",
+    "Допамин",
+    "Глутамат",
+    "Ацетилхолин"
+   ],
+   "a": 2,
+   "lvl": "R",
+   "stg": 4,
+   "why": [
+    "Почти всички ядра на базалните ганглии са ГАМК-ергични, но STN е изключението.",
+    "Допамин идва от SNc към стриатума.",
+    "Вярно: STN е единственото възбудно ядро в кръга; възбужда GPi и GPe.",
+    "Ацетилхолин отделят вставъчните неврони на стриатума."
+   ],
+   "expl": "Затова при свръхактивен STN изходът GPi се засилва и таламусът се потиска.",
+   "en": {
+    "q": "Which transmitter does the subthalamic nucleus release onto GPi?",
+    "opts": [
+     "GABA",
+     "Dopamine",
+     "Glutamate",
+     "Acetylcholine"
+    ],
+    "why": [
+     "Almost all basal ganglia nuclei are GABAergic, but the STN is the exception.",
+     "Dopamine comes from SNc to the striatum.",
+     "Correct: the STN is the only excitatory nucleus in the loop; it excites GPi and GPe.",
+     "Acetylcholine is released by striatal interneurons."
+    ],
+    "expl": "That is why an overactive STN boosts GPi output and suppresses the thalamus."
+   }
+  },
+  {
+   "q": "Какво прави допаминът в стриатума?",
+   "opts": [
+    "Възбужда D1 и D2 невроните еднакво",
+    "Възбужда D1 (пряк път) и задържа D2 (непряк път)",
+    "Задържа и двата пътя",
+    "Действа само в GPi"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 5,
+   "why": [
+    "Рецепторите имат обратни ефекти: D1 е свързан с Gs, D2 — с Gi.",
+    "Вярно: и двата ефекта водят към по-малко GPi и повече таламус — движението се улеснява.",
+    "Тогава загубата му би засилила движението, а при Паркинсон е обратното.",
+    "Нигростриарният път завършва в стриатума."
+   ],
+   "expl": "Загубата на допамин отслабва газта и натиска спирачката едновременно.",
+   "en": {
+    "q": "What does dopamine do in the striatum?",
+    "opts": [
+     "It excites D1 and D2 neurons equally",
+     "It excites D1 (direct pathway) and inhibits D2 (indirect pathway)",
+     "It inhibits both pathways",
+     "It acts only in GPi"
+    ],
+    "why": [
+     "The receptors have opposite effects: D1 is coupled to Gs, D2 to Gi.",
+     "Correct: both effects lead to less GPi and more thalamus — movement is eased.",
+     "Then its loss would increase movement, whereas in Parkinson's the opposite happens.",
+     "The nigrostriatal pathway ends in the striatum."
+    ],
+    "expl": "Losing dopamine weakens the accelerator and presses the brake at the same time."
+   }
+  },
+  {
+   "q": "Какво показва моделът при болест на Паркинсон (допамин 15 %) за GPi в покой?",
+   "opts": [
+    "≈ 50 Hz",
+    "≈ 76 Hz",
+    "≈ 97 Hz",
+    "0 Hz"
+   ],
+   "a": 2,
+   "lvl": "A",
+   "stg": 5,
+   "why": [
+    "Толкова е GPe при Паркинсон, не GPi.",
+    "Това е нормата.",
+    "Вярно: GPe пада (≈ 52), STN расте (≈ 26) и двата засилват GPi — таламусът е потиснат.",
+    "GPi не мълчи; проблемът е, че е свръхактивен."
+   ],
+   "expl": "Тези честоти са измерени при маймуни с MPTP паркинсонизъм (Wichmann 1994).",
+   "en": {
+    "q": "What does the model show for resting GPi in Parkinson's disease (dopamine 15 %)?",
+    "opts": [
+     "≈ 50 Hz",
+     "≈ 76 Hz",
+     "≈ 97 Hz",
+     "0 Hz"
+    ],
+    "why": [
+     "That is GPe in Parkinson's, not GPi.",
+     "That is normal.",
+     "Correct: GPe falls (≈ 52), STN rises (≈ 26) and both drive GPi up — the thalamus is suppressed.",
+     "GPi is not silent; the problem is that it is overactive."
+    ],
+    "expl": "These rates were measured in monkeys with MPTP parkinsonism (Wichmann 1994)."
+   }
+  },
+  {
+   "q": "Кои са трите основни двигателни признака на болестта на Паркинсон?",
+   "opts": [
+    "Атаксия, дисметрия, интенционен тремор",
+    "Брадикинезия, ригидност, тремор в покой",
+    "Хорея, хипотония, деменция",
+    "Спастичност, хиперрефлексия, Бабински"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 8,
+   "why": [
+    "Това са признаци на увреда на малкия мозък.",
+    "Вярно: бавни и малки движения, „оловна тръба“ при пасивно движение и тремор ≈ 5 Hz, който намалява при движение.",
+    "Хорея е хиперкинезия (Хънтингтън).",
+    "Това е увреда на горния моторен неврон (пирамиден синдром)."
+   ],
+   "expl": "Към тях често се добавя постурална нестабилност.",
+   "en": {
+    "q": "What are the three main motor signs of Parkinson's disease?",
+    "opts": [
+     "Ataxia, dysmetria, intention tremor",
+     "Bradykinesia, rigidity, rest tremor",
+     "Chorea, hypotonia, dementia",
+     "Spasticity, hyperreflexia, Babinski sign"
+    ],
+    "why": [
+     "Those are signs of cerebellar damage.",
+     "Correct: slow, small movements, 'lead-pipe' resistance to passive movement and a ≈ 5 Hz tremor that diminishes with movement.",
+     "Chorea is hyperkinesia (Huntington's).",
+     "That is upper motor neuron damage (pyramidal syndrome)."
+    ],
+    "expl": "Postural instability is often added to them."
+   }
+  },
+  {
+   "q": "При болест на Хънтингтън първо загиват D2 невроните на непрекия път. Какво става с таламуса?",
+   "opts": [
+    "Потиска се — акинезия",
+    "Освобождава се — неволеви движения (хорея)",
+    "Не се променя",
+    "Спира да получава вход"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 4,
+   "why": [
+    "Това е картината при Паркинсон.",
+    "Вярно: GPe се освобождава (≈ 73 Hz), STN и GPi отслабват (≈ 64 Hz), таламусът е разтормозен.",
+    "Изходът на базалните ганглии се променя ясно.",
+    "Кортикалният вход остава."
+   ],
+   "expl": "Хиперкинезиите (хорея, балистизъм, дискинезия от L-DOPA) са обратната страна на Паркинсон.",
+   "en": {
+    "q": "In Huntington's disease the D2 neurons of the indirect pathway die first. What happens to the thalamus?",
+    "opts": [
+     "It is suppressed — akinesia",
+     "It is released — involuntary movements (chorea)",
+     "It does not change",
+     "It stops receiving input"
+    ],
+    "why": [
+     "That is the picture in Parkinson's.",
+     "Correct: GPe is released (≈ 73 Hz), STN and GPi weaken (≈ 64 Hz), the thalamus is disinhibited.",
+     "Basal ganglia output changes clearly.",
+     "The cortical input remains."
+    ],
+    "expl": "Hyperkinesias (chorea, ballism, L-DOPA dyskinesia) are the opposite side of Parkinson's."
+   }
+  },
+  {
+   "q": "Защо дълбоката мозъчна стимулация на STN помага при Паркинсон?",
+   "opts": [
+    "Добавя допамин в стриатума",
+    "Високочестотната стимулация (≈ 130 Hz) „заглушава“ патологичния изход на STN и GPi пада",
+    "Унищожава черното вещество",
+    "Възбужда малкия мозък"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 4,
+   "why": [
+    "DBS не отделя допамин.",
+    "Вярно: GPi пада от ≈ 97 на ≈ 71 Hz, бета ритъмът отслабва, тремор и брадикинезия намаляват; при 90 Hz ефектът е слаб.",
+    "Черното вещество вече е загубило невроните си.",
+    "Стимулира се субталамичното ядро."
+   ],
+   "expl": "Ефектът е като при лезия на STN, но е обратим и настройваем.",
+   "en": {
+    "q": "Why does deep brain stimulation of the STN help in Parkinson's?",
+    "opts": [
+     "It adds dopamine to the striatum",
+     "High-frequency stimulation (≈ 130 Hz) 'jams' the pathological STN output and GPi falls",
+     "It destroys the substantia nigra",
+     "It excites the cerebellum"
+    ],
+    "why": [
+     "DBS releases no dopamine.",
+     "Correct: GPi falls from ≈ 97 to ≈ 71 Hz, the beta rhythm weakens, tremor and bradykinesia lessen; at 90 Hz the effect is weak.",
+     "The substantia nigra has already lost its neurons.",
+     "It is the subthalamic nucleus that is stimulated."
+    ],
+    "expl": "The effect resembles an STN lesion but is reversible and adjustable."
+   }
+  },
+  {
+   "q": "Кое влакно носи сигнала за грешка към клетките на Пуркиние?",
+   "opts": [
+    "Паралелните влакна",
+    "Катерещото влакно от долната олива",
+    "Мъхестите влакна от моста",
+    "Аксонът на клетката на Пуркиние"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 7,
+   "why": [
+    "Паралелните влакна (аксони на гранулните клетки) носят контекста: всяка клетка получава ≈ 200 000.",
+    "Вярно: всяка клетка на Пуркиние има едно катерещо влакно; то дава сложен импулс при неочаквана грешка.",
+    "Мъхестите влакна стигат до гранулните клетки, не пряко до Пуркиние.",
+    "Аксонът е изходът към дълбоките ядра."
+   ],
+   "expl": "Едновременната активност на паралелно и катерещо влакно отслабва синапса — дългосрочна депресия.",
+   "en": {
+    "q": "Which fibre carries the error signal to Purkinje cells?",
+    "opts": [
+     "Parallel fibres",
+     "The climbing fibre from the inferior olive",
+     "Mossy fibres from the pons",
+     "The Purkinje cell axon"
+    ],
+    "why": [
+     "Parallel fibres (granule cell axons) carry the context: each cell receives ≈ 200,000.",
+     "Correct: each Purkinje cell has a single climbing fibre; it produces a complex spike on an unexpected error.",
+     "Mossy fibres reach the granule cells, not Purkinje cells directly.",
+     "The axon is the output to the deep nuclei."
+    ],
+    "expl": "Simultaneous parallel and climbing fibre activity weakens the synapse — long-term depression."
+   }
+  },
+  {
+   "q": "Какъв е медиаторът на клетките на Пуркиние и къде отиват аксоните им?",
+   "opts": [
+    "Глутамат, към кората на големия мозък",
+    "ГАМК, към дълбоките ядра на малкия мозък",
+    "Ацетилхолин, към мускулите",
+    "Допамин, към стриатума"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 7,
+   "why": [
+    "Единственият изход от кората на малкия мозък е задържащ.",
+    "Вярно: клетките на Пуркиние задържат зъбчатото, кълбовидното, запушалковидното и покривното ядро.",
+    "Мускулите се инервират от мотоневроните в гръбначния мозък.",
+    "Допамин идва от черното вещество."
+   ],
+   "expl": "Дълбоките ядра получават възбуда от колатерали и я „извайват“ чрез задържането от Пуркиние.",
+   "en": {
+    "q": "What is the transmitter of Purkinje cells and where do their axons go?",
+    "opts": [
+     "Glutamate, to the cerebral cortex",
+     "GABA, to the deep cerebellar nuclei",
+     "Acetylcholine, to the muscles",
+     "Dopamine, to the striatum"
+    ],
+    "why": [
+     "The only output of the cerebellar cortex is inhibitory.",
+     "Correct: Purkinje cells inhibit the dentate, globose, emboliform and fastigial nuclei.",
+     "Muscles are innervated by spinal motor neurons.",
+     "Dopamine comes from the substantia nigra."
+    ],
+    "expl": "The deep nuclei receive excitation from collaterals and 'sculpt' it with Purkinje inhibition."
+   }
+  },
+  {
+   "q": "Пациент с увреда на малкия мозък посяга към носа си. Какво ще видиш?",
+   "opts": [
+    "Бавно, но точно движение",
+    "Прескачане на целта и трептене около нея, което расте близо до целта",
+    "Тремор само в покой",
+    "Неволеви хореични движения"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 8,
+   "why": [
+    "Бавни движения има при Паркинсон.",
+    "Вярно: дисметрия и интенционен тремор. Без предсказанието командата се коригира чрез закъсняла обратна връзка и се „люшка“.",
+    "Треморът в покой е паркинсонов.",
+    "Хореята е от базалните ганглии."
+   ],
+   "expl": "Моделът: без малкия мозък и при закъснение 100 ms ръката прескача целта с ≈ 15°.",
+   "en": {
+    "q": "A patient with a cerebellar lesion reaches for their nose. What will you see?",
+    "opts": [
+     "A slow but accurate movement",
+     "Overshooting the target and oscillating around it, worse near the target",
+     "Tremor only at rest",
+     "Involuntary choreic movements"
+    ],
+    "why": [
+     "Slow movements occur in Parkinson's.",
+     "Correct: dysmetria and intention tremor. Without prediction the command is corrected by delayed feedback and 'swings'.",
+     "Rest tremor is parkinsonian.",
+     "Chorea comes from the basal ganglia."
+    ],
+    "expl": "In the model, without the cerebellum and with a 100 ms delay the hand overshoots the target by ≈ 15°."
+   }
+  },
+  {
+   "q": "Защо дългото закъснение на обратната връзка (150 ms) не пречи на здрав човек, но е тежко без малкия мозък?",
+   "opts": [
+    "Здравият човек има по-бързи нерви",
+    "Малкият мозък предсказва сегашното състояние от копието на командата (предиктор на Смит)",
+    "Базалните ганглии компенсират закъснението",
+    "Закъснението не зависи от малкия мозък"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 6,
+   "why": [
+    "Скоростта на провеждане е еднаква.",
+    "Вярно: вътрешният модел изчислява къде е ръката сега, без да чака сигнала от мускулните вретена; в модела прескачането е 0° срещу ≈ 35°.",
+    "Базалните ганглии задават енергичността, не времето на обратната връзка.",
+    "Закъснението е същото, но малкият мозък го заобикаля."
+   ],
+   "expl": "Затова малкият мозък се нарича „компаратор“ и „предиктор“.",
+   "en": {
+    "q": "Why does a long feedback delay (150 ms) not trouble a healthy person but is severe without the cerebellum?",
+    "opts": [
+     "The healthy person has faster nerves",
+     "The cerebellum predicts the current state from a copy of the command (Smith predictor)",
+     "The basal ganglia compensate for the delay",
+     "The delay does not depend on the cerebellum"
+    ],
+    "why": [
+     "Conduction velocity is the same.",
+     "Correct: the internal model computes where the arm is now without waiting for the muscle-spindle signal; in the model the overshoot is 0° versus ≈ 35°.",
+     "The basal ganglia set vigour, not feedback timing.",
+     "The delay is the same, but the cerebellum bypasses it."
+    ],
+    "expl": "That is why the cerebellum is called a 'comparator' and a 'predictor'."
+   }
+  },
+  {
+   "q": "Пациент с Паркинсон получава прекалено висока доза L-DOPA (допамин 200 %). Какво показва моделът?",
+   "opts": [
+    "Още по-бавни движения",
+    "Неволеви движения (дискинезия): GPi ≈ 69 Hz, таламусът е освободен",
+    "Атаксия",
+    "Без промяна"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 5,
+   "why": [
+    "Допаминът ускорява, не забавя.",
+    "Вярно: твърде много допамин изключва непрекия път; изходът GPi пада под нормата.",
+    "Атаксията е от малкия мозък.",
+    "Изходът на базалните ганглии се променя."
+   ],
+   "expl": "Терапевтичният прозорец на L-DOPA се стеснява с годините — затова се добавя DBS.",
+   "en": {
+    "q": "A Parkinson's patient takes too high a dose of L-DOPA (dopamine 200 %). What does the model show?",
+    "opts": [
+     "Even slower movements",
+     "Involuntary movements (dyskinesia): GPi ≈ 69 Hz, the thalamus is released",
+     "Ataxia",
+     "No change"
+    ],
+    "why": [
+     "Dopamine speeds up, it does not slow down.",
+     "Correct: too much dopamine switches off the indirect pathway; GPi output falls below normal.",
+     "Ataxia comes from the cerebellum.",
+     "Basal ganglia output does change."
+    ],
+    "expl": "The therapeutic window of L-DOPA narrows over the years — that is why DBS is added."
+   }
+  },
+  {
+   "q": "По кой път слиза командата от моторната кора към гръбначния мозък?",
+   "opts": [
+    "През вътрешната капсула, мозъчното стъбло и пирамидите",
+    "През малкия мозък",
+    "През таламуса",
+    "През базалните ганглии"
+   ],
+   "a": 0,
+   "lvl": "R",
+   "stg": 1,
+   "why": [
+    "Вярно: кортикоспиналният (пирамиден) път; ≈ 80 % се кръстосват в долната част на продълговатия мозък.",
+    "Малкият мозък получава копие, но не е в пряката верига.",
+    "Таламусът изпраща към кората, не към гръбначния мозък.",
+    "Базалните ганглии са в страничен кръг: кора → стриатум → GPi → таламус → кора."
+   ],
+   "expl": "Базалните ганглии и малкият мозък не стигат пряко до гръбначния мозък — те променят командата на кората.",
+   "en": {
+    "q": "By which route does the command from the motor cortex descend to the spinal cord?",
+    "opts": [
+     "Through the internal capsule, brainstem and pyramids",
+     "Through the cerebellum",
+     "Through the thalamus",
+     "Through the basal ganglia"
+    ],
+    "why": [
+     "Correct: the corticospinal (pyramidal) tract; ≈ 80 % cross in the lower medulla.",
+     "The cerebellum receives a copy but is not in the direct chain.",
+     "The thalamus projects to the cortex, not to the spinal cord.",
+     "The basal ganglia lie in a side loop: cortex → striatum → GPi → thalamus → cortex."
+    ],
+    "expl": "The basal ganglia and cerebellum do not reach the spinal cord directly — they modify the cortical command."
+   }
+  }
+ ],
+ "experiments": [
+  {
+   "q": "Избери „Здрав човек“ и свали допамина на 30 %. Какво става с GPi в покой и с движението?",
+   "opts": [
+    "GPi ≈ 76, нормално движение",
+    "GPi ≈ 90 Hz, движението е по-бавно",
+    "GPi ≈ 40 Hz, хорея"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "DA": 30
+    }
+   },
+   "expl": "Под ≈ 30 % компенсацията не стига: непрекият път се засилва, прекият отслабва, GPi расте и таламусът се потиска. При 50 % моделът още няма симптоми.",
+   "en": {
+    "q": "Choose 'Healthy adult' and lower dopamine to 30 %. What happens to resting GPi and to the movement?",
+    "opts": [
+     "GPi ≈ 76, normal movement",
+     "GPi ≈ 90 Hz, the movement is slower",
+     "GPi ≈ 40 Hz, chorea"
+    ],
+    "expl": "Below ≈ 30 % compensation is no longer enough: the indirect pathway strengthens, the direct one weakens, GPi rises and the thalamus is suppressed. At 50 % the model still has no symptoms."
+   }
+  },
+  {
+   "q": "Избери „Болест на Паркинсон“ и пусни DBS на 130 Hz. Какво става с GPi и с тремора?",
+   "opts": [
+    "Без промяна",
+    "GPi пада до ≈ 71 Hz, треморът е ≈ 1°",
+    "GPi расте над 110 Hz"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "pd",
+    "sl": {
+     "DBS": 130
+    }
+   },
+   "expl": "Стимулацията заглушава патологичния изход на STN: GPi се връща към нормата, бета ритъмът отслабва, движението се ускорява. Опитай и 90 Hz — ефектът е слаб.",
+   "en": {
+    "q": "Choose 'Parkinson's disease' and turn DBS on at 130 Hz. What happens to GPi and to the tremor?",
+    "opts": [
+     "No change",
+     "GPi falls to ≈ 71 Hz, tremor is ≈ 1°",
+     "GPi rises above 110 Hz"
+    ],
+    "expl": "Stimulation jams the pathological STN output: GPi returns towards normal, the beta rhythm weakens, the movement speeds up. Try 90 Hz as well — the effect is weak."
+   }
+  },
+  {
+   "q": "„Болест на Паркинсон“, вдигни допамина на 60 % (L-DOPA). Как се променя енергичността?",
+   "opts": [
+    "Остава ≈ 0,55",
+    "Расте до ≈ 0,9",
+    "Пада до 0"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "pd",
+    "sl": {
+     "DA": 60
+    }
+   },
+   "expl": "Прекурсорът L-DOPA се превръща в допамин в оцелелите терминали. Треморът изчезва, движението се ускорява. При 200 % се появява дискинезия.",
+   "en": {
+    "q": "'Parkinson's disease', raise dopamine to 60 % (L-DOPA). How does vigour change?",
+    "opts": [
+     "It stays ≈ 0.55",
+     "It rises to ≈ 0.9",
+     "It falls to 0"
+    ],
+    "expl": "The precursor L-DOPA is converted to dopamine in the surviving terminals. The tremor disappears and the movement speeds up. At 200 % dyskinesia appears."
+   }
+  },
+  {
+   "q": "Избери „Болест на Хънтингтън“. Какво става с GPi и с ръката?",
+   "opts": [
+    "GPi ≈ 64 Hz, неволеви движения",
+    "GPi ≈ 97 Hz, тремор в покой",
+    "GPi ≈ 76 Hz, нищо"
+   ],
+   "a": 0,
+   "set": {
+    "pre": "hd"
+   },
+   "expl": "Без непрекия път GPe се освобождава, STN и GPi отслабват, таламусът е разтормозен. Ръката прави неритмични неволеви движения — хорея.",
+   "en": {
+    "q": "Choose 'Huntington's disease'. What happens to GPi and to the arm?",
+    "opts": [
+     "GPi ≈ 64 Hz, involuntary movements",
+     "GPi ≈ 97 Hz, rest tremor",
+     "GPi ≈ 76 Hz, nothing"
+    ],
+    "expl": "Without the indirect pathway GPe is released, STN and GPi weaken and the thalamus is disinhibited. The arm makes irregular involuntary movements — chorea."
+   }
+  },
+  {
+   "q": "Избери „Увреда на малкия мозък“ и сменяй закъснението: 60, 100, 150 ms. Как се мени прескачането на целта?",
+   "opts": [
+    "Не зависи от закъснението",
+    "Расте: ≈ 4°, ≈ 15°, ≈ 35°",
+    "Намалява"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "cbl",
+    "sl": {
+     "delay": 150
+    }
+   },
+   "expl": "Без предсказанието командата се коригира само от закъсняла обратна връзка. Колкото по-голямо е закъснението, толкова повече ръката „изпреварва“ сигнала и се люшка. Със здрав малък мозък прескачане няма дори при 150 ms.",
+   "en": {
+    "q": "Choose 'Cerebellar lesion' and vary the delay: 60, 100, 150 ms. How does the overshoot change?",
+    "opts": [
+     "It does not depend on the delay",
+     "It grows: ≈ 4°, ≈ 15°, ≈ 35°",
+     "It decreases"
+    ],
+    "expl": "Without prediction the command is corrected only by delayed feedback. The longer the delay, the more the arm 'gets ahead' of the signal and swings. With a healthy cerebellum there is no overshoot even at 150 ms."
+   }
+  }
+ ],
+ "terms": [
+  {
+   "t": "Базални ганглии",
+   "re": "базалн[а-я]* ганглии",
+   "d": "Подкорови ядра (стриатум, бледо кълбо, STN, черно вещество), които в кръг кора → базални ганглии → таламус → кора избират и задават енергичността на движенията.",
+   "en": {
+    "t": "Basal ganglia",
+    "d": "Subcortical nuclei (striatum, globus pallidus, STN, substantia nigra) that, in a cortex → basal ganglia → thalamus → cortex loop, select movements and set their vigour."
+   }
+  },
+  {
+   "t": "Стриатум",
+   "re": "стриатум[а-я]*",
+   "d": "Опашатото ядро и путаменът: входът на базалните ганглии. 95 % от невроните му са средни шипести ГАМК неврони с D1 или D2 рецептори.",
+   "en": {
+    "t": "Striatum",
+    "d": "The caudate and putamen: the input of the basal ganglia. 95 % of its neurons are medium spiny GABA neurons with D1 or D2 receptors."
+   }
+  },
+  {
+   "t": "Бледо кълбо",
+   "re": "бледо[а-я]* кълбо|GPi|GPe",
+   "d": "Външен (GPe) и вътрешен (GPi) сегмент. GPi е изходът към таламуса; и двата са ГАМК-ергични и тонично активни (60–80 Hz).",
+   "en": {
+    "t": "Globus pallidus",
+    "d": "External (GPe) and internal (GPi) segments. GPi is the output to the thalamus; both are GABAergic and tonically active (60–80 Hz)."
+   }
+  },
+  {
+   "t": "Субталамично ядро",
+   "re": "субталамичн[а-я]* ядро|STN",
+   "d": "Малко глутаматергично ядро под таламуса; възбужда GPi. При Паркинсон е свръхактивно и бие в бета ритъм — мишена на DBS.",
+   "en": {
+    "t": "Subthalamic nucleus",
+    "d": "A small glutamatergic nucleus below the thalamus; it excites GPi. In Parkinson's it is overactive and fires in a beta rhythm — the DBS target."
+   }
+  },
+  {
+   "t": "Черно вещество",
+   "re": "черно[а-я]* веществ[а-я]*|SNc|SNr",
+   "d": "Ядро в средния мозък. Компактната част (SNc) с невромеланин отделя допамин в стриатума; ретикуларната (SNr) е изход като GPi.",
+   "en": {
+    "t": "Substantia nigra",
+    "d": "A midbrain nucleus. The pars compacta (SNc), pigmented with neuromelanin, releases dopamine in the striatum; the pars reticulata (SNr) is an output like GPi."
+   }
+  },
+  {
+   "t": "Пряк път",
+   "re": "пряк[а-я]* път",
+   "d": "Стриатум (D1) ⊣ GPi ⊣ таламус: двойно задържане, което освобождава таламуса и разрешава движението.",
+   "en": {
+    "t": "Direct pathway",
+    "d": "Striatum (D1) ⊣ GPi ⊣ thalamus: a double inhibition that releases the thalamus and permits movement."
+   }
+  },
+  {
+   "t": "Непряк път",
+   "re": "непряк[а-я]* път",
+   "d": "Стриатум (D2) ⊣ GPe ⊣ STN → GPi ⊣ таламус: засилва изхода и спира движението.",
+   "en": {
+    "t": "Indirect pathway",
+    "d": "Striatum (D2) ⊣ GPe ⊣ STN → GPi ⊣ thalamus: it strengthens the output and stops movement."
+   }
+  },
+  {
+   "t": "Брадикинезия",
+   "re": "брадикинези[а-я]*",
+   "d": "Бавни и малки движения с трудно започване; основен признак на Паркинсон. Отразява ниската енергичност, която задават базалните ганглии.",
+   "en": {
+    "t": "Bradykinesia",
+    "d": "Slow, small movements that are hard to initiate; a cardinal sign of Parkinson's. It reflects the low vigour set by the basal ganglia."
+   }
+  },
+  {
+   "t": "Хорея",
+   "re": "хоре[а-я]*",
+   "d": "Неволеви, неритмични, бързи движения, които „прескачат“ между частите на тялото; при Хънтингтън и при предозиране на L-DOPA.",
+   "en": {
+    "t": "Chorea",
+    "d": "Involuntary, irregular, rapid movements that flit between body parts; in Huntington's and with L-DOPA overdose."
+   }
+  },
+  {
+   "t": "Дълбока мозъчна стимулация",
+   "re": "дълбок[а-я]* мозъчн[а-я]* стимулаци[а-я]*|DBS",
+   "d": "Вграден електрод (обикновено в STN или GPi), който стимулира с 130–185 Hz; намалява патологичния изход на базалните ганглии.",
+   "en": {
+    "t": "Deep brain stimulation",
+    "d": "An implanted electrode (usually in STN or GPi) stimulating at 130–185 Hz; it reduces the pathological output of the basal ganglia."
+   }
+  },
+  {
+   "t": "Клетка на Пуркиние",
+   "re": "Пуркиние",
+   "d": "Голям ГАМК неврон в кората на малкия мозък с плоско дендритно дърво; единственият ѝ изход задържа дълбоките ядра.",
+   "en": {
+    "t": "Purkinje cell",
+    "d": "A large GABA neuron of the cerebellar cortex with a flat dendritic tree; its sole output inhibits the deep nuclei."
+   }
+  },
+  {
+   "t": "Катерещи влакна",
+   "re": "катерещ[а-я]* влакн[а-я]*",
+   "d": "Аксони от долната олива; всяко обвива една клетка на Пуркиние и предизвиква сложен импулс. Носят сигнала за грешка.",
+   "en": {
+    "t": "Climbing fibres",
+    "d": "Axons from the inferior olive; each wraps one Purkinje cell and evokes a complex spike. They carry the error signal."
+   }
+  },
+  {
+   "t": "Мъхести влакна",
+   "re": "мъхест[а-я]* влакн[а-я]*",
+   "d": "Вход от моста, гръбначния мозък и вестибуларните ядра към гранулните клетки; носят копие на командата и сетивния контекст.",
+   "en": {
+    "t": "Mossy fibres",
+    "d": "Input from the pons, spinal cord and vestibular nuclei to the granule cells; they carry a copy of the command and the sensory context."
+   }
+  },
+  {
+   "t": "Дисметрия",
+   "re": "дисметри[а-я]*",
+   "d": "Неточно спиране на движението: прескачане (хиперметрия) или недостигане на целта; признак на увреда на малкия мозък.",
+   "en": {
+    "t": "Dysmetria",
+    "d": "Inaccurate stopping of a movement: overshooting (hypermetria) or undershooting the target; a sign of cerebellar damage."
+   }
+  },
+  {
+   "t": "Интенционен тремор",
+   "re": "интенционен[а-я]* тремор",
+   "d": "Трептене, което се появява при целенасочено движение и расте близо до целта; при увреда на малкия мозък. В покой липсва.",
+   "en": {
+    "t": "Intention tremor",
+    "d": "An oscillation that appears during goal-directed movement and grows near the target; seen in cerebellar damage. Absent at rest."
+   }
+  },
+  {
+   "t": "Пирамиден път",
+   "re": "пирамиден[а-я]* път|кортикоспинал[а-я]*",
+   "d": "Аксоните на моторната кора, които слизат през вътрешната капсула и пирамидите на продълговатия мозък до гръбначния мозък; ≈ 80 % се кръстосват.",
+   "en": {
+    "t": "Pyramidal tract",
+    "d": "Axons of the motor cortex that descend through the internal capsule and the medullary pyramids to the spinal cord; ≈ 80 % cross over."
+   }
+  }
+ ]
+}

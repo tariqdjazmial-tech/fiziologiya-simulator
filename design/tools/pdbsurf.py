@@ -53,8 +53,10 @@ for i in range(1500):
         sc = (H[m].mean() - H[~m].mean() if (~m).any() else 0) * np.sqrt(m.sum())
         if sc > best[0]: best = (sc, n, c)
 _, nrm, c0 = best
+if nrm is None: nrm, c0 = np.array([0, 1.0, 0]), 0.0   # малки пептиди (под 30 Å): няма пояс
 d = (X - ctr) @ nrm - c0
 if ((d > 15).sum() > (d < -15).sum()) != FLIP: nrm, c0 = -nrm, -c0   # масивната страна → цитоплазма (−y)
+if os.environ.get("CENTER") == "1": c0 = 0.0   # разтворим белтък (без мембрана): центърът на масата е в началото
 if os.environ.get("AXIS") == "c3":   # тримери с извити лопати (PIEZO): оста е нормалата на равнината през центроидите на веригите
     cs = [np.array([a[4] for a in allA if a[0] == c]).mean(0) for c in sorted({a[0] for a in allA})][:3]
     nrm = np.cross(cs[1] - cs[0], cs[2] - cs[0]); nrm /= np.linalg.norm(nrm); cx = np.mean(cs, 0)
@@ -62,6 +64,8 @@ if os.environ.get("AXIS") == "c3":   # тримери с извити лопат
     if d[rad > np.percentile(rad, 90)].mean() < d[rad < 25].mean(): nrm = -nrm; d = -d   # купата е отворена към извънклетъчното (лопатите се издигат навън)
     core = (rad < 30) & np.array([a[2] in HYD for a in allA]); c0 = float(np.median(d[core])) + float((cx - ctr) @ nrm)
 ex = np.cross(nrm, [0, 0, 1.0]) if abs(nrm[2]) < .9 else np.cross(nrm, [1.0, 0, 0]); ex /= np.linalg.norm(ex); ez = np.cross(ex, nrm)
+if os.environ.get("ORIENT") == "none":   # координатите вече са подредени (напр. от place.py): без завъртане и без отместване
+    nrm = np.array([0, 1.0, 0]); ex = np.array([1.0, 0, 0]); ez = np.array([0, 0, 1.0]); ctr = np.zeros(3); c0 = 0.0
 def tf(p):
     q = p - ctr; return np.c_[q @ ex, q @ nrm - c0, q @ ez] * .1   # Å → nm
 

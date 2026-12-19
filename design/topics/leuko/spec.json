@@ -1,0 +1,1767 @@
+{
+ "id": "leuko",
+ "title": "Левкоцити и имунен отговор",
+ "en_title": "Leukocytes and the immune response",
+ "upgrade": false,
+ "syllabus": {
+  "sec": "IV",
+  "after": "hemost",
+  "t": "Левкоцити и имунен отговор"
+ },
+ "sources": [
+  "Guyton & Hall, 14 изд., гл. 34 (Резистентност на организма: левкоцити, гранулоцити, моноцитно-макрофагеална система, възпаление)",
+  "Guyton & Hall, 14 изд., гл. 35 (Имунитет и алергия: Т- и В-лимфоцити, антитела, комплемент)",
+  "Abbas, Lichtman, Pillai, Cellular and Molecular Immunology, 10 изд., гл. 3 (ролиране → активиране → адхезия → диапедеза) и гл. 4 (вроден имунитет)",
+  "Boron & Boulpaep, Medical Physiology, 3 изд., гл. 59 (треска: IL-1, PGE2 и зададената точка в преоптичната област)",
+  "Dale D.C. et al., J Clin Invest 1975 (циркулиращ и маргинален пул; демаргинация при кортикостероид)",
+  "Anderson D.C., Springer T.A., Annu Rev Med 1987 (LAD-I: дефект на CD18, липса на гной)",
+  "Singer M. et al., JAMA 2016 (Сепсис-3); Bone R.C. et al., Chest 1992 (SIRS)"
+ ],
+ "subject": {
+  "adult": "възрастен, 70 kg; подкожно огнище с инокулум 10⁵ Staphylococcus aureus; време в часове"
+ },
+ "state": [
+  {
+   "name": "B",
+   "unit": "брой",
+   "normal": 100000,
+   "range": [
+    0,
+    2000000000.0
+   ],
+   "desc": "бактерии в огнището"
+  },
+  {
+   "name": "CK",
+   "unit": "отн. ед.",
+   "normal": 0,
+   "range": [
+    0,
+    4
+   ],
+   "desc": "възпалителни цитокини (IL-1, TNF-α, IL-6)"
+  },
+  {
+   "name": "Mt",
+   "unit": "отн. ед.",
+   "normal": 1,
+   "range": [
+    0.2,
+    4
+   ],
+   "desc": "активност на тъканните макрофаги"
+  },
+  {
+   "name": "Nb",
+   "unit": "×10⁹/L",
+   "normal": 4,
+   "range": [
+    0,
+    40
+   ],
+   "desc": "неутрофили в кръвта (циркулиращ пул)"
+  },
+  {
+   "name": "Nt",
+   "unit": "×10⁶",
+   "normal": 0,
+   "range": [
+    0,
+    200
+   ],
+   "desc": "неутрофили, излезли в огнището"
+  },
+  {
+   "name": "Nd",
+   "unit": "×10⁶",
+   "normal": 0,
+   "range": [
+    0,
+    2000
+   ],
+   "desc": "загинали неутрофили (гной)"
+  },
+  {
+   "name": "R",
+   "unit": "×10⁹/L",
+   "normal": 20,
+   "range": [
+    0,
+    20
+   ],
+   "desc": "резерв неутрофили в костния мозък"
+  },
+  {
+   "name": "bands",
+   "unit": "дял",
+   "normal": 0.02,
+   "range": [
+    0,
+    0.3
+   ],
+   "desc": "незрели форми (пръчкоядрени)"
+  },
+  {
+   "name": "Mo",
+   "unit": "×10⁹/L",
+   "normal": 0.4,
+   "range": [
+    0,
+    3
+   ],
+   "desc": "моноцити в кръвта"
+  },
+  {
+   "name": "Ly",
+   "unit": "×10⁹/L",
+   "normal": 2.0,
+   "range": [
+    0.2,
+    5
+   ],
+   "desc": "лимфоцити в кръвта"
+  },
+  {
+   "name": "Th",
+   "unit": "отн. ед.",
+   "normal": 0,
+   "range": [
+    0,
+    3
+   ],
+   "desc": "активирани Т-хелпери в лимфния възел"
+  },
+  {
+   "name": "Ab",
+   "unit": "отн. ед.",
+   "normal": 0,
+   "range": [
+    0,
+    3.2
+   ],
+   "desc": "специфични антитела (1 = защитно ниво)"
+  },
+  {
+   "name": "C",
+   "unit": "отн. ед.",
+   "normal": 0,
+   "range": [
+    0,
+    1
+   ],
+   "desc": "комплемент C3b по повърхността на бактериите"
+  },
+  {
+   "name": "Tb",
+   "unit": "°C",
+   "normal": 36.9,
+   "range": [
+    35,
+    41
+   ],
+   "desc": "телесна температура"
+  },
+  {
+   "name": "CRP",
+   "unit": "mg/L",
+   "normal": 1,
+   "range": [
+    0,
+    400
+   ],
+   "desc": "C-реактивен протеин"
+  },
+  {
+   "name": "tClear",
+   "unit": "h",
+   "normal": -1,
+   "range": [
+    -1,
+    500
+   ],
+   "desc": "час, в който огнището е изчистено (−1 = още не)"
+  },
+  {
+   "name": "t",
+   "unit": "h",
+   "normal": 0,
+   "range": [
+    0,
+    500
+   ],
+   "desc": "време от началото на инфекцията"
+  }
+ ],
+ "derived": [
+  {
+   "name": "WBC",
+   "unit": "×10⁹/L",
+   "expr": "Nb + Mo + Ly",
+   "desc": "левкоцити общо (норма 4–11)"
+  },
+  {
+   "name": "ANC",
+   "unit": "×10⁹/L",
+   "expr": "Nb",
+   "desc": "абсолютен брой неутрофили (под 0,5 = тежка неутропения)"
+  },
+  {
+   "name": "bandsP",
+   "unit": "%",
+   "expr": "100·bands",
+   "desc": "изместване вляво: пръчкоядрени над 10 %"
+  },
+  {
+   "name": "logB",
+   "unit": "log₁₀",
+   "expr": "log₁₀(B)",
+   "desc": "бактерии в огнището (логаритъм)"
+  },
+  {
+   "name": "pus",
+   "unit": "mL",
+   "expr": "0,004·Nd",
+   "desc": "гной: загинали неутрофили, тъканен детрит и течност"
+  },
+  {
+   "name": "op",
+   "unit": "×",
+   "expr": "0,18 + 0,55·C + 0,95·Ab",
+   "desc": "опсонизация: колко лесно неутрофилът хваща бактерията"
+  },
+  {
+   "name": "MAP",
+   "unit": "mmHg",
+   "expr": "92 − 26·CK/(CK+1,6)·(бактериемия ? 1 : 0,25)",
+   "desc": "средно артериално налягане"
+  },
+  {
+   "name": "bac",
+   "unit": "0/1",
+   "expr": "B > 2·10⁸",
+   "desc": "бактериемия: бактериите преливат в кръвта"
+  },
+  {
+   "name": "sirs",
+   "unit": "0–3",
+   "expr": "треска + отклонение в WBC + висок CK",
+   "desc": "критерии за системен отговор"
+  },
+  {
+   "name": "dx",
+   "unit": "0–3",
+   "expr": "0 излекувана, 1 в ход, 2 абсцес, 3 сепсис",
+   "desc": "изход"
+  },
+  {
+   "name": "Bpk",
+   "unit": "log₁₀",
+   "expr": "максимумът на logB",
+   "desc": "връх на инфекцията"
+  },
+  {
+   "name": "CKpk",
+   "unit": "отн. ед.",
+   "expr": "максимумът на CK",
+   "desc": "връх на цитокините"
+  }
+ ],
+ "params": [
+  {
+   "name": "INO",
+   "unit": "log₁₀",
+   "normal": 5,
+   "min": 2,
+   "max": 8,
+   "src": "начален инокулум: под 10⁵ S. aureus обикновено не дава инфекция в здрава кожа (Elek 1956)"
+  },
+  {
+   "name": "VIR",
+   "unit": "×",
+   "normal": 1,
+   "min": 0.5,
+   "max": 3,
+   "src": "вирулентност: капсула и токсини — по-бърз растеж, по-трудна фагоцитоза"
+  },
+  {
+   "name": "NEU",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 150,
+   "src": "брой и функция на неутрофилите; след химиотерапия ANC < 0,5·10⁹/L"
+  },
+  {
+   "name": "ADH",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 100,
+   "src": "CD11/CD18 (β₂-интегрини); при LAD-I под 5 % — няма адхезия и диапедеза"
+  },
+  {
+   "name": "AB",
+   "unit": "%",
+   "normal": 0,
+   "min": 0,
+   "max": 100,
+   "src": "антибиотик: дял от максималната скорост на убиване"
+  },
+  {
+   "name": "IMM",
+   "unit": "0/1",
+   "normal": 0,
+   "min": 0,
+   "max": 1,
+   "src": "имунизиран или преболедувал: готови специфични антитела и клетки памет"
+  },
+  {
+   "name": "GC",
+   "unit": "0–1",
+   "normal": 0,
+   "min": 0,
+   "max": 1,
+   "src": "кортикостероид: потиска цитокините и диапедезата, връща маргиналния пул в кръвта"
+  }
+ ],
+ "constants": {
+  "kg": 1.05,
+  "Bmax": 2000000000.0,
+  "Km": 200000.0,
+  "VM": 160000.0,
+  "KmM": 20000.0,
+  "kN": 0.12,
+  "Kd": 40000000.0,
+  "kab": 1.9,
+  "kc": 1.0,
+  "lc": 0.33,
+  "Kj": 0.45,
+  "kj": 0.12,
+  "conv": 7,
+  "Nb0": 4.0,
+  "R0": 20,
+  "kr": 2.4,
+  "lrR": 0.25,
+  "lNb": 0.08,
+  "tN": 9,
+  "Mt0": 1.0,
+  "Mo0": 0.4,
+  "Ly0": 2.0,
+  "Tset0": 36.9,
+  "dTmax": 2.6,
+  "Kt": 0.9,
+  "tT": 1.1,
+  "kcrp": 22,
+  "tcrp": 19,
+  "lagcrp": 7,
+  "Kcrp": 1.5,
+  "tTh": 64,
+  "tThm": 16,
+  "kA": 0.055,
+  "lA": 0.004,
+  "MAP0": 92,
+  "kmap": 26,
+  "pus": 0.004,
+  "sep": 200000000.0
+ },
+ "equations": [
+  "dB/dt = 1,05·(0,75+0,25·VIR)·B·(1 − B/2·10⁹) − убиване от неутрофили − от макрофаги − от антибиотик",
+  "опсонизация op = 0,18 + 0,55·C3b + 0,95·Ab;  фагоцитоза ∝ op/(0,35 + 0,65·VIR)",
+  "убиване от неутрофилите = 0,12·Nt·(NEU/100)·фагоцитоза·B/(B + 4·10⁷)·4·10⁷",
+  "убиване от макрофагите = 1,6·10⁵·Mt·фагоцитоза·B/(B + 2·10⁴) — фиксиран брой клетки с фиксиран капацитет: инокулум под ≈ 10⁴ се изчиства без неутрофили",
+  "активиране A = B/(B + 2·10⁵) (TLR рецептори); dCK/dt = 1,0·A·Mt·(1 − 0,75·GC) − 0,33·CK",
+  "диапедеза trans = 0,12·CK/(CK+0,45)·(ADH/100)·маргинален пул·(NEU/100)·(1 − 0,5·GC)",
+  "dNb/dt = освобождаване от мозъка − trans − 0,08·(Nb − изходно); dNt/dt = 7·trans − Nt/9 h − умиране при фагоцитоза",
+  "Tset = 36,9 + 2,6·CK/(CK + 0,9)·(1 − 0,55·GC);  dTb/dt = (Tset − Tb)/1,1 h",
+  "dCRP/dt = 22·задвижване − CRP/19 h, със закъснение 7 h спрямо цитокините",
+  "антитела: dTh/dt = (2,2·A − Th)/τ, τ = 64 h първична, 16 h вторична; dAb/dt = 0,055·Th·(2,4 при имунизиран) − 0,004·Ab"
+ ],
+ "simplifications": [
+  "Едно огнище и един общ отдел „кръв“: няма анатомия на лимфните съдове, бактериемията е праг (B > 2·10⁸), не отделна променлива.",
+  "Неутрофилите са един пул с еднаква възраст; маргиналният пул е пропорционален на циркулиращия, а не отделно уравнение.",
+  "Комплементът, цитокините и опсонизацията са скаларни „относителни единици“, а не концентрации на отделни молекули.",
+  "Адаптивният отговор е сведен до един Т-хелперен сигнал и едно ниво антитела; няма разделяне на IgM/IgG и на класове клетки.",
+  "Треската е само преместване на зададената точка; няма отделен модел на топлообмена (той е в темата „Терморегулация“)."
+ ],
+ "run": {
+  "dt": 0.02,
+  "t": 24,
+  "steady": false
+ },
+ "presets": [
+  {
+   "key": "norm",
+   "label": "Локална инфекция (здрав)",
+   "en": "Local infection (healthy)",
+   "set": {}
+  },
+  {
+   "key": "neutro",
+   "label": "Неутропения след химиотерапия",
+   "en": "Neutropenia after chemotherapy",
+   "set": {
+    "NEU": 2
+   }
+  },
+  {
+   "key": "lad",
+   "label": "Дефект в адхезията (LAD-I)",
+   "en": "Adhesion defect (LAD-I)",
+   "set": {
+    "ADH": 4
+   }
+  },
+  {
+   "key": "sepsis",
+   "label": "Тежка инфекция и сепсис",
+   "en": "Severe infection and sepsis",
+   "set": {
+    "INO": 7,
+    "VIR": 2.4
+   }
+  },
+  {
+   "key": "abx",
+   "label": "Тежка инфекция с антибиотик",
+   "en": "Severe infection with antibiotic",
+   "set": {
+    "INO": 7,
+    "VIR": 2.4,
+    "AB": 70
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "норма: огнището е изчистено за по-малко от денонощие",
+   "preset": "norm",
+   "expect": {
+    "logB": [
+     0,
+     0.5
+    ],
+    "dx": [
+     0,
+     0
+    ],
+    "tClear": [
+     9,
+     16
+    ],
+    "WBC": [
+     9,
+     12
+    ],
+    "ANC": [
+     6,
+     10
+    ],
+    "bandsP": [
+     5,
+     12
+    ],
+    "Tb": [
+     36.9,
+     38.0
+    ],
+    "CRP": [
+     100,
+     170
+    ],
+    "pus": [
+     0.2,
+     0.45
+    ],
+    "MAP": [
+     88,
+     93
+    ],
+    "Bpk": [
+     6.2,
+     7.0
+    ]
+   }
+  },
+  {
+   "name": "неутропения: няма кой да убива бактериите",
+   "preset": "neutro",
+   "expect": {
+    "logB": [
+     9,
+     9.4
+    ],
+    "dx": [
+     3,
+     3
+    ],
+    "ANC": [
+     0.5,
+     1.6
+    ],
+    "WBC": [
+     2.5,
+     4.5
+    ],
+    "pus": [
+     0,
+     0.02
+    ],
+    "MAP": [
+     65,
+     78
+    ],
+    "tClear": [
+     -1,
+     -1
+    ]
+   }
+  },
+  {
+   "name": "LAD-I: високи левкоцити в кръвта, празно огнище",
+   "preset": "lad",
+   "expect": {
+    "WBC": [
+     17,
+     26
+    ],
+    "Nt": [
+     0,
+     3
+    ],
+    "pus": [
+     0,
+     0.1
+    ],
+    "dx": [
+     3,
+     3
+    ],
+    "bandsP": [
+     12,
+     20
+    ],
+    "logB": [
+     9,
+     9.4
+    ]
+   }
+  },
+  {
+   "name": "сепсис: бактериемия и спад на налягането",
+   "preset": "sepsis",
+   "expect": {
+    "logB": [
+     9.2,
+     9.4
+    ],
+    "bac": [
+     1,
+     1
+    ],
+    "MAP": [
+     65,
+     78
+    ],
+    "sirs": [
+     3,
+     3
+    ],
+    "dx": [
+     3,
+     3
+    ],
+    "Tb": [
+     38.8,
+     39.6
+    ],
+    "CRP": [
+     150,
+     230
+    ]
+   }
+  },
+  {
+   "name": "антибиотик спасява тежката инфекция",
+   "preset": "abx",
+   "expect": {
+    "logB": [
+     0,
+     0.5
+    ],
+    "dx": [
+     0,
+     0
+    ],
+    "tClear": [
+     9,
+     16
+    ],
+    "MAP": [
+     88,
+     93
+    ]
+   }
+  },
+  {
+   "name": "имунизиран: инфекцията не се захваща",
+   "preset": "norm",
+   "expect": {
+    "tClear": [
+     0.5,
+     4
+    ],
+    "Bpk": [
+     4.8,
+     5.3
+    ],
+    "Tb": [
+     36.8,
+     37.4
+    ],
+    "CRP": [
+     2,
+     20
+    ],
+    "dx": [
+     0,
+     0
+    ]
+   },
+   "set": {
+    "IMM": 1
+   }
+  },
+  {
+   "name": "кортикостероид: без треска, но инфекцията расте",
+   "preset": "norm",
+   "expect": {
+    "Tb": [
+     37.3,
+     38.0
+    ],
+    "logB": [
+     9,
+     9.4
+    ],
+    "dx": [
+     3,
+     3
+    ],
+    "WBC": [
+     15,
+     22
+    ],
+    "Nt": [
+     2,
+     9
+    ],
+    "CRP": [
+     80,
+     150
+    ]
+   },
+   "set": {
+    "GC": 1
+   }
+  },
+  {
+   "name": "LAD-I с антибиотик: спасен без гной",
+   "preset": "lad",
+   "expect": {
+    "logB": [
+     0,
+     1.2
+    ],
+    "pus": [
+     0,
+     0.02
+    ],
+    "dx": [
+     0,
+     0
+    ]
+   },
+   "set": {
+    "AB": 70
+   }
+  },
+  {
+   "name": "малък инокулум: макрофагите се справят сами",
+   "preset": "norm",
+   "expect": {
+    "Bpk": [
+     2.9,
+     3.1
+    ],
+    "Tb": [
+     36.8,
+     37.1
+    ],
+    "WBC": [
+     5.5,
+     7.5
+    ],
+    "Nt": [
+     0,
+     1
+    ],
+    "dx": [
+     0,
+     0
+    ],
+    "tClear": [
+     2,
+     12
+    ]
+   },
+   "set": {
+    "INO": 3
+   }
+  },
+  {
+   "name": "капсулиран щам: по-трудна фагоцитоза",
+   "preset": "norm",
+   "expect": {
+    "Bpk": [
+     7.5,
+     9.4
+    ],
+    "dx": [
+     1,
+     3
+    ]
+   },
+   "set": {
+    "VIR": 2.4
+   }
+  },
+  {
+   "name": "без неутрофили изобщо",
+   "preset": "norm",
+   "expect": {
+    "logB": [
+     9,
+     9.4
+    ],
+    "Nt": [
+     0,
+     0.2
+    ],
+    "dx": [
+     3,
+     3
+    ]
+   },
+   "set": {
+    "NEU": 0
+   }
+  }
+ ],
+ "stages": [
+  {
+   "t": "Петте левкоцита в кръвта",
+   "short": "Левкоцити",
+   "badge": "5",
+   "foc": "blood",
+   "vars": [
+    "WBC",
+    "ANC",
+    "Ly",
+    "Mo"
+   ],
+   "d": "В 1 L кръв има 4–11·10⁹ левкоцита: неутрофили 50–70 %, лимфоцити 20–40 %, моноцити 2–8 %, еозинофили 1–4 %, базофили под 1 %. Неутрофилът живее в кръвта 6–10 h, после излиза в тъканите. Еритроцитите са 1000 пъти повече и минават покрай тях.",
+   "visual": "петте клетки (изваяни: мембрана + ядро) плюс еритроцити; броят на всеки вид ∝ Nb, Ly, Mo",
+   "en": {
+    "t": "The five leukocytes in blood",
+    "short": "Leukocytes",
+    "d": "A litre of blood holds 4–11·10⁹ leukocytes: neutrophils 50–70 %, lymphocytes 20–40 %, monocytes 2–8 %, eosinophils 1–4 %, basophils under 1 %. A neutrophil lives 6–10 h in the blood, then leaves for the tissues. Red cells are a thousand times more numerous and flow past them."
+   }
+  },
+  {
+   "t": "Нахлуване: макрофагът вдига тревога",
+   "short": "Тревога",
+   "badge": "0–2 h",
+   "foc": "focus",
+   "vars": [
+    "logB",
+    "Mt",
+    "CK",
+    "C"
+   ],
+   "d": "Бактериите се делят на всеки ≈ 40 min. Тъканният макрофаг ги разпознава по PAMP с TLR рецептори, изяжда първите и отделя IL-1, TNF-α и IL-6. Комплементът се отлага като C3b по бактериите (опсонизация). Съдовете се разширяват и стават пропускливи: зачервяване, оток, топлина, болка.",
+   "visual": "огнище в тъканта: бактерии-пръчици (брой ∝ logB), макрофаг, който ги поглъща; светене на цитокините ∝ CK; венулата се разширява",
+   "en": {
+    "t": "Invasion: the macrophage raises the alarm",
+    "short": "Alarm",
+    "d": "The bacteria divide every ≈ 40 min. The tissue macrophage recognises their PAMPs through TLRs, eats the first ones and releases IL-1, TNF-α and IL-6. Complement deposits C3b on the bacteria (opsonisation). Vessels dilate and leak: redness, swelling, heat and pain."
+   }
+  },
+  {
+   "t": "Ролиране и здрава адхезия",
+   "short": "Адхезия",
+   "badge": "CD18",
+   "foc": "focus",
+   "vars": [
+    "CK",
+    "Nb"
+   ],
+   "d": "Цитокините карат ендотела да изкара P- и E-селектин. Неутрофилът се закача за тях с въглехидратни лиганди и се търкаля по стената. Хемокините активират β₂-интегрините CD11/CD18, които се свързват с ICAM-1 — клетката спира и се разпластява. При LAD-I този етап липсва.",
+   "visual": "венула отвътре: неутрофили се търкалят по стената (скоростта ∝ 1/ADH), после спират; селектини и ICAM-1 като точки по ендотела",
+   "en": {
+    "t": "Rolling and firm adhesion",
+    "short": "Adhesion",
+    "d": "Cytokines make the endothelium display P- and E-selectin. The neutrophil catches them with carbohydrate ligands and rolls along the wall. Chemokines activate the β₂-integrins CD11/CD18, which bind ICAM-1 — the cell stops and flattens. In LAD-I this step is missing."
+   }
+  },
+  {
+   "t": "Диапедеза и хемотаксис",
+   "short": "Диапедеза",
+   "badge": "→ тъкан",
+   "foc": "focus",
+   "vars": [
+    "Nt",
+    "Nb",
+    "bandsP"
+   ],
+   "d": "Неутрофилът се провира между две ендотелни клетки (PECAM-1), минава базалната мембрана и тръгва по градиента на C5a, IL-8 и бактериални пептиди. Костният мозък изпразва резерва си: левкоцитите в кръвта се удвояват и се появяват незрели пръчкоядрени форми — „изместване вляво“.",
+   "visual": "неутрофил се деформира между ендотелните клетки и излиза в тъканта; следва стрелките на хемотаксиса към бактериите; броят в огнището ∝ Nt",
+   "en": {
+    "t": "Diapedesis and chemotaxis",
+    "short": "Diapedesis",
+    "d": "The neutrophil squeezes between two endothelial cells (PECAM-1), crosses the basement membrane and follows the gradient of C5a, IL-8 and bacterial peptides. The bone marrow empties its reserve: blood leukocytes double and immature band forms appear — a 'left shift'."
+   }
+  },
+  {
+   "t": "Фагоцитоза и респираторен взрив",
+   "short": "Фагоцитоза",
+   "badge": "O₂⁻",
+   "foc": "neut",
+   "vars": [
+    "op",
+    "Nt",
+    "pus"
+   ],
+   "d": "Опсонизираната бактерия се свързва с Fc- и C3b-рецепторите. Псевдоподите я обграждат, фагозомата се слива с гранулите и NADPH-оксидазата прави супероксид; миелопероксидазата го превръща в хипохлорит. Един неутрофил поглъща 5–20 бактерии и умира: гнойта са загинали неутрофили.",
+   "visual": "изтеглен неутрофил (сегментирано ядро, гранули): псевдопод обгражда бактерия, фагозома, сливане с гранулите, светене ∝ респираторния взрив",
+   "en": {
+    "t": "Phagocytosis and the respiratory burst",
+    "short": "Phagocytosis",
+    "d": "The opsonised bacterium binds Fc and C3b receptors. Pseudopods surround it, the phagosome fuses with the granules and NADPH oxidase makes superoxide; myeloperoxidase turns it into hypochlorite. One neutrophil engulfs 5–20 bacteria and dies: pus is dead neutrophils."
+   }
+  },
+  {
+   "t": "Кръвна картина и треска",
+   "short": "Картина",
+   "badge": "CRP",
+   "foc": "blood",
+   "vars": [
+    "WBC",
+    "bandsP",
+    "Tb",
+    "CRP"
+   ],
+   "d": "IL-1 и IL-6 стигат до преоптичната област, където PGE2 вдига зададената точка: втрисане, свиване на съдовете, треска. Черният дроб прави острофазови белтъци — CRP расте от 1 до над 100 mg/L за 24–48 h. В кръвта: левкоцитоза с неутрофилия и изместване вляво.",
+   "visual": "същата кръв, но съотношението на клетките и броят им следват Nb, Ly, Mo; термометър и стълбче CRP до сцената",
+   "en": {
+    "t": "Blood count and fever",
+    "short": "Blood count",
+    "d": "IL-1 and IL-6 reach the preoptic area, where PGE2 raises the set point: shivering, vasoconstriction, fever. The liver makes acute-phase proteins — CRP rises from 1 to over 100 mg/L within 24–48 h. In the blood: leukocytosis with neutrophilia and a left shift."
+   }
+  },
+  {
+   "t": "Лимфен възел: антитела",
+   "short": "Възел",
+   "badge": "B и T",
+   "foc": "node",
+   "vars": [
+    "Th",
+    "Ab",
+    "Ly"
+   ],
+   "d": "Дендритната клетка носи антигена до регионалния лимфен възел и го показва на Т-хелпера през MHC II. Т-хелперът помага на В-лимфоцита, той се дели и става плазматична клетка. Първият отговор отнема 5–7 дни (IgM), вторият — 1–3 дни и е десет пъти по-силен (IgG).",
+   "visual": "срез на лимфен възел: кора с фоликули, Т-зона, медула; дендритна клетка → Т-хелпер → В-клетка → антитела (брой ∝ Ab)",
+   "en": {
+    "t": "Lymph node: antibodies",
+    "short": "Lymph node",
+    "d": "The dendritic cell carries the antigen to the regional lymph node and shows it to the T helper through MHC II. The T helper helps the B lymphocyte, which divides into a plasma cell. The first response takes 5–7 days (IgM), the second 1–3 days and is ten times stronger (IgG)."
+   }
+  },
+  {
+   "t": "Изход: оздравяване, абсцес или сепсис",
+   "short": "Изход",
+   "badge": "dx",
+   "foc": "focus",
+   "vars": [
+    "dx",
+    "pus",
+    "MAP",
+    "logB"
+   ],
+   "d": "Ако неутрофилите надвият, огнището се изчиства за часове и остава малко гной, която се резорбира. При капсулиран щам гнойта се огражда в абсцес и се нуждае от дренаж. Ако бактериите преливат в кръвта, цитокините разширяват съдовете навсякъде: налягането пада — сепсис.",
+   "visual": "огнището: гной (обем ∝ pus), бактерии в съда при бактериемия, съдът се разширява и потокът пада, когато MAP спада",
+   "en": {
+    "t": "Outcome: healing, abscess or sepsis",
+    "short": "Outcome",
+    "d": "If the neutrophils win, the focus is cleared within hours and the little pus left is resorbed. With an encapsulated strain the pus is walled off into an abscess and needs drainage. If the bacteria spill into the blood, cytokines dilate vessels everywhere: pressure falls — sepsis."
+   }
+  }
+ ],
+ "visual_map": [
+  {
+   "var": "Nb, Ly, Mo",
+   "to": "брой клетки от всеки вид в кръвния обем (етапи 1, 6)"
+  },
+  {
+   "var": "logB",
+   "to": "брой бактерии-пръчици в огнището (етапи 2, 8)"
+  },
+  {
+   "var": "CK",
+   "to": "светене на цитокините и ширина на венулата (етапи 2, 3)"
+  },
+  {
+   "var": "ADH",
+   "to": "скорост на ролиране и дали неутрофилът спира по стената (етап 3)"
+  },
+  {
+   "var": "Nt",
+   "to": "брой неутрофили, излезли в тъканта (етапи 4, 5)"
+  },
+  {
+   "var": "op",
+   "to": "колко бързо псевдоподът обгражда бактерията (етап 5)"
+  },
+  {
+   "var": "Tb, CRP",
+   "to": "термометър и стълбче до сцената (етап 6)"
+  },
+  {
+   "var": "Ab",
+   "to": "брой антитела около плазматичната клетка (етап 7)"
+  },
+  {
+   "var": "pus, MAP, dx",
+   "to": "обем на гнойта, ширина на съда и надпис за изхода (етап 8)"
+  }
+ ],
+ "scene3d": {
+  "levels": [
+   {
+    "key": "blood",
+    "scale": "µm",
+    "object": "петте изваяни левкоцита (неутрофил, лимфоцит, моноцит, еозинофил, базофил) с ядра плюс еритроцити (cell_rbc) в поток"
+   },
+   {
+    "key": "focus",
+    "scale": "десетки µm",
+    "object": "огнище в тъканта: посткапилярна венула с ендотел и базална мембрана, тъкан наоколо, бактерии и макрофаг"
+   },
+   {
+    "key": "neut",
+    "scale": "µm",
+    "object": "неутрофил в разрез („Neutrophil-Final“, victoria.z.maung, CC BY): сегментирано ядро, първични и вторични гранули, фагозома"
+   },
+   {
+    "key": "node",
+    "scale": "mm",
+    "object": "срез на лимфен възел: капсула, кора с фоликули, Т-зона, медула; дендритна клетка, Т-хелпер, плазматична клетка"
+   }
+  ]
+ },
+ "questions": [
+  {
+   "q": "Кой левкоцит е най-многоброен в кръвта на възрастен?",
+   "opts": [
+    "Лимфоцит",
+    "Неутрофил",
+    "Моноцит",
+    "Еозинофил"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 1,
+   "why": [
+    "Лимфоцитите са 20–40 % — втори по брой.",
+    "Вярно: 50–70 % от левкоцитите.",
+    "Моноцитите са 2–8 %.",
+    "Еозинофилите са 1–4 %."
+   ],
+   "expl": "При дете до 4-годишна възраст лимфоцитите са повече от неутрофилите (физиологична лимфоцитоза).",
+   "en": {
+    "q": "Which leukocyte is the most numerous in adult blood?",
+    "opts": [
+     "Lymphocyte",
+     "Neutrophil",
+     "Monocyte",
+     "Eosinophil"
+    ],
+    "why": [
+     "Lymphocytes are 20–40 % — second.",
+     "Correct: 50–70 % of leukocytes.",
+     "Monocytes are 2–8 %.",
+     "Eosinophils are 1–4 %."
+    ],
+    "expl": "In children up to about 4 years lymphocytes outnumber neutrophils (physiological lymphocytosis)."
+   }
+  },
+  {
+   "q": "Какъв е редът на събитията при излизане на неутрофила от съда?",
+   "opts": [
+    "Адхезия → ролиране → диапедеза",
+    "Ролиране → активиране → здрава адхезия → диапедеза",
+    "Диапедеза → хемотаксис → адхезия",
+    "Фагоцитоза → ролиране → адхезия"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 3,
+   "why": [
+    "Здравата адхезия идва след ролирането.",
+    "Вярно: селектини → хемокини → интегрини → PECAM-1.",
+    "Диапедезата е след адхезията.",
+    "Фагоцитозата е в тъканта, накрая."
+   ],
+   "expl": "Селектините правят слабата, обратима връзка (ролиране); β₂-интегрините — здравата.",
+   "en": {
+    "q": "What is the order of events as a neutrophil leaves the vessel?",
+    "opts": [
+     "Adhesion → rolling → diapedesis",
+     "Rolling → activation → firm adhesion → diapedesis",
+     "Diapedesis → chemotaxis → adhesion",
+     "Phagocytosis → rolling → adhesion"
+    ],
+    "why": [
+     "Firm adhesion comes after rolling.",
+     "Correct: selectins → chemokines → integrins → PECAM-1.",
+     "Diapedesis follows adhesion.",
+     "Phagocytosis happens in the tissue, at the end."
+    ],
+    "expl": "Selectins make the weak, reversible bond (rolling); β₂-integrins the firm one."
+   }
+  },
+  {
+   "q": "Кои молекули държат неутрофила по време на ролирането?",
+   "opts": [
+    "β₂-интегрини (CD11/CD18)",
+    "Селектини",
+    "PECAM-1",
+    "MHC II"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 3,
+   "why": [
+    "Интегрините правят здравата адхезия, след ролирането.",
+    "Вярно: P- и E-селектин на ендотела се свързват със захарни лиганди (sLeˣ).",
+    "PECAM-1 е за провирането между клетките.",
+    "MHC II показва антиген на Т-хелпера."
+   ],
+   "expl": "Връзките селектин–лиганд се късат и се правят отново бързо — затова клетката се търкаля, а не спира.",
+   "en": {
+    "q": "Which molecules hold the neutrophil during rolling?",
+    "opts": [
+     "β₂-integrins (CD11/CD18)",
+     "Selectins",
+     "PECAM-1",
+     "MHC II"
+    ],
+    "why": [
+     "Integrins make the firm adhesion, after rolling.",
+     "Correct: endothelial P- and E-selectin bind carbohydrate ligands (sLeˣ).",
+     "PECAM-1 is for squeezing between cells.",
+     "MHC II presents antigen to T helpers."
+    ],
+    "expl": "Selectin–ligand bonds break and re-form quickly — that is why the cell rolls instead of stopping."
+   }
+  },
+  {
+   "q": "Защо при LAD-I (дефект на CD18) левкоцитите в кръвта са много високи, а в раната няма гной?",
+   "opts": [
+    "Костният мозък спира",
+    "Клетките не могат да се прикрепят и да излязат от съда",
+    "Бактериите убиват неутрофилите",
+    "Няма комплемент"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 3,
+   "why": [
+    "Мозъкът работи и дори освобождава повече клетки.",
+    "Вярно: без β₂-интегрини няма здрава адхезия и диапедеза; клетките остават в кръвта.",
+    "Неутрофилите изобщо не стигат до бактериите.",
+    "Комплементът е в норма."
+   ],
+   "expl": "В модела пресет „Дефект в адхезията“: WBC над 20·10⁹/L, неутрофили в огнището ≈ 0, гной почти няма, раната зараства бавно.",
+   "en": {
+    "q": "Why are blood leukocytes very high in LAD-I (CD18 defect) while the wound has no pus?",
+    "opts": [
+     "The bone marrow stops",
+     "The cells cannot attach and leave the vessel",
+     "Bacteria kill the neutrophils",
+     "There is no complement"
+    ],
+    "why": [
+     "The marrow works and even releases more cells.",
+     "Correct: without β₂-integrins there is no firm adhesion or diapedesis; the cells stay in the blood.",
+     "The neutrophils never reach the bacteria.",
+     "Complement is normal."
+    ],
+    "expl": "In the model, preset 'Adhesion defect': WBC above 20·10⁹/L, neutrophils in the focus ≈ 0, almost no pus, and wounds heal slowly."
+   }
+  },
+  {
+   "q": "Какво означава „изместване вляво“ в кръвната картина?",
+   "opts": [
+    "Повече лимфоцити",
+    "Повече незрели (пръчкоядрени) неутрофили",
+    "По-малко левкоцити",
+    "Повече еозинофили"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 4,
+   "why": [
+    "Лимфоцитозата е друго (вирусна инфекция).",
+    "Вярно: костният мозък изпразва резерва си и пуска незрели форми.",
+    "Това е левкопения.",
+    "Еозинофилията е при паразити и алергия."
+   ],
+   "expl": "Над 10 % пръчкоядрени говори за силен бактериален стимул. Името идва от подреждането на клетките в старите таблици.",
+   "en": {
+    "q": "What does a 'left shift' in the blood count mean?",
+    "opts": [
+     "More lymphocytes",
+     "More immature (band) neutrophils",
+     "Fewer leukocytes",
+     "More eosinophils"
+    ],
+    "why": [
+     "Lymphocytosis is something else (viral infection).",
+     "Correct: the marrow empties its reserve and releases immature forms.",
+     "That is leukopenia.",
+     "Eosinophilia occurs with parasites and allergy."
+    ],
+    "expl": "Over 10 % bands indicates a strong bacterial stimulus. The name comes from how cells were arranged in old tables."
+   }
+  },
+  {
+   "q": "Какво прави опсонизацията?",
+   "opts": [
+    "Убива бактерията директно",
+    "Прави бактерията „видима“ за рецепторите на фагоцита",
+    "Разширява съда",
+    "Вдига температурата"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 2,
+   "why": [
+    "Комплексът C5b-9 убива директно, но C3b само маркира.",
+    "Вярно: C3b и IgG се свързват с Fc- и C3b-рецепторите на неутрофила.",
+    "Това правят хистаминът и NO.",
+    "Това правят IL-1 и PGE2."
+   ],
+   "expl": "Опсонизираната бактерия се поглъща десетки пъти по-бързо. Капсулата на пневмокока пречи — затова ваксината прави антитела срещу капсулата.",
+   "en": {
+    "q": "What does opsonisation do?",
+    "opts": [
+     "Kills the bacterium directly",
+     "Makes the bacterium 'visible' to the phagocyte's receptors",
+     "Dilates the vessel",
+     "Raises the temperature"
+    ],
+    "why": [
+     "The C5b-9 complex kills directly, but C3b only marks.",
+     "Correct: C3b and IgG bind the neutrophil's Fc and C3b receptors.",
+     "That is histamine and NO.",
+     "That is IL-1 and PGE2."
+    ],
+    "expl": "An opsonised bacterium is engulfed tens of times faster. The pneumococcal capsule prevents this — which is why the vaccine raises antibodies against the capsule."
+   }
+  },
+  {
+   "q": "Какво е респираторният взрив на неутрофила?",
+   "opts": [
+    "Учестено дишане при треска",
+    "NADPH-оксидазата прави супероксид във фагозомата",
+    "Клетката се пука от налягане",
+    "Отделяне на CO₂ от митохондриите"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 5,
+   "why": [
+    "Това е системен отговор, не клетъчен.",
+    "Вярно: рязък скок в потреблението на O₂ и образуване на O₂⁻, H₂O₂ и HOCl.",
+    "Няма такова явление.",
+    "Неутрофилът е предимно гликолитичен."
+   ],
+   "expl": "При хронична грануломатозна болест NADPH-оксидазата не работи: клетките поглъщат бактериите, но не ги убиват.",
+   "en": {
+    "q": "What is the neutrophil's respiratory burst?",
+    "opts": [
+     "Faster breathing during fever",
+     "NADPH oxidase making superoxide inside the phagosome",
+     "The cell bursting from pressure",
+     "CO₂ release from mitochondria"
+    ],
+    "why": [
+     "That is a systemic response, not a cellular one.",
+     "Correct: a sharp rise in O₂ consumption and production of O₂⁻, H₂O₂ and HOCl.",
+     "No such phenomenon.",
+     "The neutrophil is mostly glycolytic."
+    ],
+    "expl": "In chronic granulomatous disease NADPH oxidase fails: the cells engulf bacteria but cannot kill them."
+   }
+  },
+  {
+   "q": "Какво представлява гнойта?",
+   "opts": [
+    "Съсирена кръв",
+    "Загинали неутрофили, тъканен детрит и течност",
+    "Бактериални спори",
+    "Лимфа"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 8,
+   "why": [
+    "Съсирекът е фибрин и еритроцити.",
+    "Вярно: неутрофилът умира след 5–20 бактерии; ензимите му разтапят тъканта.",
+    "Спорите са форма на оцеляване на бактерията.",
+    "Лимфата е бистра."
+   ],
+   "expl": "Затова при неутропения и при LAD-I почти няма гной, въпреки тежката инфекция.",
+   "en": {
+    "q": "What is pus?",
+    "opts": [
+     "Clotted blood",
+     "Dead neutrophils, tissue debris and fluid",
+     "Bacterial spores",
+     "Lymph"
+    ],
+    "why": [
+     "A clot is fibrin and red cells.",
+     "Correct: the neutrophil dies after 5–20 bacteria; its enzymes liquefy the tissue.",
+     "Spores are a bacterial survival form.",
+     "Lymph is clear."
+    ],
+    "expl": "That is why neutropenia and LAD-I produce almost no pus despite a severe infection."
+   }
+  },
+  {
+   "q": "Колко е абсолютният брой неутрофили (ANC) при тежка неутропения?",
+   "opts": [
+    "Под 0,5·10⁹/L",
+    "Под 4·10⁹/L",
+    "Под 10·10⁹/L",
+    "Над 11·10⁹/L"
+   ],
+   "a": 0,
+   "lvl": "R",
+   "stg": 6,
+   "why": [
+    "Вярно: под 0,5 рискът от тежка инфекция е голям, под 0,2 — критичен.",
+    "4·10⁹/L е долната граница на нормата.",
+    "10 е в нормата.",
+    "Над 11 е левкоцитоза."
+   ],
+   "expl": "При ANC под 0,5·10⁹/L и температура над 38,3 °C се започва антибиотик веднага (фебрилна неутропения).",
+   "en": {
+    "q": "What absolute neutrophil count (ANC) defines severe neutropenia?",
+    "opts": [
+     "Below 0.5·10⁹/L",
+     "Below 4·10⁹/L",
+     "Below 10·10⁹/L",
+     "Above 11·10⁹/L"
+    ],
+    "why": [
+     "Correct: below 0.5 the risk of severe infection is high; below 0.2 it is critical.",
+     "4·10⁹/L is the lower limit of normal.",
+     "10 is normal.",
+     "Above 11 is leukocytosis."
+    ],
+    "expl": "With ANC below 0.5·10⁹/L and a temperature above 38.3 °C, antibiotics are started at once (febrile neutropenia)."
+   }
+  },
+  {
+   "q": "Как цитокините вдигат температурата?",
+   "opts": [
+    "Загряват кръвта директно",
+    "PGE2 в преоптичната област мести зададената точка нагоре",
+    "Свиват мускулите",
+    "Блокират потните жлези"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Количеството топлина от самите молекули е нищожно.",
+    "Вярно: IL-1, TNF и IL-6 → PGE2 → по-висока зададена точка; втрисането и вазоконстрикцията я достигат.",
+    "Треперенето е следствие, не причина.",
+    "Потенето спира, но причината е новата зададена точка."
+   ],
+   "expl": "Антипиретиците (парацетамол, аспирин) блокират циклооксигеназата и свалят зададената точка, не самата топлина.",
+   "en": {
+    "q": "How do cytokines raise the temperature?",
+    "opts": [
+     "They heat the blood directly",
+     "PGE2 in the preoptic area shifts the set point upward",
+     "They contract muscles",
+     "They block sweat glands"
+    ],
+    "why": [
+     "The heat from the molecules themselves is negligible.",
+     "Correct: IL-1, TNF and IL-6 → PGE2 → a higher set point; shivering and vasoconstriction reach it.",
+     "Shivering is a consequence, not the cause.",
+     "Sweating stops, but the cause is the new set point."
+    ],
+    "expl": "Antipyretics (paracetamol, aspirin) block cyclo-oxygenase and lower the set point, not the heat itself."
+   }
+  },
+  {
+   "q": "Защо CRP е полезен показател?",
+   "opts": [
+    "Расте за минути",
+    "Расте за 6–8 h, върхът е на 48 h и пада бързо след овладяване",
+    "Расте само при вируси",
+    "Не се мени при инфекция"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 6,
+   "why": [
+    "Прокалцитонинът е по-бърз; CRP има закъснение.",
+    "Вярно: полуживотът му е ≈ 19 h, затова следва хода на инфекцията.",
+    "При вируси се вдига слабо.",
+    "Расте стотици пъти."
+   ],
+   "expl": "В модела CRP е ≈ 150 mg/L на 24-ия час при обикновена инфекция и над 300 при сепсис.",
+   "en": {
+    "q": "Why is CRP a useful marker?",
+    "opts": [
+     "It rises within minutes",
+     "It rises over 6–8 h, peaks at 48 h and falls quickly once the infection is controlled",
+     "It rises only with viruses",
+     "It does not change in infection"
+    ],
+    "why": [
+     "Procalcitonin is faster; CRP lags.",
+     "Correct: its half-life is ≈ 19 h, so it tracks the course of the infection.",
+     "Viruses raise it only slightly.",
+     "It rises hundreds of times."
+    ],
+    "expl": "In the model CRP is ≈ 150 mg/L at hour 24 in an ordinary infection and above 300 in sepsis."
+   }
+  },
+  {
+   "q": "С какво вторичният имунен отговор се различава от първичния?",
+   "opts": [
+    "По-бавен е",
+    "По-бърз е (1–3 дни), по-силен и е предимно IgG",
+    "Дава само IgM",
+    "Не прави антитела"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 7,
+   "why": [
+    "Обратното: клетките памет скъсяват времето.",
+    "Вярно: клетките памет вече са преминали превключване на класа и афинитетно съзряване.",
+    "IgM е характерен за първичния отговор.",
+    "Прави десет пъти повече."
+   ],
+   "expl": "В модела пресетът с имунизация („преболедувал“) изчиства огнището за 1–2 h вместо за ≈ 12 h и температурата остава нормална.",
+   "en": {
+    "q": "How does the secondary immune response differ from the primary?",
+    "opts": [
+     "It is slower",
+     "It is faster (1–3 days), stronger and mostly IgG",
+     "It gives only IgM",
+     "It makes no antibodies"
+    ],
+    "why": [
+     "The opposite: memory cells shorten the time.",
+     "Correct: memory cells have already undergone class switching and affinity maturation.",
+     "IgM is typical of the primary response.",
+     "It makes ten times more."
+    ],
+    "expl": "In the model the immunised preset clears the focus in 1–2 h instead of ≈ 12 h and the temperature stays normal."
+   }
+  },
+  {
+   "q": "Защо кортикостероидът маскира инфекцията?",
+   "opts": [
+    "Убива бактериите",
+    "Потиска цитокините и диапедезата, а в кръвта левкоцитите дори растат",
+    "Понижава левкоцитите в кръвта",
+    "Вдига температурата"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Той няма антибактериално действие.",
+    "Вярно: няма треска и болка, гнойта е малко, но бактериите растат; в кръвта има демаргинация.",
+    "Обратното: броят в кръвта расте за сметка на маргиналния пул.",
+    "Температурата остава ниска."
+   ],
+   "expl": "В модела с кортикостероид температурата е под 38 °C, а бактериите стигат максимума — класическата „тиха“ тежка инфекция.",
+   "en": {
+    "q": "Why does a corticosteroid mask an infection?",
+    "opts": [
+     "It kills the bacteria",
+     "It suppresses cytokines and diapedesis, while blood leukocytes even rise",
+     "It lowers blood leukocytes",
+     "It raises the temperature"
+    ],
+    "why": [
+     "It has no antibacterial action.",
+     "Correct: no fever or pain, little pus, but the bacteria grow; in blood there is demargination.",
+     "The opposite: the count rises at the expense of the marginal pool.",
+     "The temperature stays low."
+    ],
+    "expl": "In the model with a corticosteroid the temperature stays below 38 °C while bacteria reach their maximum — the classic 'silent' severe infection."
+   }
+  },
+  {
+   "q": "Какво отличава сепсиса от обикновената локална инфекция?",
+   "opts": [
+    "Температура над 38 °C",
+    "Системен отговор с органна дисфункция: цитокините разширяват съдовете навсякъде и налягането пада",
+    "Наличие на гной",
+    "Левкоцитоза"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 8,
+   "why": [
+    "Треската има и при локалната инфекция.",
+    "Вярно: Сепсис-3 — животозастрашаваща органна дисфункция от нарушен отговор на инфекция.",
+    "Гнойта е знак за добър местен отговор.",
+    "Левкоцитозата е честа и при локална инфекция."
+   ],
+   "expl": "В модела при сепсис MAP пада към 70 mmHg, бактериите са над 10⁸ и трите критерия за SIRS са изпълнени.",
+   "en": {
+    "q": "What distinguishes sepsis from an ordinary local infection?",
+    "opts": [
+     "A temperature above 38 °C",
+     "A systemic response with organ dysfunction: cytokines dilate vessels everywhere and pressure falls",
+     "The presence of pus",
+     "Leukocytosis"
+    ],
+    "why": [
+     "Fever also occurs with local infection.",
+     "Correct: Sepsis-3 — life-threatening organ dysfunction from a dysregulated response to infection.",
+     "Pus is a sign of a good local response.",
+     "Leukocytosis is common in local infection too."
+    ],
+    "expl": "In the model, in sepsis MAP falls towards 70 mmHg, bacteria exceed 10⁸ and all three SIRS criteria are met."
+   }
+  }
+ ],
+ "experiments": [
+  {
+   "q": "Избери „Локална инфекция (здрав)“ и гледай етап 4. Колко време минава, докато огнището се изчисти?",
+   "opts": [
+    "2–3 h",
+    "≈ 12 h",
+    "≈ 7 дни"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "norm"
+   },
+   "expl": "Неутрофилите стигат огнището за часове; върхът на бактериите е на ≈ 6 h (10^6,6), после кривата се обръща. Температурата пада към нормата на 24-ия час, CRP тогава е на върха си.",
+   "en": {
+    "q": "Choose 'Local infection (healthy)' and watch stage 4. How long does it take to clear the focus?",
+    "opts": [
+     "2–3 h",
+     "≈ 12 h",
+     "≈ 7 days"
+    ],
+    "expl": "Neutrophils reach the focus within hours; bacteria peak at ≈ 6 h (10^6.6), then the curve turns. The temperature returns towards normal by hour 24, when CRP is at its peak."
+   }
+  },
+  {
+   "q": "Сложи неутрофилите на 2 % (пресет „Неутропения“). Какво става с гнойта и с бактериите?",
+   "opts": [
+    "Повече гной",
+    "Почти няма гной, но бактериите стигат максимума и настъпва сепсис",
+    "Нищо не се мени"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "neutro"
+   },
+   "expl": "Гнойта е загинали неутрофили — без тях няма гной. Макрофагите сами не стигат: бактериите растат до 10^9,3. Затова при фебрилна неутропения антибиотикът се започва веднага, без да се чака огнище.",
+   "en": {
+    "q": "Set neutrophils to 2 % (preset 'Neutropenia'). What happens to the pus and the bacteria?",
+    "opts": [
+     "More pus",
+     "Almost no pus, but bacteria reach their maximum and sepsis follows",
+     "Nothing changes"
+    ],
+    "expl": "Pus is dead neutrophils — without them there is none. Macrophages alone are not enough: bacteria grow to 10^9.3. That is why in febrile neutropenia antibiotics are started at once, without waiting for a focus."
+   }
+  },
+  {
+   "q": "Пресет „Дефект в адхезията (LAD-I)“: сравни левкоцитите в кръвта и неутрофилите в огнището.",
+   "opts": [
+    "И двете са ниски",
+    "Кръвта е над 20·10⁹/L, а в огнището няма клетки",
+    "И двете са високи"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "lad"
+   },
+   "expl": "Без CD11/CD18 клетките се търкалят, но не спират и не излизат. Те се трупат в кръвта (левкоцитоза), а раната остава без гной и зараства бавно — типична картина на LAD-I.",
+   "en": {
+    "q": "Preset 'Adhesion defect (LAD-I)': compare blood leukocytes with neutrophils in the focus.",
+    "opts": [
+     "Both are low",
+     "Blood is above 20·10⁹/L while the focus has no cells",
+     "Both are high"
+    ],
+    "expl": "Without CD11/CD18 the cells roll but do not stop or exit. They pile up in the blood (leukocytosis) while the wound stays free of pus and heals slowly — the typical picture of LAD-I."
+   }
+  },
+  {
+   "q": "От „Тежка инфекция и сепсис“ вдигни антибиотика на 70 %. Как се мени средното артериално налягане?",
+   "opts": [
+    "Остава ≈ 70 mmHg",
+    "Връща се към ≈ 92 mmHg и огнището се изчиства",
+    "Пада още"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "abx"
+   },
+   "expl": "Антибиотикът убива бактериите независимо от фагоцитите; цитокините спадат и съдовете се стягат обратно. Колкото по-рано се даде, толкова по-малко органна дисфункция — всеки час закъснение има значение.",
+   "en": {
+    "q": "From 'Severe infection and sepsis', raise the antibiotic to 70 %. How does mean arterial pressure change?",
+    "opts": [
+     "It stays ≈ 70 mmHg",
+     "It returns towards ≈ 92 mmHg and the focus is cleared",
+     "It falls further"
+    ],
+    "expl": "The antibiotic kills bacteria independently of phagocytes; cytokines fall and the vessels tighten again. The earlier it is given, the less organ dysfunction — every hour of delay counts."
+   }
+  },
+  {
+   "q": "Включи кортикостероид (скритият параметър GC = 1) при здрав човек. Какво е измамното?",
+   "opts": [
+    "Температурата е почти нормална, а бактериите растат",
+    "Температурата е 40 °C",
+    "Нищо не се мени"
+   ],
+   "a": 0,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "GC": 1
+    }
+   },
+   "expl": "Стероидът потиска цитокините: няма треска, няма болка, гнойта е малко. В кръвта левкоцитите дори растат (демаргинация), което подвежда. Междувременно огнището расте без спирачка.",
+   "en": {
+    "q": "Turn on a corticosteroid (hidden parameter GC = 1) in a healthy person. What is deceptive?",
+    "opts": [
+     "The temperature is almost normal while bacteria grow",
+     "The temperature is 40 °C",
+     "Nothing changes"
+    ],
+    "expl": "The steroid suppresses cytokines: no fever, no pain, little pus. Blood leukocytes even rise (demargination), which misleads. Meanwhile the focus grows unchecked."
+   }
+  },
+  {
+   "q": "Включи имунизация (IMM = 1) и сравни с първичния отговор.",
+   "opts": [
+    "По-бавно изчистване",
+    "Бактериите падат от първия час, без треска и без гной",
+    "Няма разлика"
+   ],
+   "a": 1,
+   "set": {
+    "pre": "norm",
+    "sl": {
+     "IMM": 1
+    }
+   },
+   "expl": "Готовите антитела опсонизират бактериите от първия час: дори тъканните макрофаги ги изчистват за 1–2 h, преди неутрофилите да са нужни. Инфекцията изобщо не се захваща — това прави ваксината.",
+   "en": {
+    "q": "Turn on immunisation (IMM = 1) and compare with the primary response.",
+    "opts": [
+     "Slower clearance",
+     "Bacteria fall from the first hour, with no fever and no pus",
+     "No difference"
+    ],
+    "expl": "Ready antibodies opsonise the bacteria from the first hour: even the tissue macrophages clear them within 1–2 h, before neutrophils are needed. The infection never takes hold — that is what a vaccine does."
+   }
+  }
+ ],
+ "terms": [
+  {
+   "t": "Неутрофил",
+   "re": "неутрофил[а-я]*",
+   "d": "Най-многобройният левкоцит (50–70 %) със сегментирано ядро и гранули; първата клетка в огнището, фагоцитира и умира — гной.",
+   "en": {
+    "t": "Neutrophil",
+    "d": "The most numerous leukocyte (50–70 %), with a segmented nucleus and granules; the first cell at the focus, it phagocytoses and dies — pus."
+   }
+  },
+  {
+   "t": "Макрофаг",
+   "re": "макрофаг[а-я]*",
+   "d": "Тъканна клетка от моноцитен произход: разпознава PAMP, фагоцитира, отделя цитокини и показва антиген.",
+   "en": {
+    "t": "Macrophage",
+    "d": "A tissue cell of monocyte origin: it recognises PAMPs, phagocytoses, releases cytokines and presents antigen."
+   }
+  },
+  {
+   "t": "Диапедеза",
+   "re": "диапедез[а-я]*",
+   "d": "Провиране на левкоцита между две ендотелни клетки и през базалната мембрана към тъканта.",
+   "en": {
+    "t": "Diapedesis",
+    "d": "The passage of a leukocyte between two endothelial cells and through the basement membrane into the tissue."
+   }
+  },
+  {
+   "t": "Хемотаксис",
+   "re": "хемотакс[а-я]*",
+   "d": "Движение на клетката по градиент на химичен сигнал (C5a, IL-8, бактериални пептиди).",
+   "en": {
+    "t": "Chemotaxis",
+    "d": "Movement of a cell along a gradient of a chemical signal (C5a, IL-8, bacterial peptides)."
+   }
+  },
+  {
+   "t": "Опсонизация",
+   "re": "опсониз[а-я]*|опсонин[а-я]*",
+   "d": "Покриване на микроба с C3b или IgG, които се свързват с рецепторите на фагоцита и ускоряват поглъщането.",
+   "en": {
+    "t": "Opsonisation",
+    "d": "Coating a microbe with C3b or IgG, which bind the phagocyte's receptors and speed up engulfment."
+   }
+  },
+  {
+   "t": "Селектини",
+   "re": "селектин[а-я]*",
+   "d": "Адхезионни молекули на ендотела (P- и E-селектин), които държат слабо и позволяват ролиране.",
+   "en": {
+    "t": "Selectins",
+    "d": "Endothelial adhesion molecules (P- and E-selectin) that bind weakly and allow rolling."
+   }
+  },
+  {
+   "t": "Интегрини",
+   "re": "интегрин[а-я]*|CD11/CD18",
+   "d": "β₂-интегрините на левкоцита се свързват с ICAM-1 и правят здравата адхезия; дефектът им е LAD-I.",
+   "en": {
+    "t": "Integrins",
+    "d": "The leukocyte's β₂-integrins bind ICAM-1 and make firm adhesion; their defect is LAD-I."
+   }
+  },
+  {
+   "t": "Респираторен взрив",
+   "re": "респираторен взрив|NADPH-оксидаз[а-я]*",
+   "d": "Рязко потребление на кислород от NADPH-оксидазата с образуване на O₂⁻, H₂O₂ и HOCl във фагозомата.",
+   "en": {
+    "t": "Respiratory burst",
+    "d": "A sharp rise in oxygen use by NADPH oxidase, producing O₂⁻, H₂O₂ and HOCl inside the phagosome."
+   }
+  },
+  {
+   "t": "Гной",
+   "re": "гной[а-я]*",
+   "d": "Загинали неутрофили, разтопена тъкан и течност; липсва при неутропения и LAD-I.",
+   "en": {
+    "t": "Pus",
+    "d": "Dead neutrophils, liquefied tissue and fluid; absent in neutropenia and LAD-I."
+   }
+  },
+  {
+   "t": "Левкоцитоза",
+   "re": "левкоцитоз[а-я]*",
+   "d": "Левкоцити над 11·10⁹/L; при бактериална инфекция с неутрофилия и изместване вляво.",
+   "en": {
+    "t": "Leukocytosis",
+    "d": "Leukocytes above 11·10⁹/L; in bacterial infection with neutrophilia and a left shift."
+   }
+  },
+  {
+   "t": "Изместване вляво",
+   "re": "изместване вляво|пръчкоядрен[а-я]*",
+   "d": "Дял на незрелите неутрофили над 10 %: костният мозък изпразва резерва си.",
+   "en": {
+    "t": "Left shift",
+    "d": "More than 10 % immature neutrophils: the marrow is emptying its reserve."
+   }
+  },
+  {
+   "t": "Неутропения",
+   "re": "неутропени[а-я]*",
+   "d": "Абсолютен брой неутрофили под 1,5·10⁹/L; под 0,5 рискът от тежка инфекция е голям.",
+   "en": {
+    "t": "Neutropenia",
+    "d": "An absolute neutrophil count below 1.5·10⁹/L; below 0.5 the risk of severe infection is high."
+   }
+  },
+  {
+   "t": "Цитокини",
+   "re": "цитокин[а-я]*|IL-1|TNF",
+   "d": "Сигнални белтъци (IL-1, TNF-α, IL-6), които водят възпалението, треската и острофазовия отговор.",
+   "en": {
+    "t": "Cytokines",
+    "d": "Signalling proteins (IL-1, TNF-α, IL-6) that drive inflammation, fever and the acute-phase response."
+   }
+  },
+  {
+   "t": "C-реактивен протеин",
+   "re": "C-реактив[а-я]*|CRP",
+   "d": "Острофазов белтък от черния дроб; расте за 6–8 h, връх на 48 h, полуживот ≈ 19 h.",
+   "en": {
+    "t": "C-reactive protein",
+    "d": "An acute-phase protein from the liver; it rises over 6–8 h, peaks at 48 h, half-life ≈ 19 h."
+   }
+  },
+  {
+   "t": "Комплемент",
+   "re": "комплемент[а-я]*|C3b|C5a",
+   "d": "Каскада плазмени белтъци: C3b опсонизира, C5a привлича клетки, C5b-9 пробива мембраната.",
+   "en": {
+    "t": "Complement",
+    "d": "A cascade of plasma proteins: C3b opsonises, C5a attracts cells, C5b-9 punches the membrane."
+   }
+  },
+  {
+   "t": "Сепсис",
+   "re": "сепсис[а-я]*",
+   "d": "Животозастрашаваща органна дисфункция, причинена от нарушен отговор на инфекция (Сепсис-3).",
+   "en": {
+    "t": "Sepsis",
+    "d": "Life-threatening organ dysfunction caused by a dysregulated response to infection (Sepsis-3)."
+   }
+  },
+  {
+   "t": "Абсцес",
+   "re": "абсцес[а-я]*",
+   "d": "Ограден от фиброзна стена сбор от гной; антибиотикът прониква трудно, нужен е дренаж.",
+   "en": {
+    "t": "Abscess",
+    "d": "A collection of pus walled off by fibrous tissue; antibiotics penetrate poorly, so drainage is needed."
+   }
+  },
+  {
+   "t": "Т-хелпер",
+   "re": "Т-хелпер[а-я]*|CD4",
+   "d": "CD4⁺ лимфоцит, който разпознава антиген през MHC II и помага на В-клетките и макрофагите.",
+   "en": {
+    "t": "T helper",
+    "d": "A CD4⁺ lymphocyte that recognises antigen through MHC II and helps B cells and macrophages."
+   }
+  }
+ ]
+}

@@ -1,18 +1,46 @@
 /* ===== Втори език (английски): превод на ниво блок в DOM + надписите върху платната ===== */
 (function(){"use strict";
-let LANG="bg";try{const sv=localStorage.getItem("fizsim_lang");if(sv==='"en"')LANG="en";else if(sv==null&&!window.__HARVEST){LANG=localStorage.getItem("fizsim_auth_seen")||localStorage.getItem("fizsim_auth_users")?"bg":"en";localStorage.setItem("fizsim_lang",JSON.stringify(LANG))}}catch(e){}
+let LANG="bg";try{const sv=localStorage.getItem("fizsim_lang");if(sv==='"en"')LANG="en";else if(sv==null&&!window.__HARVEST){/* без запазен избор: български, ако езикът на браузъра започва с „bg“, иначе английски; изборът се пази чак когато потребителят смени езика */LANG=/^bg\b/i.test(navigator.language||"")?"bg":"en"}}catch(e){}
 const HV=!!window.__HARVEST;if(HV)LANG="en";
 window.PHYS_LANG=LANG;
-window.setLang=l=>{try{localStorage.setItem("fizsim_lang",JSON.stringify(l))}catch(e){}location.reload()};
+// смяна на езика: веднага видима обратна връзка (бутоните се заключват, слой „Зареждане…“), после презареждане; двойно натискане не прави нищо
+window.setLang=l=>{if(window.__langBusy)return;window.__langBusy=1;try{localStorage.setItem("fizsim_lang",JSON.stringify(l))}catch(e){}
+  try{document.querySelectorAll("#langBtn,.seg.lang button").forEach(b=>{b.disabled=true;b.style.opacity=".55"});
+    const o=document.createElement("div");o.className="lang-ovl";o.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(245,245,247,.82);display:grid;place-items:center;font:600 16px Commissioner,system-ui,sans-serif;color:#1D1D1F";
+    o.textContent=l==="en"?"Loading English…":"Зареждане на български…";document.body.appendChild(o)}catch(e){}
+  requestAnimationFrame(()=>setTimeout(()=>location.reload(),30));
+  // предпазител: ако презареждането не стане (iPad, bfcache), бутоните се отключват след 4 s
+  setTimeout(()=>{window.__langBusy=0;document.querySelectorAll("#langBtn,.seg.lang button").forEach(b=>{b.disabled=false;b.style.opacity=""});document.querySelectorAll(".lang-ovl").forEach(x=>x.remove())},4000)};
+addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 const D=window.__EN||{},HAS=/[А-Яа-яЁё]/,MISS=window.__miss=new Set(),CACHE=new Map();
+// Преводи по теми: една и съща българска дума има различен превод в различни теми („Ядро“ = Nucleus / Core). Записите от js/sections/<id>*.js и js/mod-<id>.js
+// се пазят и отделно; при отворена тема нейните преводи имат предимство пред общия речник (там печели последно заредената тема).
+const BY={};let CUR="",OV=null,LH=null,DIRTY=false;
+const setCur=()=>{LH=location.hash;const id=(LH||"").slice(1).split(/[^\w-]/)[0];if(id!==CUR){CUR=id;OV=BY[id]||null;CACHE.clear()}};
+if(LANG==="en"&&typeof Proxy==="function"){
+  const RX=/\/js\/(?:sections\/|mod-)([a-z0-9]+)(?:-3d|-ui|-read)?\.js/;window.__EN_BY=BY;
+  // по време на зареждане записът е на темата от името на файла; по-късно (L() в изгледа, при рисуване) — на отворената тема
+  // Част от темите ползват общия речник като свой (EN = window.__EN) и го „копират“ върху себе си при регистрацията (Object.assign(__EN, EN)):
+  // това изброяване (ownKeys) + същия брой записи без промяна не е превод на темата и не се брои за неин.
+  let SELF=0;
+  window.__EN=new Proxy(D,{ownKeys(t){const ks=Reflect.ownKeys(t);SELF=ks.length;Promise.resolve().then(()=>{SELF=0});return ks},
+   set(t,k,v){if(SELF>0){if(t[k]===v){SELF--;return true}SELF=0}
+    const cs=document.currentScript,m=cs?(cs.src?RX.exec(cs.src):null):null,id=m?m[1]:(cs?"":CUR);
+    if(id){(BY[id]=BY[id]||{})[k]=v;if(id===CUR){OV=BY[CUR];if(!DIRTY){DIRTY=true;Promise.resolve().then(()=>{DIRTY=false;CACHE.clear()})}}}
+    if(t[k]!==v){t[k]=v;CACHE.delete(k)}return true}});
+  setCur()}
+const G=k=>{if(OV){const v=OV[k];if(v!=null)return v}return D[k]};
 const norm=s=>s.replace(/\s+/g," ").trim();
 const dec=s=>s.replace(/(\d),(\d)(?!\d*[–-]?(?:BPG|DPG|bisphospho|diphospho))/g,"$1.$2");
-function lookup(k){if(CACHE.has(k))return CACHE.get(k);let v=D[k];
+function lookup(k){if(location.hash!==LH)setCur();if(CACHE.has(k))return CACHE.get(k);let v=G(k);
   if(v==null){const nums=[];const pk=k.replace(/\d+(?:[.,]\d+)?/g,m=>{nums.push(m);return "#"});
-    if(nums.length&&D[pk]!=null){let i=0;v=D[pk].replace(/#/g,()=>dec(nums[i++]||"#"))}}
+    if(nums.length&&G(pk)!=null){let i=0;v=G(pk).replace(/#/g,()=>dec(nums[i++]||"#"))}}
+  if(v==null&&/&(?:gt|lt|amp);/.test(k)){const u=k.replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&amp;/g,"&");if(u!==k&&G(u)!=null)v=G(u).replace(/&(?![a-z#]\w*;)/g,"&amp;").replace(/<(?=[\s\d=])/g,"&lt;")} // ключ от innerHTML: „&gt;“ в DOM, „>“ в речника
+  if(v==null){const m=/^(\d+)\. (.+)$/.exec(k);   // надписът на етапа в 3D („3. Фаза 1: зъбец“): номерът + краткото име, което е преведено само като бутон (<span>3</span>…)
+    if(m){let r=G(m[2]);if(r==null){r=G("<span>"+m[1]+"</span>"+m[2]);if(r!=null)r=r.replace(/^<span>\d+<\/span>/,"")}if(r!=null)v=m[1]+". "+r}}
   if(v==null){v=null;if(MISS.size<60000)MISS.add(k)}
   if(CACHE.size<20000)CACHE.set(k,v);return v}
-window.T=s=>{if(LANG!=="en"||typeof s!=="string"||!HAS.test(s))return s;const v=lookup(norm(s));return v==null?s:v};
+window.T=s=>{if(LANG!=="en"||typeof s!=="string"||!HAS.test(s))return s;const k=norm(s),v=lookup(k);if(v!=null)return v;const r=G(s);if(r!=null){MISS.delete(k);CACHE.set(k,null);return r}return s};   // ключ с водещ/краен интервал (парче от изречение) — точно съвпадение
 if(LANG!=="en")return;
 document.documentElement.lang="en";
 // ---------- платна (2D графики и надписи в 3D) ----------

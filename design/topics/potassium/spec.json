@@ -1,0 +1,1583 @@
+{
+ "id": "potassium",
+ "title": "Калиев баланс: клетката, бъбрекът и сърцето",
+ "en_title": "Potassium balance: the cell, the kidney and the heart",
+ "upgrade": false,
+ "syllabus": {
+  "sec": "VI",
+  "after": "acidbase",
+  "t": "Калиев баланс: клетката, бъбрекът и сърцето"
+ },
+ "sources": [
+  "Guyton & Hall, Textbook of Medical Physiology, 14 изд., гл. 29 (бъбречна регулация на калия) и гл. 5 (мембранен потенциал)",
+  "Boron & Boulpaep, Medical Physiology, 3 изд., гл. 37 (транспорт на калий по нефрона)",
+  "Palmer B.F., N Engl J Med 2015;373:60–72 (регулация на калиевата екскреция)",
+  "Palmer B.F., Clegg D.J., Clin J Am Soc Nephrol 2016 (физиология на вътрешния калиев баланс)",
+  "Adrogué H.J., Madias N.E., Am J Med 1981 (връзка pH ↔ плазмен калий)",
+  "Sterns R.H. et al., Medicine (Baltimore) 1981 (дефицит на общия калий спрямо плазменото ниво)",
+  "KDIGO 2024 и ERBP: хиперкалиемия при хронично бъбречно заболяване; Hunter R.W., Bailey M.A., Nephrol Dial Transplant 2019 (ЕКГ при хиперкалиемия)"
+ ],
+ "subject": {
+  "adult": "здрав мъж на 25 години, 70 kg; извънклетъчна течност 14 L, вътреклетъчна 28 L; време в часове"
+ },
+ "state": [
+  {
+   "name": "Ke",
+   "unit": "mmol/L",
+   "normal": 4.2,
+   "range": [
+    1.5,
+    9.5
+   ],
+   "desc": "калий в извънклетъчната течност (плазмено ниво); норма 3,5–5,0"
+  },
+  {
+   "name": "Ki",
+   "unit": "mmol/L",
+   "normal": 140,
+   "range": [
+    100,
+    170
+   ],
+   "desc": "калий вътре в клетките"
+  },
+  {
+   "name": "ALD",
+   "unit": "отн. ед.",
+   "normal": 1.0,
+   "range": [
+    0,
+    8
+   ],
+   "desc": "минералкортикоидно действие (алдостерон спрямо нормата)"
+  },
+  {
+   "name": "AD",
+   "unit": "отн. ед.",
+   "normal": 1.0,
+   "range": [
+    0.05,
+    3
+   ],
+   "desc": "бъбречна адаптация към приема (плътност на ROMK и BK), τ ≈ 48 h"
+  },
+  {
+   "name": "t",
+   "unit": "h",
+   "normal": 0,
+   "range": [
+    0,
+    1000
+   ],
+   "desc": "време"
+  }
+ ],
+ "derived": [
+  {
+   "name": "Ktot",
+   "unit": "mmol",
+   "expr": "14·Ke + 28·Ki",
+   "desc": "общ калий в тялото (норма ≈ 3980; 98 % вътре в клетките)"
+  },
+  {
+   "name": "Kdef",
+   "unit": "mmol",
+   "expr": "Ktot − 3979",
+   "desc": "излишък (+) или дефицит (−) спрямо нормата"
+  },
+  {
+   "name": "EK",
+   "unit": "mV",
+   "expr": "−61,5·log₁₀(Ki/Ke)",
+   "desc": "равновесен потенциал за калия (норма ≈ −94)"
+  },
+  {
+   "name": "Vm",
+   "unit": "mV",
+   "expr": "EK + 6",
+   "desc": "потенциал на покой на скелетния мускул (норма ≈ −88)"
+  },
+  {
+   "name": "UK",
+   "unit": "mmol/ден",
+   "expr": "(6 + 86·(Ke/4,2)^1,4·ALD·(FLOW/100)^0,45·AD)·(GFR/100)^0,85",
+   "desc": "екскреция с урината (норма ≈ 92)"
+  },
+  {
+   "name": "FK",
+   "unit": "mmol/ден",
+   "expr": "8·(1 + 1,5·max(0, 1 − GFR/100))·√AD",
+   "desc": "загуба с изпражненията (норма ≈ 8; расте при бъбречно заболяване)"
+  },
+  {
+   "name": "Tamp",
+   "unit": "отн. ед.",
+   "expr": "Ke ≥ 4,3: 1 + 0,75·(Ke − 4,3);  иначе max(0,05; 1 − 0,42·(4,3 − Ke))",
+   "desc": "височина на Т вълната спрямо нормата"
+  },
+  {
+   "name": "QRS",
+   "unit": "ms",
+   "expr": "90·(1 + 0,42·max(0, Ke − 5,5)^1,3)",
+   "desc": "ширина на QRS комплекса (норма < 120)"
+  },
+  {
+   "name": "Pamp",
+   "unit": "отн. ед.",
+   "expr": "clamp(1 − (Ke − 6,5)/1,2; 0; 1)",
+   "desc": "височина на P вълната; нула означава изчезнала P"
+  },
+  {
+   "name": "Uamp",
+   "unit": "отн. ед.",
+   "expr": "clamp((3,6 − Ke)/1,4; 0; 1,2)",
+   "desc": "височина на U вълната (вижда се при хипокалиемия)"
+  },
+  {
+   "name": "dx",
+   "unit": "0–5",
+   "expr": "0 норма, 1 лека хипокалиемия, 2 тежка хипокалиемия, 3 лека хиперкалиемия, 4 тежка хиперкалиемия, 5 животозастрашаваща",
+   "desc": "към коя група насочва плазменото ниво и ЕКГ"
+  }
+ ],
+ "params": [
+  {
+   "name": "IN",
+   "unit": "mmol/ден",
+   "normal": 100,
+   "min": 0,
+   "max": 400,
+   "src": "хранителен прием; обичайно 50–150, при богата на плодове и зеленчуци диета до 200"
+  },
+  {
+   "name": "GFR",
+   "unit": "%",
+   "normal": 100,
+   "min": 5,
+   "max": 120,
+   "src": "бъбречна функция спрямо 180 L/ден; под 20 % екскрецията не смогва"
+  },
+  {
+   "name": "INS",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 220,
+   "src": "инсулин и β₂-стимулация върху Na⁺/K⁺-ATP-азата; 220 ≈ инфузия глюкоза с инсулин, 55 ≈ β-блокер"
+  },
+  {
+   "name": "PH",
+   "unit": "ед. pH",
+   "normal": 0,
+   "min": -0.2,
+   "max": 0.2,
+   "src": "отместване на артериалното pH; минералната ацидоза мести K⁺ навън"
+  },
+  {
+   "name": "ALDX",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 300,
+   "src": "минералкортикоидно действие: 0–30 ≈ спиронолактон или надбъбречна недостатъчност, 260 ≈ първичен хипералдостеронизъм"
+  },
+  {
+   "name": "FLOW",
+   "unit": "%",
+   "normal": 100,
+   "min": 20,
+   "max": 300,
+   "src": "дистален поток и доставка на Na⁺; бримковите и тиазидните диуретици го качват"
+  },
+  {
+   "name": "LYS",
+   "unit": "mmol/h",
+   "normal": 0,
+   "min": 0,
+   "max": 60,
+   "src": "калий, освободен от разпадащи се клетки (рабдомиолиза, хемолиза, разпад на тумор)"
+  }
+ ],
+ "constants": {
+  "Ve": 14,
+  "Vi": 28,
+  "kP": 20,
+  "rPL": 0.03,
+  "gKi": 2.5,
+  "EXK": 1.4,
+  "EXA": 2.4,
+  "CPH": 1.9,
+  "UK0": 6,
+  "UKk": 86,
+  "FK0": 8,
+  "tALD": 2,
+  "tAD": 48,
+  "Ke0": 4.2,
+  "Ki0": 140,
+  "Ktot0": 3979
+ },
+ "equations": [
+  "обеми: извънклетъчен 14 L, вътреклетъчен 28 L; количества Ae = 14·Ke, Ai = 28·Ki",
+  "алдостерон: ALD* = (ALDX/100)·(Ke/4,2)^2,4, ограничен до 8;  τ = 2 h",
+  "бъбречна адаптация: AD* = (IN/100)^0,65;  τ = 48 h (плътността на ROMK и BK следва приема, не само плазменото ниво)",
+  "урина: UK = (6 + 86·(Ke/4,2)^1,4·ALD·(FLOW/100)^0,45·AD)·(GFR/100)^0,85 mmol/ден",
+  "изпражнения: FK = 8·(1 + 1,5·max(0, 1 − GFR/100))·√AD mmol/ден",
+  "помпа: Jin = 20·p·Ke mmol/h, където p = 0,75 + 0,25·(INS/100) — помпата има и базална, независима от инсулина работа",
+  "утечка: Jout = 20·0,03·l·Ki·(Ki/140)^2,5, където l = 1 − 1,9·ΔpH — ацидозата отваря изхода, алкалозата го затваря",
+  "баланс: dAe/dt = (IN − UK − FK)/24 − Jin + Jout + LYS;  dAi/dt = Jin − Jout − LYS",
+  "в покой Jin = Jout дава Ke = 0,03·(l/p)·Ki·(Ki/140)^2,5 — затова само отношението на двете скорости определя плазменото ниво",
+  "интегриране: явна стъпка на Ойлер по количества; най-бързата константа е 14/20 = 0,7 h, затова dt ≤ 0,2 h е стабилно"
+ ],
+ "simplifications": [
+  "Телесната вода е два обема вместо три: интерстициумът и плазмата са слети в извънклетъчния.",
+  "Осмоларитетът не е отделен плъзгач: хиперосмоларитетът също мести калий навън (0,4–0,8 mmol/L на 10 mosm/kg) и е описан само в текста.",
+  "Проксималната и бримковата реабсорбция (≈ 90 % от филтрираното) не се смятат поотделно — моделът описва крайния баланс на дисталната секреция.",
+  "Ефектът на pH е еднакъв за всички киселини; в действителност минералната ацидоза мести много повече калий от млечната и кетоацидозата.",
+  "Интеркаларните клетки тип A (H⁺/K⁺-ATP-аза) не са отделна променлива: задържането на калий при изчерпване е вътре в члена с минималната екскреция."
+ ],
+ "run": {
+  "dt": 0.02,
+  "t": 24,
+  "steady": false
+ },
+ "presets": [
+  {
+   "key": "norm",
+   "label": "Здрав възрастен",
+   "en": "Healthy adult",
+   "set": {}
+  },
+  {
+   "key": "loop",
+   "label": "Бримков диуретик",
+   "en": "Loop diuretic",
+   "set": {
+    "FLOW": 260,
+    "ALDX": 150,
+    "IN": 70
+   }
+  },
+  {
+   "key": "dka",
+   "label": "Диабетна кетоацидоза",
+   "en": "Diabetic ketoacidosis",
+   "set": {
+    "PH": -0.15,
+    "INS": 35,
+    "FLOW": 160,
+    "IN": 25
+   }
+  },
+  {
+   "key": "ckd",
+   "label": "Бъбречна недостатъчност с блокиран алдостерон",
+   "en": "Kidney failure with aldosterone blocked",
+   "set": {
+    "GFR": 18,
+    "ALDX": 35
+   }
+  },
+  {
+   "key": "crush",
+   "label": "Смазване на мускул (рабдомиолиза)",
+   "en": "Crush injury (rhabdomyolysis)",
+   "set": {
+    "LYS": 40,
+    "GFR": 25
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "норма: плазменото ниво и балансът стоят на място",
+   "preset": "norm",
+   "expect": {
+    "Ke": [
+     4.15,
+     4.25
+    ],
+    "Ki": [
+     139,
+     141
+    ],
+    "Ktot": [
+     3950,
+     4010
+    ],
+    "UK": [
+     89,
+     95
+    ],
+    "FK": [
+     7.5,
+     8.5
+    ],
+    "EK": [
+     -96,
+     -92
+    ],
+    "dx": [
+     0,
+     0
+    ],
+    "Tamp": [
+     0.9,
+     1.0
+    ],
+    "QRS": [
+     89,
+     91
+    ]
+   },
+   "run": {
+    "t": 240
+   }
+  },
+  {
+   "name": "богата на калий диета: екскрецията догонва приема, плазменото ниво се вдига малко",
+   "preset": "norm",
+   "expect": {
+    "Ke": [
+     4.4,
+     5.0
+    ],
+    "UK": [
+     275,
+     300
+    ],
+    "AD": [
+     1.9,
+     2.2
+    ],
+    "dx": [
+     0,
+     0
+    ]
+   },
+   "set": {
+    "IN": 300
+   },
+   "run": {
+    "t": 240
+   }
+  },
+  {
+   "name": "беден на калий прием: бъбрекът свива екскрецията под 30 mmol/ден",
+   "preset": "norm",
+   "expect": {
+    "Ke": [
+     3.3,
+     3.8
+    ],
+    "UK": [
+     15,
+     30
+    ],
+    "Kdef": [
+     -260,
+     -140
+    ],
+    "dx": [
+     0,
+     1
+    ]
+   },
+   "set": {
+    "IN": 20
+   },
+   "run": {
+    "t": 240
+   }
+  },
+  {
+   "name": "инсулин с глюкоза: калият влиза в клетките за часове, без да напуска тялото",
+   "preset": "norm",
+   "expect": {
+    "Ke": [
+     3.1,
+     3.6
+    ],
+    "Ktot": [
+     3950,
+     4010
+    ],
+    "Uamp": [
+     0.0,
+     0.4
+    ]
+   },
+   "set": {
+    "INS": 220
+   },
+   "run": {
+    "t": 4
+   }
+  },
+  {
+   "name": "минерална ацидоза −0,1 pH: плазменият калий се вдига с около 0,6 mmol/L",
+   "preset": "norm",
+   "expect": {
+    "Ke": [
+     4.65,
+     4.95
+    ],
+    "Ktot": [
+     3940,
+     4000
+    ]
+   },
+   "set": {
+    "PH": -0.1
+   },
+   "run": {
+    "t": 6
+   }
+  },
+  {
+   "name": "алкалоза +0,1 pH: калият влиза в клетките",
+   "preset": "norm",
+   "expect": {
+    "Ke": [
+     3.35,
+     3.7
+    ]
+   },
+   "set": {
+    "PH": 0.1
+   },
+   "run": {
+    "t": 6
+   }
+  },
+  {
+   "name": "бримков диуретик за седмица: хипокалиемия с истински дефицит и U вълна",
+   "preset": "loop",
+   "expect": {
+    "Ke": [
+     3.0,
+     3.6
+    ],
+    "Kdef": [
+     -330,
+     -170
+    ],
+    "Uamp": [
+     0.1,
+     0.5
+    ],
+    "Tamp": [
+     0.5,
+     0.85
+    ],
+    "dx": [
+     1,
+     1
+    ]
+   },
+   "run": {
+    "t": 168
+   }
+  },
+  {
+   "name": "диабетна кетоацидоза: високо плазмено ниво при общ дефицит — капанът",
+   "preset": "dka",
+   "expect": {
+    "Ke": [
+     4.9,
+     5.6
+    ],
+    "Kdef": [
+     -220,
+     -60
+    ],
+    "UK": [
+     180,
+     260
+    ],
+    "dx": [
+     3,
+     3
+    ]
+   },
+   "run": {
+    "t": 12
+   }
+  },
+  {
+   "name": "бъбречна недостатъчност с блокиран алдостерон: хиперкалиемия и изострена Т вълна",
+   "preset": "ckd",
+   "expect": {
+    "Ke": [
+     5.3,
+     6.0
+    ],
+    "UK": [
+     15,
+     30
+    ],
+    "FK": [
+     15,
+     21
+    ],
+    "Tamp": [
+     1.7,
+     2.3
+    ],
+    "dx": [
+     3,
+     4
+    ]
+   },
+   "run": {
+    "t": 120
+   }
+  },
+  {
+   "name": "рабдомиолиза с бъбречно увреждане: тежка хиперкалиемия за часове, общият калий е непроменен",
+   "preset": "crush",
+   "expect": {
+    "Ke": [
+     5.6,
+     6.6
+    ],
+    "Ktot": [
+     3950,
+     4010
+    ],
+    "QRS": [
+     90,
+     130
+    ],
+    "EK": [
+     -86,
+     -80
+    ],
+    "dx": [
+     4,
+     5
+    ]
+   },
+   "run": {
+    "t": 6
+   }
+  },
+  {
+   "name": "първичен хипералдостеронизъм: хипокалиемия при нормален прием",
+   "preset": "norm",
+   "expect": {
+    "Ke": [
+     3.1,
+     3.6
+    ],
+    "UK": [
+     95,
+     115
+    ],
+    "dx": [
+     1,
+     1
+    ]
+   },
+   "set": {
+    "ALDX": 260
+   },
+   "run": {
+    "t": 168
+   }
+  },
+  {
+   "name": "надбъбречна недостатъчност: хиперкалиемия без бъбречно заболяване",
+   "preset": "norm",
+   "expect": {
+    "Ke": [
+     5.5,
+     6.2
+    ],
+    "UK": [
+     45,
+     60
+    ],
+    "dx": [
+     3,
+     4
+    ]
+   },
+   "set": {
+    "ALDX": 15
+   },
+   "run": {
+    "t": 168
+   }
+  },
+  {
+   "name": "инсулин с глюкоза при рабдомиолиза: плазменото ниво пада, калият е още в тялото",
+   "preset": "crush",
+   "expect": {
+    "Ke": [
+     4.3,
+     5.4
+    ],
+    "Ktot": [
+     3950,
+     4010
+    ]
+   },
+   "set": {
+    "INS": 220
+   },
+   "run": {
+    "t": 6
+   }
+  }
+ ],
+ "stages": [
+  {
+   "t": "Къде стои калият в тялото",
+   "short": "Разпределение",
+   "badge": "98 %",
+   "foc": "body",
+   "vars": [
+    "Ke",
+    "Ki",
+    "Ktot"
+   ],
+   "d": "В тялото има около 3900 mmol калий: 98 % вътре в клетките (140 mmol/L) и 2 % извън тях — едва 59 mmol в 14 L. Затова плазменото ниво казва малко за запасите. Приемът 50–150 mmol/ден влиза право в извънклетъчната течност; без буфериране 100 mmol биха вдигнали нивото със 7 mmol/L.",
+   "visual": "тяло в разрез с два обема: тънка извънклетъчна течност и голям вътреклетъчен обем; броят виолетови точки във всеки следва Ke и Ki",
+   "en": {
+    "t": "Where potassium sits in the body",
+    "short": "Distribution",
+    "d": "The body holds about 3900 mmol of potassium: 98 % inside cells (140 mmol/L) and 2 % outside — only 59 mmol in 14 L. That is why the plasma level says little about the stores. An intake of 50–150 mmol/day enters the extracellular fluid directly; unbuffered, 100 mmol would raise the level by 7 mmol/L."
+   }
+  },
+  {
+   "t": "Помпата и утечката",
+   "short": "Помпа",
+   "badge": "3Na⁺/2K⁺",
+   "foc": "cell",
+   "vars": [
+    "Ke",
+    "Ki",
+    "INS",
+    "PH"
+   ],
+   "d": "Na⁺/K⁺-ATP-азата вкарва 2 K⁺ и изхвърля 3 Na⁺ за една молекула ATP; калият се връща навън по градиента през каналите за изтичане. Отношението между двете скорости определя плазменото ниво. Инсулинът и β₂-стимулацията ускоряват помпата и свалят калия с 0,5–1,0 mmol/L.",
+   "visual": "мускулна клетка: реалната структура на Na⁺/K⁺-ATP-азата върти цикъла, каналите изпускат калий; темпът следва INS, изходът се отваря при ацидоза",
+   "en": {
+    "t": "The pump and the leak",
+    "short": "The pump",
+    "d": "The Na⁺/K⁺-ATPase carries 2 K⁺ in and 3 Na⁺ out per ATP; potassium returns down its gradient through leak channels. The ratio of the two rates sets the plasma level. Insulin and β₂ stimulation speed the pump up and lower potassium by 0.5–1.0 mmol/L."
+   }
+  },
+  {
+   "t": "Калият прави потенциала на покой",
+   "short": "Потенциал",
+   "badge": "−94 mV",
+   "foc": "cell",
+   "vars": [
+    "Ke",
+    "Ki",
+    "EK",
+    "Vm"
+   ],
+   "d": "EK = −61,5·log(K⁺ вътре / K⁺ вън); при 140 и 4,2 това е −94 mV. Хиперкалиемията вдига EK, деполяризира клетката, инактивира натриевите канали и бави провеждането. Хипокалиемията хиперполяризира и прави клетката по-трудна за възбуждане.",
+   "visual": "същата клетка с вертикална скала на потенциала; стрелката на Vm се мести с Ke, а натриевият канал минава от готов към инактивиран",
+   "en": {
+    "t": "Potassium sets the resting potential",
+    "short": "Potential",
+    "d": "EK = −61.5·log(K⁺ inside / K⁺ outside); at 140 and 4.2 that is −94 mV. Hyperkalaemia raises EK, depolarises the cell, inactivates sodium channels and slows conduction. Hypokalaemia hyperpolarises and makes the cell harder to excite."
+   }
+  },
+  {
+   "t": "Главната клетка на събирателния канал",
+   "short": "Нефрон",
+   "badge": "ROMK",
+   "foc": "nephron",
+   "vars": [
+    "UK",
+    "ALD",
+    "Ke"
+   ],
+   "d": "Бъбрекът изнася 90–95 % от приетия калий. Филтрираният се връща почти целият; решаващата стъпка е секрецията в събирателния канал. ENaC вкарва Na⁺ и прави лумена отрицателен, този заряд изтегля K⁺ през ROMK, а силният поток отваря и BK канала. Алдостеронът усилва и трите.",
+   "visual": "главна клетка: реалната структура на ENaC и на калиевия канал, базолатерална Na⁺/K⁺-ATP-аза; скоростта на потока в лумена следва FLOW, броят изнесени K⁺ следва UK",
+   "en": {
+    "t": "The principal cell of the collecting duct",
+    "short": "Nephron",
+    "d": "The kidney removes 90–95 % of the potassium taken in. Almost all of the filtered load is reclaimed; the decisive step is secretion in the collecting duct. ENaC brings Na⁺ in and makes the lumen negative, that charge pulls K⁺ out through ROMK, and a brisk flow opens the BK channel as well. Aldosterone strengthens all three."
+   }
+  },
+  {
+   "t": "Сърцето: какво показва ЕКГ",
+   "short": "ЕКГ",
+   "badge": "T · QRS",
+   "foc": "heart",
+   "vars": [
+    "Ke",
+    "Tamp",
+    "QRS",
+    "Uamp"
+   ],
+   "d": "Хиперкалиемията първо вдига и заостря Т вълната, после разширява QRS и изтрива P; над 8 mmol/L кривата става синусоида и спира сърцето. Хипокалиемията сплесква Т, сваля ST и показва U вълна. Бързата промяна е по-опасна от същата стойност, достигната бавно.",
+   "visual": "сърце в разрез и кардиомиоцит; под тях ЕКГ крива, чиито T, QRS, P и U се пресмятат от Ke на всеки кадър",
+   "en": {
+    "t": "The heart: what the ECG shows",
+    "short": "The ECG",
+    "d": "Hyperkalaemia first raises and peaks the T wave, then widens the QRS and erases the P; above 8 mmol/L the trace becomes a sine wave and the heart stops. Hypokalaemia flattens the T, depresses the ST segment and brings out a U wave. A fast change is more dangerous than the same value reached slowly."
+   }
+  },
+  {
+   "t": "Трите хода при висок калий",
+   "short": "Лечение",
+   "badge": "3 хода",
+   "foc": "body",
+   "vars": [
+    "Ke",
+    "Ktot",
+    "UK",
+    "dx"
+   ],
+   "d": "Лечението има три отделни хода. Калциевият глюконат не мести калий — той връща прага на възбудимост и пази сърцето за 30–60 min. Инсулинът с глюкоза и β₂-агонистът местят калия в клетките за часове. Само диуретикът, свързващата смола и диализата го изкарват от тялото.",
+   "visual": "тялото с трите пътя: стрелка към клетките (преразпределение), стрелка към бъбрека и червото (изнасяне) и щит върху сърцето (калций); свети този, който действа",
+   "en": {
+    "t": "Three separate moves against a high potassium",
+    "short": "Treatment",
+    "d": "Treatment has three separate moves. Calcium gluconate moves no potassium — it restores the threshold of excitability and protects the heart for 30–60 min. Insulin with glucose and a β₂ agonist move potassium into cells for hours. Only a diuretic, a binder or dialysis takes it out of the body."
+   }
+  }
+ ],
+ "visual_map": [
+  {
+   "var": "Ke",
+   "to": "брой виолетови калиеви йони в извънклетъчното пространство и в лумена (всички етапи)"
+  },
+  {
+   "var": "Ki",
+   "to": "плътност на калия вътре в клетката (етапи 1, 2, 3)"
+  },
+  {
+   "var": "INS",
+   "to": "скорост на цикъла на Na⁺/K⁺-ATP-азата (етап 2)"
+  },
+  {
+   "var": "PH",
+   "to": "ширина на отвора на канала за изтичане и поток на H⁺ навътре (етап 2)"
+  },
+  {
+   "var": "EK, Vm",
+   "to": "положение на стрелката по скалата на потенциала и състояние на натриевия канал (етап 3)"
+  },
+  {
+   "var": "ALD",
+   "to": "брой рецептори и светене на ENaC и на калиевия канал (етап 4)"
+  },
+  {
+   "var": "FLOW",
+   "to": "скорост на течността в лумена на събирателния канал (етап 4)"
+  },
+  {
+   "var": "UK",
+   "to": "брой калиеви йони, които излизат в урината за единица време (етапи 4, 6)"
+  },
+  {
+   "var": "Tamp, QRS, Pamp, Uamp",
+   "to": "форма на ЕКГ кривата: височина на T, ширина на QRS, наличие на P и U (етап 5)"
+  },
+  {
+   "var": "dx",
+   "to": "кой от трите пътя на лечение свети и надписът за групата (етап 6)"
+  }
+ ],
+ "scene3d": {
+  "levels": [
+   {
+    "key": "body",
+    "scale": "cm",
+    "object": "тяло в разрез с двата водни обема и трите пътя на калия"
+   },
+   {
+    "key": "cell",
+    "scale": "µm",
+    "object": "мускулна клетка с Na⁺/K⁺-ATP-аза, канали за изтичане и скала на потенциала"
+   },
+   {
+    "key": "nephron",
+    "scale": "µm",
+    "object": "бъбрек, зумиран до главна клетка на събирателния канал с ENaC и ROMK"
+   },
+   {
+    "key": "heart",
+    "scale": "cm",
+    "object": "сърце в разрез, кардиомиоцит и ЕКГ крива"
+   }
+  ],
+  "legend": [
+   [
+    "K⁺",
+    "#7048e8"
+   ],
+   [
+    "Na⁺",
+    "#f76707"
+   ],
+   [
+    "H⁺",
+    "#4dabf7"
+   ],
+   [
+    "Na⁺/K⁺-ATP-аза",
+    "#9aa0b4"
+   ],
+   [
+    "ENaC",
+    "#c2410c"
+   ],
+   [
+    "ROMK · BK",
+    "#a98cd8"
+   ],
+   [
+    "алдостерон",
+    "#e64980"
+   ]
+  ]
+ },
+ "questions": [
+  {
+   "q": "Колко от калия в тялото стои извън клетките?",
+   "opts": [
+    "Около 2 %",
+    "Около 20 %",
+    "Около половината",
+    "Около 80 %"
+   ],
+   "a": 0,
+   "lvl": "R",
+   "stg": 1,
+   "why": [
+    "Вярно: 59 mmol в 14 L срещу 3920 mmol вътре в клетките.",
+    "Твърде много: тогава плазменото ниво би било много по-стабилно.",
+    "Това важи за натрия, не за калия.",
+    "Обърнато: 98 % от калия е вътре в клетките."
+   ],
+   "expl": "Затова едно и също плазмено ниво може да стои над много различни запаси — нормален калий при дефицит от 400 mmol е обичайна находка.",
+   "en": {
+    "q": "How much of the body's potassium sits outside the cells?",
+    "opts": [
+     "About 2 %",
+     "About 20 %",
+     "About half",
+     "About 80 %"
+    ],
+    "why": [
+     "Correct: 59 mmol in 14 L against 3920 mmol inside the cells.",
+     "Too much: the plasma level would then be far steadier.",
+     "That holds for sodium, not for potassium.",
+     "The other way round: 98 % of potassium is inside the cells."
+    ],
+    "expl": "This is why the same plasma level can sit on top of very different stores — a normal potassium with a 400 mmol deficit is a common finding."
+   }
+  },
+  {
+   "q": "Инсулинът сваля плазмения калий. Къде отива той?",
+   "opts": [
+    "Изнася се с урината",
+    "Влиза в клетките",
+    "Свързва се с албумина",
+    "Излиза с изпражненията"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 2,
+   "why": [
+    "Инсулинът не действа на бъбречната секреция; общият калий не се променя.",
+    "Вярно: инсулинът ускорява Na⁺/K⁺-ATP-азата и калият влиза в мускула и черния дроб.",
+    "Калият не се свързва с белтъци — за разлика от калция.",
+    "Чревната загуба остава същата."
+   ],
+   "expl": "Затова инсулинът с глюкоза действа за 15 min и трае няколко часа, но не маха и един милимол от тялото — след него нивото се връща, ако калият не е изкаран.",
+   "en": {
+    "q": "Insulin lowers the plasma potassium. Where does it go?",
+    "opts": [
+     "Out in the urine",
+     "Into the cells",
+     "Bound to albumin",
+     "Out in the stool"
+    ],
+    "why": [
+     "Insulin does not act on renal secretion; total body potassium does not change.",
+     "Correct: insulin speeds up the Na⁺/K⁺-ATPase and potassium enters muscle and liver.",
+     "Potassium does not bind to proteins — unlike calcium.",
+     "The intestinal loss stays the same."
+    ],
+    "expl": "This is why insulin with glucose works within 15 min and lasts a few hours, yet removes not one millimole from the body — the level returns unless the potassium is taken out."
+   }
+  },
+  {
+   "q": "Минерална ацидоза сваля pH с 0,1. Какво става с плазмения калий?",
+   "opts": [
+    "Пада с ≈ 0,6 mmol/L",
+    "Не се променя",
+    "Качва се с ≈ 0,6 mmol/L",
+    "Качва се с ≈ 3 mmol/L"
+   ],
+   "a": 2,
+   "lvl": "U",
+   "stg": 2,
+   "why": [
+    "Обратна посока: това става при алкалоза.",
+    "Промяната е значителна и бърза — за минути до часове.",
+    "Вярно: H⁺ влиза в клетките, а калият излиза, за да се запази зарядът.",
+    "Твърде много: такава промяна би била смъртоносна при всяка лека ацидоза."
+   ],
+   "expl": "Диапазонът е широк (0,2–1,7) и зависи от киселината: солната и другите минерални киселини местят най-много калий, млечната и кетокиселините — почти никак.",
+   "en": {
+    "q": "A mineral acidosis lowers pH by 0.1. What happens to plasma potassium?",
+    "opts": [
+     "Falls by ≈ 0.6 mmol/L",
+     "Does not change",
+     "Rises by ≈ 0.6 mmol/L",
+     "Rises by ≈ 3 mmol/L"
+    ],
+    "why": [
+     "The other direction: that is what alkalosis does.",
+     "The change is large and fast — within minutes to hours.",
+     "Correct: H⁺ enters the cells and potassium leaves to keep the charge balanced.",
+     "Far too much: such a change would be lethal with every mild acidosis."
+    ],
+    "expl": "The range is wide (0.2–1.7) and depends on the acid: hydrochloric and other mineral acids move the most potassium, lactic and keto acids almost none."
+   }
+  },
+  {
+   "q": "Кой йон прави лумена на събирателния канал отрицателен и така задвижва секрецията на калий?",
+   "opts": [
+    "Хлорът през CFTR",
+    "Натрият през ENaC",
+    "Калцият през TRPV5",
+    "Водородът през H⁺-ATP-аза"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 4,
+   "why": [
+    "Хлорът върви след натрия и намалява, а не създава отрицателния заряд.",
+    "Вярно: ENaC вкарва Na⁺ без придружаващ анион и оставя лумена отрицателен.",
+    "Калцият се реабсорбира в дисталния навит канал и не участва.",
+    "H⁺-ATP-азата е на интеркаларните клетки тип A и прави лумена по-положителен."
+   ],
+   "expl": "Затова амилоридът, който блокира ENaC, спира и секрецията на калий — и затова калий-съхраняващите диуретици могат да докарат хиперкалиемия.",
+   "en": {
+    "q": "Which ion makes the collecting duct lumen negative and so drives potassium secretion?",
+    "opts": [
+     "Chloride through CFTR",
+     "Sodium through ENaC",
+     "Calcium through TRPV5",
+     "Hydrogen through the H⁺-ATPase"
+    ],
+    "why": [
+     "Chloride follows sodium and reduces, rather than creates, the negative charge.",
+     "Correct: ENaC brings Na⁺ in without an accompanying anion and leaves the lumen negative.",
+     "Calcium is reabsorbed in the distal convoluted tubule and takes no part.",
+     "The H⁺-ATPase sits on type A intercalated cells and makes the lumen more positive."
+    ],
+    "expl": "This is why amiloride, which blocks ENaC, also stops potassium secretion — and why potassium-sparing diuretics can cause hyperkalaemia."
+   }
+  },
+  {
+   "q": "Защо бримковият диуретик сваля калия, щом не действа на събирателния канал?",
+   "opts": [
+    "Блокира ROMK в бримката",
+    "Увеличава дисталния поток и доставката на Na⁺",
+    "Понижава алдостерона",
+    "Спира инсулина"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 4,
+   "why": [
+    "Той блокира NKCC2; ROMK в бримката всъщност рециклира калий и не е мишената.",
+    "Вярно: повече течност и натрий стигат до събирателния канал, луменът става по-отрицателен и BK каналът се отваря.",
+    "Обратното: загубата на обем вдига алдостерона и засилва секрецията.",
+    "Инсулинът не участва."
+   ],
+   "expl": "Двете причини се събират: по-силен поток плюс вторичен хипералдостеронизъм. Затова хипокалиемията при бримков диуретик се развива за дни, а не за часове.",
+   "en": {
+    "q": "Why does a loop diuretic lower potassium when it does not act on the collecting duct?",
+    "opts": [
+     "It blocks ROMK in the loop",
+     "It raises distal flow and sodium delivery",
+     "It lowers aldosterone",
+     "It stops insulin"
+    ],
+    "why": [
+     "It blocks NKCC2; ROMK in the loop actually recycles potassium and is not the target.",
+     "Correct: more fluid and sodium reach the collecting duct, the lumen becomes more negative and the BK channel opens.",
+     "The opposite: volume loss raises aldosterone and strengthens secretion.",
+     "Insulin takes no part."
+    ],
+    "expl": "The two causes add up: a brisker flow plus secondary hyperaldosteronism. This is why hypokalaemia from a loop diuretic develops over days, not hours."
+   }
+  },
+  {
+   "q": "Кой е първият признак на хиперкалиемия върху ЕКГ?",
+   "opts": [
+    "Разширен QRS",
+    "Висока остра Т вълна",
+    "Изчезнала P вълна",
+    "Видима U вълна"
+   ],
+   "a": 1,
+   "lvl": "R",
+   "stg": 5,
+   "why": [
+    "Разширяването идва по-късно, обикновено над 6,5 mmol/L.",
+    "Вярно: Т вълната се заостря и израства още при 5,5–6,5 mmol/L.",
+    "P вълната се губи след разширяването на QRS.",
+    "U вълната е признак на хипокалиемия, не на хиперкалиемия."
+   ],
+   "expl": "Редът е: висока Т → удължен PR → изчезнала P → широк QRS → синусоида → асистолия. Липсата на промени в ЕКГ обаче не изключва опасно ниво.",
+   "en": {
+    "q": "What is the first sign of hyperkalaemia on the ECG?",
+    "opts": [
+     "A wide QRS",
+     "A tall peaked T wave",
+     "A lost P wave",
+     "A visible U wave"
+    ],
+    "why": [
+     "Widening comes later, usually above 6.5 mmol/L.",
+     "Correct: the T wave peaks and grows as early as 5.5–6.5 mmol/L.",
+     "The P wave disappears after the QRS widens.",
+     "The U wave is a sign of hypokalaemia, not hyperkalaemia."
+    ],
+    "expl": "The order is: tall T → long PR → lost P → wide QRS → sine wave → asystole. A normal ECG, however, does not rule out a dangerous level."
+   }
+  },
+  {
+   "q": "Болен с диабетна кетоацидоза има калий 5,4 mmol/L. Кое е вярно за запасите му?",
+   "opts": [
+    "Има излишък от калий",
+    "Запасите са нормални",
+    "Има голям дефицит",
+    "Не може да се прецени изобщо"
+   ],
+   "a": 2,
+   "lvl": "A",
+   "stg": 1,
+   "why": [
+    "Високото плазмено ниво е от изместването навън, не от излишък.",
+    "Осмотичната диуреза вече е изнесла стотици милимоли.",
+    "Вярно: ацидозата и липсата на инсулин държат калия извън клетките, а бъбрекът го губи — типично 300–600 mmol дефицит.",
+    "Може: кетоацидозата почти винаги върви с дефицит."
+   ],
+   "expl": "Затова при започване на инсулин калият пада рязко. Правилото е: ако нивото е под 5,3, калият се добавя още в първия литър, а под 3,3 инсулинът се отлага.",
+   "en": {
+    "q": "A patient in diabetic ketoacidosis has a potassium of 5.4 mmol/L. What is true of the stores?",
+    "opts": [
+     "There is a surplus of potassium",
+     "The stores are normal",
+     "There is a large deficit",
+     "It cannot be judged at all"
+    ],
+    "why": [
+     "The high plasma level comes from the shift out of cells, not from a surplus.",
+     "The osmotic diuresis has already removed hundreds of millimoles.",
+     "Correct: acidosis and the lack of insulin hold potassium outside the cells while the kidney loses it — typically a 300–600 mmol deficit.",
+     "It can: ketoacidosis almost always goes with a deficit."
+    ],
+    "expl": "This is why potassium falls sharply once insulin is started. The rule is: below 5.3 potassium goes into the first litre of fluid, and below 3.3 insulin is held back."
+   }
+  },
+  {
+   "q": "Защо при хронично бъбречно заболяване калият дълго остава нормален?",
+   "opts": [
+    "Клетките поемат всичко",
+    "Останалите нефрони и колонът увеличават изнасянето",
+    "Приемът пада сам",
+    "Алдостеронът спира"
+   ],
+   "a": 1,
+   "lvl": "U",
+   "stg": 6,
+   "why": [
+    "Вътреклетъчният обем не е безкраен буфер и се изчерпва.",
+    "Вярно: всеки останал нефрон секретира повече, а фекалната загуба расте от 8 до над 30 mmol/ден.",
+    "Приемът не се променя сам; ограничаването му е съвет, не физиология.",
+    "Обратното: алдостеронът се вдига и помага."
+   ],
+   "expl": "Затова хиперкалиемията обикновено идва чак под 20 % бъбречна функция — или по-рано, ако се добави АСЕ-инхибитор, спиронолактон или НСПВС.",
+   "en": {
+    "q": "Why does potassium stay normal for a long time in chronic kidney disease?",
+    "opts": [
+     "The cells absorb all of it",
+     "The remaining nephrons and the colon export more",
+     "Intake falls by itself",
+     "Aldosterone shuts down"
+    ],
+    "why": [
+     "The intracellular space is not an endless buffer and gets used up.",
+     "Correct: each surviving nephron secretes more, and faecal loss rises from 8 to over 30 mmol/day.",
+     "Intake does not change by itself; restricting it is advice, not physiology.",
+     "The opposite: aldosterone rises and helps."
+    ],
+    "expl": "This is why hyperkalaemia usually appears only below 20 % kidney function — or earlier if an ACE inhibitor, spironolactone or an NSAID is added."
+   }
+  },
+  {
+   "q": "Какво прави калциевият глюконат при хиперкалиемия?",
+   "opts": [
+    "Мести калия в клетките",
+    "Изнася калий с урината",
+    "Връща прага на възбудимост",
+    "Свързва калия в червото"
+   ],
+   "a": 2,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Това правят инсулинът с глюкоза и β₂-агонистът.",
+    "Това прави бримковият диуретик или диализата.",
+    "Вярно: калцият не мести калий — той отдалечава прага от потенциала на покой и пази сърцето за 30–60 min.",
+    "Това прави свързващата смола."
+   ],
+   "expl": "Затова след калций винаги следва ход, който наистина мести или маха калия: сам по себе си калцият печели време, но не променя нито едно ниво.",
+   "en": {
+    "q": "What does calcium gluconate do in hyperkalaemia?",
+    "opts": [
+     "Moves potassium into cells",
+     "Removes potassium in the urine",
+     "Restores the threshold of excitability",
+     "Binds potassium in the gut"
+    ],
+    "why": [
+     "That is what insulin with glucose and a β₂ agonist do.",
+     "That is what a loop diuretic or dialysis does.",
+     "Correct: calcium moves no potassium — it moves the threshold away from the resting potential and protects the heart for 30–60 min.",
+     "That is what a binder does."
+    ],
+    "expl": "This is why calcium is always followed by a move that really shifts or removes potassium: on its own it buys time but changes no level."
+   }
+  },
+  {
+   "q": "Плазменият калий е 2,8 mmol/L. Какво става с потенциала на покой на мускулната клетка?",
+   "opts": [
+    "Хиперполяризира се",
+    "Деполяризира се",
+    "Не се променя",
+    "Става положителен"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 3,
+   "why": [
+    "Вярно: отношението вътре/вън расте, EK става по-отрицателен и клетката се отдалечава от прага.",
+    "Деполяризация настъпва при хиперкалиемия, не при хипокалиемия.",
+    "Потенциалът на покой зависи главно точно от този градиент.",
+    "Положителен потенциал на покой не се среща."
+   ],
+   "expl": "Затова тежката хипокалиемия дава мускулна слабост до парализа: клетката е хиперполяризирана и по-трудно стига до прага.",
+   "en": {
+    "q": "Plasma potassium is 2.8 mmol/L. What happens to the resting potential of a muscle cell?",
+    "opts": [
+     "It hyperpolarises",
+     "It depolarises",
+     "It does not change",
+     "It becomes positive"
+    ],
+    "why": [
+     "Correct: the inside/outside ratio rises, EK becomes more negative and the cell moves away from threshold.",
+     "Depolarisation happens in hyperkalaemia, not hypokalaemia.",
+     "The resting potential depends mainly on exactly this gradient.",
+     "A positive resting potential does not occur."
+    ],
+    "expl": "This is why severe hypokalaemia causes muscle weakness up to paralysis: the cell is hyperpolarised and reaches threshold less easily."
+   }
+  },
+  {
+   "q": "Защо при хиперкалиемия клетките в крайна сметка стават по-трудно възбудими, въпреки че потенциалът се приближава до прага?",
+   "opts": [
+    "Калиевите канали се затварят",
+    "Натриевите канали се инактивират",
+    "Помпата спира",
+    "Прагът се вдига"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 3,
+   "why": [
+    "Калиевите канали всъщност се отварят по-широко при висок външен калий.",
+    "Вярно: трайната деполяризация държи инактивационната врата на Na⁺ каналите затворена и клетката не може да задейства потенциал.",
+    "Помпата работи — дори по-бързо, защото външният калий я подхранва.",
+    "Прагът се мести малко, но решаващото е инактивацията."
+   ],
+   "expl": "Затова хиперкалиемията първо увеличава възбудимостта (за кратко), а после я унищожава — и затова ЕКГ минава от високи Т вълни към широк QRS и спиране.",
+   "en": {
+    "q": "Why do cells finally become harder to excite in hyperkalaemia, even though the potential moves closer to threshold?",
+    "opts": [
+     "Potassium channels close",
+     "Sodium channels inactivate",
+     "The pump stops",
+     "The threshold rises"
+    ],
+    "why": [
+     "Potassium channels actually open wider when external potassium is high.",
+     "Correct: the sustained depolarisation holds the inactivation gate of the Na⁺ channels shut and the cell cannot fire.",
+     "The pump works — even faster, since external potassium feeds it.",
+     "The threshold shifts a little, but inactivation is what decides."
+    ],
+    "expl": "This is why hyperkalaemia first raises excitability (briefly) and then destroys it — and why the ECG moves from tall T waves to a wide QRS and arrest."
+   }
+  },
+  {
+   "q": "Болен приема 300 mmol калий дневно от плодове и зеленчуци. Какво показва плазменото му ниво след седмица?",
+   "opts": [
+    "Над 6 mmol/L",
+    "Около 4,5–5,0 mmol/L",
+    "Без промяна от 4,2",
+    "Под 3,5 mmol/L"
+   ],
+   "a": 1,
+   "lvl": "A",
+   "stg": 4,
+   "why": [
+    "Здравият бъбрек не допуска такова ниво при запазена функция.",
+    "Вярно: бъбрекът увеличава екскрецията почти колкото приема; нивото се вдига само с 0,3–0,6 mmol/L.",
+    "Малка промяна все пак има — тя е част от сигнала, който усилва секрецията.",
+    "Високият прием не сваля калия."
+   ],
+   "expl": "Адаптацията е двойна: плазменото ниво усилва секрецията веднага, а за дни плътността на ROMK и BK в събирателния канал нараства — това е калиевата адаптация.",
+   "en": {
+    "q": "A person takes 300 mmol of potassium a day from fruit and vegetables. What does the plasma level show after a week?",
+    "opts": [
+     "Above 6 mmol/L",
+     "About 4.5–5.0 mmol/L",
+     "Unchanged at 4.2",
+     "Below 3.5 mmol/L"
+    ],
+    "why": [
+     "A healthy kidney does not allow such a level while function is preserved.",
+     "Correct: the kidney raises excretion almost to match intake; the level rises by only 0.3–0.6 mmol/L.",
+     "There is a small change — it is part of the signal that strengthens secretion.",
+     "A high intake does not lower potassium."
+    ],
+    "expl": "The adaptation is twofold: the plasma level strengthens secretion at once, and over days the density of ROMK and BK in the collecting duct grows — this is potassium adaptation."
+   }
+  },
+  {
+   "q": "Кое изследване разграничава бъбречна от извънбъбречна причина за хипокалиемия?",
+   "opts": [
+    "Калий в урината за 24 часа",
+    "Натрий в серума",
+    "Осмоларитет на плазмата",
+    "Креатинин в серума"
+   ],
+   "a": 0,
+   "lvl": "A",
+   "stg": 4,
+   "why": [
+    "Вярно: под 20 mmol/ден загубата е извън бъбрека (черво, изместване), над 30 mmol/ден — бъбречна.",
+    "Натрият не казва нищо за източника на калиевата загуба.",
+    "Осмоларитетът помага при натриеви нарушения, не тук.",
+    "Креатининът показва бъбречната функция, но не и откъде изтича калият."
+   ],
+   "expl": "Същата логика важи и за хиперкалиемия: ниска уринна екскреция при високо плазмено ниво сочи към бъбрека или към липса на алдостерон.",
+   "en": {
+    "q": "Which test separates a renal from a non-renal cause of hypokalaemia?",
+    "opts": [
+     "Urine potassium over 24 hours",
+     "Serum sodium",
+     "Plasma osmolality",
+     "Serum creatinine"
+    ],
+    "why": [
+     "Correct: below 20 mmol/day the loss is outside the kidney (gut, shift), above 30 mmol/day it is renal.",
+     "Sodium says nothing about the source of the potassium loss.",
+     "Osmolality helps with sodium disorders, not here.",
+     "Creatinine shows kidney function, but not where the potassium is leaking from."
+    ],
+    "expl": "The same logic applies to hyperkalaemia: a low urinary excretion with a high plasma level points to the kidney or to a lack of aldosterone."
+   }
+  }
+ ],
+ "experiments": [
+  {
+   "q": "Инфузия глюкоза с инсулин при здрав човек: какво се променя след 4 часа?",
+   "opts": [
+    "Плазменият калий пада, общият остава същият",
+    "И плазменият, и общият падат",
+    "Само общият пада",
+    "Нищо не се променя"
+   ],
+   "a": 0,
+   "set": {
+    "INS": 220
+   },
+   "expl": "Помпата работи по-бързо, калият влиза в мускула и черния дроб: плазменото ниво пада с 0,8–1,0 mmol/L. От тялото не излиза нищо — общият калий стои на 3980 mmol.",
+   "en": {
+    "q": "Glucose with insulin in a healthy person: what changes after 4 hours?",
+    "opts": [
+     "Plasma potassium falls, total body potassium stays the same",
+     "Both plasma and total fall",
+     "Only total falls",
+     "Nothing changes"
+    ],
+    "expl": "The pump runs faster and potassium enters muscle and liver: the plasma level falls by 0.8–1.0 mmol/L. Nothing leaves the body — total potassium stays at 3980 mmol."
+   }
+  },
+  {
+   "q": "β-блокер при здрав човек: накъде тръгва плазменият калий?",
+   "opts": [
+    "Нагоре с 0,3–0,5 mmol/L",
+    "Надолу с 0,5 mmol/L",
+    "Не се променя",
+    "Нагоре с 2 mmol/L"
+   ],
+   "a": 0,
+   "set": {
+    "INS": 55
+   },
+   "expl": "β₂-рецепторът подхранва помпата; блокирането ѝ оставя повече калий отвън. Промяната е малка при здрав бъбрек, но при бъбречно заболяване или заедно с АСЕ-инхибитор става значима.",
+   "en": {
+    "q": "A β-blocker in a healthy person: which way does plasma potassium go?",
+    "opts": [
+     "Up by 0.3–0.5 mmol/L",
+     "Down by 0.5 mmol/L",
+     "No change",
+     "Up by 2 mmol/L"
+    ],
+    "expl": "The β₂ receptor feeds the pump; blocking it leaves more potassium outside. The change is small with healthy kidneys, but becomes significant in kidney disease or alongside an ACE inhibitor."
+   }
+  },
+  {
+   "q": "Минерална ацидоза с pH −0,15: какво показва плазменият калий?",
+   "opts": [
+    "Вдига се с около 0,9 mmol/L",
+    "Пада с 0,9 mmol/L",
+    "Не се променя",
+    "Вдига се с 4 mmol/L"
+   ],
+   "a": 0,
+   "set": {
+    "PH": -0.15
+   },
+   "expl": "H⁺ влиза в клетките и изтласква K⁺ навън — приблизително 0,6 mmol/L на всеки 0,1 pH. Общият калий не се променя: това е чисто преразпределение.",
+   "en": {
+    "q": "A mineral acidosis of pH −0.15: what does the plasma potassium show?",
+    "opts": [
+     "Rises by about 0.9 mmol/L",
+     "Falls by 0.9 mmol/L",
+     "No change",
+     "Rises by 4 mmol/L"
+    ],
+    "expl": "H⁺ enters the cells and pushes K⁺ out — roughly 0.6 mmol/L for every 0.1 of pH. Total potassium does not change: this is pure redistribution."
+   }
+  },
+  {
+   "q": "Спиронолактон (минералкортикоидното действие пада до 10 %): какво става за една седмица?",
+   "opts": [
+    "Хиперкалиемия с ниска уринна екскреция",
+    "Хипокалиемия",
+    "Нищо, бъбрекът компенсира",
+    "Хиперкалиемия с висока уринна екскреция"
+   ],
+   "a": 0,
+   "set": {
+    "ALDX": 10
+   },
+   "expl": "Без алдостерон ENaC и ROMK са малко: луменът не става достатъчно отрицателен и секрецията пада. Калият се натрупва, а урината остава бедна на калий — точно това разграничава причината.",
+   "en": {
+    "q": "Spironolactone (mineralocorticoid action down to 10 %): what happens over a week?",
+    "opts": [
+     "Hyperkalaemia with low urinary excretion",
+     "Hypokalaemia",
+     "Nothing, the kidney compensates",
+     "Hyperkalaemia with high urinary excretion"
+    ],
+    "expl": "Without aldosterone there are few ENaC and ROMK channels: the lumen does not become negative enough and secretion falls. Potassium accumulates while the urine stays poor in potassium — exactly what separates the cause."
+   }
+  },
+  {
+   "q": "Бримков диуретик за седмица при непроменен прием: какво показва общият калий?",
+   "opts": [
+    "Дефицит от 200–300 mmol",
+    "Излишък от 200 mmol",
+    "Без промяна",
+    "Дефицит от 2000 mmol"
+   ],
+   "a": 0,
+   "set": {
+    "FLOW": 280
+   },
+   "expl": "Силният дистален поток отваря BK канала и измива калия. Плазменото ниво пада само с около 1 mmol/L, а дефицитът е стотици милимоли — съотношението е около 300 mmol на 1 mmol/L.",
+   "en": {
+    "q": "A loop diuretic for a week with unchanged intake: what does total body potassium show?",
+    "opts": [
+     "A deficit of 200–300 mmol",
+     "A surplus of 200 mmol",
+     "No change",
+     "A deficit of 2000 mmol"
+    ],
+    "expl": "The brisk distal flow opens the BK channel and washes potassium out. The plasma level falls by only about 1 mmol/L while the deficit is hundreds of millimoles — roughly 300 mmol per 1 mmol/L."
+   }
+  },
+  {
+   "q": "Бъбречна функция 12 % при нормален прием: откъде излиза калият?",
+   "opts": [
+    "Делът на червото расте до една трета",
+    "Само през бъбрека, както обикновено",
+    "През потта",
+    "Калият спира да излиза"
+   ],
+   "a": 0,
+   "set": {
+    "GFR": 12
+   },
+   "expl": "Колонът поема все по-голям дял: фекалната загуба се качва от 8 към над 20 mmol/ден под действието на алдостерона. Това отлага хиперкалиемията, но не я предотвратява.",
+   "en": {
+    "q": "Kidney function at 12 % with a normal intake: where does the potassium leave?",
+    "opts": [
+     "The gut's share grows to about a third",
+     "Only through the kidney, as usual",
+     "Through sweat",
+     "Potassium stops leaving"
+    ],
+    "expl": "The colon takes an ever larger share: faecal loss climbs from 8 to over 20 mmol/day under aldosterone. This delays hyperkalaemia but does not prevent it."
+   }
+  }
+ ],
+ "terms": [
+  {
+   "t": "Хипокалиемия",
+   "re": "хипокалиеми[як]|хипокалиемична",
+   "d": "Плазмен калий под 3,5 mmol/L. Дава мускулна слабост, запек, сплескана Т вълна и U вълна, а при стойности под 2,5 — рабдомиолиза и животозастрашаващи аритмии. Дефицитът е около 300 mmol за всеки 1 mmol/L под нормата.",
+   "en": {
+    "t": "Hypokalaemia",
+    "d": "A plasma potassium below 3.5 mmol/L. It causes muscle weakness, constipation, a flat T wave and a U wave; below 2.5 it causes rhabdomyolysis and life-threatening arrhythmias. The deficit is about 300 mmol for every 1 mmol/L below normal."
+   }
+  },
+  {
+   "t": "Хиперкалиемия",
+   "re": "хиперкалиеми[як]|хиперкалиемична",
+   "d": "Плазмен калий над 5,0 mmol/L. Най-честите причини са бъбречна недостатъчност, лекарства, които блокират алдостерона, и разпад на клетки. Опасността е сърдечна: висока Т вълна, широк QRS, синусоида, асистолия.",
+   "en": {
+    "t": "Hyperkalaemia",
+    "d": "A plasma potassium above 5.0 mmol/L. The commonest causes are kidney failure, drugs that block aldosterone, and cell breakdown. The danger is cardiac: a tall T wave, a wide QRS, a sine wave, asystole."
+   }
+  },
+  {
+   "t": "Na⁺/K⁺-ATP-аза",
+   "re": "Na.{0,2}/K.{0,2}-ATP-аза[та]*|натриево-калиева помпа",
+   "d": "Помпата на всяка клетъчна мембрана: за една молекула ATP изнася 3 Na⁺ и внася 2 K⁺. Тя държи 98 % от калия вътре в клетките и прави градиента, от който идва потенциалът на покой. Инсулинът и β₂-стимулацията я ускоряват.",
+   "en": {
+    "t": "Na⁺/K⁺-ATPase",
+    "d": "The pump on every cell membrane: for one ATP it exports 3 Na⁺ and imports 2 K⁺. It holds 98 % of potassium inside cells and builds the gradient that the resting potential comes from. Insulin and β₂ stimulation speed it up."
+   }
+  },
+  {
+   "t": "ROMK",
+   "re": "ROMK|Kir1\\.1",
+   "d": "Калиевият канал на луменната мембрана на главната клетка (Kir1.1). Отворен е постоянно и изнася калий, когато луменът е отрицателен. Алдостеронът увеличава броя му; богатият на калий прием също.",
+   "en": {
+    "t": "ROMK",
+    "d": "The potassium channel on the luminal membrane of the principal cell (Kir1.1). It is open at all times and exports potassium whenever the lumen is negative. Aldosterone increases its number, and so does a potassium-rich diet."
+   }
+  },
+  {
+   "t": "BK канал",
+   "re": "BK канал[ът]*|maxi-K",
+   "d": "Вторият калиев канал на събирателния канал. Отваря се при силен поток в лумена — усеща срязващото напрежение. Затова всичко, което ускорява дисталния поток (бримков или тиазиден диуретик, осмотична диуреза), сваля калия.",
+   "en": {
+    "t": "BK channel",
+    "d": "The second potassium channel of the collecting duct. It opens with a brisk luminal flow — it senses shear stress. That is why anything speeding up distal flow (a loop or thiazide diuretic, an osmotic diuresis) lowers potassium."
+   }
+  },
+  {
+   "t": "ENaC",
+   "re": "ENaC|епителен натриев канал",
+   "d": "Епителният натриев канал на луменната мембрана. Вкарва Na⁺ без придружаващ анион и прави лумена отрицателен — това е движещата сила за секрецията на калий. Амилоридът го блокира и задържа калий.",
+   "en": {
+    "t": "ENaC",
+    "d": "The epithelial sodium channel on the luminal membrane. It brings Na⁺ in without an accompanying anion and makes the lumen negative — that is the driving force for potassium secretion. Amiloride blocks it and retains potassium."
+   }
+  },
+  {
+   "t": "Алдостерон",
+   "re": "алдостерон[ът]*",
+   "d": "Стероидът от гломерулозната зона. Отделя се при висок калий и при ангиотензин II; увеличава ENaC, ROMK и Na⁺/K⁺-ATP-азата на главната клетка и така усилва едновременно задържането на натрий и изнасянето на калий.",
+   "en": {
+    "t": "Aldosterone",
+    "d": "The steroid from the zona glomerulosa. It is released by a high potassium and by angiotensin II; it increases ENaC, ROMK and the Na⁺/K⁺-ATPase of the principal cell, and so strengthens sodium retention and potassium export at once."
+   }
+  },
+  {
+   "t": "Вътрешен калиев баланс",
+   "re": "вътрешен[ия]*т? калиев баланс|трансцелуларно изместване",
+   "d": "Разпределението между извънклетъчната течност и клетките. Мести се за минути до часове: инсулин, β₂-стимулация и алкалоза вкарват калия навътре; ацидоза, хиперосмоларитет, β-блокада и клетъчен разпад го изкарват.",
+   "en": {
+    "t": "Internal potassium balance",
+    "d": "The distribution between the extracellular fluid and the cells. It shifts within minutes to hours: insulin, β₂ stimulation and alkalosis move potassium in; acidosis, hyperosmolality, β-blockade and cell breakdown move it out."
+   }
+  },
+  {
+   "t": "Външен калиев баланс",
+   "re": "външен[ия]*т? калиев баланс",
+   "d": "Приетото срещу изнесеното: 50–150 mmol/ден влизат с храната, 90–95 % излизат с урината и 5–10 % с изпражненията. Бъбрекът има нужда от часове до дни, за да изравни баланса — затова преразпределението винаги е първата защита.",
+   "en": {
+    "t": "External potassium balance",
+    "d": "Intake against output: 50–150 mmol/day enter with food, 90–95 % leave in the urine and 5–10 % in the stool. The kidney needs hours to days to match the balance — which is why redistribution is always the first defence."
+   }
+  },
+  {
+   "t": "Калиева адаптация",
+   "re": "калиева[та]* адаптация",
+   "d": "Увеличаването на капацитета за секреция при траен висок прием: за дни броят на ROMK и BK каналите в събирателния канал нараства. Затова здрав човек понася 300 mmol дневно с плазмено ниво, вдигнато само с 0,3–0,6 mmol/L.",
+   "en": {
+    "t": "Potassium adaptation",
+    "d": "The rise in secretory capacity with a sustained high intake: over days the number of ROMK and BK channels in the collecting duct grows. This is why a healthy person tolerates 300 mmol a day with the plasma level up by only 0.3–0.6 mmol/L."
+   }
+  },
+  {
+   "t": "Равновесен потенциал за калия",
+   "re": "равновесен[ия]*т? потенциал|EK|E_K",
+   "d": "Напрежението, при което калият няма нетно движение: EK = −61,5·log(вътре/вън). При 140 и 4,2 mmol/L това е −94 mV. Потенциалът на покой стои близо до него, защото мембраната е най-пропусклива точно за калия.",
+   "en": {
+    "t": "Potassium equilibrium potential",
+    "d": "The voltage at which potassium has no net movement: EK = −61.5·log(inside/outside). At 140 and 4.2 mmol/L that is −94 mV. The resting potential sits close to it because the membrane is most permeable to potassium."
+   }
+  },
+  {
+   "t": "Псевдохиперкалиемия",
+   "re": "псевдохиперкалиеми[як]",
+   "d": "Високо измерено ниво без високо ниво у болния: калият излиза от клетките в самата епруветка — при хемолиза от трудно вземане, при стискане на юмрука с турникет, при много висок брой тромбоцити или левкоцити.",
+   "en": {
+    "t": "Pseudohyperkalaemia",
+    "d": "A high measured level without a high level in the patient: potassium leaves cells inside the tube itself — from haemolysis during a difficult draw, from fist clenching under a tourniquet, or with a very high platelet or white cell count."
+   }
+  },
+  {
+   "t": "Калциев глюконат",
+   "re": "калциев[ия]*т? глюконат|калций глюконат",
+   "d": "Първият ход при хиперкалиемия с промени в ЕКГ. Не мести и не изнася калий: връща прага на възбудимост далеч от потенциала на покой и пази сърцето 30–60 min, докато другите мерки подействат.",
+   "en": {
+    "t": "Calcium gluconate",
+    "d": "The first move in hyperkalaemia with ECG changes. It neither shifts nor removes potassium: it moves the threshold of excitability away from the resting potential and protects the heart for 30–60 min until the other measures work."
+   }
+  },
+  {
+   "t": "Рабдомиолиза",
+   "re": "рабдомиолиза[та]*",
+   "d": "Разпад на скелетен мускул: калият, фосфатът и миоглобинът от клетките излизат наведнъж. Миоглобинът уврежда бъбрека, затова калият едновременно се освобождава и не може да се изнесе — комбинацията дава най-бързата тежка хиперкалиемия.",
+   "en": {
+    "t": "Rhabdomyolysis",
+    "d": "Breakdown of skeletal muscle: potassium, phosphate and myoglobin leave the cells at once. Myoglobin injures the kidney, so potassium is released and cannot be excreted at the same time — this combination gives the fastest severe hyperkalaemia."
+   }
+  },
+  {
+   "t": "Синусоидна крива",
+   "re": "синусоидна[та]* крива|синусоида[та]*",
+   "d": "Последният стадий на хиперкалиемията върху ЕКГ: разширеният QRS се слива с Т вълната и кривата става правилна вълна без разпознаваеми комплекси. Следва камерно мъждене или асистолия; изисква калций веднага.",
+   "en": {
+    "t": "Sine wave",
+    "d": "The last stage of hyperkalaemia on the ECG: the widened QRS merges with the T wave and the trace becomes a regular wave with no recognisable complexes. Ventricular fibrillation or asystole follows; it calls for calcium at once."
+   }
+  }
+ ]
+}
