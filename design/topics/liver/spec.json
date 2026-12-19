@@ -1,0 +1,1747 @@
+{
+ "id": "liver",
+ "title": "Черният дроб: кръвоток, жлъчка и синтез",
+ "en_title": "The liver: blood flow, bile and synthesis",
+ "upgrade": false,
+ "syllabus": {
+  "sec": "VIII",
+  "after": "absorb",
+  "t": "Черният дроб: кръвоток, жлъчка и синтез"
+ },
+ "sources": [
+  "Guyton & Hall, Textbook of Medical Physiology, 14 изд., гл. 71 (черният дроб като орган) и гл. 68–70",
+  "Boron & Boulpaep, Medical Physiology, 3 изд., гл. 46 (чернодробна физиология и билирубин)",
+  "Lautt W.W., Hepatic Circulation: Physiology and Pathophysiology (артериален буферен отговор)",
+  "EASL Clinical Practice Guidelines 2018 (декомпенсирана цироза, асцит, енцефалопатия)",
+  "Fevery J., Liver Int 2008;28:592–605 (метаболизъм на билирубина)"
+ ],
+ "subject": {
+  "adult": "здрав мъж на 25 години, 70 kg; черен дроб 1,5 kg; разпределителен обем за билирубина 14 L; време в часове"
+ },
+ "state": [
+  {
+   "name": "BG",
+   "unit": "mmol/L",
+   "normal": 5.25,
+   "range": [
+    1.5,
+    12
+   ],
+   "desc": "кръвна захар в системната кръв"
+  },
+  {
+   "name": "GLY",
+   "unit": "g",
+   "normal": 80,
+   "range": [
+    0,
+    110
+   ],
+   "desc": "гликоген в черния дроб (75–100 g в норма)"
+  },
+  {
+   "name": "Bu",
+   "unit": "µmol/L",
+   "normal": 11.9,
+   "range": [
+    0.2,
+    400
+   ],
+   "desc": "неконюгиран билирубин (свързан с албумина)"
+  },
+  {
+   "name": "Bc",
+   "unit": "µmol/L",
+   "normal": 3.3,
+   "range": [
+    0.1,
+    300
+   ],
+   "desc": "конюгиран билирубин (водноразтворим)"
+  },
+  {
+   "name": "NH",
+   "unit": "µmol/L",
+   "normal": 30,
+   "range": [
+    10,
+    300
+   ],
+   "desc": "амоняк в кръвта; норма 15–45"
+  },
+  {
+   "name": "ALB",
+   "unit": "g/L",
+   "normal": 42,
+   "range": [
+    5,
+    55
+   ],
+   "desc": "албумин в плазмата; норма 35–50"
+  },
+  {
+   "name": "PTF",
+   "unit": "%",
+   "normal": 100,
+   "range": [
+    5,
+    100
+   ],
+   "desc": "коагулационни фактори от черния дроб (водещ е фактор VII)"
+  }
+ ],
+ "derived": [
+  {
+   "name": "f",
+   "unit": "отн. ед.",
+   "expr": "FUN/100",
+   "desc": "дял работещи хепатоцити"
+  },
+  {
+   "name": "R",
+   "unit": "отн. ед.",
+   "expr": "1 + 2,4·(1 − f)^1,5",
+   "desc": "съдово съпротивление в делчето (фиброза)"
+  },
+  {
+   "name": "Pp",
+   "unit": "mmHg",
+   "expr": "8·R",
+   "desc": "налягане в порталната вена; норма 5–10, варици над 10, асцит над 12"
+  },
+  {
+   "name": "sh",
+   "unit": "отн. ед.",
+   "expr": "ограничено ((Pp − 12)/16) в [0; 0,75]",
+   "desc": "дял на кръвта през порто-системни шънтове"
+  },
+  {
+   "name": "feff",
+   "unit": "отн. ед.",
+   "expr": "f·(1 − sh)",
+   "desc": "функцията, която кръвта наистина среща"
+  },
+  {
+   "name": "Qp",
+   "unit": "mL/min",
+   "expr": "1050/R^0,6",
+   "desc": "портален кръвоток"
+  },
+  {
+   "name": "Qa",
+   "unit": "mL/min",
+   "expr": "300·(1 + 0,8·(1050 − Qp)/1050)",
+   "desc": "артериален кръвоток (буферен отговор)"
+  },
+  {
+   "name": "Qt",
+   "unit": "mL/min",
+   "expr": "Qp + Qa",
+   "desc": "общ кръвоток през черния дроб; норма 1350 ≈ 27 % от дебита"
+  },
+  {
+   "name": "BIL",
+   "unit": "µmol/L",
+   "expr": "Bu + Bc",
+   "desc": "общ билирубин; норма 5–17, жълтеница над 34"
+  },
+  {
+   "name": "Bfrac",
+   "unit": "%",
+   "expr": "100·Bc/BIL",
+   "desc": "конюгиран дял — той разделя трите жълтеници"
+  },
+  {
+   "name": "urea",
+   "unit": "g/ден",
+   "expr": "900·(PROT/100)·(1 − esc)/2·0,060",
+   "desc": "произведена урея; норма 25–30 g/ден"
+  },
+  {
+   "name": "BF",
+   "unit": "mL/ден",
+   "expr": "750·f·(1 − OBS/100)^1,2",
+   "desc": "жлъчна секреция; норма 600–1000"
+  },
+  {
+   "name": "E",
+   "unit": "отн. ед.",
+   "expr": "0,75·feff",
+   "desc": "чернодробна екстракция при първото преминаване"
+  },
+  {
+   "name": "ICG",
+   "unit": "mL/min",
+   "expr": "Qt·E",
+   "desc": "чернодробен клирънс (измерва се с индоцианиново зелено)"
+  },
+  {
+   "name": "INR",
+   "unit": "отн. ед.",
+   "expr": "(PTF/100)^−0,75",
+   "desc": "протромбиново отношение; норма 0,8–1,2"
+  },
+  {
+   "name": "ONC",
+   "unit": "mmHg",
+   "expr": "25·(ALB/42)^1,1",
+   "desc": "онкотично налягане на плазмата"
+  },
+  {
+   "name": "ASC",
+   "unit": "отн. ед.",
+   "expr": "ограничено ((Pp−12)/6)·ограничено ((26−ONC)/7)",
+   "desc": "склонност към асцит: иска високо налягане И нисък албумин"
+  },
+  {
+   "name": "enc",
+   "unit": "степен",
+   "expr": "0 под 60; 1 над 60; 2 над 100; 3 над 150 µmol/L амоняк",
+   "desc": "чернодробна енцефалопатия"
+  },
+  {
+   "name": "dx",
+   "unit": "индекс",
+   "expr": "0 норма, 1 холестазна, 2 хемолитична, 3 чернодробна жълтеница, 4 асцит, 5 чернодробна недостатъчност",
+   "desc": "клинична картина"
+  }
+ ],
+ "params": [
+  {
+   "name": "FUN",
+   "unit": "%",
+   "normal": 100,
+   "min": 5,
+   "max": 100,
+   "src": "работещи хепатоцити; под 20–25 % идват симптомите, фиброзата вдига и съпротивлението"
+  },
+  {
+   "name": "OBS",
+   "unit": "%",
+   "normal": 0,
+   "min": 0,
+   "max": 100,
+   "src": "запушване на жлъчния път (камък, тумор, първична билиарна холангит)"
+  },
+  {
+   "name": "HEM",
+   "unit": "%",
+   "normal": 100,
+   "min": 50,
+   "max": 600,
+   "src": "товар с билирубин; 100 % = 300 µmol/ден (4 mg/kg), хемолизата го умножава"
+  },
+  {
+   "name": "PROT",
+   "unit": "%",
+   "normal": 100,
+   "min": 0,
+   "max": 250,
+   "src": "белтък в храната; 100 % = 900 mmol азот на ден, т.е. ≈27 g урея"
+  },
+  {
+   "name": "GLU",
+   "unit": "g/час",
+   "normal": 8,
+   "min": 0,
+   "max": 60,
+   "src": "глюкоза от червото по порталната вена; 0 = гладуване, 8 = усреднено между храненията, 40 = два часа след хранене"
+  }
+ ],
+ "constants": {
+  "Ve": 14,
+  "Vg": 2.52,
+  "BIL": 300,
+  "CJ": 3000,
+  "CJk": 110,
+  "EX": 6000,
+  "EXk": 65,
+  "kAlt": 0.0015,
+  "kRen": 0.004,
+  "QP": 1050,
+  "QA": 300,
+  "PP": 8,
+  "NH0": 15,
+  "NHk": 15,
+  "GNG": 2.2,
+  "GNGk": 2.6,
+  "GLYk": 6,
+  "GLY0": 80,
+  "UPT": 10,
+  "EXT": 0.35,
+  "PER": 8.2,
+  "ALB0": 42,
+  "tALB": 480,
+  "tPTF": 12,
+  "tNH": 1,
+  "BF": 750,
+  "UN": 900
+ },
+ "equations": [
+  "кръвоток: R = 1 + 2,4·(1 − f)^1,5;  Pp = 8·R;  Qp = 1050/R^0,6;  Qa = 300·(1 + 0,8·(1050 − Qp)/1050)",
+  "шънт: sh = ограничено ((Pp − 12)/16) в [0; 0,75];  feff = f·(1 − sh)",
+  "билирубин, конюгация (UGT1A1): conj = 3000·f·Bu/(110 + Bu) µmol/ден",
+  "билирубин, жлъчна екскреция (MRP2): excr = 6000·f^1,8·(1 − OBS/100)^2,2·Bc/(65 + Bc) µmol/ден",
+  "dBu/dt = (товар − conj)/14 − 0,0015·Bu;  товар = 300·(HEM/100) µmol/ден",
+  "dBc/dt = (conj − excr)/14 − 0,004·Bc (конюгираният се излива в урината)",
+  "глюкоза: dem = ограничено (1 + 1,2·(5,0 − BG)) в [0; 3];  rel = f·(gng + 6·GLY/80)·dem;  gng = 2,2 + 2,6·(80 − GLY)/80",
+  "улов при първото преминаване: ext = f·0,35·GLU·(BG/5);  усвояване от системната кръв: upt = f·10·max(0, BG − 5,0)",
+  "dBG/dt = (GLU − ext + rel − upt − per)/2,52;  per = 8,2·(0,25 + 0,75·BG/5)",
+  "dGLY/dt = f·(ext + 0,6·upt) − f·6·(GLY/80)·dem, ограничено в [0; 110] g",
+  "амоняк: цел = 15 + 15·(PROT/100)·(1 + 7·sh + 1,8·(1 − f)²);  τ = 1 h",
+  "азот покрай цикъла: esc = ограничено (sh + (1 − sh)·(1 − f)·0,6) в [0; 0,9]",
+  "албумин: цел = 42·(0,25 + 0,75·f)·(0,4 + 0,6·PROT/100);  τ = 480 h (полуживот ≈20 дни)",
+  "коагулация: dPTF/dt → 100·f с τ = 12 h (фактор VII живее 6 h);  INR = (PTF/100)^−0,75"
+ ],
+ "simplifications": [
+  "Делчето е еднородно: зоните 1–3 не се смятат поотделно, разликата между тях е описана само в текста и показана в 3D.",
+  "Амонякът е квазиравновесен (τ = 1 h) вместо истински масов баланс: оборотът му е секунди, а пулът е под 0,5 mmol — иначе уравнението става числено нестабилно.",
+  "Албуминът следва целева стойност с τ = 480 h, вместо синтез минус разпад; загубите през бъбрек и черво не се моделират.",
+  "Жлъчните соли и ентерохепаталният кръг не са отделна променлива: жлъчният поток следва само масата хепатоцити и запушването.",
+  "Трансаминазите (АЛАТ, АСАТ) и алкалната фосфатаза не се смятат — те показват увреда, не функция.",
+  "Синдромът на Жилбер (намалена UGT1A1 при запазена маса) няма собствен плъзгач; описан е в теорията и в речника."
+ ],
+ "run": {
+  "dt": 0.05,
+  "t": 240,
+  "steady": false
+ },
+ "presets": [
+  {
+   "key": "norm",
+   "label": "Здрав черен дроб между храненията",
+   "en": "Healthy liver between meals",
+   "set": {}
+  },
+  {
+   "key": "fed",
+   "label": "Два часа след хранене",
+   "en": "Two hours after a meal",
+   "set": {
+    "GLU": 40
+   }
+  },
+  {
+   "key": "chol",
+   "label": "Запушен жлъчен път",
+   "en": "An obstructed bile duct",
+   "set": {
+    "OBS": 88
+   }
+  },
+  {
+   "key": "hemo",
+   "label": "Хемолиза",
+   "en": "Haemolysis",
+   "set": {
+    "HEM": 420
+   }
+  },
+  {
+   "key": "cirr",
+   "label": "Декомпенсирана цироза",
+   "en": "Decompensated cirrhosis",
+   "set": {
+    "FUN": 26,
+    "PROT": 130
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "норма: кръвоток, жлъчка и показатели стоят на място",
+   "preset": "norm",
+   "expect": {
+    "BG": [
+     5.1,
+     5.4
+    ],
+    "GLY": [
+     78,
+     95
+    ],
+    "BIL": [
+     14,
+     17
+    ],
+    "Bfrac": [
+     19,
+     24
+    ],
+    "Qp": [
+     1040,
+     1060
+    ],
+    "Qa": [
+     295,
+     305
+    ],
+    "Qt": [
+     1340,
+     1360
+    ],
+    "Pp": [
+     7.9,
+     8.1
+    ],
+    "BF": [
+     740,
+     760
+    ],
+    "urea": [
+     26,
+     28
+    ],
+    "ALB": [
+     41,
+     43
+    ],
+    "INR": [
+     0.99,
+     1.05
+    ],
+    "NH": [
+     29,
+     31
+    ],
+    "dx": [
+     0,
+     0
+    ]
+   },
+   "run": {
+    "t": 240
+   }
+  },
+  {
+   "name": "норма, един ден: нищо не се отклонява",
+   "preset": "norm",
+   "expect": {
+    "BG": [
+     5.1,
+     5.4
+    ],
+    "BIL": [
+     14,
+     17
+    ],
+    "ASC": [
+     0,
+     0
+    ],
+    "enc": [
+     0,
+     0
+    ]
+   },
+   "run": {
+    "t": 24
+   }
+  },
+  {
+   "name": "два часа след хранене: захарта се вдига, гликогенът се пълни",
+   "preset": "fed",
+   "expect": {
+    "BG": [
+     5.9,
+     6.8
+    ],
+    "GLY": [
+     100,
+     110
+    ],
+    "dx": [
+     0,
+     0
+    ]
+   },
+   "run": {
+    "t": 2
+   }
+  },
+  {
+   "name": "гладуване един ден: запасът гликоген се изчерпва, захарта пада до долната норма",
+   "preset": "norm",
+   "set": {
+    "GLU": 0
+   },
+   "expect": {
+    "BG": [
+     4.3,
+     4.9
+    ],
+    "GLY": [
+     0,
+     14
+    ]
+   },
+   "run": {
+    "t": 24
+   }
+  },
+  {
+   "name": "гладуване при 26 % хепатоцити: хипогликемия",
+   "preset": "cirr",
+   "set": {
+    "GLU": 0
+   },
+   "expect": {
+    "BG": [
+     1.5,
+     2.6
+    ],
+    "GLY": [
+     10,
+     25
+    ]
+   },
+   "run": {
+    "t": 24
+   }
+  },
+  {
+   "name": "запушен жлъчен път, един ден: расте конюгираният дял",
+   "preset": "chol",
+   "expect": {
+    "BIL": [
+     30,
+     40
+    ],
+    "Bfrac": [
+     60,
+     70
+    ],
+    "BF": [
+     52,
+     66
+    ],
+    "dx": [
+     1,
+     1
+    ]
+   },
+   "run": {
+    "t": 24
+   }
+  },
+  {
+   "name": "запушен жлъчен път, десет дни: тежка холестазна жълтеница",
+   "preset": "chol",
+   "expect": {
+    "BIL": [
+     120,
+     150
+    ],
+    "Bfrac": [
+     88,
+     94
+    ],
+    "Bu": [
+     11,
+     13
+    ],
+    "dx": [
+     1,
+     1
+    ]
+   },
+   "run": {
+    "t": 240
+   }
+  },
+  {
+   "name": "хемолиза: качва се неконюгираният, конюгираният дял остава нисък",
+   "preset": "hemo",
+   "expect": {
+    "BIL": [
+     55,
+     68
+    ],
+    "Bfrac": [
+     15,
+     21
+    ],
+    "dx": [
+     2,
+     2
+    ]
+   },
+   "run": {
+    "t": 24
+   }
+  },
+  {
+   "name": "хемолиза, десет дни: билирубинът спира на ново равновесие",
+   "preset": "hemo",
+   "expect": {
+    "Bu": [
+     70,
+     80
+    ],
+    "BIL": [
+     85,
+     98
+    ],
+    "Bfrac": [
+     15,
+     21
+    ],
+    "BF": [
+     740,
+     760
+    ]
+   },
+   "run": {
+    "t": 240
+   }
+  },
+  {
+   "name": "цироза: портална хипертония, шънт, амоняк и INR",
+   "preset": "cirr",
+   "expect": {
+    "Pp": [
+     19.8,
+     20.6
+    ],
+    "sh": [
+     0.48,
+     0.55
+    ],
+    "Qp": [
+     590,
+     615
+    ],
+    "Qa": [
+     395,
+     410
+    ],
+    "NH": [
+     118,
+     130
+    ],
+    "INR": [
+     2.6,
+     2.9
+    ],
+    "urea": [
+     9,
+     10
+    ],
+    "enc": [
+     2,
+     2
+    ],
+    "dx": [
+     5,
+     5
+    ]
+   },
+   "run": {
+    "t": 24
+   }
+  },
+  {
+   "name": "цироза, десет дни: албуминът пада, асцитът се подготвя",
+   "preset": "cirr",
+   "expect": {
+    "ALB": [
+     32,
+     36
+    ],
+    "ONC": [
+     19,
+     21
+    ],
+    "ASC": [
+     0.8,
+     1.0
+    ],
+    "BIL": [
+     85,
+     100
+    ],
+    "Bfrac": [
+     36,
+     44
+    ]
+   },
+   "run": {
+    "t": 240
+   }
+  },
+  {
+   "name": "цироза, два месеца: нисък албумин и ниско онкотично налягане",
+   "preset": "cirr",
+   "expect": {
+    "ALB": [
+     21,
+     24
+    ],
+    "ONC": [
+     11,
+     14
+    ],
+    "ASC": [
+     1.1,
+     1.2
+    ],
+    "INR": [
+     2.6,
+     2.9
+    ]
+   },
+   "run": {
+    "t": 1500
+   }
+  },
+  {
+   "name": "умерено чернодробно увреждане (45 %): и двата дяла билирубин се качват",
+   "preset": "norm",
+   "set": {
+    "FUN": 45
+   },
+   "expect": {
+    "Bfrac": [
+     30,
+     37
+    ],
+    "BIL": [
+     40,
+     48
+    ],
+    "INR": [
+     1.75,
+     1.9
+    ],
+    "NH": [
+     60,
+     67
+    ],
+    "urea": [
+     13,
+     15
+    ],
+    "Pp": [
+     15.5,
+     16.1
+    ]
+   },
+   "run": {
+    "t": 240
+   }
+  },
+  {
+   "name": "остра чернодробна недостатъчност (12 %): INR скача, уреята спира",
+   "preset": "norm",
+   "set": {
+    "FUN": 12
+   },
+   "expect": {
+    "INR": [
+     4.5,
+     5.2
+    ],
+    "urea": [
+     3,
+     4
+    ],
+    "BF": [
+     85,
+     95
+    ],
+    "Qt": [
+     950,
+     975
+    ],
+    "enc": [
+     2,
+     2
+    ],
+    "dx": [
+     5,
+     5
+    ]
+   },
+   "run": {
+    "t": 24
+   }
+  },
+  {
+   "name": "двойно повече белтък при здрав: уреята расте, амонякът остава нисък",
+   "preset": "norm",
+   "set": {
+    "PROT": 250
+   },
+   "expect": {
+    "urea": [
+     66,
+     69
+    ],
+    "NH": [
+     51,
+     54
+    ],
+    "enc": [
+     0,
+     0
+    ]
+   },
+   "run": {
+    "t": 24
+   }
+  },
+  {
+   "name": "без белтък в храната: уреята пада до нула",
+   "preset": "norm",
+   "set": {
+    "PROT": 0
+   },
+   "expect": {
+    "urea": [
+     0,
+     0.5
+    ],
+    "NH": [
+     14,
+     16
+    ]
+   },
+   "run": {
+    "t": 24
+   }
+  },
+  {
+   "name": "частично запушване (50 %): жлъчката намалява, но жълтеница още няма",
+   "preset": "norm",
+   "set": {
+    "OBS": 50
+   },
+   "expect": {
+    "BF": [
+     315,
+     340
+    ],
+    "BIL": [
+     26,
+     32
+    ],
+    "Bfrac": [
+     55,
+     62
+    ],
+    "dx": [
+     0,
+     0
+    ]
+   },
+   "run": {
+    "t": 240
+   }
+  }
+ ],
+ "stages": [
+  {
+   "t": "Двойно кръвоснабдяване",
+   "short": "Кръвоток",
+   "badge": "27 %",
+   "foc": "body",
+   "vars": [
+    "Qp",
+    "Qa",
+    "Qt",
+    "Pp"
+   ],
+   "d": "През черния дроб минават 1350 mL/min — четвърт от сърдечния дебит. Порталната вена носи 1050 mL/min вече обеднена на кислород кръв от цялото черво и слезката, артерията — 300 mL/min богата на кислород. Падне ли порталният поток, артерията се разширява и го замества (буферен отговор)."
+  },
+  {
+   "t": "Чернодробното делче",
+   "short": "Делче",
+   "badge": "6 ъгъла",
+   "foc": "lobule",
+   "vars": [
+    "Qt",
+    "BF",
+    "Pp"
+   ],
+   "d": "Делчето е шестоъгълна призма: в ъглите стоят порталните триади (вена, артерия, жлъчен проток), в средата — централната вена. Кръвта тече навътре по синусоида, а жлъчката — навън по каналикулите между хепатоцитите. Двата потока вървят един срещу друг."
+  },
+  {
+   "t": "Хепатоцитът и запасът гликоген",
+   "short": "Гликоген",
+   "badge": "100 g",
+   "foc": "cell",
+   "vars": [
+    "BG",
+    "GLY"
+   ],
+   "d": "След хранене порталната кръв носи глюкозата право тук: GLUT2 я пуска вътре, глюкокиназата я задържа и две трети се прибират като гликоген — до 100 g. Между храненията запасът се връща в кръвта, а след 24 часа глад го сменя глюконеогенезата. Само черният дроб има глюкозо-6-фосфатаза."
+  },
+  {
+   "t": "Билирубин: от хема до жлъчката",
+   "short": "Билирубин",
+   "badge": "300 µmol",
+   "foc": "bili",
+   "vars": [
+    "Bu",
+    "Bc",
+    "BIL",
+    "Bfrac"
+   ],
+   "d": "Всеки ден остарели еритроцити дават 300 µmol билирубин. Неконюгираният пътува свързан с албумина и не минава в урината; OATP го внася, UGT1A1 добавя две глюкуронови групи, MRP2 изхвърля водноразтворимия продукт в каналикула. Блокира ли се последната стъпка, конюгираният се връща в кръвта."
+  },
+  {
+   "t": "Амоняк, урея и синтез",
+   "short": "Синтез",
+   "badge": "27 g",
+   "foc": "synth",
+   "vars": [
+    "NH",
+    "urea",
+    "ALB",
+    "PTF",
+    "INR"
+   ],
+   "d": "В митохондрия и цитозола цикълът на уреята свързва два азота с въглероден диоксид: 27 g урея на ден са единственият изход за азота. На грапавия ендоплазмен ретикулум се правят 12–15 g албумин дневно и всички коагулационни фактори освен фактор VIII."
+  },
+  {
+   "t": "Когато черният дроб не смогва",
+   "short": "Клиника",
+   "badge": "3 белега",
+   "foc": "body",
+   "vars": [
+    "BIL",
+    "Pp",
+    "ASC",
+    "NH",
+    "INR",
+    "dx"
+   ],
+   "d": "Трите белега на декомпенсацията: жълтеница (билирубинът над 34 µmol/L оцветява склерите), асцит (портално налягане над 12 mmHg заедно с нисък албумин) и енцефалопатия (амонякът минава през шънтовете и подува астроцитите). INR расте пръв, албуминът пада последен."
+  }
+ ],
+ "visual_map": [
+  {
+   "var": "Qp, Qa",
+   "to": "дебелина и скорост на двата входни потока към черния дроб (етапи 1 и 2)"
+  },
+  {
+   "var": "Pp",
+   "to": "разширение на порталната вена и големина на колатералите; над 12 mmHg се отварят варици (етапи 1 и 6)"
+  },
+  {
+   "var": "BF",
+   "to": "плътност на частиците в жлъчния каналикул и в общия проток; при запушване преградата е видима (етапи 2, 4 и 6)"
+  },
+  {
+   "var": "GLY",
+   "to": "брой и размер на гликогенните гранули в хепатоцита (етап 3)"
+  },
+  {
+   "var": "BG",
+   "to": "плътност на глюкозните частици в синусоида и посоката им (навътре или навън) (етап 3)"
+  },
+  {
+   "var": "Bu",
+   "to": "брой на оранжевите частици, свързани с албумина, в синусоида (етап 4)"
+  },
+  {
+   "var": "Bc",
+   "to": "брой на тъмнооранжевите частици в каналикула и, при запушване, връщането им в кръвта (етап 4)"
+  },
+  {
+   "var": "NH",
+   "to": "брой на виолетовите частици амоняк, които подминават митохондрия (етапи 5 и 6)"
+  },
+  {
+   "var": "urea",
+   "to": "скорост на излизащите частици урея от цикъла (етап 5)"
+  },
+  {
+   "var": "ALB",
+   "to": "брой албуминови молекули, които напускат ендоплазмения ретикулум (етап 5)"
+  },
+  {
+   "var": "f",
+   "to": "дял светещи (работещи) хепатоцити спрямо фиброзните прегради (всички етапи)"
+  },
+  {
+   "var": "ASC",
+   "to": "обем на течността в корема около черния дроб (етап 6)"
+  },
+  {
+   "var": "dx",
+   "to": "цвят на кожата и склерите на тялото (етап 6)"
+  }
+ ],
+ "scene3d": {
+  "levels": [
+   {
+    "key": "body",
+    "scale": "cm",
+    "object": "черен дроб на мястото си в корема, с портална вена, артерия, общ жлъчен проток и черво"
+   },
+   {
+    "key": "lobule",
+    "scale": "mm",
+    "object": "шестоъгълно делче: портални триади в ъглите, централна вена в средата, срещуположни потоци кръв и жлъчка"
+   },
+   {
+    "key": "cell",
+    "scale": "µm",
+    "object": "хепатоцит между синусоида и каналикула: гликогенни гранули, GLUT2, митохондрии, ядро"
+   },
+   {
+    "key": "bili",
+    "scale": "nm",
+    "object": "пътят на билирубина: албумин, OATP, UGT1A1 на ЕПР, MRP2 на каналикуларната мембрана"
+   },
+   {
+    "key": "synth",
+    "scale": "nm",
+    "object": "митохондрий с цикъла на уреята и грапав ЕПР, който излива албумин и коагулационни фактори"
+   }
+  ]
+ },
+ "questions": [
+  {
+   "q": "Колко кръв минава през черния дроб и откъде идва тя?",
+   "opts": [
+    "1350 mL/min: 1050 от порталната вена и 300 от чернодробната артерия",
+    "1350 mL/min, всичките от чернодробната артерия",
+    "350 mL/min, колкото през единия бъбрек",
+    "5000 mL/min, целият сърдечен дебит"
+   ],
+   "a": 0,
+   "lvl": "R",
+   "stg": 1,
+   "why": [
+    "Вярно: около 27 % от сърдечния дебит, три четвърти от обема по порталната вена.",
+    "Артерията носи само около четвърт от обема, макар и половината кислород.",
+    "Това е редът на бъбречния кръвоток за единия бъбрек; черният дроб получава четири пъти повече.",
+    "Целият дебит минава през белите дробове, не през черния."
+   ],
+   "expl": "Порталната вена дава обема, артерията — кислорода. Затова черният дроб понася добре загубата на единия източник, но не и на двата.",
+   "en": {
+    "q": "How much blood passes through the liver, and where does it come from?",
+    "opts": [
+     "1350 mL/min: 1050 from the portal vein and 300 from the hepatic artery",
+     "1350 mL/min, all of it from the hepatic artery",
+     "350 mL/min, as much as through one kidney",
+     "5000 mL/min, the whole cardiac output"
+    ],
+    "why": [
+     "Correct: about 27 % of the cardiac output, three quarters of the volume down the portal vein.",
+     "The artery brings only about a quarter of the volume, though half the oxygen.",
+     "That is the order of renal blood flow for one kidney; the liver receives four times more.",
+     "The whole output passes through the lungs, not the liver."
+    ],
+    "expl": "The portal vein supplies the volume, the artery the oxygen. That is why the liver tolerates the loss of one source well, but not of both."
+   }
+  },
+  {
+   "q": "Порталният кръвоток пада наполовина. Какво прави чернодробната артерия?",
+   "opts": [
+    "Разширява се и увеличава потока си (артериален буферен отговор)",
+    "Свива се, за да пази налягането в делчето",
+    "Не се променя — тя се управлява само от симпатикуса",
+    "Затваря се напълно, докато порталният поток се върне"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 1,
+   "why": [
+    "Вярно: аденозинът се натрупва, когато порталният поток го отмива по-бавно, и разширява артериолата.",
+    "Свиване би добавило исхемия към вече намаления приток.",
+    "Симпатикусът влияе, но буферният отговор е местен и работи и в денервиран черен дроб.",
+    "Пълно затваряне би убило паренхима за минути."
+   ],
+   "expl": "Буферният отговор компенсира до около половината от загубения портален поток. Обратното не важи: черният дроб не може да регулира самия портален приток, защото той идва от червото.",
+   "en": {
+    "q": "Portal blood flow halves. What does the hepatic artery do?",
+    "opts": [
+     "It dilates and raises its own flow (the hepatic arterial buffer response)",
+     "It constricts, to protect the pressure inside the lobule",
+     "Nothing — it is driven only by the sympathetic nerves",
+     "It closes completely until portal flow returns"
+    ],
+    "why": [
+     "Correct: adenosine accumulates when the slower portal flow washes it away less, and dilates the arteriole.",
+     "Constriction would add ischaemia to an already reduced supply.",
+     "The sympathetic nerves matter, but the buffer response is local and works in a denervated liver too.",
+     "A complete closure would kill the parenchyma within minutes."
+    ],
+    "expl": "The buffer response makes up about half of the lost portal flow. The reverse does not hold: the liver cannot regulate portal inflow itself, because it arrives from the gut."
+   }
+  },
+  {
+   "q": "В чернодробното делче накъде тече жлъчката спрямо кръвта?",
+   "opts": [
+    "В обратна посока: кръвта към централната вена, жлъчката към порталната триада",
+    "В същата посока: и двете към централната вена",
+    "В същата посока: и двете към порталната триада",
+    "Жлъчката не тече в делчето, а се прави в жлъчния мехур"
+   ],
+   "a": 0,
+   "lvl": "R",
+   "stg": 2,
+   "why": [
+    "Вярно: двата потока са срещуположни, разделени само от мембраната на хепатоцита.",
+    "Тогава жлъчката щеше да се излива във вената — точно това става при запушване и прави жълтеницата.",
+    "Кръвта влиза от триадата, а не излиза към нея.",
+    "Жлъчният мехур само събира и сгъстява жлъчката; прави я хепатоцитът."
+   ],
+   "expl": "Каналикулът е просто цепнатина между два съседни хепатоцита, запечатана с плътни връзки. Пропуснат ли те, конюгираният билирубин минава право в кръвта.",
+   "en": {
+    "q": "In the hepatic lobule, which way does bile flow relative to the blood?",
+    "opts": [
+     "The opposite way: blood towards the central vein, bile towards the portal triad",
+     "The same way: both towards the central vein",
+     "The same way: both towards the portal triad",
+     "Bile does not flow in the lobule; it is made in the gallbladder"
+    ],
+    "why": [
+     "Correct: the two streams run against each other, separated only by the hepatocyte membrane.",
+     "Bile would then pour into the vein — which is exactly what happens in obstruction and causes jaundice.",
+     "Blood enters from the triad, it does not leave towards it.",
+     "The gallbladder only collects and concentrates bile; the hepatocyte makes it."
+    ],
+    "expl": "The canaliculus is simply a cleft between two neighbouring hepatocytes, sealed by tight junctions. If those leak, conjugated bilirubin passes straight into the blood."
+   }
+  },
+  {
+   "q": "Коя зона на делчето страда първа при шок и при предозиране с парацетамол?",
+   "opts": [
+    "Зона 3, около централната вена",
+    "Зона 1, до порталната триада",
+    "Зона 2, по средата",
+    "И трите еднакво"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 2,
+   "why": [
+    "Вярно: там кислородът е най-малко, а ензимите на цитохром P450 — най-много.",
+    "Зона 1 получава кръвта първа и е най-богата на кислород; тя прави глюконеогенезата.",
+    "Зона 2 е преходна и страда след зона 3.",
+    "Градиентът на кислород по синусоида прави зоните различни по устойчивост."
+   ],
+   "expl": "Затова хистологията на исхемичния черен дроб и на парацетамоловата некроза е централолобуларна — CYP2E1 стои в зона 3 и прави токсичния NAPQI точно там, където глутатионът свършва пръв.",
+   "en": {
+    "q": "Which zone of the lobule suffers first in shock and in paracetamol overdose?",
+    "opts": [
+     "Zone 3, around the central vein",
+     "Zone 1, next to the portal triad",
+     "Zone 2, in the middle",
+     "All three equally"
+    ],
+    "why": [
+     "Correct: oxygen is lowest there and the cytochrome P450 enzymes are most abundant.",
+     "Zone 1 receives the blood first and is the richest in oxygen; it carries out gluconeogenesis.",
+     "Zone 2 is transitional and suffers after zone 3.",
+     "The oxygen gradient along the sinusoid makes the zones differ in resistance."
+    ],
+    "expl": "That is why the histology of the ischaemic liver and of paracetamol necrosis is centrilobular — CYP2E1 sits in zone 3 and makes the toxic NAPQI exactly where glutathione runs out first."
+   }
+  },
+  {
+   "q": "Защо само черният дроб може да върне глюкоза в кръвта?",
+   "opts": [
+    "Само той има глюкозо-6-фосфатаза (заедно с бъбречната кора)",
+    "Само той има гликоген",
+    "Само той има глюкокиназа",
+    "Само той има GLUT4"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 3,
+   "why": [
+    "Вярно: без този ензим глюкозо-6-фосфатът не може да излезе от клетката.",
+    "Мускулът има три пъти повече гликоген, но го ползва само за себе си.",
+    "Глюкокиназата вкарва глюкозата в обмяната, не я изнася.",
+    "GLUT4 е преносителят на мускула и мастната тъкан; хепатоцитът има GLUT2."
+   ],
+   "expl": "Мускулният гликоген не може да вдигне кръвната захар: без глюкозо-6-фосфатаза той стига най-много до лактат, който черният дроб после пак превръща в глюкоза (цикъл на Кори).",
+   "en": {
+    "q": "Why can only the liver return glucose to the blood?",
+    "opts": [
+     "Only it has glucose-6-phosphatase (along with the renal cortex)",
+     "Only it has glycogen",
+     "Only it has glucokinase",
+     "Only it has GLUT4"
+    ],
+    "why": [
+     "Correct: without that enzyme glucose-6-phosphate cannot leave the cell.",
+     "Muscle holds three times more glycogen, but uses it only for itself.",
+     "Glucokinase brings glucose into metabolism, it does not export it.",
+     "GLUT4 is the transporter of muscle and fat; the hepatocyte has GLUT2."
+    ],
+    "expl": "Muscle glycogen cannot raise blood sugar: without glucose-6-phosphatase it reaches lactate at best, which the liver then turns back into glucose (the Cori cycle)."
+   }
+  },
+  {
+   "q": "Здрав човек не е ял 24 часа. Кое държи кръвната му захар?",
+   "opts": [
+    "Глюконеогенезата — запасът гликоген вече е почти изчерпан",
+    "Гликогенът, който стига за една седмица",
+    "Глюкозата, усвоена от мускулния гликоген",
+    "Бъбрекът, който спира да отделя глюкоза"
+   ],
+   "a": 0,
+   "lvl": "A",
+   "stg": 3,
+   "why": [
+    "Вярно: 75–100 g гликоген стигат за 12–24 часа, после аминокиселините, лактатът и глицеролът поемат.",
+    "Запасът покрива по-малко от един ден, не седмица.",
+    "Мускулният гликоген не излиза като глюкоза.",
+    "Бъбрекът нормално не отделя глюкоза; той дори добавя малко чрез глюконеогенеза."
+   ],
+   "expl": "Затова при тежко чернодробно увреждане гладуването дава хипогликемия за часове: няма нито запас, нито ензимите, които правят нова глюкоза.",
+   "en": {
+    "q": "A healthy person has not eaten for 24 hours. What holds their blood sugar up?",
+    "opts": [
+     "Gluconeogenesis — the glycogen store is nearly empty by now",
+     "Glycogen, which lasts for about a week",
+     "Glucose taken from muscle glycogen",
+     "The kidney, which stops excreting glucose"
+    ],
+    "why": [
+     "Correct: 75–100 g of glycogen last 12–24 hours, after which amino acids, lactate and glycerol take over.",
+     "The store covers less than a day, not a week.",
+     "Muscle glycogen does not leave as glucose.",
+     "The kidney normally excretes no glucose; it even adds a little through gluconeogenesis."
+    ],
+    "expl": "That is why fasting in severe liver damage brings hypoglycaemia within hours: there is neither a store nor the enzymes that make new glucose."
+   }
+  },
+  {
+   "q": "Защо неконюгираният билирубин никога не се появява в урината?",
+   "opts": [
+    "Защото е здраво свързан с албумина и не се филтрира",
+    "Защото бъбрекът го разгражда в проксималния тубул",
+    "Защото е водноразтворим и се реабсорбира изцяло",
+    "Защото изобщо не достига до бъбрека"
+   ],
+   "a": 0,
+   "lvl": "R",
+   "stg": 4,
+   "why": [
+    "Вярно: мастноразтворим и свързан с белтък — гломерулът не го пропуска.",
+    "Бъбрекът не го метаболизира.",
+    "Обратното: той е мастноразтворим, затова му трябва конюгация.",
+    "Достига до бъбрека с всяка капка кръв, но не минава филтъра."
+   ],
+   "expl": "Затова билирубинът в урината винаги означава конюгиран билирубин, тоест проблем след конюгацията: чернодробна клетка или жлъчен път.",
+   "en": {
+    "q": "Why does unconjugated bilirubin never appear in the urine?",
+    "opts": [
+     "Because it is tightly bound to albumin and is not filtered",
+     "Because the kidney breaks it down in the proximal tubule",
+     "Because it is water-soluble and is fully reabsorbed",
+     "Because it never reaches the kidney at all"
+    ],
+    "why": [
+     "Correct: fat-soluble and protein-bound — the glomerulus does not let it through.",
+     "The kidney does not metabolise it.",
+     "The opposite: it is fat-soluble, which is why it needs conjugation.",
+     "It reaches the kidney with every drop of blood, but does not cross the filter."
+    ],
+    "expl": "So bilirubin in the urine always means conjugated bilirubin, that is a problem after conjugation: the liver cell or the bile duct."
+   }
+  },
+  {
+   "q": "Жълтеница с тъмна урина, бледи изпражнения и сърбеж. Къде е блокът?",
+   "opts": [
+    "След конюгацията — в жлъчния път (конюгираният дял е висок)",
+    "Преди черния дроб — усилен разпад на еритроцити",
+    "В конюгацията — намалена UGT1A1",
+    "В костния мозък — неефективна еритропоеза"
+   ],
+   "a": 0,
+   "lvl": "A",
+   "stg": 4,
+   "why": [
+    "Вярно: конюгираният е водноразтворим, затова минава в урината, а в червото не стига жлъчка.",
+    "При хемолиза урината е бистра, а изпражненията — нормални или тъмни.",
+    "При дефицит на UGT1A1 конюгиран билирубин почти не се образува.",
+    "Неефективната еритропоеза дава неконюгирана жълтеница без промени в изпражненията."
+   ],
+   "expl": "Трите белега вървят заедно: тъмна урина (конюгиран билирубин), бледи изпражнения (липса на стеркобилин) и сърбеж (задържани жлъчни соли). Алкалната фосфатаза и ГГТ са високи.",
+   "en": {
+    "q": "Jaundice with dark urine, pale stools and itching. Where is the block?",
+    "opts": [
+     "After conjugation — in the bile duct (the conjugated fraction is high)",
+     "Before the liver — an increased breakdown of red cells",
+     "In conjugation — a reduced UGT1A1",
+     "In the bone marrow — ineffective erythropoiesis"
+    ],
+    "why": [
+     "Correct: the conjugated form is water-soluble, so it enters the urine, while no bile reaches the gut.",
+     "In haemolysis the urine is clear and the stools normal or dark.",
+     "With a UGT1A1 deficiency almost no conjugated bilirubin is formed.",
+     "Ineffective erythropoiesis gives unconjugated jaundice with unchanged stools."
+    ],
+    "expl": "The three signs travel together: dark urine (conjugated bilirubin), pale stools (no stercobilin) and itching (retained bile salts). Alkaline phosphatase and GGT are high."
+   }
+  },
+  {
+   "q": "Доносено новородено на третия ден е жълто, билирубинът е 230 µmol/L и почти целият неконюгиран. Какво е най-опасното?",
+   "opts": [
+    "Свободният билирубин да премине кръвно-мозъчната бариера и да увреди базалните ганглии",
+    "Жлъчните пътища да се запушат от сгъстена жлъчка",
+    "Урината да потъмнее и да увреди бъбрека",
+    "Албуминът да се изчерпи и да падне онкотичното налягане"
+   ],
+   "a": 0,
+   "lvl": "A",
+   "stg": 4,
+   "why": [
+    "Вярно: това е керниктер — необратима увреда, затова прагът за фототерапия е строг.",
+    "Сгъстената жлъчка е усложнение на холестазата, не на неконюгираната жълтеница.",
+    "Неконюгираният билирубин изобщо не минава в урината.",
+    "Албуминът се насища като преносител, но не се изчерпва като белтък."
+   ],
+   "expl": "Фототерапията превръща билирубина в изомери, които се излъчват в жлъчката и урината без конюгация — точно затова работи при незряла UGT1A1.",
+   "en": {
+    "q": "A term newborn is jaundiced on day three with a bilirubin of 230 µmol/L, almost all unconjugated. What is the main danger?",
+    "opts": [
+     "Free bilirubin crossing the blood–brain barrier and damaging the basal ganglia",
+     "The bile ducts becoming blocked by inspissated bile",
+     "The urine darkening and injuring the kidney",
+     "Albumin running out and the oncotic pressure falling"
+    ],
+    "why": [
+     "Correct: this is kernicterus — irreversible damage, which is why the threshold for phototherapy is strict.",
+     "Inspissated bile is a complication of cholestasis, not of unconjugated jaundice.",
+     "Unconjugated bilirubin does not enter the urine at all.",
+     "Albumin becomes saturated as a carrier, but is not used up as a protein."
+    ],
+    "expl": "Phototherapy turns bilirubin into isomers that are excreted in bile and urine without conjugation — which is exactly why it works with an immature UGT1A1."
+   }
+  },
+  {
+   "q": "При остро чернодробно увреждане кой показател на синтеза се променя пръв?",
+   "opts": [
+    "INR — фактор VII живее около 6 часа",
+    "Албуминът — той пада за часове",
+    "Общият белтък",
+    "Холинестеразата, която се обновява за минути"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 5,
+   "why": [
+    "Вярно: най-късоживеещият фактор показва синтеза най-бързо.",
+    "Албуминът живее около 20 дни; остро той не помръдва.",
+    "Общият белтък се движи най-бавно от всички.",
+    "Холинестеразата също е чернодробна, но полуживотът ѝ е дни, не минути."
+   ],
+   "expl": "Затова INR е в MELD и в критериите за трансплантация: той мери функцията сега, а албуминът — функцията през последния месец.",
+   "en": {
+    "q": "In acute liver injury, which marker of synthesis changes first?",
+    "opts": [
+     "The INR — factor VII lives about 6 hours",
+     "Albumin — it falls within hours",
+     "Total protein",
+     "Cholinesterase, which turns over in minutes"
+    ],
+    "why": [
+     "Correct: the shortest-lived factor shows synthesis the fastest.",
+     "Albumin lives about 20 days; acutely it does not move.",
+     "Total protein moves the slowest of all.",
+     "Cholinesterase is also hepatic, but its half-life is days, not minutes."
+    ],
+    "expl": "That is why the INR sits in MELD and in transplant criteria: it measures function now, while albumin measures function over the past month."
+   }
+  },
+  {
+   "q": "Болен с цироза има портално налягане 20 mmHg и албумин 24 g/L. Защо се появява асцит?",
+   "opts": [
+    "Високото налягане изтласква течност, а ниският албумин не може да я върне",
+    "Само защото албуминът е нисък — налягането няма значение",
+    "Само защото налягането е високо — албуминът няма значение",
+    "Защото бъбрекът задържа натрий, без друга причина"
+   ],
+   "a": 0,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Вярно: двете сили на Старлинг са нарушени едновременно.",
+    "Самостоятелно ниският албумин дава отоци по краката, не асцит.",
+    "Самостоятелно високото налягане дава варици и спленомегалия без асцит.",
+    "Задържането на натрий е следствие от разширените съдове и вторичния алдостеронизъм, не първата причина."
+   ],
+   "expl": "Затова лечението хваща и двете: ограничаване на натрия и диуретик срещу обема, а при голяма парацентеза — албумин, за да не падне ефективният обем.",
+   "en": {
+    "q": "A patient with cirrhosis has a portal pressure of 20 mmHg and an albumin of 24 g/L. Why does ascites appear?",
+    "opts": [
+     "The high pressure drives fluid out while the low albumin cannot pull it back",
+     "Only because the albumin is low — the pressure does not matter",
+     "Only because the pressure is high — the albumin does not matter",
+     "Because the kidney retains sodium, with no other cause"
+    ],
+    "why": [
+     "Correct: both Starling forces are deranged at once.",
+     "A low albumin alone gives oedema of the legs, not ascites.",
+     "A high pressure alone gives varices and splenomegaly without ascites.",
+     "Sodium retention follows from the dilated splanchnic vessels and secondary aldosteronism; it is not the first cause."
+    ],
+    "expl": "So treatment addresses both: sodium restriction and a diuretic against the volume, plus albumin with a large paracentesis so the effective volume does not fall."
+   }
+  },
+  {
+   "q": "Същият болен е сънлив, амонякът е 120 µmol/L, уреята — ниска. Кое е вярно?",
+   "opts": [
+    "Амонякът минава през порто-системните шънтове и цикълът на уреята не го поема",
+    "Високата урея доказва, че цикълът работи усилено",
+    "Трябва да се спре белтъкът в храната за дълго",
+    "Ниската урея е бъбречен проблем, не чернодробен"
+   ],
+   "a": 0,
+   "lvl": "A",
+   "stg": 6,
+   "why": [
+    "Вярно: ниска урея при висок амоняк е подписът на чернодробната недостатъчност.",
+    "Уреята е ниска, а не висока — точно защото цикълът не работи.",
+    "Трайното ограничаване на белтъка влошава катаболизма; дневната нужда е 1,2–1,5 g/kg.",
+    "Бъбречната недостатъчност качва уреята, а не я сваля."
+   ],
+   "expl": "Лечението е лактулоза (подкислява колона и задържа амоняка като амониев йон) и рифаксимин срещу уреазните бактерии — не глад.",
+   "en": {
+    "q": "The same patient is drowsy, with an ammonia of 120 µmol/L and a low urea. Which statement is true?",
+    "opts": [
+     "Ammonia passes through the porto-systemic shunts and the urea cycle does not take it up",
+     "The high urea proves the cycle is working hard",
+     "Dietary protein should be stopped for a long period",
+     "A low urea is a renal problem, not a hepatic one"
+    ],
+    "why": [
+     "Correct: a low urea with a high ammonia is the signature of liver failure.",
+     "The urea is low, not high — precisely because the cycle is not working.",
+     "Sustained protein restriction worsens catabolism; the daily need is 1.2–1.5 g/kg.",
+     "Renal failure raises the urea, it does not lower it."
+    ],
+    "expl": "Treatment is lactulose (which acidifies the colon and traps ammonia as the ammonium ion) and rifaximin against the urease-producing bacteria — not starvation."
+   }
+  },
+  {
+   "q": "Защо нитроглицеринът се дава под езика, а не се гълта?",
+   "opts": [
+    "За да заобиколи първото преминаване през черния дроб",
+    "Защото стомашната киселина го разрушава",
+    "Защото не се всмуква в тънкото черво",
+    "Защото дразни лигавицата на стомаха"
+   ],
+   "a": 0,
+   "lvl": "U",
+   "stg": 1,
+   "why": [
+    "Вярно: венозната кръв от устната лигавица отива право в горната празна вена, без да мине през черния дроб.",
+    "Киселината не е основната пречка.",
+    "Всмуква се добре, но почти нищо не остава след черния дроб.",
+    "Дразненето не е причината за този път на приложение."
+   ],
+   "expl": "Всичко, всмукано в стомаха и червото, минава първо през черния дроб. Затова дозата за уста и дозата за вена на някои лекарства се различават няколко пъти.",
+   "en": {
+    "q": "Why is nitroglycerine given under the tongue rather than swallowed?",
+    "opts": [
+     "To bypass the first pass through the liver",
+     "Because stomach acid destroys it",
+     "Because it is not absorbed in the small intestine",
+     "Because it irritates the gastric lining"
+    ],
+    "why": [
+     "Correct: venous blood from the oral mucosa goes straight to the superior vena cava, without passing the liver.",
+     "Acid is not the main obstacle.",
+     "It is absorbed well, but almost nothing survives the liver.",
+     "Irritation is not the reason for this route."
+    ],
+    "expl": "Everything absorbed in the stomach and gut passes through the liver first. That is why oral and intravenous doses of some drugs differ several-fold."
+   }
+  }
+ ],
+ "experiments": [
+  {
+   "q": "Спри глюкозата от червото при здрав черен дроб (гладуване едно денонощие). Какво става?",
+   "opts": [
+    "Гликогенът пада почти до нула, кръвната захар слиза до долната норма",
+    "Кръвната захар пада веднага под 3 mmol/L",
+    "Нищо не се променя — захарта идва от мускула",
+    "Гликогенът расте, защото няма какво да го изразходва"
+   ],
+   "a": 0,
+   "pre": "norm",
+   "sl": {
+    "GLU": 0
+   },
+   "expl": "Запасът от 80 g гликоген се изразходва за 12–24 часа. Кръвната захар се задържа около 4,5 mmol/L, защото глюконеогенезата нараства точно толкова, колкото гликогенолизата отслабва.",
+   "en": {
+    "q": "Stop the glucose arriving from the gut in a healthy liver (a day of fasting). What happens?",
+    "opts": [
+     "Glycogen falls almost to zero and blood sugar settles at the lower limit of normal",
+     "Blood sugar drops below 3 mmol/L at once",
+     "Nothing changes — the sugar comes from muscle",
+     "Glycogen rises, because nothing is using it"
+    ],
+    "expl": "The 80 g store is spent within 12–24 hours. Blood sugar holds near 4.5 mmol/L because gluconeogenesis grows by exactly as much as glycogenolysis fades."
+   }
+  },
+  {
+   "q": "Същото гладуване, но при 26 % работещи хепатоцити. Какво се променя?",
+   "opts": [
+    "Кръвната захар пада под 2,5 mmol/L — хипогликемия",
+    "Същото както при здрав човек",
+    "Кръвната захар се вдига, защото черният дроб не я усвоява",
+    "Гликогенът остава непокътнат"
+   ],
+   "a": 0,
+   "pre": "cirr",
+   "sl": {
+    "GLU": 0
+   },
+   "expl": "Малкото останали клетки не смогват нито да разграждат гликоген, нито да правят нова глюкоза. Затова при чернодробна недостатъчност гладуването е опасно и болните се хранят често.",
+   "en": {
+    "q": "The same fast, but with 26 % of hepatocytes working. What changes?",
+    "opts": [
+     "Blood sugar falls below 2.5 mmol/L — hypoglycaemia",
+     "The same as in a healthy person",
+     "Blood sugar rises, because the liver does not take it up",
+     "Glycogen stays untouched"
+    ],
+    "expl": "The few remaining cells can neither break glycogen down nor make new glucose. That is why fasting is dangerous in liver failure and such patients eat often."
+   }
+  },
+  {
+   "q": "Запуши жлъчния път на 88 % при иначе здрав черен дроб. Кой дял билирубин расте?",
+   "opts": [
+    "Конюгираният — до над 90 % от общия",
+    "Неконюгираният, защото конюгацията спира",
+    "И двата поравно",
+    "Никой: жлъчката просто намалява"
+   ],
+   "a": 0,
+   "pre": "chol",
+   "sl": {},
+   "expl": "Конюгацията върви, но MRP2 няма накъде да изхвърля. Конюгираният се връща в кръвта, минава в урината (тъмна урина) и не стига до червото (бледи изпражнения).",
+   "en": {
+    "q": "Obstruct the bile duct by 88 % in an otherwise healthy liver. Which bilirubin fraction rises?",
+    "opts": [
+     "The conjugated one — to over 90 % of the total",
+     "The unconjugated one, because conjugation stops",
+     "Both equally",
+     "Neither: bile output simply falls"
+    ],
+    "expl": "Conjugation continues, but MRP2 has nowhere to pump. The conjugated form returns to the blood, enters the urine (dark urine) and never reaches the gut (pale stools)."
+   }
+  },
+  {
+   "q": "Учетвори товара с билирубин (хемолиза) при здрав черен дроб. Докъде стига общият билирубин?",
+   "opts": [
+    "До 60–90 µmol/L, като конюгираният дял остава под една четвърт",
+    "До над 300 µmol/L с предимно конюгиран билирубин",
+    "Остава нормален — резервът е безкраен",
+    "Пада, защото черният дроб работи по-усилено"
+   ],
+   "a": 0,
+   "pre": "hemo",
+   "sl": {},
+   "expl": "Конюгацията има десеткратен резерв, затова жълтеницата от хемолиза рядко минава 100 µmol/L, а урината остава бистра. Високият билирубин при бистра урина насочва към разпад, не към запушване.",
+   "en": {
+    "q": "Quadruple the bilirubin load (haemolysis) in a healthy liver. How far does the total bilirubin go?",
+    "opts": [
+     "To 60–90 µmol/L, with the conjugated fraction staying below a quarter",
+     "Above 300 µmol/L, mostly conjugated",
+     "It stays normal — the reserve is limitless",
+     "It falls, because the liver works harder"
+    ],
+    "expl": "Conjugation has a tenfold reserve, so haemolytic jaundice rarely passes 100 µmol/L and the urine stays clear. A high bilirubin with clear urine points to breakdown, not obstruction."
+   }
+  },
+  {
+   "q": "Удвои белтъка в храната при цироза с шънтове. Какво става с амоняка?",
+   "opts": [
+    "Качва се силно, защото азотът подминава цикъла на уреята",
+    "Не се променя: цикълът поема всичко",
+    "Пада, защото белтъкът свързва амоняка",
+    "Качва се само уреята"
+   ],
+   "a": 0,
+   "pre": "cirr",
+   "sl": {
+    "PROT": 250
+   },
+   "expl": "При шънт от половината кръвоток цикълът среща само част от азота. Затова прекаленият белтъчен товар отключва енцефалопатия — но не чрез глад, а чрез лактулоза и рифаксимин се лекува.",
+   "en": {
+    "q": "Double the dietary protein in cirrhosis with shunts. What happens to the ammonia?",
+    "opts": [
+     "It rises sharply, because the nitrogen bypasses the urea cycle",
+     "It does not change: the cycle handles everything",
+     "It falls, because protein binds ammonia",
+     "Only the urea rises"
+    ],
+    "expl": "With half the flow shunted, the cycle meets only part of the nitrogen. An excessive protein load therefore triggers encephalopathy — but it is treated with lactulose and rifaximin, not with starvation."
+   }
+  },
+  {
+   "q": "Остави 60 % работещи хепатоцити за десет дни. Кое се променя пръв?",
+   "opts": [
+    "INR се вдига до около 1,5, докато билирубинът още е почти нормален",
+    "Албуминът пада под 30 g/L за ден",
+    "Билирубинът скача над 100 µmol/L",
+    "Нищо: 60 % е напълно достатъчно"
+   ],
+   "a": 0,
+   "pre": "norm",
+   "sl": {
+    "FUN": 60
+   },
+   "expl": "Резервът е голям, но не безкраен: късоживеещите коагулационни фактори показват загубата първи, а албуминът и билирубинът се движат със седмици.",
+   "en": {
+    "q": "Leave 60 % of hepatocytes working for ten days. What changes first?",
+    "opts": [
+     "The INR rises to about 1.5 while the bilirubin is still nearly normal",
+     "Albumin falls below 30 g/L within a day",
+     "Bilirubin jumps above 100 µmol/L",
+     "Nothing: 60 % is entirely sufficient"
+    ],
+    "expl": "The reserve is large but not limitless: the short-lived clotting factors show the loss first, while albumin and bilirubin move over weeks."
+   }
+  }
+ ],
+ "terms": [
+  {
+   "t": "Портална вена",
+   "re": "портална[та]* вена|порталната вена",
+   "d": "Вената, която събира кръвта от цялото черво, слезката и панкреаса и я носи в черния дроб — 1050 mL/min, три четвърти от чернодробния кръвоток. Кръвта в нея е вече обеднена на кислород, но богата на всмукани вещества. Затова всичко изядено минава първо през черния дроб.",
+   "en": {
+    "t": "Portal vein",
+    "d": "The vein that collects blood from the whole gut, the spleen and the pancreas and carries it into the liver — 1050 mL/min, three quarters of hepatic blood flow. Its blood is already low in oxygen but rich in absorbed substances. Everything eaten therefore passes through the liver first."
+   }
+  },
+  {
+   "t": "Артериален буферен отговор",
+   "re": "артериал(ен|ния|ен)? буферен отговор|буферен[ия]* отговор",
+   "d": "Местният механизъм, с който чернодробната артерия се разширява, когато порталният поток намалее. Аденозинът, който обикновено се отмива от порталната кръв, се натрупва и разширява артериолата. Компенсира около половината загубен поток и работи и в денервиран (трансплантиран) черен дроб.",
+   "en": {
+    "t": "Hepatic arterial buffer response",
+    "d": "The local mechanism by which the hepatic artery dilates when portal flow falls. Adenosine, normally washed away by portal blood, accumulates and dilates the arteriole. It makes up about half of the lost flow and works even in a denervated (transplanted) liver."
+   }
+  },
+  {
+   "t": "Чернодробно делче",
+   "re": "чернодробно[то]* делче|делче[то]*|лобул[аят]*",
+   "d": "Работната единица на черния дроб: шестоъгълна призма с централна вена в средата и портални триади в ъглите. Кръвта тече от периферията към центъра, жлъчката — обратно. Диаметърът му е около 1 mm, а в черния дроб има над 50 000 делчета.",
+   "en": {
+    "t": "Hepatic lobule",
+    "d": "The working unit of the liver: a hexagonal prism with a central vein in the middle and portal triads at the corners. Blood flows from the periphery to the centre, bile the other way. It is about 1 mm across, and the liver holds more than 50 000 of them."
+   }
+  },
+  {
+   "t": "Синусоид",
+   "re": "синусоид[аит]*|синусоиди[те]*",
+   "d": "Широк капиляр с прекъснат ендотел без базална мембрана, през който плазмата стига направо до хепатоцитите (пространство на Disse). Съдържа и Купферови клетки — макрофагите, които улавят бактериите, дошли от червото.",
+   "en": {
+    "t": "Sinusoid",
+    "d": "A wide capillary with a discontinuous endothelium and no basement membrane, through which plasma reaches the hepatocytes directly (the space of Disse). It also holds Kupffer cells — the macrophages that capture bacteria arriving from the gut."
+   }
+  },
+  {
+   "t": "Жлъчен каналикул",
+   "re": "жлъчен[ия]* каналикул|каналикул[аит]*",
+   "d": "Цепнатина между два съседни хепатоцита, запечатана с плътни връзки — първото звено на жлъчните пътища. Жлъчката в него тече към порталната триада, тоест срещу кръвта. Пропуснат ли плътните връзки, конюгираният билирубин минава право в кръвта.",
+   "en": {
+    "t": "Bile canaliculus",
+    "d": "A cleft between two neighbouring hepatocytes sealed by tight junctions — the first link of the biliary tree. The bile inside flows towards the portal triad, that is against the blood. If the tight junctions leak, conjugated bilirubin passes straight into the blood."
+   }
+  },
+  {
+   "t": "Зони на делчето",
+   "re": "зона 1|зона 3|зони[те]* на делчето|перицентрална[та]* зона",
+   "d": "Зона 1 (до триадата) е богата на кислород и прави глюконеогенеза и уреен цикъл; зона 3 (до централната вена) е бедна на кислород, съдържа цитохром P450 и страда първа при шок и при отравяне с парацетамол. Затова некрозата в тези случаи е централолобуларна.",
+   "en": {
+    "t": "Zones of the lobule",
+    "d": "Zone 1 (next to the triad) is oxygen-rich and performs gluconeogenesis and the urea cycle; zone 3 (next to the central vein) is oxygen-poor, holds cytochrome P450 and suffers first in shock and in paracetamol poisoning. The necrosis in those cases is therefore centrilobular."
+   }
+  },
+  {
+   "t": "Неконюгиран билирубин",
+   "re": "неконюгиран[ият]* билирубин|индиректен[ия]* билирубин",
+   "d": "Продуктът от разпада на хема, свързан с албумина. Мастноразтворим е, не се филтрира в бъбрека и никога не се появява в урината. Високите му стойности означават усилен разпад или блок в поемането и конюгацията — а при новородено заплашват мозъка.",
+   "en": {
+    "t": "Unconjugated bilirubin",
+    "d": "The product of haem breakdown, bound to albumin. It is fat-soluble, is not filtered in the kidney and never appears in the urine. High values mean increased breakdown or a block in uptake and conjugation — and in a newborn they threaten the brain."
+   }
+  },
+  {
+   "t": "Конюгиран билирубин",
+   "re": "конюгиран[ият]* билирубин|директен[ия]* билирубин",
+   "d": "Билирубин с две глюкуронови групи, добавени от UGT1A1. Водноразтворим е: MRP2 го изхвърля в жлъчката, а при задръжка той се филтрира в бъбрека и потъмнява урината. Високият конюгиран дял насочва към чернодробна клетка или жлъчен път.",
+   "en": {
+    "t": "Conjugated bilirubin",
+    "d": "Bilirubin with two glucuronic groups added by UGT1A1. It is water-soluble: MRP2 pumps it into the bile, and when it is retained it is filtered in the kidney and darkens the urine. A high conjugated fraction points to the liver cell or the bile duct."
+   }
+  },
+  {
+   "t": "UGT1A1",
+   "re": "UGT1A1|глюкуронил.?трансфераз[аат]*",
+   "d": "Ензимът на гладкия ендоплазмен ретикулум, който добавя глюкуроновите групи към билирубина. Резервът му е около десетократен. Намалената му активност дава синдрома на Жилбер (лека неконюгирана жълтеница при глад или болест), а пълната липса — синдром на Криглер-Наяр.",
+   "en": {
+    "t": "UGT1A1",
+    "d": "The smooth endoplasmic reticulum enzyme that adds the glucuronic groups to bilirubin. Its reserve is about tenfold. Reduced activity gives Gilbert's syndrome (mild unconjugated jaundice on fasting or illness), and complete absence gives Crigler–Najjar syndrome."
+   }
+  },
+  {
+   "t": "Ентерохепатален кръг",
+   "re": "ентерохепатал(ен|ния)[а-я]* кръг|ентерохепатална[та]* циркулация",
+   "d": "Жлъчните соли се отделят с жлъчката, вършат работата си в тънкото черво и 95 % от тях се реабсорбират в терминалния илеум, за да се върнат по порталната вена. Пулът обикаля 6–10 пъти на ден; при резекция на илеума кръгът се къса и мазнините остават несмлени.",
+   "en": {
+    "t": "Enterohepatic circulation",
+    "d": "Bile salts are secreted in the bile, do their work in the small intestine and 95 % of them are reabsorbed in the terminal ileum to return by the portal vein. The pool cycles 6–10 times a day; after ileal resection the circuit breaks and fat stays undigested."
+   }
+  },
+  {
+   "t": "Първо преминаване",
+   "re": "първо[то]* преминаване|first.?pass|пресистемн[аои][а-я]* елиминация",
+   "d": "Загубата на вещество при първия му път през черния дроб, преди да стигне до системната кръв. Затова нитроглицеринът се дава под езика, дозите за уста и за вена се различават, а чернодробният клирънс се мери с индоцианиново зелено.",
+   "en": {
+    "t": "First pass",
+    "d": "The loss of a substance on its first journey through the liver, before it reaches the systemic circulation. Hence nitroglycerine is given under the tongue, oral and intravenous doses differ, and hepatic clearance is measured with indocyanine green."
+   }
+  },
+  {
+   "t": "Портална хипертония",
+   "re": "портална[та]* хипертония|портално[то]* налягане",
+   "d": "Налягане в порталната вена над 10 mmHg (нормата е 5–10). Фиброзата вдига съпротивлението, отварят се порто-системни колатерали — варици на хранопровода, caput medusae, хемороиди. Над 12 mmHg се появява асцит, а варици могат да кървят.",
+   "en": {
+    "t": "Portal hypertension",
+    "d": "A portal vein pressure above 10 mmHg (normal 5–10). Fibrosis raises the resistance and porto-systemic collaterals open — oesophageal varices, caput medusae, haemorrhoids. Above 12 mmHg ascites appears and the varices may bleed."
+   }
+  },
+  {
+   "t": "Асцит",
+   "re": "асцит[ът]*|асцитна[та]* течност",
+   "d": "Свободна течност в коремната кухина. Иска две условия едновременно: портално налягане над 12 mmHg и нисък албумин (ниско онкотично налягане). Само едното дава варици без асцит или отоци по краката без асцит.",
+   "en": {
+    "t": "Ascites",
+    "d": "Free fluid in the peritoneal cavity. It needs two conditions at once: a portal pressure above 12 mmHg and a low albumin (a low oncotic pressure). Either alone gives varices without ascites, or leg oedema without ascites."
+   }
+  },
+  {
+   "t": "Чернодробна енцефалопатия",
+   "re": "чернодробна[та]* енцефалопати[яят]*|хепатална[та]* енцефалопати[яят]*",
+   "d": "Обратимо мозъчно разстройство при чернодробна недостатъчност: амонякът минава през шънтовете, астроцитите го свързват като глутамин и се подуват. Дава обърнат сън, астериксис и накрая кома. Лекува се с лактулоза и рифаксимин, не с глад.",
+   "en": {
+    "t": "Hepatic encephalopathy",
+    "d": "A reversible brain disturbance in liver failure: ammonia passes through the shunts, astrocytes bind it as glutamine and swell. It causes a reversed sleep pattern, asterixis and finally coma. It is treated with lactulose and rifaximin, not with starvation."
+   }
+  },
+  {
+   "t": "Цикъл на уреята",
+   "re": "цикъл[ът]* на уреята|уреен[ия]* цикъл|орнитинов[ия]* цикъл",
+   "d": "Веригата реакции в митохондрия и цитозола на перипорталния хепатоцит, която свързва два азотни атома с въглероден диоксид и прави урея — 25–30 g на ден. Това е единственият път, по който тялото изхвърля азот; при блокада амонякът се качва и трови мозъка.",
+   "en": {
+    "t": "Urea cycle",
+    "d": "The chain of reactions in the mitochondrion and cytosol of the periportal hepatocyte that joins two nitrogen atoms to carbon dioxide and makes urea — 25–30 g a day. It is the body's only route for excreting nitrogen; when it is blocked, ammonia rises and poisons the brain."
+   }
+  }
+ ]
+}
