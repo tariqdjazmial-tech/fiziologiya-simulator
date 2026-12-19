@@ -116,6 +116,15 @@
       clearcoat: LOW() ? 0 : (o.cc != null ? o.cc : 0.4), clearcoatRoughness: 0.32, transparent: !!o.op, opacity: o.op || 1,
       depthWrite: o.op ? false : true, emissive: lin(T, o.em || 0x000000), emissiveIntensity: o.ei || 0, side: o.side || T.DoubleSide });
   }
+  // белтък от PDB: моделите на pdbsurf стоят с мембранната нормала по +y, затова се завъртат по нормалата на мембраната
+  function protAt(T, geo, mat, sc, px, py, pz, nx, ny, nz, spin) {
+    const m = new T.Mesh(geo, mat); m.scale.setScalar(sc); m.position.set(px, py, pz);
+    const up = V3(T, 0, 1, 0), n = V3(T, nx, ny, nz).normalize();
+    m.quaternion.setFromUnitVectors(up, n);
+    if (spin) m.rotateOnAxis(up, spin);
+    return m;
+  }
+  const PROT = { gnrhr: 0.30, lhcgr: 0.30, hcg: 0.30, srd5: 0.50, arom: 0.50, ar: 0.34, star: 0.30 };
   function grab(src, names) { const out = {}; src.traverse(o => { if (o.isMesh && names.indexOf(o.name) >= 0) out[o.name] = o.geometry; }); return out; }
   // ORG.material няма собствен ключ за шейдъра: three.js кешира програмите по onBeforeCompile.toString(), еднакво
   // за всички органни материали, и оттенъкът на втората част се губи. Ключ по действителните константи.
@@ -259,7 +268,7 @@
   // НИВО „гонадотроф“ — 1 единица = 1 µm. Порталният съд горе, капилярът долу. Етап 2.
   // =========================================================================================
   function buildGonad(ctx, T) {
-    const g = new T.Group(), lv = { g, lab: {}, D: [], ready: true }, rd = RNG(31);
+    const g = new T.Group(), lv = { g, lab: {}, D: [], ready: false }, rd = RNG(31);
     const keep = o => { lv.D.push(() => { o.geometry.dispose(); o.material.dispose(); }); return o; };
     const vp = keep(tube(T, [[-14, 9.4, -1], [0, 9.0, 0], [14, 9.4, 1]], 2.1, COL.vas, 0.42, 26));
     const vc = keep(tube(T, [[-15, -9.6, -1], [0, -9.2, 0], [15, -9.6, 1]], 2.6, COL.vas, 0.42, 26));
@@ -275,15 +284,21 @@
     lv.D.push(() => { gr.dispose(); mLH.dispose(); mFS.dispose(); });
     const GP = []; for (let i = 0; i < 68; i++) { const a = rd() * 6.283, b = Math.acos(2 * rd() - 1), r = 3.2 + rd() * 1.9; GP.push([r * Math.sin(b) * Math.cos(a), r * Math.sin(b) * Math.sin(a) * 0.85, r * Math.cos(b) * 0.8, 0.3 + rd() * 0.16, rd()]); }
     lv.pLH = pLH; lv.pFS = pFS; lv.GP = GP;
-    // GnRHR на горния полюс: белтък в мембраната („box“ в легендата)
-    const rg = new T.BoxGeometry(0.7, 1.5, 0.7), mr = cellMat(T, COL.rec, { rough: 0.4, em: COL.gnrh, ei: 0 });
+    // GnRHR на горния полюс: истинската структура на рецептора (PDB 7BR3)
+    const mr = cellMat(T, COL.rec, { rough: 0.44, em: COL.gnrh, ei: 0, side: T.FrontSide });
     lv.recM = mr; lv.rec = [];
-    for (let k = 0; k < 5; k++) {
-      const a = (k - 2) * 0.34, m = new T.Mesh(rg, mr);
-      m.position.set(Math.sin(a) * 5.3, Math.cos(a) * 4.9, Math.sin(a * 1.7) * 1.6);
-      m.lookAt(0, 0, 0); m.rotateX(Math.PI / 2); g.add(m); lv.rec.push(m);
-    }
-    lv.D.push(() => { rg.dispose(); mr.dispose(); });
+    lv.D.push(() => mr.dispose());
+    orgLoad("male_cells", { tint: [1, 1, 1], variation: 0.04, scale: 0.4, env: 0.5 }).then(root => {
+      if (ctx.dead) { root.userData.dispose(); return; }
+      const G2 = grab(root, ["gnrhr"]);
+      if (G2.gnrhr) for (let k = 0; k < 5; k++) {
+        const a = (k - 2) * 0.36, nx = Math.sin(a), ny = Math.cos(a), nz = Math.sin(a * 1.7) * 0.3;
+        const d = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+        const m = protAt(T, G2.gnrhr, mr, PROT.gnrhr, nx * d * 5.9, ny * d * 5.1, nz * d * 4.9, nx, ny, nz, k * 1.3);
+        g.add(m); lv.rec.push(m);
+      }
+      lv.D.push(() => root.userData.dispose()); lv.ready = true;
+    }).catch(e => { lv.ready = true; if (!ctx.dead) console.warn("male-3d: gnrhr", e); });
     const F = (pts, hex, n, r) => { const m = cellMat(T, hex, { em: hex, ei: 0.4, rough: 0.35 }); const f = flow(T, pts, m, n, r); g.add(f.im); lv.D.push(() => { f.geo.dispose(); m.dispose(); }); return f; };
     lv.fGn = F([[-13, 9.0, 0.6], [-5, 8.4, 0.8], [0.4, 6.2, 1.0], [1.4, 5.2, 0.9]], COL.gnrh, 14, 0.3);
     lv.fLH = F([[-1.6, -5.0, 0.8], [-2.6, -7.4, 0.6], [-6, -9.2, 0.3], [-14, -9.4, 0]], COL.lh, 16, 0.34);
@@ -342,23 +357,36 @@
     const mY = cellMat(T, COL.cyt, { em: COL.cyt, ei: 0.3, rough: 0.4 }), pY = pool(T, sg, mY, 26); g.add(pY); lv.pY = pY;
     lv.YP = []; for (let k = 0; k < 26; k++) lv.YP.push([rd(), rd(), rd(), rd()]);
     lv.D.push(() => mY.dispose());
-    // LH рецептор на мембраната
-    const rg = new T.BoxGeometry(0.8, 1.7, 0.8), mr = cellMat(T, COL.rec, { rough: 0.4, em: COL.lh, ei: 0 }); lv.recM = mr;
-    [[-13.2, 2.4], [-12.6, -1.6], [-10.4, 5.4], [-9.6, -5.6]].forEach(([x, y]) => {
-      const m = new T.Mesh(rg, mr); m.position.set(x, y, 0.8); m.lookAt(-3, 0, 0); m.rotateX(Math.PI / 2); g.add(m);
-    });
-    lv.D.push(() => { rg.dispose(); mr.dispose(); });
+    // LH/hCG рецептор на мембраната (PDB 7FII) и StAR до митохондриите (3P0L)
+    const mr = cellMat(T, COL.rec, { rough: 0.44, em: COL.lh, ei: 0, side: T.FrontSide }); lv.recM = mr;
+    const mh = cellMat(T, COL.lh, { rough: 0.44, em: COL.lh, ei: 0.2, side: T.FrontSide });
+    const ms = cellMat(T, COL.ser, { rough: 0.46, side: T.FrontSide });
+    lv.D.push(() => { mr.dispose(); mh.dispose(); ms.dispose(); });
     const F = (pts, hex, n, r) => { const m = cellMat(T, hex, { em: hex, ei: 0.4, rough: 0.35 }); const f = flow(T, pts, m, n, r); g.add(f.im); lv.D.push(() => { f.geo.dispose(); m.dispose(); }); return f; };
     lv.fLH = F([[-24, 7.5, -1], [-19, 5.6, 0], [-14.4, 3.0, 0.6]], COL.lh, 12, 0.36);
     lv.fTt = F([[-2, 5.6, 1], [5, 6.2, 0.6], [11, 5.0, 0.2]], COL.t, 16, 0.3);          // към каналчето
     lv.fTb = F([[-5, -5.0, 1], [-9, -9.0, 0.5], [-14, -12.0, 0]], COL.t, 14, 0.3);      // към капиляра
     orgLoad("male_cells", { tint: [1, 1, 1], variation: 0.06, scale: 2.2, env: 0.5 }).then(root => {
       if (ctx.dead) { root.userData.dispose(); return; }
-      const G2 = grab(root, ["ley", "leyn", "tub"]);
+      const G2 = grab(root, ["ley", "leyn", "tub", "lhcgr", "hcg", "star"]);
       const mL = cellMat(T, COL.ley, { rough: 0.44, cc: 0.6, op: 0.36 }), mN = cellMat(T, COL.nuc, { rough: 0.6 }), mT = cellMat(T, COL.tub, { rough: 0.55 });
       if (G2.ley) { const m = new T.Mesh(G2.ley, mL); m.scale.setScalar(9); m.position.set(-5.5, 0, 0); m.renderOrder = 12; g.add(m); lv.cell = m; }
       if (G2.leyn) { const m = new T.Mesh(G2.leyn, mN); m.scale.setScalar(7.6); m.position.set(-5.5, 0, 0); g.add(m); }
       if (G2.tub) { const m = new T.Mesh(G2.tub, mT); m.scale.set(4, 4, 2.6); m.position.set(45, 0, 0); g.add(m); }
+      if (G2.lhcgr) [2.05, 2.62, 3.58, 4.15].forEach((a, k) => {
+        const nx = Math.cos(a), ny = Math.sin(a), nz = 0.16 * (k % 2 ? 1 : -1);
+        g.add(protAt(T, G2.lhcgr, mr, PROT.lhcgr, -5.5 + nx * 9.2, ny * 7.5, nz * 6, nx, ny, nz, k * 1.1));
+      });
+      if (G2.hcg) {   // hCG се свързва с ектодомейна; видим само когато е добавен
+        const hg = lv.hcgG = new T.Group(); g.add(hg);
+        [2.05, 3.58].forEach((a, k) => {
+          const nx = Math.cos(a), ny = Math.sin(a);
+          hg.add(protAt(T, G2.hcg, mh, PROT.hcg, -5.5 + nx * 13.6, ny * 11.0, (k ? 1 : -1) * 1.3, nx, ny, 0, k * 2.1));
+        });
+      }
+      if (G2.star) [[-7.6, 3.4, 1.6], [-3.2, -3.8, -1.2]].forEach(([x, y, z], k) => {
+        const m = new T.Mesh(G2.star, ms); m.scale.setScalar(PROT.star); m.position.set(x, y, z); m.rotation.set(0.6 + k, 1.1 * k, 0.3); g.add(m);
+      });
       lv.D.push(() => { mL.dispose(); mN.dispose(); mT.dispose(); root.userData.dispose(); }); lv.ready = true;
     }).catch(e => { lv.ready = true; if (!ctx.dead) console.warn("male-3d: leydig", e); });
     return lv;
@@ -366,6 +394,7 @@
   function updLeydig(ctx, lv, i, dt) {
     const v = ctx.v, t = ctx.t, T = ctx.T, lh = cl((v.LH || 0) / 6, 0, 1.4), act = cl((v.T || 0) / 22, 0, 1.3);
     lv.recM.emissiveIntensity = 0.08 + 0.7 * lh;
+    if (lv.hcgG) lv.hcgG.visible = (v.p && v.p.HCG || 0) > 1;
     lv.pM.begin(); lv.MP.forEach((p, k) => { const w = 1 + 0.05 * Math.sin(t * 1.3 + k); lv.pM.add(p[0], p[1], p[2], 2.8 * w, 1.15 * w, 1.15 * w, qz(T, p[3] + 0.08 * Math.sin(t * 0.4 + k))); }); lv.pM.end();
     lv.pS.begin(); lv.SP.forEach((p, k) => { const s = p[4] * (0.8 + 0.4 * act); lv.pS.add(p[0], p[1], p[2], s, s, s * 0.5, qz(T, p[3] + t * 0.1)); }); lv.pS.end();
     lv.pC.begin(); lv.CP.forEach((p, k) => { if (k >= Math.round(3 + 5 * (1 - 0.4 * lh))) return; lv.pC.add(p[0], p[1], p[2], p[3] * (1 + 0.04 * Math.sin(t + k))); }); lv.pC.end();
@@ -514,7 +543,7 @@
       lv.pZ.begin();
       for (let k = 0; k < nZ; k++) {
         const p = lv.ZP[k], a = p[0] + t * 0.22 * (0.6 + p[4]), r = p[1] * (0.9 + 0.1 * Math.sin(t + k));
-        lv.pZ.add(Math.cos(a) * r, Math.sin(a) * r, Math.sin(p[2] + t * 0.7) * 9, 10 * p[3] * 0.5, null, null, qa(T, 0.2, 0.3, 1, a + 1.57));
+        lv.pZ.add(Math.cos(a) * r, Math.sin(a) * r, Math.sin(p[2] + t * 0.7) * 9, 10 * p[3] * 0.85, null, null, qa(T, 0.2, 0.3, 1, a + 1.57));
       }
       lv.pZ.end();
     }
@@ -535,21 +564,27 @@
   // НИВО „прицелна клетка“ — 1 единица = 1 µm. 5α-редуктаза → DHT, ароматаза → естрадиол. Етап 6.
   // =========================================================================================
   function buildTarget(ctx, T) {
-    const g = new T.Group(), lv = { g, lab: {}, D: [], ready: true }, rd = RNG(173);
+    const g = new T.Group(), lv = { g, lab: {}, D: [], ready: false }, rd = RNG(173);
     const keep = o => { lv.D.push(() => { o.geometry.dispose(); o.material.dispose(); }); return o; };
     const cell = keep(new T.Mesh(new T.SphereGeometry(9, 44, 30), cellMat(T, COL.cell, { rough: 0.45, op: 0.3, cc: 0.6 })));
     cell.scale.set(1.1, 0.95, 0.9); cell.renderOrder = 12; g.add(cell);
     const nuc = keep(new T.Mesh(new T.SphereGeometry(3.4, 30, 22), cellMat(T, COL.nuc, { rough: 0.6 })));
     nuc.position.set(0, -1.4, 0); g.add(nuc); lv.nuc = nuc;
-    const bg = new T.BoxGeometry(1.5, 1.5, 1.5);
-    const m5 = cellMat(T, COL.a5, { rough: 0.4, em: COL.a5, ei: 0 }), mA = cellMat(T, COL.ar, { rough: 0.4, em: COL.ar, ei: 0 });
-    lv.m5 = m5; lv.mA = mA;
-    [[-5.4, 2.6, 1.4], [-4.0, -0.6, -1.6], [-6.0, -2.8, 0.6]].forEach(([x, y, z]) => { const m = new T.Mesh(bg, m5); m.position.set(x, y, z); m.rotation.set(0.5, 0.8, 0.2); g.add(m); });
-    [[5.4, 2.6, 1.4], [4.0, -0.6, -1.6], [6.0, -2.8, 0.6]].forEach(([x, y, z]) => { const m = new T.Mesh(bg, mA); m.position.set(x, y, z); m.rotation.set(-0.4, 0.6, -0.3); g.add(m); });
-    // андрогенният рецептор в ядрото
-    const rg = new T.BoxGeometry(0.9, 0.9, 0.9), mr = cellMat(T, COL.rec, { rough: 0.4, em: COL.dht, ei: 0 }); lv.recM = mr;
-    [[-1.2, -1.0, 1.4], [1.0, -2.4, 1.0], [0.2, -0.2, -1.8]].forEach(([x, y, z]) => { const m = new T.Mesh(rg, mr); m.position.set(x, y, z); m.rotation.set(0.3, 0.5, 0.1); g.add(m); });
-    lv.D.push(() => { bg.dispose(); rg.dispose(); m5.dispose(); mA.dispose(); mr.dispose(); });
+    const m5 = cellMat(T, COL.a5, { rough: 0.44, em: COL.a5, ei: 0, side: T.FrontSide });
+    const mA = cellMat(T, COL.ar, { rough: 0.44, em: COL.ar, ei: 0, side: T.FrontSide });
+    const mr = cellMat(T, COL.rec, { rough: 0.44, em: COL.dht, ei: 0, side: T.FrontSide });
+    lv.m5 = m5; lv.mA = mA; lv.recM = mr;
+    lv.D.push(() => { m5.dispose(); mA.dispose(); mr.dispose(); });
+    // 5α-редуктазата и ароматазата са мембранни ензими на ендоплазмения ретикулум, андрогенният рецептор е в ядрото
+    orgLoad("male_cells", { tint: [1, 1, 1], variation: 0.04, scale: 0.4, env: 0.5 }).then(root => {
+      if (ctx.dead) { root.userData.dispose(); return; }
+      const G2 = grab(root, ["srd5", "arom", "ar"]);
+      const place = (geo, mat, sc, list) => { if (!geo) return; list.forEach(([x, y, z, nx, ny, sp], k) => g.add(protAt(T, geo, mat, sc, x, y, z, nx, ny, 0.3, sp))); };
+      place(G2.srd5, m5, PROT.srd5, [[-5.6, 2.8, 1.4, -0.9, 0.4, 0.4], [-4.2, -0.8, -1.8, -1, -0.1, 1.9], [-6.2, -3.0, 0.6, -0.8, -0.6, 3.1]]);
+      place(G2.arom, mA, PROT.arom, [[5.6, 2.8, 1.4, 0.9, 0.4, 2.2], [4.2, -0.8, -1.8, 1, -0.1, 0.7], [6.2, -3.0, 0.6, 0.8, -0.6, 4.0]]);
+      place(G2.ar, mr, PROT.ar, [[-2.6, -0.3, 2.4, -0.6, 0.5, 1.2], [2.4, -3.3, 1.9, 0.6, -0.6, 2.6], [0.3, 1.9, 2.8, 0.1, 0.8, 0.3]]);
+      lv.D.push(() => root.userData.dispose()); lv.ready = true;
+    }).catch(e => { lv.ready = true; if (!ctx.dead) console.warn("male-3d: target", e); });
     const F = (pts, hex, n, r) => { const m = cellMat(T, hex, { em: hex, ei: 0.4, rough: 0.35 }); const f = flow(T, pts, m, n, r); g.add(f.im); lv.D.push(() => { f.geo.dispose(); m.dispose(); }); return f; };
     lv.fT = F([[-1.0, 17, 1], [-0.6, 10, 1], [-2.0, 5.0, 1], [-4.4, 3.4, 1.2]], COL.t, 14, 0.46);
     lv.fT2 = F([[1.0, 17, 1], [0.8, 10, 1], [2.2, 5.0, 1], [4.4, 3.4, 1.2]], COL.t, 14, 0.46);
@@ -622,7 +657,7 @@
     ctx.ready = !!lv.ready;
     if (lv.ready && !lv.labOk) { lv.labOk = 1; ctx.labDirty = true; }
     // всички шейдъри наведнъж, щом всичко е заредено: без насичане при първото показване на всеки етап
-    if (!ctx.pre && ctx.G.ren && ctx.G.cam && ["axis", "leydig", "itt", "tubule"].every(n => ctx.LV[n].ready)) {
+    if (!ctx.pre && ctx.G.ren && ctx.G.cam && ["axis", "gonad", "leydig", "itt", "tubule", "target"].every(n => ctx.LV[n].ready)) {
       ctx.pre = 1; const vis = {}; for (const n in ctx.LV) { vis[n] = ctx.LV[n].g.visible; ctx.LV[n].g.visible = true; }
       try { ctx.G.ren.compile(ctx.G.scene, ctx.G.cam); } catch (e) { /* само оптимизация */ }
       for (const n in ctx.LV) ctx.LV[n].g.visible = vis[n];
